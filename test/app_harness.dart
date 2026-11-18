@@ -66,7 +66,7 @@ Map<String, String> wordsIn(String language) => {
     'changePassword.weakPassword', 'changePassword.noConnection', 'changePassword.refused',
     'myAccount.language', 'myAccount.arabic', 'myAccount.english', 'myAccount.languageNeedsNetwork',
     'permissions.title', 'permissions.hint', 'permissions.count', 'permissions.mine', 'permissions.mineHint', 'projects.loadFile', 'projects.loadFileWhat', 'projects.loadFile.rowsRefused',
-    'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectHasEntries', 'projects.loadFile.attachmentNotInFile', 'projects.exportSettings', 'common.passwordRules',
+    'permissions.manageProjectFiles', 'permissions.manageProjectFilesHint', 'projects.exportFile', 'projects.exportWhole', 'projects.exportWholeHint', 'projects.exportSettingsOnly', 'projects.exportSettingsHint', 'projects.settingsFileName', 'projects.loadFile.adds', 'projects.loadFile.skips', 'projects.loadFile.part.categories', 'projects.loadFile.part.items', 'projects.loadFile.part.tables', 'projects.loadFile.part.columns', 'projects.loadFile.part.defaultColumns', 'projects.loadFile.part.paymentMethods', 'projects.loadFile.part.suppliers', 'projects.loadFile.part.entries', 'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectHasEntries', 'projects.loadFile.attachmentNotInFile', 'common.passwordRules',
     'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.seeAllCapital', 'permissions.seeAllCapitalHint', 'permissions.seeChosenCapital', 'permissions.seeChosenCapitalHint', 'permissions.capitalGroup', 'permissions.reportsGroup', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
     'users.addExisting', 'users.unknownUser', 'users.invalidPermission', 'users.lastManager', 'users.unknownPartner', 'users.otherProject',
     'signIn.registerProject', 'register.hint', 'register.sent', 'register.tooManyTries', 'register.invalidName', 'register.invalidUsername',
@@ -139,6 +139,17 @@ Map<String, String> wordsIn(String language) => {
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
   'home.widgetReadAt': '$language home.widgetReadAt {0}',
+  'projects.settingsFileName': '$language projects.settingsFileName {0}',
+  'projects.loadFile.adds': '$language projects.loadFile.adds {0}',
+  'projects.loadFile.skips': '$language projects.loadFile.skips {0}',
+  'projects.loadFile.part.categories': '$language projects.loadFile.part.categories {0}',
+  'projects.loadFile.part.items': '$language projects.loadFile.part.items {0}',
+  'projects.loadFile.part.tables': '$language projects.loadFile.part.tables {0}',
+  'projects.loadFile.part.columns': '$language projects.loadFile.part.columns {0}',
+  'projects.loadFile.part.defaultColumns': '$language projects.loadFile.part.defaultColumns {0}',
+  'projects.loadFile.part.paymentMethods': '$language projects.loadFile.part.paymentMethods {0}',
+  'projects.loadFile.part.suppliers': '$language projects.loadFile.part.suppliers {0}',
+  'projects.loadFile.part.entries': '$language projects.loadFile.part.entries {0}',
   'projects.loadFileConfirm': '$language projects.loadFileConfirm {0} {1}',
   'projects.loadFileDone': '$language projects.loadFileDone {0} {1} {2}',
   'projects.loadFileDoneNoReport': '$language projects.loadFileDoneNoReport {0} {1}',
@@ -160,7 +171,7 @@ const keptTemporarySession = '{"accessToken": "kept-access", "refreshToken": "ke
 const admin = ['approveProjects'];
 
 /// What a project manager who also does the finance may do in a project.
-const managerAndFinance = ['manageUsers', 'readProject', 'seeAllCapital', 'manageProject', 'manageStructure', 'manageSettings', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'chargeAnyAccount', 'approveEntries', 'manageAnyEntry', 'moveMoney', 'seeReports', 'generateReports'];
+const managerAndFinance = ['manageUsers', 'readProject', 'seeAllCapital', 'manageProject', 'manageStructure', 'manageSettings', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'chargeAnyAccount', 'approveEntries', 'manageAnyEntry', 'moveMoney', 'seeReports', 'generateReports', 'manageProjectFiles'];
 
 /// What someone in the field may do in a project.
 const field = ['readProject', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'seeReports'];
@@ -709,8 +720,22 @@ class FakeApi {
   /// The project files the app sent to load (UC-071): the path and the file's name.
   final sentProjectFiles = <(String, String)>[];
 
+  /// Every project file sent for a preview, saving nothing (redix-api #114 R7): its address and its name.
+  final previewedProjectFiles = <(String, String)>[];
+
   /// What the API answers a project file's load: once loaded, how many entries in how many tables and the report, and the project then holds entries (D4, D15).
-  var projectFileAnswer = (status: 200, body: <String, Object>{'entries': 8, 'tables': 6, 'report': 7});
+  var projectFileAnswer = (
+    status: 200,
+    body: <String, Object>{
+      'entries': 8,
+      'tables': 6,
+      'report': 7,
+      'adds': {'categories': 1, 'items': 2, 'tables': 6, 'columns': 0, 'defaultColumns': 0, 'paymentMethods': 0, 'suppliers': 1, 'entries': 8},
+      'skips': [
+        {'part': 'categories', 'name': 'التشطيب'},
+      ],
+    },
+  );
 
   /// What the API answers a reconciliation.
   var moneyAnswer = (status: 200, code: '');
@@ -1948,7 +1973,7 @@ class FakeApi {
       final row = entryRows.where((row) => row['id'] == segments[3]).firstOrNull;
       return _json(row ?? const {'code': 'notFound'}, row == null ? 404 : 200);
     }
-    if (const ['pdf', 'xlsx'].contains(segments.last)) {
+    if (const ['pdf', 'xlsx', 'json'].contains(segments.last)) {
       sentFileReads.add(request.url.toString().replaceFirst('${request.url.scheme}://${request.url.authority}', ''));
       return http.Response.bytes(const [37, 80, 68, 70], 200);
     }
@@ -2017,7 +2042,12 @@ class FakeApi {
       return _json(const {'code': 'notFound'}, 404);
     }
     if (segments.length == 3 && segments[2] == 'project-file') {
-      sentProjectFiles.add((request.url.path, RegExp('filename="([^"]*)"').firstMatch(utf8.decode(request.bodyBytes, allowMalformed: true))?.group(1) ?? ''));
+      final sent = (request.url.path, RegExp('filename="([^"]*)"').firstMatch(utf8.decode(request.bodyBytes, allowMalformed: true))?.group(1) ?? '');
+      if (request.url.queryParameters['preview'] == 'true') {
+        previewedProjectFiles.add(sent);
+        return _json(projectFileAnswer.body, projectFileAnswer.status);
+      }
+      sentProjectFiles.add(sent);
       if (projectFileAnswer.status < 300) {
         projects.singleWhere((project) => project['id'] == segments[1])['holdsEntries'] = true;
       }

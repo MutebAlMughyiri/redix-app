@@ -60,10 +60,20 @@ class Projects extends ApiList<Project> {
   /// Closes [project], which is read-only from then on. Returns an empty string once closed, otherwise the word key of the refusal.
   Future<String> close(Project project) => change('/projects/${project.id}/close', {});
 
-  /// Loads the project file [file] into [project] (UC-071, FR-53), sent as every file is so it waits as long as a file may (UC-070), and reads the projects again, so the
-  /// button grays once the project holds its entries (D4). Returns an empty string once loaded, otherwise the word key of the refusal under `projects.loadFile`: what was
-  /// loaded is [lastLoad], and every row refused [lastRefusals].
+  /// Loads the project file [file] into [project] (UC-071, FR-53), sent as every file is so it waits as long as a file may (UC-070), and reads the projects again.
+  /// Returns an empty string once loaded, otherwise the word key of the refusal under `projects.loadFile`: what was loaded is [lastLoad], and every row refused
+  /// [lastRefusals].
   Future<String> loadFile(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+
+  /// Asks what loading [file] into [project] would do, saving nothing (redix-api #114 R7, D6): answers as [loadFile] does, what it would add and leave being [lastPreview].
+  Future<String> previewFile(Project project, PickedFile file) =>
+      sendFile('/projects/${project.id}/project-file?preview=true', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+
+  /// What the last preview or load said it adds, by part, and what it found there already and leaves as it is, by part and name (redix-api #114 R6).
+  ({Map<String, int> adds, List<(String, String)> skips}) get lastPreview => (
+    adds: {for (final entry in (lastAnswer['adds'] as Map<String, dynamic>? ?? const {}).entries) entry.key: entry.value as int},
+    skips: [for (final skip in lastAnswer['skips'] as List<dynamic>? ?? const []) ((skip as Map<String, dynamic>)['part'] as String, skip['name'] as String)],
+  );
 
   /// What the last project file loaded: how many entries, in how many tables, and the number of the report issued, 0 for none (say only what happened).
   ({int entries, int tables, int report}) get lastLoad => (entries: lastAnswer['entries'] as int? ?? 0, tables: lastAnswer['tables'] as int? ?? 0, report: lastAnswer['report'] as int? ?? 0);

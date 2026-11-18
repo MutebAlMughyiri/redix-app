@@ -25,9 +25,9 @@ Future<Person> onTheHomeHolding(PatrolIntegrationTester $, List<Permission> perm
   return member;
 }
 
-/// Checks the button [button] of the home is on no page of the Project settings.
+/// Checks the button [button] of the home is on no page of the Project settings, standing first on «صلاحياتي», which everyone has.
 Future<void> noButton(PatrolIntegrationTester $, Person member, Key button) async {
-  await $.goTo($(HomeScreen.loadFileKey(member.projectId)));
+  await $.goTo($(HomeScreen.myPermissionsKey(member.projectId)));
   expect(await $.anyProjectSettingPage(button), isFalse);
 }
 
@@ -130,10 +130,10 @@ void main() {
       expect($.isEnabled(HomeScreen.addEntryKey(member.projectId)), isFalse);
     });
 
-    phoneCase('redix-api #132, AC-53.2: without «إدارة المشروع» تحميل ملف المشروع is gray', ($) async {
+    phoneCase('redix-api #130 D9: without «ملفات المشروع» there is neither تحميل ملف nor تصدير ملف', ($) async {
       final member = await onTheHomeHolding($, []);
-      await $.goTo($(HomeScreen.loadFileKey(member.projectId)));
-      expect($.isEnabled(HomeScreen.loadFileKey(member.projectId)), isFalse);
+      await noButton($, member, HomeScreen.loadFileKey(member.projectId));
+      await noButton($, member, HomeScreen.exportFileKey(member.projectId));
     });
   });
 }

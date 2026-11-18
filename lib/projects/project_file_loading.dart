@@ -28,15 +28,38 @@ Future<void> loadProjectFile(BuildContext context, Project project, Projects pro
   if (file.isNone || !context.mounted) {
     return;
   }
+  final refusal = await whileBusy(context, projects.previewFile(project, file));
+  if (!context.mounted) {
+    return;
+  }
+  if (refusal == 'projects.loadFile.rowsRefused') {
+    await context.push(ProjectFileRefusalsScreen.pathOf(project.id), extra: projects.lastRefusals);
+    return;
+  }
+  if (refusal.isNotEmpty) {
+    showMessage(messenger, words, refusal);
+    return;
+  }
+  final preview = projects.lastPreview;
   await showDialog<void>(
     context: context,
     builder: (_) => ConfirmDialog(
       title: words.projectsLoadFileConfirm.fill([file.name, project.name]),
-      explanation: words.projectsLoadFileWhat,
+      explanation: previewIn(words, preview.adds, preview.skips),
       confirmLabel: words.projectsLoadFile,
       onConfirm: () => _send(context, project, projects, file),
     ),
   );
+}
+
+/// What a preview says, in [words] (redix-api #114 R7): each part it [adds] with how many, then each part it [skips] by name; for entries, what loading them does.
+String previewIn(Words words, Map<String, int> adds, List<(String, String)> skips) {
+  final added = [for (final part in adds.entries) if (part.value > 0) words.text('projects.loadFile.part.${part.key}').fill(['${part.value}'])];
+  return [
+    if (added.isNotEmpty) words.projectsLoadFileAdds.fill([added.join(' · ')]),
+    if (skips.isNotEmpty) words.projectsLoadFileSkips.fill([skips.map((skip) => skip.$2).toSet().join(' · ')]),
+    if ((adds['entries'] ?? 0) > 0) words.projectsLoadFileWhat,
+  ].join('\n');
 }
 
 Future<void> _send(BuildContext context, Project project, Projects projects, PickedFile file) async {

@@ -1763,6 +1763,12 @@ mixin WordGetters {
   /// The word `permissions.manageProject`.
   String get permissionsManageProject => text('permissions.manageProject');
 
+  /// The word `permissions.manageProjectFiles`.
+  String get permissionsManageProjectFiles => text('permissions.manageProjectFiles');
+
+  /// The word `permissions.manageProjectFilesHint`.
+  String get permissionsManageProjectFilesHint => text('permissions.manageProjectFilesHint');
+
   /// The word `permissions.manageProjectHint`.
   String get permissionsManageProjectHint => text('permissions.manageProjectHint');
 
@@ -1901,8 +1907,20 @@ mixin WordGetters {
   /// The word `projects.empty`.
   String get projectsEmpty => text('projects.empty');
 
-  /// The word `projects.exportSettings`.
-  String get projectsExportSettings => text('projects.exportSettings');
+  /// The word `projects.exportFile`.
+  String get projectsExportFile => text('projects.exportFile');
+
+  /// The word `projects.exportSettingsHint`.
+  String get projectsExportSettingsHint => text('projects.exportSettingsHint');
+
+  /// The word `projects.exportSettingsOnly`.
+  String get projectsExportSettingsOnly => text('projects.exportSettingsOnly');
+
+  /// The word `projects.exportWhole`.
+  String get projectsExportWhole => text('projects.exportWhole');
+
+  /// The word `projects.exportWholeHint`.
+  String get projectsExportWholeHint => text('projects.exportWholeHint');
 
   /// The word `projects.finished`.
   String get projectsFinished => text('projects.finished');
@@ -1925,6 +1943,9 @@ mixin WordGetters {
   /// The word `projects.loadFile.accountNotInProject`.
   String get projectsLoadFileAccountNotInProject => text('projects.loadFile.accountNotInProject');
 
+  /// The word `projects.loadFile.adds`.
+  String get projectsLoadFileAdds => text('projects.loadFile.adds');
+
   /// The word `projects.loadFile.attachmentNotInFile`.
   String get projectsLoadFileAttachmentNotInFile => text('projects.loadFile.attachmentNotInFile');
 
@@ -1934,6 +1955,30 @@ mixin WordGetters {
   /// The word `projects.loadFile.notAProjectFile`.
   String get projectsLoadFileNotAProjectFile => text('projects.loadFile.notAProjectFile');
 
+  /// The word `projects.loadFile.part.categories`.
+  String get projectsLoadFilePartCategories => text('projects.loadFile.part.categories');
+
+  /// The word `projects.loadFile.part.columns`.
+  String get projectsLoadFilePartColumns => text('projects.loadFile.part.columns');
+
+  /// The word `projects.loadFile.part.defaultColumns`.
+  String get projectsLoadFilePartDefaultColumns => text('projects.loadFile.part.defaultColumns');
+
+  /// The word `projects.loadFile.part.entries`.
+  String get projectsLoadFilePartEntries => text('projects.loadFile.part.entries');
+
+  /// The word `projects.loadFile.part.items`.
+  String get projectsLoadFilePartItems => text('projects.loadFile.part.items');
+
+  /// The word `projects.loadFile.part.paymentMethods`.
+  String get projectsLoadFilePartPaymentMethods => text('projects.loadFile.part.paymentMethods');
+
+  /// The word `projects.loadFile.part.suppliers`.
+  String get projectsLoadFilePartSuppliers => text('projects.loadFile.part.suppliers');
+
+  /// The word `projects.loadFile.part.tables`.
+  String get projectsLoadFilePartTables => text('projects.loadFile.part.tables');
+
   /// The word `projects.loadFile.projectHasEntries`.
   String get projectsLoadFileProjectHasEntries => text('projects.loadFile.projectHasEntries');
 
@@ -1942,6 +1987,9 @@ mixin WordGetters {
 
   /// The word `projects.loadFile.rowsRefused`.
   String get projectsLoadFileRowsRefused => text('projects.loadFile.rowsRefused');
+
+  /// The word `projects.loadFile.skips`.
+  String get projectsLoadFileSkips => text('projects.loadFile.skips');
 
   /// The word `projects.loadFile.unknownChoice`.
   String get projectsLoadFileUnknownChoice => text('projects.loadFile.unknownChoice');
@@ -1999,6 +2047,9 @@ mixin WordGetters {
 
   /// The word `projects.save`.
   String get projectsSave => text('projects.save');
+
+  /// The word `projects.settingsFileName`.
+  String get projectsSettingsFileName => text('projects.settingsFileName');
 
   /// The word `projects.startDate`.
   String get projectsStartDate => text('projects.startDate');

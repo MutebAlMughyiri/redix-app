@@ -260,6 +260,13 @@ final List<Gate> _gates = [
   (name: 'An enabled Issue a periodic report', permission: Permission.generateReports, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.reportsKey(_project))], control: _enabled(ReportsScreen.issueKey)),
   (name: 'Approvals on the project card', permission: Permission.approveEntries, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.approvalsKey(_project))], control: _key(HomeScreen.approvalsKey(_project))),
   (
+    name: '«تحميل ملف» and «تصدير ملف» on the project card (redix-api #130)',
+    permission: Permission.manageProjectFiles,
+    arrange: _nothing,
+    steps: [_openProject, _swipeTo(HomeScreen.exportFileKey(_project))],
+    control: _key(HomeScreen.exportFileKey(_project)),
+  ),
+  (
     name: '«سجل المشروع» on the project card (redix-api #86)',
     permission: Permission.seeProjectHistory,
     arrange: _nothing,

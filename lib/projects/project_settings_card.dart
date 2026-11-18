@@ -31,8 +31,9 @@ import 'project_info_screen.dart';
 /// #132), and exporting its settings, grayed until it is built. Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
 /// says first, in one line, that it is read-only (redix-api 93).
 class ProjectSettingsCard extends StatefulWidget {
-  /// The card of [project], calling [onOpen] with the route of the screen a button opens, and [onLoadFile] to load the project's file.
-  const ProjectSettingsCard({super.key, required this.project, required this.onOpen, required this.onLoadFile});
+  /// The card of [project], calling [onOpen] with the route of the screen a button opens, [onLoadFile] to load a project file, and [onExportFile] to export the
+  /// project's.
+  const ProjectSettingsCard({super.key, required this.project, required this.onOpen, required this.onLoadFile, required this.onExportFile});
 
   /// The project this card shows.
   final Project project;
@@ -42,6 +43,9 @@ class ProjectSettingsCard extends StatefulWidget {
 
   /// Loads a project file into the project (UC-071).
   final VoidCallback onLoadFile;
+
+  /// Exports the project's file, whole or its settings (redix-api #130).
+  final VoidCallback onExportFile;
 
   /// How many buttons a page holds.
   static const perPage = 4;
@@ -118,8 +122,8 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), Icons.group_outlined, words.usersTitle, UsersScreen.pathOf(id)),
       if (project.may(Permission.manageStructure)) _button(HomeScreen.categoriesKey(id), Icons.category_outlined, words.categoriesTitle, CategoriesScreen.pathOf(id)),
       if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), Icons.credit_card_outlined, words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
-      _doing(HomeScreen.loadFileKey(id), Icons.file_upload_outlined, words.projectsLoadFile, project.mayLoadFile ? widget.onLoadFile : null),
-      _button(HomeScreen.exportSettingsKey(id), Icons.file_download_outlined, words.projectsExportSettings, ''),
+      if (project.mayHandFiles) _doing(HomeScreen.loadFileKey(id), Icons.file_upload_outlined, words.projectsLoadFile, widget.onLoadFile),
+      if (project.mayHandFiles) _doing(HomeScreen.exportFileKey(id), Icons.file_download_outlined, words.projectsExportFile, widget.onExportFile),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(

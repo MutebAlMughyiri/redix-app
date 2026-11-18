@@ -128,8 +128,9 @@ class Project {
   /// Whether the signed-in user may manage the project now: its units, its name, its documents, and closing it.
   bool get mayManageProject => !isFinished && may(Permission.manageProject);
 
-  /// Whether the signed-in user may load a project file into it now: the manager who created it (D1), into one that holds no entry yet (D4, redix-api #132).
-  bool get mayLoadFile => mayManageProject && !holdsEntries;
+  /// Whether the signed-in user may export the project's file and load one into it now (redix-api #130 D2, D9): whoever holds «ملفات المشروع», whatever the project
+  /// holds, the API saying when a whole file cannot load (D5).
+  bool get mayHandFiles => !isFinished && may(Permission.manageProjectFiles);
 
   /// Whether the signed-in user may change the project's structure now.
   bool get mayChangeStructure => !isFinished && may(Permission.manageStructure);
