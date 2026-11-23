@@ -134,11 +134,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           list: widget.documents,
           emptyText: words.documentsNone,
           search: ListSearch(hint: words.commonSearchIn.fill([words.documentsTitle]), textOf: (document) => partsLine([document.name, document.group, document.fileName])),
-          listOf: (tiles) => ListView(
-            padding: ApiListBody.padding,
-            physics: ApiListBody.physics,
-            children: tiles,
-          ),
           groupOf: (document) => document.group,
           headingOf: _heading,
           itemBuilder: (document) => _tile(document, words),

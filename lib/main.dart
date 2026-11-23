@@ -202,9 +202,9 @@ class _RedixAppState extends State<RedixApp> {
   late final _nextReportOf = _kept((projectId) => NextReport(widget.session, projectId));
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
   late final _entryTablesOf = _kept((projectId) => EntryTables(widget.session, projectId));
+  late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
   final _offeredItemLists = <String, OfferedItems>{};
   final _periodicReports = <String, PeriodicReport>{};
-  final _itemReports = <String, ItemReport>{};
   final _partnerMovements = <String, CapitalMovements>{};
   final _itemTables = <String, ItemTables>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
@@ -394,7 +394,6 @@ class _RedixAppState extends State<RedixApp> {
         path: PeriodicReportScreen.path,
         builder: (context, state) => PeriodicReportScreen(
           project: _projectOf(state),
-          number: int.tryParse(state.pathParameters['number'] ?? '') ?? 0,
           report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.pathParameters['number'] ?? '') ?? 0)),
           files: _reportFiles,
         ),
@@ -509,7 +508,7 @@ class _RedixAppState extends State<RedixApp> {
   ItemReportScreen _itemReportScreen(BuildContext context, GoRouterState state) => ItemReportScreen(
     project: _projectOf(state),
     address: state.uri.path,
-    report: _itemReports.putIfAbsent(state.uri.path, () => ItemReport(widget.session, state.uri.path)),
+    report: _itemReportAt(state.uri.path),
     files: _reportFiles,
   );
 

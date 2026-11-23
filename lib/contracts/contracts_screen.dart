@@ -180,45 +180,38 @@ class _ContractsScreenState extends State<ContractsScreen> {
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.contractsTitle, subject: project.name), actions: [SearchIcons.andFilters(filtersInUse: _filter != ContractFilter.all)]),
         bottomNavigationBar: BottomButton(buttonKey: ContractsScreen.addKey, label: words.contractsNew, onPressed: project.mayManageSettings ? () => _ask(Contract.none()) : null),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ListenableBuilder(
-                listenable: contracts,
-                builder: (context, _) => ApiListBody<Contract>(
-                  list: contracts,
-                  emptyText: words.contractsEmpty,
-                  keeps: _filter.keeps,
-                  search: ListSearch(
-                    hint: words.commonSearchIn.fill([words.contractsTitle]),
-                    textOf: (contract) => partsLine([contract.supplierName, contract.itemName, contract.notes, searchableAmount(contract.value)]),
-                    filters: [
-                      FilterLine.segmented(
-                        key: ContractsScreen.filterChoiceKey,
-                        values: ContractFilter.values,
-                        selected: _filter,
-                        labelOf: (filter) => '${words.text(filter.wordKey)} · ${contracts.all.where(filter.keeps).length}',
-                        keyOf: ContractsScreen.filterKey,
-                        onChanged: (filter) => setState(() => _filter = filter),
-                      ),
-                    ],
-                  ),
-                  itemBuilder: (contract) => ContractCard(
-                    contract: contract,
-                    contracts: contracts,
-                    mayChange: project.mayManageSettings,
-                    onAmend: () => _ask(contract),
-                    mayOpen: project.maySeeReports,
-                    onOpen: () => context.push(ItemReportScreen.contractPathOf(project.id, contract.id), extra: project),
-                    mayExport: project.mayTakeWholeFiles,
-                    files: widget.files,
-                    address: ItemReportScreen.contractPathOf(project.id, contract.id),
-                  ),
+        body: ListenableBuilder(
+          listenable: contracts,
+          builder: (context, _) => ApiListBody<Contract>(
+            list: contracts,
+            emptyText: words.contractsEmpty,
+            keeps: _filter.keeps,
+            search: ListSearch(
+              hint: words.commonSearchIn.fill([words.contractsTitle]),
+              textOf: (contract) => partsLine([contract.supplierName, contract.itemName, contract.notes, searchableAmount(contract.value)]),
+              filters: [
+                FilterLine.segmented(
+                  key: ContractsScreen.filterChoiceKey,
+                  values: ContractFilter.values,
+                  selected: _filter,
+                  labelOf: (filter) => '${words.text(filter.wordKey)} · ${contracts.all.where(filter.keeps).length}',
+                  keyOf: ContractsScreen.filterKey,
+                  onChanged: (filter) => setState(() => _filter = filter),
                 ),
-              ),
+              ],
             ),
-          ],
+            itemBuilder: (contract) => ContractCard(
+              contract: contract,
+              contracts: contracts,
+              mayChange: project.mayManageSettings,
+              onAmend: () => _ask(contract),
+              mayOpen: project.maySeeReports,
+              onOpen: () => context.push(ItemReportScreen.contractPathOf(project.id, contract.id), extra: project),
+              mayExport: project.mayTakeWholeFiles,
+              files: widget.files,
+              address: ItemReportScreen.contractPathOf(project.id, contract.id),
+            ),
+          ),
         ),
       ),
     );

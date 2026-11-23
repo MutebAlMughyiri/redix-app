@@ -17,7 +17,7 @@ import '../ui/amount_line.dart';
 /// One periodic report as it was issued (UC-053): what everyone may read, and its files for whoever may export them (BR-31).
 class PeriodicReportScreen extends StatefulWidget {
   /// The report read through [report], of [project], whose files come through [files].
-  const PeriodicReportScreen({super.key, required this.project, required this.number, required this.report, required this.files});
+  const PeriodicReportScreen({super.key, required this.project, required this.report, required this.files});
 
   /// The address of the screen.
   static const path = '/projects/:projectId/reports/periodic/:number';
@@ -43,9 +43,6 @@ class PeriodicReportScreen extends StatefulWidget {
 
   /// The project.
   final Project project;
-
-  /// The report's number.
-  final int number;
 
   /// The report.
   final PeriodicReport report;

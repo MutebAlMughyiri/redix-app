@@ -36,9 +36,6 @@ class NotificationRow {
   /// True once seen.
   final bool isRead;
 
-  /// True when it asks for a decision.
-  bool get asksForDecision => kind == 'entrySubmitted';
-
   /// True when it is about the project itself, not one of its entries.
   bool get isAboutProject => kind.startsWith('project');
 }
