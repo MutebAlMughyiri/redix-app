@@ -956,6 +956,7 @@ class FakeApi {
       'timeZone': 'Asia/Riyadh',
       'utcOffsetMinutes': 180,
       'permissions': permissions,
+      'unseenTables': <String>[],
     };
     projects.add(project);
     return project;
@@ -1707,6 +1708,14 @@ class FakeApi {
     return answer.code.isEmpty ? http.Response('', answer.status) : _json({'code': answer.code}, answer.status);
   }
 
+  /// The media type the API gives a file named [fileName], by its extension, as it types a kept file.
+  static String _contentTypeOf(String fileName) => switch (fileName.split('.').last.toLowerCase()) {
+    'pdf' => 'application/pdf',
+    'png' => 'image/png',
+    'jpg' || 'jpeg' => 'image/jpeg',
+    _ => 'application/octet-stream',
+  };
+
   /// Adds a user to what the API holds.
   Map<String, Object> addUser(String displayName, {required String username, String mobile = '', String email = '', String lastSeenAt = '1900-01-01T00:00:00Z'}) {
     final user = <String, Object>{
@@ -2148,7 +2157,8 @@ class FakeApi {
       }
       final id = 'attachment-${_nextStructureId++}';
       keptAttachmentIds.add(id);
-      return _json({'id': id, 'fileName': RegExp('filename="([^"]*)"').firstMatch(latin1.decode(request.bodyBytes))!.group(1)!}, attachmentAnswer.status);
+      final fileName = RegExp('filename="([^"]*)"').firstMatch(latin1.decode(request.bodyBytes))!.group(1)!;
+      return _json({'id': id, 'fileName': fileName, 'contentType': _contentTypeOf(fileName)}, attachmentAnswer.status);
     }
     if (segments.length >= 3 && segments[2] == 'members') {
       return _json(members, 200);

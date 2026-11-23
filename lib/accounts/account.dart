@@ -30,7 +30,7 @@ class Account {
       custodianName = json['custodianName'] as String,
       isMine = json['isMine'] as bool,
       isActive = json['isActive'] as bool,
-      isUsed = json['isUsed'] as bool? ?? false;
+      isUsed = json['isUsed'] as bool;
 
   /// No account yet, for the dialog that adds one.
   Account.none() : id = '', type = AccountType.bank, name = '', balance = 0, custodianId = '', custodianName = '', isMine = false, isActive = true, isUsed = false;

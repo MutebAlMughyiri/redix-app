@@ -46,14 +46,14 @@ class Project {
       status = ProjectStatus.values.byName(json['status'] as String),
       rejectionReason = json['rejectionReason'] as String,
       description = json['description'] as String,
-      roleName = json['roleName'] as String? ?? '',
+      roleName = json['roleName'] as String,
       isInactive = json['isInactive'] as bool,
       holdsEntries = json['holdsEntries'] as bool,
       units = [for (final unit in json['units'] as List<dynamic>) Unit.fromJson(unit as Map<String, dynamic>)],
       timeZone = json['timeZone'] as String? ?? riyadh,
       utcOffsetMinutes = json['utcOffsetMinutes'] as int? ?? riyadhOffsetMinutes,
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
-      _unseenTables = {...(json['unseenTables'] as List<dynamic>? ?? const []).cast<String>()};
+      _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
   Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', roleName = '', isInactive = false, holdsEntries = false, units = const [], timeZone = riyadh, utcOffsetMinutes = riyadhOffsetMinutes, _permissions = const {}, _unseenTables = const {};

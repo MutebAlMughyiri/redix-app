@@ -51,7 +51,7 @@ class EntryRow {
       description = json['description'] as String,
       accountName = json['accountName'] as String,
       paymentMethodName = json['paymentMethodName'] as String,
-      accountShortBy = (json['accountShortBy'] as num? ?? 0).toDouble();
+      accountShortBy = (json['accountShortBy'] as num).toDouble();
 
   /// The entry's id.
   final String id;

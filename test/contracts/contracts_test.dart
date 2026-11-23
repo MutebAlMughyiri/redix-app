@@ -65,7 +65,7 @@ void main() {
     final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance, units: ['الفلة الغربية']);
     final contract = api.addContract('project-0', 'مبلط الغربية', value: 34000);
     contract['documents'] = [
-      {'id': 'kept-document', 'fileName': 'العقد.pdf'},
+      {'id': 'kept-document', 'fileName': 'العقد.pdf', 'contentType': 'application/pdf'},
     ];
     apiOfDocuments = api;
     await openProject(tester, api, capture: capture);

@@ -13,7 +13,7 @@ class ReconciliationBalance {
       accountName = json['accountName'] as String,
       booksBalance = (json['booksBalance'] as num).toDouble(),
       actualBalance = (json['actualBalance'] as num).toDouble(),
-      wasChecked = json['wasChecked'] as bool? ?? false;
+      wasChecked = json['wasChecked'] as bool;
 
   /// The account.
   final String accountId;
