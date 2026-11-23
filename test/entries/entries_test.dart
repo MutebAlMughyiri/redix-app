@@ -253,6 +253,15 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsNothing);
   });
 
+  testWidgets('findings row 402: opening an entry to change it reads its tables once', (tester) async {
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'draft'));
+    api.sentReads.clear();
+
+    await openActions(tester, api, 'entry-0');
+
+    expect(api.sentReads.where((path) => path == '/projects/project-0/entry-tables'), hasLength(1));
+  });
+
   testWidgets('Finance can change what waits, and what someone else entered', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry(isMine: false), permissions: managerAndFinance);
 

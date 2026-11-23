@@ -296,10 +296,12 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   @override
   void initState() {
     super.initState();
-    widget.tables.loadOnOpen();
-    widget.contracts.loadOnOpen();
-    widget.accounts.loadOnOpen();
-    widget.projectAccounts.loadOnOpen();
+    if (widget.editingId.isEmpty) {
+      widget.tables.loadOnOpen();
+      widget.contracts.loadOnOpen();
+      widget.accounts.loadOnOpen();
+      widget.projectAccounts.loadOnOpen();
+    }
     widget.paymentMethods.loadOnOpen();
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
@@ -319,7 +321,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     return widget.sharedFile.isNone ? Future.value() : _takeFrom(() async => widget.sharedFile);
   }
 
-  /// Fills the form from the entry being changed (UC-033), in its table, whatever its kind. A total its signed list takes away, as «مرتجع» does, shows as typed, without its sign.
+  /// Fills the form from the entry being changed (UC-033), in its table, whatever its kind, reading the lists it needs once - not first on opening
+  /// as a new entry does (findings row 402). A total its signed list takes away, as «مرتجع» does, shows as typed, without its sign.
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
     await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.projectAccounts.load(), widget.suppliers.load(), widget.opened.open(widget.editingId)]);
