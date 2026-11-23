@@ -125,7 +125,7 @@ class AccountHistoryLine implements HistoryLine {
 
   /// Who did it and when, in [words]: an approval says who approved it.
   @override
-  String whoAndWhenIn(Words words) => partsLine([kind.isApproval ? words.historyApprovedBy.fill([by]) : by, '${formatDate(at)} ${formatTime(at)}']);
+  String whoAndWhenIn(Words words) => partsLine([kind.isApproval ? words.historyApprovedBy.fill([by]) : by, formatMoment(at)]);
 }
 
 /// A project's account history, newest first, a page at a time (redix-app #89, R22): every account, or one, and everyone's lines, or the signed-in user's own.

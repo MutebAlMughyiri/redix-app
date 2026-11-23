@@ -85,7 +85,7 @@ class MyHistoryLine implements HistoryLine {
 
   /// Who did it and when, in [words].
   @override
-  String whoAndWhenIn(Words words) => partsLine([by, '${formatDate(at)} ${formatTime(at)}']);
+  String whoAndWhenIn(Words words) => partsLine([by, formatMoment(at)]);
 }
 
 /// «سجلي»: every line of the signed-in user's own login, newest first, a page at a time (redix-api #86, R9).

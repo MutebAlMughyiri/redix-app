@@ -24,7 +24,7 @@ class SearchedEntries extends NewestEntries {
     if (filter.text.trim().isNotEmpty) 'text': typedForApi(filter.text),
     if (filter.onlyMine) 'mine': 'true',
     if (filter.chosenKinds.isNotEmpty) 'kinds': [for (final kind in filter.chosenKinds) kind.name],
-    if (filter.chosenStatuses.isNotEmpty) 'statuses': [for (final status in filter.chosenStatuses) status.replaceFirst('entries.', '')],
+    if (filter.chosenStatuses.isNotEmpty) 'statuses': [for (final status in filter.chosenStatuses) status.name],
     if (filter.hasPeriod) 'from': apiDate(filter.period.start),
     if (filter.hasPeriod) 'to': apiDate(filter.period.end),
     if (filter.hasNumber) 'number': '${filter.number}',

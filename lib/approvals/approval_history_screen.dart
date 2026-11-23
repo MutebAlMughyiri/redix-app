@@ -10,6 +10,7 @@ import '../ui/screen_title.dart';
 import '../ui/search_scope.dart';
 import '../words/words.dart';
 import 'approval_history.dart';
+import '../entries/entry_kind.dart';
 
 /// السجل, from the title bar of بانتظار الاعتماد (the owner, 12 Nov 2026): what was approved and rejected, by whom and when, newest first, a page at a time; every kind of entry or
 /// one, as Approvals' filter offers them, and everyone's decisions or one person's. Every history looks the same (redix-app #101).
@@ -82,7 +83,7 @@ class _ApprovalHistoryScreenState extends State<ApprovalHistoryScreen> {
             history: history,
             title: words.approvalsHistory,
             choiceLabel: words.entriesKind,
-            choices: [('purchase', words.approvalsPurchases), ('contractorPayment', words.approvalsContractorPayments)],
+            choices: [(EntryKind.purchase.name, words.approvalsPurchases), (EntryKind.contractorPayment.name, words.approvalsContractorPayments)],
             people: [for (final member in widget.members.all) (member.id, member.displayName)],
             choiceChipKey: ApprovalHistoryScreen.kindChoiceKey,
             allKey: ApprovalHistoryScreen.allKey,

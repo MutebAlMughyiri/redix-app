@@ -46,7 +46,7 @@ class PermissionRequestsScreen extends StatefulWidget {
     if (request.gives.isNotEmpty) words.permissionRequestsGives.fill([request.gives.map((permission) => words.text(permission.wordKey)).join('، ')]),
     if (request.takes.isNotEmpty) words.permissionRequestsTakes.fill([request.takes.map((permission) => words.text(permission.wordKey)).join('، ')]),
     request.reason,
-    '${formatDate(request.askedAt)} ${formatTime(request.askedAt)}',
+    formatMoment(request.askedAt),
   ].join('\n');
 
   @override

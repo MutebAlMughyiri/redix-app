@@ -10,6 +10,9 @@ String apiDate(DateTime date) => date.toIso8601String().substring(0, 10);
 /// The hour and minute of [time], as the app shows a time: 14:05.
 String formatTime(DateTime time) => '${_twoDigits(time.hour)}:${_twoDigits(time.minute)}';
 
+/// A moment's day and time, as the app shows when something happened: 23.11.2026 14:05 (findings row 407).
+String formatMoment(DateTime moment) => '${formatDate(moment)} ${formatTime(moment)}';
+
 String _twoDigits(int number) => number.toString().padLeft(2, '0');
 
 /// A moment the API sends, which it marks UTC, as the phone's own time: when a history line, a file, a notification or a report happened.

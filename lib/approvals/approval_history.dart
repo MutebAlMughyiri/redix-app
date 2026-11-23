@@ -75,7 +75,7 @@ class ApprovalHistoryLine implements HistoryLine {
 
   /// Who decided it and when, in [words]: an approval says who approved it.
   @override
-  String whoAndWhenIn(Words words) => partsLine([kind == ApprovalHistoryKind.approved ? words.historyApprovedBy.fill([by]) : by, '${formatDate(at)} ${formatTime(at)}']);
+  String whoAndWhenIn(Words words) => partsLine([kind == ApprovalHistoryKind.approved ? words.historyApprovedBy.fill([by]) : by, formatMoment(at)]);
 }
 
 /// A project's approval history, newest first, a page at a time (the owner, 12 Nov 2026): every decision or those on one kind of entry, everyone's or the signed-in user's own.

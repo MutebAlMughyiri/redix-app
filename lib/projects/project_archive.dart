@@ -69,7 +69,7 @@ class ArchiveRetrieval {
   final String project;
 
   /// When the archive was taken, as a person reads a moment.
-  String get when => '${formatDate(momentOf(archivedAt))} ${formatTime(momentOf(archivedAt))}';
+  String get when => formatMoment(momentOf(archivedAt));
 
   static Map<ArchivePart, int> _countsOf(Object? sent) {
     final counts = sent as Map<String, dynamic>? ?? const {};

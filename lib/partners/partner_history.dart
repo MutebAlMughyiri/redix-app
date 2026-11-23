@@ -104,7 +104,7 @@ class PartnerHistoryLine implements HistoryLine {
 
   /// Who did it and when, in [words]: an approval says who approved it.
   @override
-  String whoAndWhenIn(Words words) => partsLine([kind.isApproval ? words.historyApprovedBy.fill([by]) : by, '${formatDate(at)} ${formatTime(at)}']);
+  String whoAndWhenIn(Words words) => partsLine([kind.isApproval ? words.historyApprovedBy.fill([by]) : by, formatMoment(at)]);
 }
 
 /// A project's partner history, newest first, a page at a time (redix-app #101): every partner the user sees, or one, and everyone's lines, or the signed-in user's own.

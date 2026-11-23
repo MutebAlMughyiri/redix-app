@@ -271,7 +271,7 @@ class ProjectHistoryLine implements HistoryLine {
   @override
   String textIn(Words words) => partsLine([
     [words.text(action.wordKey), words.text(thing.wordKey), thing.nameIn(words, name)].where((part) => part.isNotEmpty).join(' '),
-    action == HistoryAction.retrieved && about.isNotEmpty ? '${formatDate(momentOf(about))} ${formatTime(momentOf(about))}' : about,
+    action == HistoryAction.retrieved && about.isNotEmpty ? formatMoment(momentOf(about)) : about,
     if (nameWas.isNotEmpty) words.historyNameWas.fill([nameWas]),
     if (from.isNotEmpty) words.historyFromTo.fill([from, to]),
     if (amount != 0) formatMoney(amount),
@@ -279,7 +279,7 @@ class ProjectHistoryLine implements HistoryLine {
 
   /// Who did it and when, in [words].
   @override
-  String whoAndWhenIn(Words words) => partsLine([by, '${formatDate(at)} ${formatTime(at)}']);
+  String whoAndWhenIn(Words words) => partsLine([by, formatMoment(at)]);
 }
 
 /// «سجل المشروع» of one project, newest first, a page at a time (redix-api #86): every kind or one, everyone's lines or one person's.

@@ -17,6 +17,7 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'add_entry_screen.dart';
 import 'entry_filter.dart';
+import 'entry_status.dart';
 import 'entry_kind.dart';
 import 'entry_row.dart';
 import 'entry_card.dart';
@@ -149,13 +150,13 @@ class _EntriesScreenState extends State<EntriesScreen> {
       keyOf: (kind) => EntriesScreen.kindKey(kind.name),
       onToggled: (kind) => _toggle(_filter.chosenKinds, kind),
     ),
-    FilterLine.choices<String>(
+    FilterLine.choices<EntryStatus>(
       key: EntriesScreen.statusChoiceKey,
       label: words.entriesStatus,
       values: EntryFilter.statuses,
       chosen: _filter.chosenStatuses,
-      labelOf: words.text,
-      keyOf: EntriesScreen.statusFilterKey,
+      labelOf: (status) => words.text(status.wordKey),
+      keyOf: (status) => EntriesScreen.statusFilterKey(status.wordKey),
       onToggled: (status) => _toggle(_filter.chosenStatuses, status),
     ),
     FilterLine.toggle(

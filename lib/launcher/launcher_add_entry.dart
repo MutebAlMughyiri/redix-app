@@ -60,7 +60,7 @@ abstract final class LauncherAddEntry {
       widgetEntries: jsonEncode([
         for (final entry in entries) {'title': entry.title, 'details': EntryCard.detailsOf(entry, words), 'amount': formatMoney(entry.amount), 'link': EntryShare.linkOf(projectId, entry)},
       ]),
-      widgetReadAt: words.homeWidgetReadAt.fill(['${formatDate(readAt)} ${formatTime(readAt)}']),
+      widgetReadAt: words.homeWidgetReadAt.fill([formatMoment(readAt)]),
     });
   }
 

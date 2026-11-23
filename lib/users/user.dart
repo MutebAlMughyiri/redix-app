@@ -47,7 +47,7 @@ class User {
   final DateTime lastSeenAt;
 
   /// Their last sign-in as the Users screen says it, «آخر دخول 23.11.2026 14:05», or that they have not signed in yet (redix-api #182).
-  String lastSeenIn(Words words) => isNever(lastSeenAt) ? words.usersNeverSignedIn : words.usersLastSeen.fill(['${formatDate(lastSeenAt)} ${formatTime(lastSeenAt)}']);
+  String lastSeenIn(Words words) => isNever(lastSeenAt) ? words.usersNeverSignedIn : words.usersLastSeen.fill([formatMoment(lastSeenAt)]);
 
   /// True once made inactive in this project, which they then cannot open; their permissions and entries here stay (redix-api #126 D1).
   final bool isInactive;

@@ -4,11 +4,12 @@
 import 'package:flutter/material.dart';
 
 import 'entry_kind.dart';
+import 'entry_status.dart';
 
 /// What the search of a project's entries asks the API to keep (redix-app #84, #104): every filter set must hold, and a filter left empty keeps everything.
 class EntryFilter {
-  /// Where an entry may stand, as the filter offers it: the word key of each.
-  static const statuses = ['entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.draft'];
+  /// Where an entry may stand, in the order the filter offers them (findings row 409).
+  static const statuses = [EntryStatus.pendingApproval, EntryStatus.approved, EntryStatus.rejected, EntryStatus.draft];
 
   /// The period that keeps every date.
   static final anyTime = DateTimeRange(start: DateTime(2000), end: DateTime(2100));
@@ -23,7 +24,7 @@ class EntryFilter {
   final chosenKinds = <EntryKind>{};
 
   /// Where the kept entries stand; none chosen keeps any.
-  final chosenStatuses = <String>{};
+  final chosenStatuses = <EntryStatus>{};
 
   /// The days kept, both ends included.
   var period = anyTime;
