@@ -587,6 +587,9 @@ class FakeApi {
   /// While set, the project's list of entries waits for this before it answers.
   Completer<void> heldEntries = Completer<void>()..complete();
 
+  /// While set, the project's summary waits for this before it answers.
+  Completer<void> heldSummary = Completer<void>()..complete();
+
   /// The addresses entries were sent to, in order: `entries`, or `entries/{id}` for a change.
   final sentEntryPaths = <String>[];
 
@@ -2029,7 +2032,7 @@ class FakeApi {
       return _json(request.method == 'POST' ? periodicRows.first : periodicRows, 200);
     }
     if (segments.length == 3 && segments[2] == 'summary') {
-      return _json(summaryAnswer, 200);
+      return heldSummary.future.then((_) => _json(summaryAnswer, 200));
     }
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);

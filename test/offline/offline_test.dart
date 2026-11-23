@@ -45,6 +45,13 @@ void main() {
     return api;
   }
 
+  testWidgets('findings row 394: a copy the phone cannot keep, its address too long for a file name, leaves the answer as it was read', (tester) async {
+    final api = FakeApi()..addProject('مشروع A');
+    await openProject(tester, api, store: _NoRoomForCopies());
+
+    expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
+  });
+
   testWidgets('a list read once answers from what was kept when the network is gone (FR-16)', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await pumpRedix(tester, api, stored: {'session': keptSession});
@@ -253,6 +260,19 @@ void main() {
     expect(jsonDecode(await store.read('outbox', 'entry-1'))['refusal'], '');
   });
 
+  for (final status in [401, 408, 429]) {
+    testWidgets('findings row 395: an answer of $status decides nothing about the entry, so it stays waiting, never refused', (tester) async {
+      final store = await storeHolding([pending('entry-1')]);
+      final api = FakeApi()
+        ..addProject('مشروع A')
+        ..entryAnswer = (status: status, body: const <String, dynamic>{});
+      await openProject(tester, api, store: store);
+      await act(tester, api, () => tester.pump(Outbox.tryEvery));
+
+      expect(jsonDecode(await store.read('outbox', 'entry-1'))['refusal'], '');
+    });
+  }
+
   Future<FakeApi> openWaiting(WidgetTester tester, MemoryStore store, {int answer = 503}) async {
     final api = FakeApi()
       ..addProject('مشروع A')
@@ -362,4 +382,15 @@ void main() {
     await store.clear('copies');
     expect(await store.namesIn('copies'), isEmpty);
   });
+}
+
+/// A phone that cannot keep any copy, as a file name past 255 letters cannot be.
+class _NoRoomForCopies extends MemoryStore {
+  @override
+  Future<void> write(String folder, String name, String text) async {
+    if (folder == 'copies') {
+      throw const FileSystemException('File name too long');
+    }
+    return super.write(folder, name, text);
+  }
 }

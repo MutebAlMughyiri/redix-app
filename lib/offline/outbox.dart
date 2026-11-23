@@ -92,6 +92,9 @@ class Outbox extends ChangeNotifier {
     _isSending = true;
     try {
       for (final entry in _all.where((entry) => entry.ownerId == _session.userId && !entry.isRefused).toList()) {
+        if (!_session.isOpen) {
+          break;
+        }
         await _sendOne(entry);
       }
     } on Exception catch (error) {
@@ -105,7 +108,7 @@ class Outbox extends ChangeNotifier {
     if (entry.fileName.isNotEmpty) {
       final bytes = await _store.readBytes(_files, entry.id);
       final kept = await _session.postFile('/projects/${entry.projectId}/attachments', entry.fileName, bytes);
-      if (kept.statusCode >= 500) {
+      if (_undecided(kept.statusCode)) {
         return;
       }
       final answer = answerOf(kept);
@@ -118,7 +121,7 @@ class Outbox extends ChangeNotifier {
       await _save(entry);
     }
     final sent = await deliver(entry.projectId, entry.route, entry.body);
-    if (sent.statusCode >= 500) {
+    if (_undecided(sent.statusCode)) {
       return;
     }
     if (sent.statusCode >= 300) {
@@ -126,6 +129,10 @@ class Outbox extends ChangeNotifier {
     }
     await discard(entry);
   }
+
+  /// Whether an answer with [status] decided nothing about the entry - the server failed, the session ended, or the API asks to wait - so it
+  /// stays waiting rather than refused (findings row 395).
+  static bool _undecided(int status) => status >= 500 || status == 401 || status == 408 || status == 429;
 
   Future<void> _refuse(PendingEntry entry, String refusal) async {
     entry.refusal = refusal;

@@ -7,10 +7,10 @@ import '../ui/api_list_body.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
 import '../ui/part_keys.dart';
-import '../ui/messages.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'history_list.dart';
+import '../ui/show_more.dart';
 
 /// The one look of a history (redix-app #101, #104, redix-api #86): the shared search line, which the API searches, with its filters folded under the arrow, a chip
 /// choosing every thing it covers or one and a chip choosing everyone, «أنا» or one person; the lines newest first, and المزيد while more may follow. Every history
@@ -121,7 +121,7 @@ class HistoryView extends StatelessWidget {
         physics: ApiListBody.physics,
         children: [
           ...items,
-          if (history.mayHaveMore) TextButton(key: moreKey, onPressed: () => showRefusalOf(context, history.more()), child: Text(words.historyMore, key: moreKey.label)),
+          if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more),
         ],
       ),
     );

@@ -235,27 +235,24 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => SharedSettingsScreen(
           session: widget.session,
           projects: _projects,
-          project: switch (state.extra) {
-            final Project project => project,
-            _ => Project.none(),
-          },
+          project: _projectOf(state),
           language: widget.language,
           localConfig: widget.localConfig,
         ),
       ),
-      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: state.extra! as Project, projects: _projects, timeZones: _timeZones)),
+      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones)),
       GoRoute(
         path: MyPermissionsScreen.path,
         builder: (context, state) => MyPermissionsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           projects: _projects,
           partners: _partnersOf(state.projectId),
           tables: _projectTablesOf(state.projectId),
           mine: _myPermissionRequestOf(state.projectId),
         ),
       ),
-      GoRoute(path: PermissionRequestScreen.path, builder: (context, state) => PermissionRequestScreen(project: state.extra! as Project, mine: _myPermissionRequestOf(state.projectId))),
-      GoRoute(path: PermissionRequestsScreen.path, builder: (context, state) => PermissionRequestsScreen(project: state.extra! as Project, requests: _permissionRequestsOf(state.projectId))),
+      GoRoute(path: PermissionRequestScreen.path, builder: (context, state) => PermissionRequestScreen(project: _projectOf(state), mine: _myPermissionRequestOf(state.projectId))),
+      GoRoute(path: PermissionRequestsScreen.path, builder: (context, state) => PermissionRequestsScreen(project: _projectOf(state), requests: _permissionRequestsOf(state.projectId))),
       GoRoute(path: NewProjectScreen.path, builder: (context, state) => NewProjectScreen(projects: _projects)),
       GoRoute(
         path: HomeScreen.path,
@@ -277,10 +274,7 @@ class _RedixAppState extends State<RedixApp> {
             path: AddEntryScreen.path,
             builder: (context, state) => _addEntryScreen(
               state.projectId,
-              switch (state.extra) {
-                final Project project => project,
-                _ => _projects.byId(state.projectId),
-              },
+              _projectOf(state),
               state.uri.queryParameters,
             ),
           ),
@@ -299,7 +293,7 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: ApprovalsScreen.path,
-        builder: (context, state) => ApprovalsScreen(project: state.extra! as Project, approvals: _approvalsOf(state.projectId), focusEntryId: state.uri.queryParameters['entry'] ?? ''),
+        builder: (context, state) => ApprovalsScreen(project: _projectOf(state), approvals: _approvalsOf(state.projectId), focusEntryId: state.uri.queryParameters['entry'] ?? ''),
       ),
       GoRoute(
         path: EntryLinkScreen.path,
@@ -321,7 +315,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
       GoRoute(
         path: UsersScreen.path,
-        builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), projectName: (state.extra! as Project).name),
+        builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), projectName: _projectOf(state).name),
       ),
       GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(users: _usersOf(state.projectId), partners: _partnersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
       ),
@@ -337,17 +331,17 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: CategoriesScreen.path,
-        builder: (context, state) => CategoriesScreen(categories: _categoriesOf(state.projectId), project: state.extra! as Project),
+        builder: (context, state) => CategoriesScreen(categories: _categoriesOf(state.projectId), project: _projectOf(state)),
       ),
-      GoRoute(path: ItemColumnsScreen.path, builder: (context, state) => _itemColumnsScreen(state.projectId, state.pathParameters['itemId'] ?? '', state.extra! as Project)),
+      GoRoute(path: ItemColumnsScreen.path, builder: (context, state) => _itemColumnsScreen(state.projectId, state.pathParameters['itemId'] ?? '', _projectOf(state))),
       GoRoute(
         path: PaymentMethodsScreen.path,
-        builder: (context, state) => PaymentMethodsScreen(project: state.extra! as Project, paymentMethods: _paymentMethodsOf(state.projectId), accounts: _accountsOf(state.projectId)),
+        builder: (context, state) => PaymentMethodsScreen(project: _projectOf(state), paymentMethods: _paymentMethodsOf(state.projectId), accounts: _accountsOf(state.projectId)),
       ),
       GoRoute(
         path: AccountsScreen.path,
         builder: (context, state) => AccountsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           accounts: _accountsOf(state.projectId),
           reconciliations: _reconciliationsOf(state.projectId),
           members: _membersOf(state.projectId),
@@ -356,7 +350,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: AccountHistoryScreen.path,
         builder: (context, state) => AccountHistoryScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           history: _historyOf(state.projectId),
           accounts: _accountsOf(state.projectId),
           members: _membersOf(state.projectId),
@@ -364,12 +358,12 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: ApprovalHistoryScreen.path,
-        builder: (context, state) => ApprovalHistoryScreen(project: state.extra! as Project, history: _approvalHistoryOf(state.projectId), members: _membersOf(state.projectId)),
+        builder: (context, state) => ApprovalHistoryScreen(project: _projectOf(state), history: _approvalHistoryOf(state.projectId), members: _membersOf(state.projectId)),
       ),
       GoRoute(
         path: PartnerHistoryScreen.path,
         builder: (context, state) => PartnerHistoryScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           history: _partnerHistoryOf(state.projectId),
           partners: _partnersOf(state.projectId),
           members: _membersOf(state.projectId),
@@ -377,13 +371,13 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: ProjectHistoryScreen.path,
-        builder: (context, state) => ProjectHistoryScreen(project: state.extra! as Project, history: _projectHistoryOf(state.projectId), members: _membersOf(state.projectId)),
+        builder: (context, state) => ProjectHistoryScreen(project: _projectOf(state), history: _projectHistoryOf(state.projectId), members: _membersOf(state.projectId)),
       ),
       GoRoute(path: MyHistoryScreen.path, builder: (context, state) => MyHistoryScreen(history: _myHistory, name: widget.session.displayName)),
       GoRoute(
         path: ReportsScreen.path,
         builder: (context, state) => ReportsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           periodicReports: _periodicReportsOf(state.projectId),
           nextReport: _nextReportOf(state.projectId),
         ),
@@ -391,7 +385,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: ItemReportsScreen.path,
         builder: (context, state) => ItemReportsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           summary: _summaryOf(state.projectId),
           side: SummarySide.values.firstWhere((side) => side.name == state.pathParameters['side'], orElse: () => SummarySide.expenses),
         ),
@@ -399,9 +393,9 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: PeriodicReportScreen.path,
         builder: (context, state) => PeriodicReportScreen(
-          project: state.extra! as Project,
-          number: int.parse(state.pathParameters['number'] ?? '0'),
-          report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.parse(state.pathParameters['number'] ?? '0'))),
+          project: _projectOf(state),
+          number: int.tryParse(state.pathParameters['number'] ?? '') ?? 0,
+          report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.pathParameters['number'] ?? '') ?? 0)),
           files: _reportFiles,
         ),
       ),
@@ -416,18 +410,18 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: VatStatementScreen.path,
         builder: (context, state) => VatStatementScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           files: _reportFiles,
         ),
       ),
       GoRoute(
         path: ReconcileScreen.path,
-        builder: (context, state) => ReconcileScreen(project: state.extra! as Project, reconciliations: _reconciliationsOf(state.projectId)),
+        builder: (context, state) => ReconcileScreen(project: _projectOf(state), reconciliations: _reconciliationsOf(state.projectId)),
       ),
       GoRoute(
         path: PartnersScreen.path,
         builder: (context, state) => PartnersScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           partners: _partnersOf(state.projectId),
           members: _membersOf(state.projectId),
           capital: _capitalOf(state.projectId),
@@ -436,7 +430,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: MovementsScreen.path,
         builder: (context, state) => MovementsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           partnerName: state.uri.queryParameters['name'] ?? '',
           movements: _partnerMovements.putIfAbsent(state.uri.path, () => CapitalMovements(widget.session, state.projectId, state.pathParameters['partnerId'] ?? '')),
           capital: _capitalOf(state.projectId),
@@ -445,7 +439,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: DocumentsScreen.path,
         builder: (context, state) => DocumentsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           documents: _documentsOf(state.projectId),
           capture: widget.capture,
           files: _reportFiles,
@@ -454,7 +448,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: SuppliersScreen.path,
         builder: (context, state) => SuppliersScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           suppliers: _suppliersOf(state.projectId),
           items: _offeredItemsOf(state.projectId, ItemType.purchases),
         ),
@@ -462,7 +456,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: ContractsScreen.path,
         builder: (context, state) => ContractsScreen(
-          project: state.extra! as Project,
+          project: _projectOf(state),
           contracts: _contractsOf(state.projectId),
           suppliers: _suppliersOf(state.projectId),
           items: _offeredItemsOf(state.projectId, ItemType.contractorPayments),
@@ -473,13 +467,13 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: EntriesScreen.path,
-        builder: (context, state) => EntriesScreen(project: state.extra! as Project, entries: _searchedEntriesOf(state.projectId), startsSearching: state.uri.queryParameters.containsKey('search')),
+        builder: (context, state) => EntriesScreen(project: _projectOf(state), entries: _searchedEntriesOf(state.projectId), startsSearching: state.uri.queryParameters.containsKey('search')),
       ),
       GoRoute(
         path: ItemTablesScreen.path,
         builder: (context, state) => ItemTablesScreen(
           itemId: state.pathParameters['itemId'] ?? '',
-          project: state.extra! as Project,
+          project: _projectOf(state),
           categories: _categoriesOf(state.projectId),
           tables: _itemTables.putIfAbsent(state.uri.path, () => ItemTables(widget.session, state.projectId, state.pathParameters['itemId'] ?? '')),
         ),
@@ -513,7 +507,7 @@ class _RedixAppState extends State<RedixApp> {
 
   /// The report at the route's own address, an item's or one contract's, whose API address is the same (the owner, 12 Nov 2026).
   ItemReportScreen _itemReportScreen(BuildContext context, GoRouterState state) => ItemReportScreen(
-    project: state.extra! as Project,
+    project: _projectOf(state),
     address: state.uri.path,
     report: _itemReports.putIfAbsent(state.uri.path, () => ItemReport(widget.session, state.uri.path)),
     files: _reportFiles,
@@ -537,6 +531,13 @@ class _RedixAppState extends State<RedixApp> {
     await _projects.load();
     return HomeScreen.addEntryLandingOf(widget.session, _projects);
   }
+
+  /// The project a route is about: the one it was opened with, or the one its address names in the project list - [Project.none] for one not
+  /// held - so a link to any address never finds a screen without its project (findings row 396).
+  Project _projectOf(GoRouterState state) => switch (state.extra) {
+    final Project project => project,
+    _ => _projects.byId(state.projectId),
+  };
 
   String? _redirect(String location) {
     final session = widget.session;

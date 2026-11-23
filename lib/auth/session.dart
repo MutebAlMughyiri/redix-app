@@ -3,7 +3,7 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HttpDate;
+import 'dart:io' show FileSystemException, HttpDate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -252,12 +252,9 @@ class Session extends ChangeNotifier {
   /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept, and without a network the kept copy answers (FR-16),
   /// dated when it was read, so what shows it can say how old it is.
   Future<http.Response> get(String path) async {
+    final http.Response response;
     try {
-      final response = await read(path);
-      if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json')) {
-        await keepCopy(path, utf8.decode(response.bodyBytes));
-      }
-      return response;
+      response = await read(path);
     } on Exception {
       final copy = await copyOf(path);
       if (copy.isEmpty) {
@@ -266,6 +263,10 @@ class Session extends ChangeNotifier {
       final moment = await store.read(_copyMoments, path);
       return http.Response.bytes(utf8.encode(copy), 200, headers: {if (moment.isNotEmpty) 'date': moment});
     }
+    if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json')) {
+      await keepCopy(path, utf8.decode(response.bodyBytes));
+    }
+    return response;
   }
 
   /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, so its answer already holds those changes.
@@ -274,10 +275,15 @@ class Session extends ChangeNotifier {
     return _send(() => timed(http.get(apiUri(path), headers: _authorized), file: file));
   }
 
-  /// Keeps [text] as what the API [path] answers now, until sign-out.
+  /// Keeps [text] as what the API [path] answers now, until sign-out: an extra, so a copy the phone cannot keep - an address too long for a
+  /// file name - leaves the answer as it was read (findings row 394).
   Future<void> keepCopy(String path, String text) async {
-    await store.write(_copies, path, text);
-    await store.write(_copyMoments, path, HttpDate.format(DateTime.now()));
+    try {
+      await store.write(_copies, path, text);
+      await store.write(_copyMoments, path, HttpDate.format(DateTime.now()));
+    } on FileSystemException catch (error) {
+      debugPrint('No copy kept of $path: $error');
+    }
   }
 
   /// What the API [path] answered when last read; empty when it was not.

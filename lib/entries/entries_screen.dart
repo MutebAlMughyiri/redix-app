@@ -11,8 +11,6 @@ import '../ui/arabic_spelling.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
-import '../ui/part_keys.dart';
-import '../ui/messages.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
@@ -23,6 +21,7 @@ import 'entry_kind.dart';
 import 'entry_row.dart';
 import 'entry_card.dart';
 import 'searched_entries.dart';
+import '../ui/show_more.dart';
 
 /// A project's entries (UC-037): each person's own, or all of them, searched and filtered on the API a page at a time (redix-app #84, #104), with Show more for as many
 /// again; tapping one opens it read only (redix-app #90).
@@ -195,15 +194,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
             physics: ApiListBody.physics,
             children: [
               ...rows,
-              if (entries.mayHaveMore)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    key: EntriesScreen.moreKey,
-                    onPressed: () => showRefusalOf(context, entries.showMore()),
-                    child: Text(words.entriesShowMore, key: EntriesScreen.moreKey.label),
-                  ),
-                ),
+              if (entries.mayHaveMore) ShowMore(buttonKey: EntriesScreen.moreKey, label: words.entriesShowMore, more: entries.showMore),
             ],
           ),
           itemBuilder: (entry) => SwipeableEntryCard(project: widget.project, entries: entries, entry: entry, onOpen: _open),

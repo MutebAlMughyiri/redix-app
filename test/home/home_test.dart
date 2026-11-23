@@ -1,13 +1,17 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
+import 'package:redix/ui/api_object_body.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
@@ -215,6 +219,30 @@ void main() {
     await scrollAndTap(tester, api, HomeScreen.projectInfoKey('project-0'));
     expect(find.byKey(ProjectInfoScreen.addUnitKey), findsOneWidget);
     expect(find.byKey(ProjectInfoScreen.closeKey), findsOneWidget);
+  });
+
+  testWidgets('findings row 397: while the summary is read for the first time, its card waits with a spinner rather than drawing zeros', (tester) async {
+    final api = FakeApi()
+      ..addProject('مشروع A', permissions: managerAndFinance)
+      ..heldSummary = Completer<void>();
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    await actWhileWaiting(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
+
+    expect(find.byKey(ApiObjectBody.loadingKey), findsOneWidget);
+    api.heldSummary.complete();
+    await act(tester, api, () async {});
+    expect(find.byKey(ApiObjectBody.loadingKey), findsNothing);
+  });
+
+  testWidgets('findings row 399: an approved entry swiped away on the home reads the accounts again, so the custody card follows', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final entry = api.addEntry(status: 'approved');
+    await openHome(tester, api);
+    api.sentReads.clear();
+
+    await swipeToRemove(tester, api, EntriesScreen.rowKey(entry['id']! as String));
+
+    expect(api.sentReads, contains('/projects/project-0/accounts'));
   });
 
   testWidgets('Users stays on a finished project, and the list is read again on coming back', (tester) async {

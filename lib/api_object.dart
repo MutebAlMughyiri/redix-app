@@ -48,6 +48,10 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// True while it is being read.
   bool get isLoading => _isLoading;
 
+  /// True while its first read runs, nothing answered yet, so what shows it waits rather than draws the empty value as an answer (findings row
+  /// 397).
+  bool get waitsForItsFirstAnswer => _isLoading && _answeredAt.millisecondsSinceEpoch == 0;
+
   /// Points at the API [path], for something whose address follows what is asked. What is still on its way from the old address never shows.
   @protected
   void pointAt(String path) => _path = path;

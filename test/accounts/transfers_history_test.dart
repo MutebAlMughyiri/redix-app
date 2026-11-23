@@ -292,6 +292,23 @@ void main() {
       expect(find.byKey(AccountHistoryScreen.moreKey), findsNothing);
     });
 
+    testWidgets('findings row 400: More tapped twice at once reads the next page once, and adds its lines once', (tester) async {
+      final api = await openHistory(tester, arrange: (api) {
+        for (var i = 0; i < 60; i++) {
+          api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
+        }
+      });
+      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.moreKey), listRows, const Offset(0, -400));
+      final reads = api.historyReads.length;
+
+      await act(tester, api, () async {
+        await tester.tap(find.byKey(AccountHistoryScreen.moreKey));
+        await tester.tap(find.byKey(AccountHistoryScreen.moreKey), warnIfMissed: false);
+      });
+
+      expect(api.historyReads.length, reads + 1);
+    });
+
     /// A phone keeping [line] as the page after the first full page of the history, as a read of it with no network answers.
     Future<MemoryStore> storeKeepingTheSecondPage(Map<String, Object> line) async {
       final store = MemoryStore();

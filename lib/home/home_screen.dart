@@ -365,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
             ),
             CustodyCard(accounts: widget.accounts),
-            LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: widget.summary.load),
+            LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
             if (showsDetails)
               ProjectSettingsCard(
                 key: HomeScreen.cardKey(project.id),
