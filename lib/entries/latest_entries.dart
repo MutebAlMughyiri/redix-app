@@ -8,10 +8,10 @@ import '../projects/project.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'entries_screen.dart';
-import 'entry_card.dart';
 import 'newest_entries.dart';
 import '../ui/row_stripe.dart';
 import '../ui/show_more.dart';
+import 'swipeable_entry_card.dart';
 
 /// The project's entries on its home (UC-037, redix-app #84): the newest by anyone, as many at a time as this phone shows, a spinner while they are first read, a search beside the
 /// heading, and Show more for as many again (redix-app #105). It counts nothing: each row says where it stands (the owner, 7 Nov 2026).

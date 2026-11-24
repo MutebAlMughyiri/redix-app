@@ -7,14 +7,11 @@ import 'package:go_router/go_router.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/file_kind.dart';
 import '../attachments/invoice_capture.dart';
-import '../attachments/picked_file.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../reports/report_files.dart';
 import '../ui/busy.dart';
 import '../ui/api_list_body.dart';
-import '../ui/change_dialog.dart';
-import '../ui/entry_field.dart';
 import '../ui/part_keys.dart';
 import '../ui/title_bar_add.dart';
 import '../ui/screen_title.dart';
@@ -27,6 +24,7 @@ import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
+import 'document_dialog.dart';
 
 /// A project's documents (UC-064): each group under its name, those in none first. Everyone opens them; whoever manages the project keeps and removes them.
 class DocumentsScreen extends StatefulWidget {
@@ -59,7 +57,6 @@ class DocumentsScreen extends StatefulWidget {
 
   /// The button that keeps the file of the document [id] in the phone's Downloads (redix-api #102).
   static Key downloadKey(String id) => Key('documents.download.$id');
-
 
   /// What the file field asks, or why the file was refused.
   static const fileHintKey = Key('documents.fileHint');
@@ -127,7 +124,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           title: ScreenTitle(words.documentsTitle, subject: widget.project.name),
           actions: [
             const SearchIcons(),
-            TitleBarAdd(buttonKey: DocumentsScreen.addKey, tooltip: words.documentsAdd, onPressed: widget.project.mayManageProject ? () => showDialog<void>(context: context, builder: (_) => _DocumentDialog(documents: widget.documents, capture: widget.capture)) : null),
+            TitleBarAdd(buttonKey: DocumentsScreen.addKey, tooltip: words.documentsAdd, onPressed: widget.project.mayManageProject ? () => showDialog<void>(context: context, builder: (_) => DocumentDialog(documents: widget.documents, capture: widget.capture)) : null),
           ],
         ),
         body: ApiListBody<Document>(
@@ -139,78 +136,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           itemBuilder: (document) => _tile(document, words),
         ),
       ),
-    );
-  }
-}
-
-class _DocumentDialog extends StatefulWidget {
-  const _DocumentDialog({required this.documents, required this.capture});
-
-  final Documents documents;
-  final InvoiceCapture capture;
-
-  @override
-  State<_DocumentDialog> createState() => _DocumentDialogState();
-}
-
-class _DocumentDialogState extends State<_DocumentDialog> {
-  final _name = TextEditingController();
-  var _group = '';
-  var _file = PickedFile.none();
-  var _fileMessage = '';
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickFile() async {
-    final file = await whileBusy(context, widget.capture.fromAnyFile());
-    if (mounted) {
-      setState(() {
-        _fileMessage = file.failure;
-        _file = file.isNone ? _file : file;
-      });
-    }
-  }
-
-  Future<String> _save() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final words = Words.of(context);
-    if (_file.isNone) {
-      return 'documents.fileRequired';
-    }
-    final refusal = await whileBusy(context, widget.documents.add(_file, _name.text, _group));
-    if (refusal.isEmpty) {
-      showMessage(messenger, words, 'documents.saved');
-    }
-    return refusal;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final words = Words.of(context);
-    return ChangeDialog(
-      title: words.documentsAdd,
-      saveLabel: words.documentsSave,
-      onSave: _save,
-      children: [
-        entryField(key: DocumentsScreen.nameKey, controller: _name, label: words.documentsName, onChanged: (_) {}),
-        Autocomplete<String>(
-          optionsBuilder: (typed) => widget.documents.groups.where((group) => group.contains(typed.text.trim())),
-          onSelected: (group) => _group = group,
-          fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextField(
-            key: DocumentsScreen.groupKey,
-            controller: controller,
-            focusNode: focusNode,
-            decoration: InputDecoration(labelText: words.documentsGroup, helperText: words.documentsGroupHint, helperMaxLines: 2),
-            onChanged: (typed) => _group = typed,
-          ),
-        ),
-        OutlinedButton.icon(key: DocumentsScreen.fileKey, icon: Icon(Icons.attach_file, key: DocumentsScreen.fileKey.icon), label: Text(_file.isNone ? words.documentsFile : _file.name, key: DocumentsScreen.fileKey.label), onPressed: _pickFile),
-        Text(_fileMessage.isEmpty ? words.documentsFileHint : words.text(_fileMessage), key: DocumentsScreen.fileHintKey, style: Theme.of(context).textTheme.bodySmall),
-      ],
     );
   }
 }

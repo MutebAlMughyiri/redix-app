@@ -21,9 +21,9 @@ import 'entry_filter.dart';
 import 'entry_status.dart';
 import 'entry_kind.dart';
 import 'entry_row.dart';
-import 'entry_card.dart';
 import 'searched_entries.dart';
 import '../ui/show_more.dart';
+import 'swipeable_entry_card.dart';
 
 /// A project's entries (UC-037): each person's own, or all of them, searched and filtered on the API a page at a time (redix-app #84, #104), with Show more for as many
 /// again; tapping one opens it read only (redix-app #90).
