@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../format/number_format.dart';
 import '../ui/app_color.dart';
 import '../ui/amount_line.dart';
 
@@ -29,7 +30,7 @@ class DifferenceBand extends StatelessWidget {
       color: isOff ? AppColor.refusalSurface.of(context) : AppColor.mutedSurface.of(context),
       child: Padding(
         padding: const EdgeInsets.all(8),
-        child: amountLine(figureKey, label, difference, labelStyle: TextStyle(color: color, fontWeight: FontWeight.bold), amountStyle: theme.textTheme.titleMedium?.copyWith(color: color)),
+        child: amountLine(figureKey, label, formatMoney(difference), labelStyle: TextStyle(color: color, fontWeight: FontWeight.bold), amountStyle: theme.textTheme.titleMedium?.copyWith(color: color)),
       ),
     );
   }

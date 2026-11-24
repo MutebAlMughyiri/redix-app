@@ -65,7 +65,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     final style = isStrong ? const TextStyle(fontWeight: FontWeight.bold) : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: amountLine(key, label, amount, labelStyle: style, amountStyle: style),
+      child: amountLine(key, label, formatMoney(amount), labelStyle: style, amountStyle: style),
     );
   }
 

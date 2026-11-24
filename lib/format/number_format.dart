@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../words/words.dart';
+
 const _easternDigits = '٠١٢٣٤٥٦٧٨٩';
 
 /// A number as a person types it: no separators, and as few decimals as it needs, at most two, so 15 is 15 and 7.5 is 7.5.
@@ -14,6 +16,10 @@ String formatMoney(double amount) {
   final money = '$whole.${digits.substring(digits.length - 2)}';
   return amount < 0 ? '($money)' : money;
 }
+
+/// A headline figure in riyals, ر.س after it: the home's surplus, a custody's balance, a report's total and the partners' capital. An amount in a list or a table stays a bare
+/// number (the owner, 24 Nov 2026, redix-api findings row 392).
+String formatHeadlineMoney(double amount, Words words) => '${formatMoney(amount)} ${words.accountsRiyal}';
 
 /// A partner's share as a percentage, with the ten decimals the current statement prints (BR-28).
 String formatShare(double percent) => percent.toStringAsFixed(10);

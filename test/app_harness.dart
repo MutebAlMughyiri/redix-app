@@ -128,7 +128,7 @@ Map<String, String> wordsIn(String language) => {
     'expenses.supplier', 'expenses.date',
     'expenses.total',
     'expenses.paymentMethod', 'expenses.account', 'expenses.noAccount', 'expenses.description',
-    'expenses.send', 'expenses.saveDraft', 'expenses.sent', 'expenses.saved', 'expenses.noConnection', 'expenses.refused', 'expenses.projectFinished', 'expenses.invalidEntryId',
+    'expenses.send', 'expenses.saveDraft', 'expenses.sent', 'expenses.saved', 'expenses.noConnection', 'expenses.refused', 'expenses.projectFinished', 'expenses.unknownTable', 'expenses.invalidEntryId',
     'expenses.entryExists', 'expenses.itemNotOffered', 'expenses.unknownSubgroup', 'expenses.unknownSupplier', 'expenses.unknownPaymentMethod', 'expenses.accountNotOffered', 'expenses.unknownAttachment',
     'expenses.invalidDescription', 'expenses.invalidAmount',
     'expenses.invalidPaymentDate', 'expenses.unknownColumn', 'expenses.invalidColumnValue', 'expenses.requiredColumnMissing', 'suppliers.mostUsed',
@@ -140,7 +140,7 @@ Map<String, String> wordsIn(String language) => {
                 'capital.pendingEntries',     'reports.save', 'reports.downloaded',
     'reports.surplus',
     'expenses.loadFailed',
-    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.password', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.defaultColumn', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.signInFailed', 'history.login.locked', 'history.login.passwordChanged', 'history.login.passwordReset', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind', 'accounts.riyal',
+    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.password', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.defaultColumn', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.signInFailed', 'history.login.locked', 'history.login.passwordChanged', 'history.login.passwordReset', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
   ])
     key: '$language $key',
   'partners.draftsBy': '$language partners.draftsBy {0}',
@@ -148,6 +148,7 @@ Map<String, String> wordsIn(String language) => {
   'users.neverSignedIn': '$language users.neverSignedIn',
   'entries.numberOf': '$language entries.numberOf {0}',
   'entries.countOf': '$language entries.countOf {0} {1}',
+  'accounts.riyal': 'ر.س',
   'share.attached': '$language share.attached {0}',
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
@@ -931,6 +932,28 @@ class FakeApi {
   });
 
   /// Adds a project to what the API holds, with [units] named in order.
+  /// [row] as the API answers it in [projectId]: with the code a change of it by the signed-in user would be refused with now, as the API's changeRefusal decides it
+  /// (redix-api findings row 398).
+  Map<String, Object> _answeredRow(Map<String, Object> row, String projectId) {
+    final project = projects.firstWhere((project) => project['id'] == projectId);
+    final held = (project['permissions']! as List<dynamic>).cast<String>();
+    final manages = held.contains('manageAnyEntry');
+    final status = row['status'];
+    final recordedWith = const ['purchase', 'contractorPayment'].contains(row['kind']) ? 'recordEntries' : 'moveMoney';
+    final refusal = project['status'] == 'finished'
+        ? 'projectFinished'
+        : status == 'approved'
+        ? 'entryApproved'
+        : row['isMine'] != true && (status == 'draft' || !manages)
+        ? 'notYourEntry'
+        : status == 'pendingApproval' && !manages
+        ? 'entryWaitingForDecision'
+        : held.contains(recordedWith)
+        ? ''
+        : 'unknownTable';
+    return {...row, 'changeRefusal': refusal};
+  }
+
   Map<String, Object> addProject(
     String name, {
     String status = 'active',
@@ -2010,7 +2033,7 @@ class FakeApi {
       final take = int.tryParse(request.url.queryParameters['take'] ?? '') ?? 0;
       entryReads.add(take);
       entryQueries.add(request.url.queryParametersAll);
-      final kept = entryRows.where((row) => _searchKeeps(row, request.url)).toList();
+      final kept = [for (final row in entryRows) if (_searchKeeps(row, request.url)) _answeredRow(row, segments[1])];
       return heldEntries.future.then((_) => _json(take > 0 ? kept.take(take).toList() : kept, 200));
     }
     if (segments.length == 4 && segments[2] == 'entries' && segments[3] == 'count') {
@@ -2025,7 +2048,7 @@ class FakeApi {
     if (request.method == 'GET' && segments.length == 5 && segments[2] == 'entries' && segments[4] == 'row') {
       entryRowReads.add(segments[3]);
       final row = entryRows.where((row) => row['id'] == segments[3]).firstOrNull;
-      return _json(row ?? const {'code': 'notFound'}, row == null ? 404 : 200);
+      return _json(row == null ? const {'code': 'notFound'} : _answeredRow(row, segments[1]), row == null ? 404 : 200);
     }
     if (const ['pdf', 'xlsx', 'json'].contains(segments.last)) {
       sentFileReads.add(request.url.toString().replaceFirst('${request.url.scheme}://${request.url.authority}', ''));

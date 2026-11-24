@@ -73,7 +73,7 @@ void main() {
   testWidgets('AC-34.1: the home shows the surplus, revenue, expenses and the difference', (tester) async {
     await openHome(tester, (api) => api.summaryAnswer = figures(wasReconciled: true, difference: -348.06));
 
-    expect(tester.widget<Text>(find.byKey(SummaryCard.surplusKey)).data, '1,000.00');
+    expect(tester.widget<Text>(find.byKey(SummaryCard.surplusKey)).data, '1,000.00 ر.س');
     expect(tester.widget<Text>(find.byKey(SummaryCard.revenueKey)).data, '5,000.00');
     expect(tester.widget<Text>(find.byKey(SummaryCard.expensesKey)).data, '4,000.00');
     expect(tester.widget<Text>(find.byKey(SummaryCard.differenceKey)).data, '(348.06)');
@@ -95,7 +95,7 @@ void main() {
     api.summaryAnswer = figures(surplus: 2500);
     await act(tester, api, () => tester.pageBack());
 
-    expect(tester.widget<Text>(find.byKey(SummaryCard.surplusKey)).data, '2,500.00');
+    expect(tester.widget<Text>(find.byKey(SummaryCard.surplusKey)).data, '2,500.00 ر.س');
   });
 
   testWidgets('coming back from approving reads the latest entries again', (tester) async {
@@ -269,7 +269,7 @@ void main() {
     expect(find.byKey(ItemReportScreen.rowKey('entry-b')), findsOneWidget);
     expect(find.byKey(ItemReportScreen.rowKey('entry-a')), findsNothing);
     expect(find.byKey(ItemReportScreen.contractCardKey('contract-1')), findsNothing);
-    expect(text(tester, ItemReportScreen.totalKey), formatMoney(5600));
+    expect(text(tester, ItemReportScreen.totalKey), '${formatMoney(5600)} ر.س');
 
     await searchFor(tester, api, '٤٠٠٠');
     expect(find.byKey(ItemReportScreen.rowKey('entry-c')), findsOneWidget);
@@ -336,7 +336,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-1'))));
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.itemKey('item-1'))));
 
-    expect(tester.widget<Text>(find.byKey(ItemReportScreen.totalKey)).data, '3,000.00');
+    expect(tester.widget<Text>(find.byKey(ItemReportScreen.totalKey)).data, '3,000.00 ر.س');
     expect(tester.widget<Text>(find.byKey(ItemReportScreen.subgroupTotalKey('subgroup-1'))).data, '1,000.00');
     final details = text(tester, ItemReportScreen.rowKey('entry-1').subtitle);
     expect(details, contains('اللون: أبيض'));

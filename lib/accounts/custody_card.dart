@@ -39,7 +39,7 @@ class CustodyCard extends StatelessWidget {
                   children: [
                     Text('${words.accountsMyCustody} · ${account.name}', key: HomeScreen.custodyKey(account.id).title, style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
-                    Text('${formatMoney(account.balance)} ${words.accountsRiyal}', key: HomeScreen.custodyBalanceKey(account.id), style: theme.textTheme.headlineSmall),
+                    Text(formatHeadlineMoney(account.balance, words), key: HomeScreen.custodyBalanceKey(account.id), style: theme.textTheme.headlineSmall),
                   ],
                 ),
               ),

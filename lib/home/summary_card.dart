@@ -142,7 +142,7 @@ class _SummaryCardState extends State<SummaryCard> {
             ),
           ),
         Text(words.summarySurplus, key: SummaryCard.surplusKey.label, style: theme.textTheme.bodySmall),
-        Text(formatMoney(figures.surplus), key: SummaryCard.surplusKey, style: theme.textTheme.headlineMedium),
+        Text(formatHeadlineMoney(figures.surplus, words), key: SummaryCard.surplusKey, style: theme.textTheme.headlineMedium),
         Text('${words.summaryCompletion}: ${formatPlain(figures.completionPercent)}%', key: SummaryCard.completionKey),
         LinearProgressIndicator(key: SummaryCard.completionBarKey, value: (figures.completionPercent / 100).clamp(0, 1)),
         if (figures.wasReconciled) DifferenceBand(label: words.summaryDifference, difference: figures.reconciliationDifference, figureKey: SummaryCard.differenceKey),

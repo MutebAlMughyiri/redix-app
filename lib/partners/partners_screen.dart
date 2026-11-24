@@ -122,7 +122,7 @@ class _PartnersScreenState extends State<PartnersScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
-            amountLine(PartnersScreen.totalKey, words.capitalTotal, figures.total, amountStyle: Theme.of(context).textTheme.titleLarge),
+            headlineFigure(PartnersScreen.totalKey, words.capitalTotal, formatHeadlineMoney(figures.total, words), figureStyle: Theme.of(context).textTheme.titleLarge),
           ],
         ),
       ),

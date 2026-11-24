@@ -244,7 +244,7 @@ void main() {
           ..addCapitalLine(partner, 2000, 66.6666666667);
       });
 
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '3,000.00');
+      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '3,000.00 ر.س');
       expect(tester.widget<Text>(find.byKey(PartnersScreen.shareKey(partner))).data, '66.6666666667%');
       expect(tester.widget<Text>(find.byKey(PartnersScreen.balanceKey(partner))).data, '2,000.00');
     });
@@ -261,11 +261,11 @@ void main() {
       api.capitalTotal = 4000;
       expect(find.byIcon(Icons.refresh), findsNothing);
       await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '4,000.00');
+      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '4,000.00 ر.س');
 
       api.capitalTotal = 5000;
       await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '5,000.00');
+      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '5,000.00 ر.س');
     });
 
     testWidgets('BR-31: a reader has a way in', (tester) async {

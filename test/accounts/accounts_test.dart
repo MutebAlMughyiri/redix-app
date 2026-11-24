@@ -176,7 +176,7 @@ void main() {
     final theirs = api.addAccount('project-0', 'كاش مع D', type: 'cashCustody', balance: 40, custodianId: 'user-d', custodianName: 'D');
     await openProject(tester, api);
 
-    expect(text(tester, HomeScreen.custodyBalanceKey(mine['id'] as String)), '2,750.00 en accounts.riyal');
+    expect(text(tester, HomeScreen.custodyBalanceKey(mine['id'] as String)), '2,750.00 ر.س');
     expect(find.byKey(HomeScreen.custodyKey(theirs['id'] as String)), findsNothing);
   });
 

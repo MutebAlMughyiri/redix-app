@@ -668,7 +668,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// for whoever may not approve (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which removes an approved entry softly, for whoever holds that permission (redix-api #119).
   Widget _readingActions(Words words) {
     final row = _row;
-    final mayChange = row.allows(widget.project, row.kind.recordedWith);
     final mayRemove = row.isApproved && widget.project.mayRemoveApprovedEntries;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -681,7 +680,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
               flex: 2,
               child: FilledButton(
                 key: AddEntryScreen.changeKey,
-                onPressed: once(mayChange ? () => setState(() => _reading = false) : null),
+                onPressed: once(row.mayChange ? () => setState(() => _reading = false) : null),
                 child: Text(row.isRejected ? words.entriesFix : words.entriesEdit, key: AddEntryScreen.changeKey.label),
               ),
             ),
@@ -689,7 +688,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
               Expanded(
                 child: FilledButton.tonal(key: AddEntryScreen.approveKey, onPressed: once(widget.project.mayApproveEntries ? () => _approve(row) : null), child: Text(words.approvalsApprove, key: AddEntryScreen.approveKey.label)),
               ),
-            if (row.isDraft && mayChange) Expanded(child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: once(_sendDraft), child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label))),
+            if (row.isDraft && row.mayChange) Expanded(child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: once(_sendDraft), child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label))),
             if (mayRemove && !_askingRemove)
               Expanded(
                 child: OutlinedButton(key: AddEntryScreen.removeKey, onPressed: once(() => setState(() => _askingRemove = true)), child: Text(words.entriesRemove, key: AddEntryScreen.removeKey.label)),
@@ -697,7 +696,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
           ],
         )),
         if (mayRemove && _askingRemove) _removeQuestion(words),
-        if (!mayChange) Text(words.text(row.isApproved ? 'entries.approvedCannotChange' : 'entries.notYours'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
+        if (!row.mayChange) Text(words.text('expenses.${row.changeRefusal}'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

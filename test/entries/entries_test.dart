@@ -243,13 +243,13 @@ void main() {
     expect(frameOf(tester, 'entry-0'), AppColor.waiting);
   });
 
-  testWidgets('redix-app #90 D4: what waits for a decision offers the field Edit grayed, saying why', (tester) async {
+  testWidgets('redix-app #90 D4, redix-api findings row 398: one\'s own entry waiting for a decision offers the field Edit grayed, saying it waits, as the API says', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry());
 
     await openActions(tester, api, 'entry-0');
 
     expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en entries.notYours');
+    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en expenses.entryWaitingForDecision');
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsNothing);
   });
 
@@ -283,7 +283,7 @@ void main() {
     await openActions(tester, field_, 'entry-0');
 
     expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en entries.approvedCannotChange');
+    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en expenses.entryApproved');
     expect(find.byKey(AddEntryScreen.removeKey), findsNothing);
   });
 

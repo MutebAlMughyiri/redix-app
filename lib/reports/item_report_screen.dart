@@ -179,7 +179,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
   Widget _report(ItemReportFigures report, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      amountLine(ItemReportScreen.totalKey, words.reportsItemTotal, report.total, labelStyle: Theme.of(context).textTheme.titleMedium, amountStyle: Theme.of(context).textTheme.titleLarge),
+      headlineFigure(ItemReportScreen.totalKey, words.reportsItemTotal, formatHeadlineMoney(report.total, words), labelStyle: Theme.of(context).textTheme.titleMedium, figureStyle: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),

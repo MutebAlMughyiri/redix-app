@@ -20,6 +20,7 @@ class EntryRow {
       rejectionReason = '',
       date = DateTime(1),
       enteredAt = DateTime(1),
+      changeRefusal = 'entryApproved',
       amount = 0,
       itemName = '',
       supplierName = '',
@@ -43,6 +44,7 @@ class EntryRow {
       rejectionReason = json['rejectionReason'] as String,
       date = DateTime.parse(json['entryDate'] as String),
       enteredAt = momentOf(json['enteredAt'] as String),
+      changeRefusal = json['changeRefusal'] as String,
       amount = (json['amount'] as num).toDouble(),
       itemName = json['itemName'] as String,
       supplierName = json['supplierName'] as String,
@@ -74,6 +76,13 @@ class EntryRow {
 
   /// «وقت الإدخال», the moment it was entered, in the phone's time (findings row 416).
   final DateTime enteredAt;
+
+  /// The code the API would refuse the signed-in user's change of it with now, empty while they may change it: Edit's state and the reason under it when gray,
+  /// as the API decides them (the owner, 24 Nov 2026, redix-api findings row 398).
+  final String changeRefusal;
+
+  /// Whether the signed-in user may change it now, as the API says.
+  bool get mayChange => changeRefusal.isEmpty;
 
   /// What was paid.
   final double amount;
@@ -126,7 +135,7 @@ class EntryRow {
   bool get isDraft => status == EntryStatus.draft;
 
   /// Whether [permission] lets the signed-in user act on this entry in [project] now: it is not approved, and it is theirs and not waiting, or they handle others' entries.
-  /// The one answer for the entry's sheet and its swipe (redix-api #102).
+  /// The answer for deleting it, its swipe's and its sheet's (redix-api #102); whether it may change is the API's [changeRefusal] (redix-api findings row 398).
   bool allows(Project project, Permission permission) =>
       !project.isFinished && !isApproved && project.may(permission) && (isMine ? !isPending || project.may(Permission.manageAnyEntry) : project.may(Permission.manageAnyEntry));
 

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../format/number_format.dart';
 import '../format/date_format.dart';
 import '../ui/api_object_body.dart';
 import '../words/words.dart';
@@ -41,7 +42,7 @@ class ReconciliationCard extends StatelessWidget {
 
   Widget _line(BuildContext context, Key key, String label, double amount) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
-    child: amountLine(key, label, amount, amountStyle: Theme.of(context).textTheme.titleSmall),
+    child: amountLine(key, label, formatMoney(amount), amountStyle: Theme.of(context).textTheme.titleSmall),
   );
 
   Widget _difference(BuildContext context, ReconciliationFigures figures) {
