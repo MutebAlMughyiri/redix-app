@@ -89,8 +89,9 @@ final _summaryWithAnItem = <String, Object>{
       'id': 'category-1',
       'name': 'التشطيب',
       'total': 3000,
+      'entryCount': 0,
       'items': [
-        {'id': 'item-1', 'name': 'البلاط', 'total': 3000},
+        {'id': 'item-1', 'name': 'البلاط', 'total': 3000, 'entryCount': 1, 'tableCount': 1},
       ],
     },
   ],

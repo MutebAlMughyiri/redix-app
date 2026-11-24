@@ -163,8 +163,9 @@ void main() {
             'id': 'category-1',
             'name': 'التشطيب',
             'total': 0,
+            'entryCount': 0,
             'items': [
-              {'id': 'item-1', 'name': 'البلاط', 'total': 0},
+              {'id': 'item-1', 'name': 'البلاط', 'total': 0, 'entryCount': 1, 'tableCount': 1},
             ],
           },
         ],
@@ -191,8 +192,9 @@ void main() {
             'id': 'category-1',
             'name': 'التشطيب',
             'total': 0,
+            'entryCount': 0,
             'items': [
-              {'id': 'item-1', 'name': 'البلاط', 'total': 0},
+              {'id': 'item-1', 'name': 'البلاط', 'total': 0, 'entryCount': 1, 'tableCount': 1},
             ],
           },
         ],

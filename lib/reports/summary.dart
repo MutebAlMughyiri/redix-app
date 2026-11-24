@@ -8,7 +8,12 @@ import 'waiting_figures.dart';
 /// One item's total (BR-02).
 class ItemTotal {
   /// A total as the API answers it.
-  ItemTotal.fromJson(Map<String, dynamic> json) : id = json['id'] as String, name = json['name'] as String, total = (json['total'] as num).toDouble();
+  ItemTotal.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      total = (json['total'] as num).toDouble(),
+      entryCount = json['entryCount'] as int,
+      tableCount = json['tableCount'] as int;
 
   /// The item.
   final String id;
@@ -18,6 +23,9 @@ class ItemTotal {
 
   /// Its purchases and contractor payments, its revenue, or for رأس المال what the partners put in less what they took out.
   final double total;
+
+  /// How many approved entries it holds, and how many of its tables hold one, as its own report counts them (redix-api findings row 328).
+  final int entryCount, tableCount;
 }
 
 /// One category's total (BR-03), with its items'.
@@ -27,6 +35,7 @@ class CategoryTotal {
     : id = json['id'] as String,
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
+      entryCount = json['entryCount'] as int,
       items = [for (final row in json['items'] as List<dynamic>) ItemTotal.fromJson(row as Map<String, dynamic>)];
 
   /// The category.
@@ -37,6 +46,9 @@ class CategoryTotal {
 
   /// The sum of its items.
   final double total;
+
+  /// How many approved entries its items hold (redix-api findings row 328).
+  final int entryCount;
 
   /// What part of [sideTotal] it is, from 0 to 1; 0 while the side holds nothing.
   double shareOf(double sideTotal) => sideTotal <= 0 ? 0 : (total / sideTotal).clamp(0, 1);

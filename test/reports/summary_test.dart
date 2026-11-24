@@ -34,9 +34,10 @@ void main() {
         'id': 'category-1',
         'name': 'التشطيب',
         'total': 4000,
+        'entryCount': 0,
         'items': [
-          {'id': 'item-1', 'name': 'البلاط', 'total': 3000},
-          {'id': 'item-2', 'name': 'الجبس', 'total': 1000},
+          {'id': 'item-1', 'name': 'البلاط', 'total': 3000, 'entryCount': 1, 'tableCount': 1},
+          {'id': 'item-2', 'name': 'الجبس', 'total': 1000, 'entryCount': 1, 'tableCount': 1},
         ],
       },
     ],
@@ -45,16 +46,18 @@ void main() {
         'id': 'category-capital',
         'name': 'رأس المال',
         'total': 4000,
+        'entryCount': 0,
         'items': [
-          {'id': 'item-capital', 'name': 'رأس المال', 'total': 4000},
+          {'id': 'item-capital', 'name': 'رأس المال', 'total': 4000, 'entryCount': 1, 'tableCount': 1},
         ],
       },
       {
         'id': 'category-9',
         'name': 'الإيرادات',
         'total': 1000,
+        'entryCount': 0,
         'items': [
-          {'id': 'item-9', 'name': 'استرجاع ضرائب', 'total': 1000},
+          {'id': 'item-9', 'name': 'استرجاع ضرائب', 'total': 1000, 'entryCount': 1, 'tableCount': 1},
         ],
       },
     ],
@@ -192,6 +195,15 @@ void main() {
     expect(text(tester, ItemReportsScreen.categoryKey('category-capital').trailing), formatMoney(4000));
     expect(text(tester, ItemReportsScreen.categoryKey('category-9').trailing), formatMoney(1000));
     expect(tester.getTopLeft(find.byKey(ItemReportsScreen.categoryKey('category-capital'))).dy < tester.getTopLeft(find.byKey(ItemReportsScreen.categoryKey('category-9'))).dy, isTrue);
+  });
+
+  testWidgets('redix-api findings row 328: each item names how many of its tables hold an entry and how many entries it holds, each category its items and entries', (tester) async {
+    final api = await openHome(tester, (api) => api.summaryAnswer = figures());
+    await openSide(tester, api, SummarySide.revenue);
+
+    expect(text(tester, ItemReportsScreen.categoryKey('category-capital').subtitle), 'en reports.itemsCount 1 · en reports.entriesCount 0');
+    await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-capital'))));
+    expect(text(tester, ItemReportsScreen.itemKey('item-capital').subtitle), 'en reports.tablesCount 1 · en reports.entriesCount 1');
   });
 
   testWidgets('redix-api #109: رأس المال opens to its item like any category, and the item to its report, whose tables are its partners', (tester) async {

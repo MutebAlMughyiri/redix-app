@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../format/number_format.dart';
+import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
 import '../ui/api_object_body.dart';
@@ -94,6 +95,10 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
     key: ItemReportsScreen.categoryKey(category.id),
     controller: _tileOf(category.id),
     title: CategoryShare(category: category, sideTotal: sideTotal, parts: ItemReportsScreen.categoryKey(category.id)),
+    subtitle: Text(
+      partsLine([Words.of(context).reportsItemsCount.fill(['${shown.length}']), Words.of(context).reportsEntriesCount.fill(['${category.entryCount}'])]),
+      key: ItemReportsScreen.categoryKey(category.id).subtitle,
+    ),
     children: [
       for (final (index, item) in shown.indexed)
         RowStripe(
@@ -101,6 +106,10 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
           child: ListTile(
             key: ItemReportsScreen.itemKey(item.id),
             title: Text(item.name, key: ItemReportsScreen.itemKey(item.id).title),
+            subtitle: Text(
+              partsLine([Words.of(context).reportsTablesCount.fill(['${item.tableCount}']), Words.of(context).reportsEntriesCount.fill(['${item.entryCount}'])]),
+              key: ItemReportsScreen.itemKey(item.id).subtitle,
+            ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
