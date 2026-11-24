@@ -249,7 +249,8 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept, and without a network the kept copy answers (FR-16),
+  /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept unless it searches ([keepsCopyOf]), and without a
+  /// network the kept copy answers (FR-16),
   /// dated when it was read, so what shows it can say how old it is.
   Future<http.Response> get(String path) async {
     final http.Response response;
@@ -263,11 +264,18 @@ class Session extends ChangeNotifier {
       final moment = await store.read(_copyMoments, path);
       return http.Response.bytes(utf8.encode(copy), 200, headers: {if (moment.isNotEmpty) 'date': moment});
     }
-    if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json')) {
+    if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json') && keepsCopyOf(path)) {
       await keepCopy(path, utf8.decode(response.bodyBytes));
     }
     return response;
   }
+
+  /// Whether a read of [path] is kept for when the network is gone: a screen's own read, its query asking nothing but how many (`take`) and the first page (`before=0`),
+  /// a value left empty asking nothing. A search - a text, a kind, a status, a person, a period, a chosen thing - is not kept, so the phone keeps the size of the project, not
+  /// every search it made, and a search with no network says it needs one (the owner, 24 Nov 2026, redix-api findings row 403).
+  static bool keepsCopyOf(String path) => Uri.parse(path).queryParametersAll.entries.every(
+    (asked) => asked.key == 'take' || asked.value.every((value) => value.isEmpty || asked.key == 'before' && value == '0'),
+  );
 
   /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, so its answer already holds those changes.
   Future<http.Response> read(String path, {bool file = false}) async {

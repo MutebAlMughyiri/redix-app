@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/auth/session.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -50,6 +51,28 @@ void main() {
     await openProject(tester, api, store: _NoRoomForCopies());
 
     expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
+  });
+
+  test("redix-api findings row 403: a screen's own read is kept for when the network is gone, a search is not", () {
+    for (final kept in [
+      '/projects/project-0/entries?take=20',
+      '/projects/project-0/entries/count',
+      '/projects/project-0/suppliers/search?text=',
+      '/projects/project-0/accounts/history?account=&before=0',
+      '/projects/project-0/tables',
+    ]) {
+      expect(Session.keepsCopyOf(kept), isTrue, reason: kept);
+    }
+    for (final searched in [
+      '/projects/project-0/entries?text=%D8%AD%D8%AF%D9%8A%D8%AF&take=20',
+      '/projects/project-0/entries?kinds=purchase&kinds=revenue&take=20',
+      '/projects/project-0/entries/count?statuses=approved',
+      '/projects/project-0/suppliers/search?text=A',
+      '/projects/project-0/accounts/history?account=account-0&before=0',
+      '/projects/project-0/accounts/history?account=&before=1700000000',
+    ]) {
+      expect(Session.keepsCopyOf(searched), isFalse, reason: searched);
+    }
   });
 
   testWidgets('a list read once answers from what was kept when the network is gone (FR-16)', (tester) async {
