@@ -186,6 +186,9 @@ class AddEntryScreen extends StatefulWidget {
   /// The date.
   static const dateKey = Key('addEntry.date');
 
+  /// «وقت الإدخال», when an opened entry was entered (findings row 416).
+  static const enteredAtKey = Key('addEntry.enteredAt');
+
   /// The amount: a purchase's total, or what is paid on a contract.
   static const amountKey = Key('addEntry.amount');
 
@@ -530,6 +533,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     _tablePicker(),
     _textField(AddEntryScreen.descriptionKey, _description, _labelOf('description', words.expensesDescription), maxLines: 2, errorText: _errorOf('description', words)),
     PickerField(key: AddEntryScreen.dateKey, label: _nameOf('date', words.expensesDate), value: formatDate(_date), onTap: () => _chooseDate(_date, (date) => _date = date)),
+    if (!_row.isNone) Text('${words.entriesEnteredAt}: ${formatMoment(_row.enteredAt)}', key: AddEntryScreen.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
     if (_table.asksContract) ..._theContract(words),
     if (_table.asksSupplier) _theSupplier(words),
     _textField(AddEntryScreen.amountKey, _amount, _labelOf(_table.amountColumn, words.text(_table.amountWordKey)), isNumber: true, isSigned: _table.isExpense, errorText: _errorOf(_table.amountColumn, words)),

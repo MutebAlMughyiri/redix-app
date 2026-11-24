@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../auth/permission.dart';
+import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
@@ -18,6 +19,7 @@ class EntryRow {
       status = EntryStatus.approved,
       rejectionReason = '',
       date = DateTime(1),
+      enteredAt = DateTime(1),
       amount = 0,
       itemName = '',
       supplierName = '',
@@ -41,6 +43,7 @@ class EntryRow {
       status = EntryStatus.values.byName(json['status'] as String),
       rejectionReason = json['rejectionReason'] as String,
       date = DateTime.parse(json['entryDate'] as String),
+      enteredAt = momentOf(json['enteredAt'] as String),
       amount = (json['amount'] as num).toDouble(),
       itemName = json['itemName'] as String,
       supplierName = json['supplierName'] as String,
@@ -70,6 +73,9 @@ class EntryRow {
 
   /// Its date.
   final DateTime date;
+
+  /// «وقت الإدخال», the moment it was entered, in the phone's time (findings row 416).
+  final DateTime enteredAt;
 
   /// What was paid.
   final double amount;

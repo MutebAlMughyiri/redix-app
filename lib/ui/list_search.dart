@@ -10,14 +10,14 @@ import 'search_scope.dart';
 /// typed belong to the screen's [ScreenSearch]. [ListSearch.none] is a list with no search.
 class ListSearch<T> {
   /// A search line saying [hint], keeping the items whose [textOf] holds what was typed, whichever way an Arabic word is spelled, with [filters] under it.
-  const ListSearch({required this.hint, required this.textOf, this.filters = const []}) : searchesOnApi = false;
+  const ListSearch({required this.hint, required this.textOf, this.filters = const []}) : searchesOnApi = false, count = const SizedBox.shrink();
 
   /// A search line saying [hint] whose list the API searches: the screen's [SearchScope] hands what is typed, once typing pauses (findings row 210), to what reads the
-  /// list again, and every item the API answers shows. [filters] as a list searched here.
-  const ListSearch.onApi({required this.hint, this.filters = const []}) : textOf = _nothing, searchesOnApi = true;
+  /// list again, and every item the API answers shows. [filters] as a list searched here, and [count] under them: how many the search keeps (redix-api findings row 337).
+  const ListSearch.onApi({required this.hint, this.filters = const [], this.count = const SizedBox.shrink()}) : textOf = _nothing, searchesOnApi = true;
 
   /// No search.
-  const ListSearch.none() : hint = '', textOf = _nothing, filters = const [], searchesOnApi = false;
+  const ListSearch.none() : hint = '', textOf = _nothing, filters = const [], searchesOnApi = false, count = const SizedBox.shrink();
 
   /// What the empty search line says.
   final String hint;
@@ -30,6 +30,9 @@ class ListSearch<T> {
 
   /// True when the API searches the list, so every item it answers shows.
   final bool searchesOnApi;
+
+  /// The line under the open filters saying how many the search keeps; nothing on a list that counts nothing.
+  final Widget count;
 
   /// True for a list with no search line.
   bool get isNone => hint.isEmpty;

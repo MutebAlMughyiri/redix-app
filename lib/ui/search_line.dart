@@ -13,13 +13,16 @@ import 'search_scope.dart';
 /// one list, such as الإيرادات والمصروفات, over what it shows.
 class SearchLine extends StatefulWidget {
   /// The line saying [hint] while empty, with [filters] under it while they are open, handing what is typed on once typing pauses when it [waits].
-  const SearchLine({super.key, required this.hint, this.filters = const [], this.waits = false});
+  const SearchLine({super.key, required this.hint, this.filters = const [], this.count = const SizedBox.shrink(), this.waits = false});
 
   /// What the empty line says.
   final String hint;
 
   /// The members of the filter line; none on a screen without filters.
   final List<Widget> filters;
+
+  /// The line under the open filter line saying how many the search keeps (redix-api findings row 337); nothing on a list that counts nothing.
+  final Widget count;
 
   /// True for a list the API searches: what is typed is handed to the screen's search once typing pauses for [apiPause], so a word typed asks the API once, not once per
   /// letter (findings row 210). A list searched on the phone answers each letter.
@@ -82,6 +85,7 @@ class _SearchLineState extends State<SearchLine> {
             ),
           ),
         if (search.filtersOpen && widget.filters.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: FilterLine(members: widget.filters)),
+        if (search.filtersOpen) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: widget.count),
       ],
     );
   }

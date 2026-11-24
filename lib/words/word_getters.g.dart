@@ -893,6 +893,9 @@ mixin WordGetters {
   /// The word `entries.contractorPayments`.
   String get entriesContractorPayments => text('entries.contractorPayments');
 
+  /// The word `entries.countOf`.
+  String get entriesCountOf => text('entries.countOf');
+
   /// The word `entries.draft`.
   String get entriesDraft => text('entries.draft');
 
@@ -901,6 +904,9 @@ mixin WordGetters {
 
   /// The word `entries.empty`.
   String get entriesEmpty => text('entries.empty');
+
+  /// The word `entries.enteredAt`.
+  String get entriesEnteredAt => text('entries.enteredAt');
 
   /// The word `entries.enteredBy`.
   String get entriesEnteredBy => text('entries.enteredBy');
@@ -1180,6 +1186,24 @@ mixin WordGetters {
 
   /// The word `expenses.unknownTable`.
   String get expensesUnknownTable => text('expenses.unknownTable');
+
+  /// The word `filters.chosenCount`.
+  String get filtersChosenCount => text('filters.chosenCount');
+
+  /// The word `filters.from`.
+  String get filtersFrom => text('filters.from');
+
+  /// The word `filters.none`.
+  String get filtersNone => text('filters.none');
+
+  /// The word `filters.since`.
+  String get filtersSince => text('filters.since');
+
+  /// The word `filters.to`.
+  String get filtersTo => text('filters.to');
+
+  /// The word `filters.until`.
+  String get filtersUntil => text('filters.until');
 
   /// The word `history.account`.
   String get historyAccount => text('history.account');
@@ -2999,14 +3023,23 @@ mixin WordGetters {
   /// The word `vat.to`.
   String get vatTo => text('vat.to');
 
+  /// The word `web.actions`.
+  String get webActions => text('web.actions');
+
   /// The word `web.close`.
   String get webClose => text('web.close');
 
   /// The word `web.collapse`.
   String get webCollapse => text('web.collapse');
 
+  /// The word `web.columns`.
+  String get webColumns => text('web.columns');
+
   /// The word `web.home`.
   String get webHome => text('web.home');
+
+  /// The word `web.myAccount`.
+  String get webMyAccount => text('web.myAccount');
 
   /// The word `web.pickFromMenu`.
   String get webPickFromMenu => text('web.pickFromMenu');

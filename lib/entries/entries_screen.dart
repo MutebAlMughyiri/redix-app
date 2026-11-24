@@ -16,6 +16,7 @@ import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'add_entry_screen.dart';
+import 'entries_count.dart';
 import 'entry_filter.dart';
 import 'entry_status.dart';
 import 'entry_kind.dart';
@@ -62,6 +63,9 @@ class EntriesScreen extends StatefulWidget {
 
   /// The button clearing the filters.
   static const clearKey = Key('entries.clear');
+
+  /// «عدد القيود: 12 من 48», the count ending the filters (redix-api findings row 337).
+  static const countKey = Key('entries.count');
 
   /// Show more, under the entries: as many again as show at a time.
   static const moreKey = Key('entries.more');
@@ -174,6 +178,11 @@ class _EntriesScreenState extends State<EntriesScreen> {
     if (_filter.isNarrowed) FilterLine.action(key: EntriesScreen.clearKey, label: words.entriesClearFilters, onPressed: () => _change(_filter.clear)),
   ];
 
+  /// «عدد القيود: 12 من 48» under the filters, once [count] has answered; nothing while it reads first or could not be read (redix-api findings row 337).
+  Widget _countLine(EntriesCount count, Words words) => count.waitsForItsFirstAnswer || count.message.isNotEmpty
+      ? const SizedBox.shrink()
+      : Text(words.entriesCountOf.fill(['${count.value.shown}', '${count.value.seen}']), key: EntriesScreen.countKey, style: Theme.of(context).textTheme.bodySmall);
+
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
@@ -189,6 +198,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
           search: ListSearch.onApi(
             hint: words.entriesSearchHint,
             filters: _filters(words),
+            count: ListenableBuilder(listenable: entries.count, builder: (context, _) => _countLine(entries.count, words)),
           ),
           listOf: (rows) => ListView(
             padding: ApiListBody.padding,

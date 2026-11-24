@@ -1,8 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import '../format/date_format.dart';
 import '../ui/arabic_spelling.dart';
+import 'entries_count.dart';
 import 'entry_filter.dart';
 import 'newest_entries.dart';
 
@@ -11,13 +14,16 @@ import 'newest_entries.dart';
 class SearchedEntries extends NewestEntries {
   /// The entries of the project [projectId], seen through [session], searched as many at a time as [localConfig] keeps; only those a shared file can go on, for the share
   /// screen, when [attachable] (redix-app #115 D3, D6).
-  SearchedEntries(super.session, super.projectId, super.localConfig, {this.attachable = false});
+  SearchedEntries(super.session, super.projectId, super.localConfig, {this.attachable = false}) : count = EntriesCount(session, projectId);
 
   /// True to keep only the entries the signed-in user may put a shared file on, as the API decides (redix-app #115 D6), whatever the search.
   final bool attachable;
 
   /// What narrows the entries; [search] reads them again once it changes.
   var filter = EntryFilter();
+
+  /// How many entries [filter] keeps of those the user sees, read beside each search the Entries screen makes, never the share screen's (redix-api findings row 337).
+  final EntriesCount count;
 
   @override
   Map<String, Object> get query => {
@@ -35,8 +41,18 @@ class SearchedEntries extends NewestEntries {
   void open() {
     filter = EntryFilter();
     openFirstPage();
+    _count();
   }
 
-  /// Reads the first page again with [filter] as it now stands.
-  Future<void> search() => readFirstPage();
+  /// Reads the first page again with [filter] as it now stands, and its count beside it.
+  Future<void> search() {
+    _count();
+    return readFirstPage();
+  }
+
+  void _count() {
+    if (!attachable) {
+      unawaited(count.countFor(query));
+    }
+  }
 }

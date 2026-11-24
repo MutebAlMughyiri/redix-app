@@ -680,6 +680,12 @@ void main() {
       expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'فاتورة.pdf');
     });
 
+    testWidgets('findings row 416: an opened entry says when it was entered, under its date', (tester) async {
+      await openRejected(tester, change: false);
+
+      expect(text(tester, AddEntryScreen.enteredAtKey), 'en entries.enteredAt: ${formatMoment(DateTime.parse('2026-11-06T11:05:00Z').toLocal())}');
+    });
+
     testWidgets('the reason shows at the top, and the form holds what it held', (tester) async {
       await openRejected(tester);
 
@@ -936,6 +942,16 @@ void main() {
       await scrollAndTap(tester, api, EntriesScreen.mineKey);
       expect(shownRows(tester), ['entry-1', 'entry-0']);
       expect(api.entryQueries.last['mine'], ['true']);
+    });
+
+    testWidgets('redix-api findings row 337: the filters end with how many the search keeps of those the user sees, counted beside each search', (tester) async {
+      final api = await openSearch(tester);
+      await openFilters(tester, api);
+      expect(text(tester, EntriesScreen.countKey), 'en entries.countOf 4 4');
+
+      await choose(tester, api, EntriesScreen.kindChoiceKey, EntriesScreen.kindKey('contractorPayment'));
+      await choose(tester, api, EntriesScreen.statusChoiceKey, EntriesScreen.statusFilterKey('entries.approved'));
+      expect(text(tester, EntriesScreen.countKey), 'en entries.countOf 1 4');
     });
 
     testWidgets('redix-app #104, D4: a search does not outlive the Entries screen; opened again, nothing is typed or chosen', (tester) async {

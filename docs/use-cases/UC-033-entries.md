@@ -9,12 +9,13 @@
 | Element | Key |
 | --- | --- |
 | On the home, under القيود: the search, the way to all | `HomeScreen.searchEntriesKey`, `entriesKey` |
-| The search, and the filters: whose, kind, status, period, «رقم القيد», clearing them, how many show | `EntriesScreen.searchKey`, `mineKey`, `allKey`, `kindKey(kind)`, `statusFilterKey(wordKey)`, `periodKey`, `numberKey` (its dialog `NameDialog.nameKey`, `ChangeDialog.saveKey`), `clearKey`, `foundKey` |
+| The search, and the filters: whose, kind, status, period, «رقم القيد», clearing them, how many show | `EntriesScreen.searchKey`, `mineKey`, `allKey`, `kindKey(kind)`, `statusFilterKey(wordKey)`, `periodKey`, `numberKey` (its dialog `NameDialog.nameKey`, `ChangeDialog.saveKey`), `clearKey`, `countKey` |
 | A row's details line, led by «قيد 312» (redix-api #128) | `EntriesScreen.detailsKey(id)` |
 | A row, where it stands by its frame's color alone: teal a draft, orange waiting, red rejected, plain once approved (redix-app #90; the owner, 9 Nov 2026) | `EntriesScreen.rowKey`, `rowKey(id).card` |
 | An entry read only (redix-app #90): where it stands, and what can be done to it | `AddEntryScreen.statusKey`, `changeKey`, `cannotChangeKey`, `sendDraftKey`, `removeKey`; a draft, waiting or rejected entry is deleted by swiping its row, `rowKey(id).swipe`, on القيود and on the home alike (redix-api #102) |
 | Every file an entry read only holds, each opening it (redix-app #115, AC-46.10g) | `AddEntryScreen.fileKey(attachmentId)`, its `.icon` and `.title` |
 | The reason at the top of the form | `AddEntryScreen.rejectionKey` |
+| «وقت الإدخال» under an opened entry's date (redix-api findings row 416) | `AddEntryScreen.enteredAtKey` |
 | Share, in an entry's title bar read only and in the message once it is saved or sent (redix-app #83) | `AddEntryScreen.shareKey`; the message's action, `messageKeyOf(wordKey).icon` |
 | Where a shared link lands: looking for the entry, and saying it cannot be found | `EntryLinkScreen.loadingKey`, `notFoundKey` |
 
@@ -28,6 +29,7 @@
 | R8, R16: the text finds the item, supplier and amount, Arabic spelling read as one and digits in either script | `EntryFilter.keeps`, `EntryRow.searchText` | `entries_test.dart`: search, R8, R16 |
 | R8: a kind and a status keep what holds both; mine keeps mine; clearing shows all | `EntryFilter` | `entries_test.dart`: search, R8: a kind and a status |
 | R8: a period keeps the entries dated inside it, both ends included | `EntryFilter.keeps` | `entries_test.dart`: search, R8: a period |
+| The open filters end with «عدد القيود: 12 من 48», how many the search keeps of those the user sees, read from the API beside each search so the list never waits for it (the owner, 24 Nov 2026, redix-api findings row 337) | `EntriesCount`, `SearchedEntries._count`, `SearchLine.count` | `entries_test.dart`: search, redix-api findings row 337 |
 | Everyone sees all entries, and starts on their own | `EntriesScreen` | `entries_test.dart`: everyone sees |
 | Tapping an entry opens it read only, its photo and every value as it was filled, with no way to type or take another file; تعديل turns it into the form, keeping the photo, and saving sends the file it holds no second time (redix-app #90) | `AddEntryScreen` (`isReading`), `Attachments.read`, `EntryFile.showKept`, `InvoiceSection.isReading` | `entries_test.dart`: redix-app #90: a tap opens the entry read only; the reason shows at the top; saving goes to that entry |
 | AC-46.10g, R9, D7 (redix-app #115): an entry read only lists every file it holds, the oldest first, each its role's word and the day it was sent, «فاتورة · 15/11/2026»; a tap opens it in `AttachmentScreen`, as a file opens anywhere in the app; an entry being changed lists none, as Add entry shows its own file alone | `AddEntryScreen._files`, `SavedEntry.attachments`, `EntryAttachment`, `EntryAttachmentRole` | `entries_test.dart`: redix-app #115 AC-46.10g, three tests |
@@ -40,6 +42,7 @@
 | القيود lists every kind of entry: expenses, revenue and partners' money, each named by its item or partner and saying what it is; any of them opens in Add entry to change or fix, for whoever may enter its table (redix-api #110) | `EntryRow.title`, `kindWordKey`, `EntryKind.recordedWith` | `one_entry_test.dart`: No Revenue screen; R14, two tests |
 | A swipe deletes an entry once confirmed in its row (redix-api #119), where `EntryRow.allows` lets the user delete it | `SwipeableEntryCard`, `SwipeToRemove` | `entries_test.dart`: redix-api #102: a swipe deletes a draft once confirmed in its row (redix-api #119); without Delete entries a bill does not swipe |
 | AC-19.1: a rejected entry opens with its reason, and holds what it held | `AddEntryScreen._openEntry` | `entries_test.dart`: the reason shows at the top |
+| An opened entry says when it was entered, «وقت الإدخال», its day and time, under its date (the owner, 24 Nov 2026, redix-api findings row 416) | `EntryRow.enteredAt`, `AddEntryScreen._whatItIsFor` | `entries_test.dart`: findings row 416 |
 | R12, D10: a contractor payment opens in its contract's table under the title تعديل, and goes back to its own route | `AddEntryScreen._openEntry`, `EntryTables.tableOf` | `entries_test.dart`: R12, D10 |
 | Saving goes to that entry, with its id, file and figures | `EntryRecording.record` | `entries_test.dart`: saving goes to that entry |
 | AC-16.2: an offline change arriving after approval says it was not applied | `Outbox`, `WaitingScreen` | `entries_test.dart`: AC-16.2 |
