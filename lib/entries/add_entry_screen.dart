@@ -526,7 +526,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   String? _errorOf(String key, Words words) => _refusedColumn == key ? words.text(_message) : null;
 
   Widget _textField(Key key, TextEditingController controller, String label, {bool isNumber = false, bool isSigned = false, int maxLines = 1, String? errorText}) =>
-      entryField(key: key, controller: controller, label: label, isNumber: isNumber, isSigned: isSigned, maxLines: maxLines, errorText: errorText, onChanged: (_) => setState(() {}));
+      entryField(key: key, controller: controller, label: label, isNumber: isNumber, isSigned: isSigned, maxLines: maxLines, errorText: errorText);
 
   List<Widget> _whatItIsFor(Words words) => [
     if (widget.rejectionReason.isNotEmpty) refusalText(context, '${words.entriesReason}: ${widget.rejectionReason}', AddEntryScreen.rejectionKey),
@@ -550,7 +550,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   /// What a contractor payment asks: the contract's figures with this payment counted, and whether it is inside the contract.
   List<Widget> _theContract(Words words) => [
-    ListenableBuilder(listenable: widget.contracts, builder: (_, _) => ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _typedAmount) - _saved.heldBy(_table.id))),
+    // Only the contract's figures follow the amount as it is typed; a keystroke draws them again, never the whole form (redix-api findings row 404).
+    ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _typedAmount) - _saved.heldBy(_table.id))),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
