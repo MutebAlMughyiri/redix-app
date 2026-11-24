@@ -16,7 +16,6 @@ class PendingApproval {
       amount = (json['amount'] as num).toDouble(),
       itemName = json['itemName'] as String,
       supplierName = json['supplierName'] as String,
-      invoiceNumber = json['invoiceNumber'] as String,
       accountName = json['accountName'] as String,
       description = json['description'] as String,
       attachmentId = json['attachmentId'] as String,
@@ -48,9 +47,6 @@ class PendingApproval {
 
   /// Its supplier, or the contract's contractor.
   final String supplierName;
-
-  /// The number of an older bill that had one; empty for the rest.
-  final String invoiceNumber;
 
   /// What paid it.
   final String accountName;

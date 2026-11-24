@@ -23,7 +23,6 @@ class EntryRow {
       amount = 0,
       itemName = '',
       supplierName = '',
-      invoiceNumber = '',
       authorName = '',
       isMine = false,
       partnerName = '',
@@ -47,7 +46,6 @@ class EntryRow {
       amount = (json['amount'] as num).toDouble(),
       itemName = json['itemName'] as String,
       supplierName = json['supplierName'] as String,
-      invoiceNumber = json['invoiceNumber'] as String,
       authorName = json['authorName'] as String,
       isMine = json['isMine'] as bool,
       partnerName = json['partnerName'] as String,
@@ -86,9 +84,6 @@ class EntryRow {
   /// Its supplier, or its contract's contractor.
   final String supplierName;
 
-
-  /// Its invoice's number; empty when it has none.
-  final String invoiceNumber;
 
   /// Who entered it.
   final String authorName;

@@ -190,7 +190,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         Text(entry.title, key: ApprovalsScreen.itemKey(entry.id), style: theme.textTheme.titleSmall),
         if (entry.supplierName.isNotEmpty) Text(entry.supplierName, key: ApprovalsScreen.supplierKey(entry.id)),
         if (entry.kindWordKey.isNotEmpty) Text(words.text(entry.kindWordKey), key: ApprovalsScreen.kindKey(entry.id)),
-        Text(partsLine([entry.numberIn(words), entry.invoiceNumber, formatDate(entry.date)]), key: ApprovalsScreen.detailsKey(entry.id), style: small),
+        Text(partsLine([entry.numberIn(words), formatDate(entry.date)]), key: ApprovalsScreen.detailsKey(entry.id), style: small),
         Text('${words.approvalsEnteredBy}: ${entry.authorName} · ${entry.accountName}', key: ApprovalsScreen.enteredByKey(entry.id), style: small),
         if (entry.accountShortBy > 0)
           Padding(
@@ -295,7 +295,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   keeps: (entry) => (_focus.isEmpty || entry.id == _focus) && _filter.keeps(entry),
                   search: ListSearch(
                     hint: words.commonSearchIn.fill([words.approvalsTitle]),
-                    textOf: (entry) => partsLine([entry.itemName, entry.supplierName, entry.partnerName, entry.authorName, entry.accountName, entry.invoiceNumber, entry.description, searchableAmount(entry.amount)]),
+                    textOf: (entry) => partsLine([entry.itemName, entry.supplierName, entry.partnerName, entry.authorName, entry.accountName, entry.description, searchableAmount(entry.amount)]),
                     filters: [
                       FilterLine.segmented(
                         key: ApprovalsScreen.filterChoiceKey,

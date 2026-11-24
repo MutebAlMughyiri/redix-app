@@ -566,7 +566,7 @@ class FakeApi {
         (one('to').isEmpty || date.compareTo(one('to')) <= 0) &&
         (one('number').isEmpty || '${row['number']}' == one('number')) &&
         (one('attachable') != 'true' || row['takesAFile'] == true) &&
-        _holds(address, row['amount']! as num, [row['itemName'], row['partnerName'], row['supplierName'], row['authorName'], row['invoiceNumber']]);
+        _holds(address, row['amount']! as num, [row['itemName'], row['partnerName'], row['supplierName'], row['authorName']]);
   }
 
   /// Whether what [address] says was typed is in one of [words] or in [amount], as the API's ArabicSpelling.Holds decides (redix-app #104).
@@ -622,7 +622,6 @@ class FakeApi {
       'amount': amount,
       'itemName': itemName,
       'supplierName': kind == 'purchase' || kind == 'contractorPayment' ? 'شركة A' : '',
-      'invoiceNumber': '2617',
       'authorName': 'B',
       'isMine': isMine,
       'partnerName': partnerName,
@@ -670,7 +669,6 @@ class FakeApi {
       'amount': amount,
       'itemName': 'بند اللياسة',
       'supplierName': 'شركة A',
-      'invoiceNumber': '2617',
       'accountName': 'حساب المؤسسة',
       'description': description,
       'attachmentId': attachmentId,
