@@ -75,6 +75,22 @@ void main() {
     expect(api.sentFileReads, ['/projects/project-0/periodic-reports/1/pdf', '/projects/project-0/periodic-reports/1/xlsx']);
   });
 
+  testWidgets('redix-api findings row 410: a report shows what waited when it was issued, expenses and revenue apart, and nothing for a side where nothing waited', (tester) async {
+    final (:api, capture: _) = await openReports(tester, (api) {
+      api
+        ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
+        ..periodicAnswer = {...issuedReport(), 'pendingCount': 2, 'pendingAmount': 350};
+    });
+
+    await act(tester, api, () => tester.tap(find.byKey(ReportsScreen.periodicKey(1))));
+
+    final waited = PeriodicReportScreen.lineKey('surplus', 'pendingExpenses');
+    await tester.ensureVisible(find.byKey(waited));
+    expect(tester.widget<Text>(find.byKey(waited)).data, '350.00');
+    expect(tester.widget<Text>(find.byKey(waited.label)).data, 'en reports.pendingExpenses (2)');
+    expect(find.byKey(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue')), findsNothing);
+  });
+
   testWidgets('FR-48: Excel asks once, and saving keeps the workbook on the phone, to copy to a computer, and says so', (tester) async {
     final (:api, :capture) = await openReports(tester, (api) {
       api
