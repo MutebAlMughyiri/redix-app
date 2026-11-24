@@ -141,6 +141,18 @@ void main() {
     expect(opened.api.sentStructureChanges.last.$1, 'PUT /projects/project-0/items/${opened.digging}');
   });
 
+  testWidgets('redix-api findings row 415: a refused order goes back to the order the API holds, read once', (tester) async {
+    final opened = await openCategories(tester);
+    opened.api
+      ..structureAnswer = (status: 409, code: 'refused')
+      ..sentReads.clear();
+
+    await drag(tester, opened.api, CategoriesScreen.categoryHandleKey(opened.bone), 200);
+
+    expect(opened.api.sentReads.where((path) => path == '/projects/project-0/categories'), hasLength(1));
+    expect(tester.getTopLeft(find.byKey(CategoriesScreen.cardKey(opened.bone))).dy, lessThan(tester.getTopLeft(find.byKey(CategoriesScreen.cardKey(opened.finishing))).dy));
+  });
+
   testWidgets('AC-39.1: dragging a category sends the new order and it stays', (tester) async {
     final opened = await openCategories(tester);
 

@@ -39,13 +39,14 @@ abstract class ApiList<T> extends ApiObject<List<T>> {
     }
   }
 
-  /// Shows [order] at once, so what was dragged stays where it was dropped, and sends the change to the API [path]. Whatever is refused, or never arrives, goes back to what the API holds.
+  /// Shows [order] at once, so what was dragged stays where it was dropped, and sends the change to the API [path]. Whatever is refused, or never arrives, goes back to what the API holds: a
+  /// refusal through the read every change makes once answered, one that never arrived through a read of its own, so a refused one is read once (redix-api findings row 415).
   /// Returns an empty string once changed, otherwise the word key of the refusal.
   @protected
   Future<String> reorder(String path, Map<String, Object> body, List<T> order) async {
     show(order);
     final refusal = await change(path, body);
-    if (refusal.isNotEmpty) {
+    if (refusal == noConnectionKey) {
       await load();
     }
     return refusal;
