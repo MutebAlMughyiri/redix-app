@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 import '../projects/members.dart';
 import '../projects/project.dart';
 import '../history/history_view.dart';
-import '../ui/screen_title.dart';
 import '../words/words.dart';
-import '../ui/search_scope.dart';
 import 'account_history.dart';
 import 'accounts.dart';
 
@@ -73,32 +71,21 @@ class _AccountHistoryScreenState extends State<AccountHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final history = widget.history;
-    return SearchScope(
-      onTyped: history.search,
-      child: Scaffold(
-        appBar: AppBar(
-          title: ScreenTitle(words.accountsHistory, subject: widget.project.name),
-          actions: [ListenableBuilder(listenable: history, builder: (context, _) => SearchIcons.andFilters(filtersInUse: history.isFiltered))],
-        ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([history, widget.accounts, widget.members]),
-          builder: (context, _) => HistoryView(
-            history: history,
-            title: words.accountsHistory,
-            choiceLabel: words.historyAccount,
-            choices: [for (final account in widget.accounts.all) (account.id, account.name)],
-            people: [for (final member in widget.members.all) (member.id, member.displayName)],
-            choiceChipKey: AccountHistoryScreen.accountChoiceKey,
-            allKey: AccountHistoryScreen.allKey,
-            choiceKey: AccountHistoryScreen.accountKey,
-            personChipKey: AccountHistoryScreen.personChoiceKey,
-            personKey: AccountHistoryScreen.personKey,
-            lineKey: AccountHistoryScreen.lineKey,
-            moreKey: AccountHistoryScreen.moreKey,
-          ),
-        ),
-      ),
+    return HistoryView(
+      history: widget.history,
+      title: words.accountsHistory,
+      subject: widget.project.name,
+      sources: [widget.accounts, widget.members],
+      choiceLabel: words.historyAccount,
+      choices: () => [for (final account in widget.accounts.all) (account.id, account.name)],
+      people: () => [for (final member in widget.members.all) (member.id, member.displayName)],
+      choiceChipKey: AccountHistoryScreen.accountChoiceKey,
+      allKey: AccountHistoryScreen.allKey,
+      choiceKey: AccountHistoryScreen.accountKey,
+      personChipKey: AccountHistoryScreen.personChoiceKey,
+      personKey: AccountHistoryScreen.personKey,
+      lineKey: AccountHistoryScreen.lineKey,
+      moreKey: AccountHistoryScreen.moreKey,
     );
   }
 }

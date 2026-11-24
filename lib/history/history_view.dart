@@ -6,22 +6,27 @@ import 'package:flutter/material.dart';
 import '../ui/api_list_body.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
+import '../ui/screen_title.dart';
+import '../ui/search_scope.dart';
 import '../ui/part_keys.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'history_list.dart';
 import '../ui/show_more.dart';
 
-/// The one look of a history (redix-app #101, #104, redix-api #86): the shared search line, which the API searches, with its filters folded under the arrow, a chip
-/// choosing every thing it covers or one and a chip choosing everyone, «أنا» or one person; the lines newest first, and المزيد while more may follow. Every history
-/// screen gives it its list, its things, its people and its keys.
+/// The one history screen (redix-app #101, #104, redix-api #86): its title over the subject it is of, the search icon with the filters', the shared search line, which
+/// the API searches, with its filters folded under the arrow, a chip choosing every thing it covers or one and a chip choosing everyone, «أنا» or one person; the lines
+/// newest first, and المزيد while more may follow. Every history screen gives it its list, its things, its people, what they are read from and its keys, and draws
+/// nothing of its own (redix-api findings row 405).
 class HistoryView extends StatelessWidget {
-  /// The view of [history], called [title], whose things are [choices] (id and name), each called a [choiceLabel], filtered by [people] (id and name), each part keyed by
-  /// its screen.
+  /// The screen of [history], called [title], of [subject], whose things are [choices] (id and name), each called a [choiceLabel], filtered by [people] (id and name),
+  /// both read from [sources] beside the history, each part keyed by its screen.
   const HistoryView({
     super.key,
     required this.history,
     required this.title,
+    required this.subject,
+    this.sources = const [],
     required this.choiceLabel,
     required this.choices,
     required this.people,
@@ -37,17 +42,23 @@ class HistoryView extends StatelessWidget {
   /// The history shown.
   final HistoryList history;
 
-  /// What the history is called, which the empty search line names.
+  /// What the history is called, the title bar's and the empty search line's.
   final String title;
+
+  /// What it is the history of: the project, or the person whose own it is.
+  final String subject;
+
+  /// What [choices] and [people] are read from besides the history, which draw it again once they change.
+  final List<Listenable> sources;
 
   /// What one of its things is called, which the chip choosing them says before the one chosen.
   final String choiceLabel;
 
-  /// The things to filter by, each its id and its name.
-  final List<(String, String)> choices;
+  /// The things to filter by, each its id and its name, as [sources] hold them now.
+  final List<(String, String)> Function() choices;
 
-  /// The people to filter by, each their id and their name; the signed-in user among them shows as «أنا».
-  final List<(String, String)> people;
+  /// The people to filter by, each their id and their name, as [sources] hold them now; the signed-in user among them shows as «أنا».
+  final List<(String, String)> Function() people;
 
   /// The chip opening the list of things.
   final Key choiceChipKey;
@@ -71,8 +82,8 @@ class HistoryView extends StatelessWidget {
   final Key moreKey;
 
   List<Widget> _filters(Words words) {
-    final values = [('', words.historyAll), ...choices];
-    final everyone = [('', words.historyAll), if (history.myId.isNotEmpty) (history.myId, words.historyMe), ...people.where((person) => person.$1 != history.myId)];
+    final values = [('', words.historyAll), ...choices()];
+    final everyone = [('', words.historyAll), if (history.myId.isNotEmpty) (history.myId, words.historyMe), ...people().where((person) => person.$1 != history.myId)];
     return [
       FilterLine.choice<(String, String)>(
         key: choiceChipKey,
@@ -108,21 +119,30 @@ class HistoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    return ApiListBody<HistoryLine>(
-      list: history,
-      emptyText: words.historyEmpty,
-      search: ListSearch.onApi(
-        hint: words.commonSearchIn.fill([title]),
-        filters: _filters(words),
-      ),
-      itemBuilder: (line) => _line(line, words),
-      listOf: (items) => ListView(
-        padding: ApiListBody.padding,
-        physics: ApiListBody.physics,
-        children: [
-          ...items,
-          if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more),
-        ],
+    return SearchScope(
+      onTyped: history.search,
+      child: Scaffold(
+        appBar: AppBar(
+          title: ScreenTitle(title, subject: subject),
+          actions: [ListenableBuilder(listenable: history, builder: (context, _) => SearchIcons.andFilters(filtersInUse: history.isFiltered))],
+        ),
+        body: ListenableBuilder(
+          listenable: Listenable.merge([history, ...sources]),
+          builder: (context, _) => ApiListBody<HistoryLine>(
+            list: history,
+            emptyText: words.historyEmpty,
+            search: ListSearch.onApi(hint: words.commonSearchIn.fill([title]), filters: _filters(words)),
+            itemBuilder: (line) => _line(line, words),
+            listOf: (items) => ListView(
+              padding: ApiListBody.padding,
+              physics: ApiListBody.physics,
+              children: [
+                ...items,
+                if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 import '../history/history_view.dart';
 import '../projects/members.dart';
 import '../projects/project.dart';
-import '../ui/screen_title.dart';
-import '../ui/search_scope.dart';
 import '../words/words.dart';
 import 'approval_history.dart';
 import '../entries/entry_kind.dart';
@@ -69,32 +67,21 @@ class _ApprovalHistoryScreenState extends State<ApprovalHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final history = widget.history;
-    return SearchScope(
-      onTyped: history.search,
-      child: Scaffold(
-        appBar: AppBar(
-          title: ScreenTitle(words.approvalsHistory, subject: widget.project.name),
-          actions: [ListenableBuilder(listenable: history, builder: (context, _) => SearchIcons.andFilters(filtersInUse: history.isFiltered))],
-        ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([history, widget.members]),
-          builder: (context, _) => HistoryView(
-            history: history,
-            title: words.approvalsHistory,
-            choiceLabel: words.entriesKind,
-            choices: [(EntryKind.purchase.name, words.approvalsPurchases), (EntryKind.contractorPayment.name, words.approvalsContractorPayments)],
-            people: [for (final member in widget.members.all) (member.id, member.displayName)],
-            choiceChipKey: ApprovalHistoryScreen.kindChoiceKey,
-            allKey: ApprovalHistoryScreen.allKey,
-            choiceKey: ApprovalHistoryScreen.kindKey,
-            personChipKey: ApprovalHistoryScreen.personChoiceKey,
-            personKey: ApprovalHistoryScreen.personKey,
-            lineKey: ApprovalHistoryScreen.lineKey,
-            moreKey: ApprovalHistoryScreen.moreKey,
-          ),
-        ),
-      ),
+    return HistoryView(
+      history: widget.history,
+      title: words.approvalsHistory,
+      subject: widget.project.name,
+      sources: [widget.members],
+      choiceLabel: words.entriesKind,
+      choices: () => [(EntryKind.purchase.name, words.approvalsPurchases), (EntryKind.contractorPayment.name, words.approvalsContractorPayments)],
+      people: () => [for (final member in widget.members.all) (member.id, member.displayName)],
+      choiceChipKey: ApprovalHistoryScreen.kindChoiceKey,
+      allKey: ApprovalHistoryScreen.allKey,
+      choiceKey: ApprovalHistoryScreen.kindKey,
+      personChipKey: ApprovalHistoryScreen.personChoiceKey,
+      personKey: ApprovalHistoryScreen.personKey,
+      lineKey: ApprovalHistoryScreen.lineKey,
+      moreKey: ApprovalHistoryScreen.moreKey,
     );
   }
 }

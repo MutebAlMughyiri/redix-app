@@ -3,8 +3,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../ui/screen_title.dart';
-import '../ui/search_scope.dart';
 import '../words/words.dart';
 import 'history_view.dart';
 import 'my_history.dart';
@@ -60,32 +58,21 @@ class _MyHistoryScreenState extends State<MyHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final history = widget.history;
-    return SearchScope(
-      onTyped: history.search,
-      child: Scaffold(
-        appBar: AppBar(
-          title: ScreenTitle(words.historyMyTitle, subject: widget.name),
-          actions: [ListenableBuilder(listenable: history, builder: (context, _) => SearchIcons.andFilters(filtersInUse: history.isFiltered))],
-        ),
-        body: ListenableBuilder(
-          listenable: history,
-          builder: (context, _) => HistoryView(
-            history: history,
-            title: words.historyMyTitle,
-            choiceLabel: words.historyKind,
-            choices: [for (final area in HistoryArea.ofALogin) (area.name, words.text(area.wordKey))],
-            people: const [],
-            choiceChipKey: MyHistoryScreen.kindChoiceKey,
-            allKey: MyHistoryScreen.allKey,
-            choiceKey: MyHistoryScreen.kindKey,
-            personChipKey: MyHistoryScreen.personChoiceKey,
-            personKey: MyHistoryScreen.personKey,
-            lineKey: MyHistoryScreen.lineKey,
-            moreKey: MyHistoryScreen.moreKey,
-          ),
-        ),
-      ),
+    return HistoryView(
+      history: widget.history,
+      title: words.historyMyTitle,
+      subject: widget.name,
+      sources: const [],
+      choiceLabel: words.historyKind,
+      choices: () => [for (final area in HistoryArea.ofALogin) (area.name, words.text(area.wordKey))],
+      people: () => const [],
+      choiceChipKey: MyHistoryScreen.kindChoiceKey,
+      allKey: MyHistoryScreen.allKey,
+      choiceKey: MyHistoryScreen.kindKey,
+      personChipKey: MyHistoryScreen.personChoiceKey,
+      personKey: MyHistoryScreen.personKey,
+      lineKey: MyHistoryScreen.lineKey,
+      moreKey: MyHistoryScreen.moreKey,
     );
   }
 }

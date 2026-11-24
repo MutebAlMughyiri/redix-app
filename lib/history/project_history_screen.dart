@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../projects/members.dart';
 import '../projects/project.dart';
-import '../ui/screen_title.dart';
-import '../ui/search_scope.dart';
 import '../words/words.dart';
 import 'history_view.dart';
 import 'project_history.dart';
@@ -68,32 +66,21 @@ class _ProjectHistoryScreenState extends State<ProjectHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final history = widget.history;
-    return SearchScope(
-      onTyped: history.search,
-      child: Scaffold(
-        appBar: AppBar(
-          title: ScreenTitle(words.historyProjectTitle, subject: widget.project.name),
-          actions: [ListenableBuilder(listenable: history, builder: (context, _) => SearchIcons.andFilters(filtersInUse: history.isFiltered))],
-        ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([history, widget.members]),
-          builder: (context, _) => HistoryView(
-            history: history,
-            title: words.historyProjectTitle,
-            choiceLabel: words.historyKind,
-            choices: [for (final area in HistoryArea.inAProject) (area.name, words.text(area.wordKey))],
-            people: [for (final member in widget.members.all) (member.id, member.displayName)],
-            choiceChipKey: ProjectHistoryScreen.kindChoiceKey,
-            allKey: ProjectHistoryScreen.allKey,
-            choiceKey: ProjectHistoryScreen.kindKey,
-            personChipKey: ProjectHistoryScreen.personChoiceKey,
-            personKey: ProjectHistoryScreen.personKey,
-            lineKey: ProjectHistoryScreen.lineKey,
-            moreKey: ProjectHistoryScreen.moreKey,
-          ),
-        ),
-      ),
+    return HistoryView(
+      history: widget.history,
+      title: words.historyProjectTitle,
+      subject: widget.project.name,
+      sources: [widget.members],
+      choiceLabel: words.historyKind,
+      choices: () => [for (final area in HistoryArea.inAProject) (area.name, words.text(area.wordKey))],
+      people: () => [for (final member in widget.members.all) (member.id, member.displayName)],
+      choiceChipKey: ProjectHistoryScreen.kindChoiceKey,
+      allKey: ProjectHistoryScreen.allKey,
+      choiceKey: ProjectHistoryScreen.kindKey,
+      personChipKey: ProjectHistoryScreen.personChoiceKey,
+      personKey: ProjectHistoryScreen.personKey,
+      lineKey: ProjectHistoryScreen.lineKey,
+      moreKey: ProjectHistoryScreen.moreKey,
     );
   }
 }
