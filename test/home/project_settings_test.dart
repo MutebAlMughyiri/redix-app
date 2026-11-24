@@ -95,6 +95,13 @@ void main() {
     });
   }
 
+  testWidgets('redix-api findings row 342: «ملفات المشروع» alone leaves Load file grayed, since loading approves, moves money and issues a report over every table', (tester) async {
+    await openHome(tester, permissions: const ['readProject', 'manageProjectFiles']);
+    await showProjectSetting(tester, HomeScreen.loadFileKey(project));
+
+    expect(isEnabled(tester, HomeScreen.loadFileKey(project)), isFalse);
+  });
+
   testWidgets('the pages go round: back from the first shows the last, and on from the last shows the first', (tester) async {
     await openHome(tester);
 

@@ -37,6 +37,7 @@
 | --- | --- | --- |
 | AC-53.2, D1: without «إدارة المشروع» the button is gray, never hidden | `Project.mayLoadFile`, `ProjectSettingsCard` | `project_file_loading_test.dart`: AC-53.2, D1; Patrol `project_file_test.dart`: AC-53.2; `buttons_test.dart`: redix-api #132, AC-53.2 |
 | AC-53.3, D4, D15: once the API says the project holds an entry, the button is gray | `Project.holdsEntries`, `Project.mayLoadFile` | `project_file_loading_test.dart`: AC-53.3, D4, D15 |
+| redix-api findings row 342 (the owner, 24 Nov 2026): loading approves its rows, records the real balances and issues its report in the user's name, so the button is gray too unless they see every table and hold اعتماد القيود, تحريك الأموال and إصدار التقارير, as the API refuses them | `Project.mayLoadFile` | `project_settings_test.dart`: redix-api findings row 342 |
 | FR-53: the question names the file and the project, and going back sends nothing | `loadProjectFile` | `project_file_loading_test.dart`: FR-53: the picked file is named in the question |
 | FR-53, AC-53.1: once loaded the bar says what the API loaded, and the button turns gray | `loadProjectFile`, `Projects.loadFile`, `Projects.lastLoad` | `project_file_loading_test.dart`: FR-53, AC-53.1; Patrol `project_file_test.dart`: AC-53.1 |
 | AC-53.5, D14: every refused row is listed by its item, table and row, each in its owner's word, and nothing changes | `ProjectFileRefusalsScreen`, `ProjectFileRefusal`, `ProjectFileOwner` | `project_file_loading_test.dart`: AC-53.5, D14; Patrol `project_file_test.dart`: AC-53.5 |

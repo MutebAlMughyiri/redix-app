@@ -141,8 +141,10 @@ class Project {
   /// Whether the signed-in user holds «ملفات المشروع», which shows the project's file buttons (UC-073 D10).
   bool get mayHandFiles => may(Permission.manageProjectFiles);
 
-  /// Whether the signed-in user may load a project file into it now: whoever holds «ملفات المشروع» (D1, UC-073 D2), into one open that holds no entry yet (D4, redix-api #132).
-  bool get mayLoadFile => !isFinished && mayHandFiles && !holdsEntries;
+  /// Whether the signed-in user may load a project file into it now: whoever holds «ملفات المشروع» (D1, UC-073 D2) and what loading does in their name - approving entries,
+  /// moving money and generating reports, over every table (the owner, 24 Nov 2026, redix-api findings row 342) -, into one open that holds no entry yet (D4, redix-api #132).
+  bool get mayLoadFile =>
+      !isFinished && mayHandFiles && !holdsEntries && seesEveryTable && may(Permission.approveEntries) && may(Permission.moveMoney) && may(Permission.generateReports);
 
   /// Whether the signed-in user may retrieve an archive over it now: whoever holds «ملفات المشروع», into one not finished (UC-073 R17).
   bool get mayRetrieve => !isFinished && mayHandFiles;
