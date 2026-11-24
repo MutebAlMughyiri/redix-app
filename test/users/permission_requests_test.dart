@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
@@ -79,13 +78,12 @@ void main() {
   testWidgets('R7: a waiting request shows what it asks above the ticks, and withdrawing it sends the withdrawal', (tester) async {
     final api = await onMyPermissions(tester, arrange: (api) => api.myPermissionRequest = [FakeApi.permissionRequestRow(displayName: '')]);
 
-    final askedAt = momentOf('2026-11-18T10:00:00Z');
     expect(text(tester, MyPermissionsScreen.requestKey), [
       'en permissionRequests.waiting',
       'en permissionRequests.gives en permissions.moveMoney',
       'en permissionRequests.takes en permissions.seeReports',
       'أنقل المال',
-      '${formatDate(askedAt)} ${formatTime(askedAt)}',
+      '18.11.2026 13:00',
     ].join('\n'));
     api.myPermissionRequest = [];
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.withdrawKey)));

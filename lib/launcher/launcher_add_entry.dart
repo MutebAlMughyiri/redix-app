@@ -15,6 +15,7 @@ import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
+import '../projects/project.dart';
 
 /// REDIX outside the app (redix-app #86): «إضافة قيد» on the icon's menu, through Flutter's `quick_actions` (D4), and on the home-screen widget, through `home_widget`
 /// (D5), with the latest entries under the widget's button (D8). The one owner of what the launcher shows: its words are the app's (R5), and every tap opens [path], which
@@ -52,10 +53,12 @@ abstract final class LauncherAddEntry {
     await _save({widgetLabel: words.entriesNew, widgetLink: 'https://$linkHost$path'});
   }
 
-  /// Lists [entries], the newest the home of the project [projectId] read, under the widget's button with [answeredAt], when the API answered them, a kept copy's time
-  /// when the phone had no network: each row as its entry card says it in [words], and opening its entry's own link (R9, D8, D9, AC-86.7).
-  static Future<void> showEntries(String projectId, List<EntryRow> entries, DateTime answeredAt, Words words) {
-    final readAt = answeredAt.toLocal();
+  /// Lists [entries], the newest the home of [project] read, under the widget's button with [answeredAt], when the API answered them, a kept copy's time when the
+  /// phone had no network, on the project's clock (findings row 418): each row as its entry card says it in [words], and opening its entry's own link (R9, D8, D9,
+  /// AC-86.7).
+  static Future<void> showEntries(Project project, List<EntryRow> entries, DateTime answeredAt, Words words) {
+    final projectId = project.id;
+    final readAt = project.clockOf(answeredAt);
     return _save({
       widgetEntries: jsonEncode([
         for (final entry in entries) {'title': entry.title, 'details': EntryCard.detailsOf(entry, words), 'amount': formatMoney(entry.amount), 'link': EntryShare.linkOf(projectId, entry)},

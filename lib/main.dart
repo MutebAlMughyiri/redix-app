@@ -313,7 +313,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
       GoRoute(
         path: UsersScreen.path,
-        builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), projectName: _projectOf(state).name),
+        builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), project: _projectOf(state)),
       ),
       GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(users: _usersOf(state.projectId), partners: _partnersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
       ),
@@ -371,7 +371,7 @@ class _RedixAppState extends State<RedixApp> {
         path: ProjectHistoryScreen.path,
         builder: (context, state) => ProjectHistoryScreen(project: _projectOf(state), history: _projectHistoryOf(state.projectId), members: _membersOf(state.projectId)),
       ),
-      GoRoute(path: MyHistoryScreen.path, builder: (context, state) => MyHistoryScreen(history: _myHistory, name: widget.session.displayName)),
+      GoRoute(path: MyHistoryScreen.path, builder: (context, state) => MyHistoryScreen(history: _myHistory, name: widget.session.displayName, project: _projectOf(state))),
       GoRoute(
         path: ReportsScreen.path,
         builder: (context, state) => ReportsScreen(

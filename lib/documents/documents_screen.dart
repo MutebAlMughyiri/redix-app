@@ -104,7 +104,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           key: DocumentsScreen.documentKey(document.id),
           leading: Icon(FileKind.of(document.contentType).icon, key: DocumentsScreen.documentKey(document.id).icon),
           title: Text(document.name, key: DocumentsScreen.documentKey(document.id).title),
-          subtitle: Text('${document.fileName} · ${formatDate(document.uploadedAt)}', key: DocumentsScreen.documentKey(document.id).subtitle),
+          subtitle: Text('${document.fileName} · ${formatDate(widget.project.clockOf(document.uploadedAt))}', key: DocumentsScreen.documentKey(document.id).subtitle),
           trailing: ActOnce(builder: (once) => IconButton(
             key: DocumentsScreen.downloadKey(document.id),
             tooltip: words.documentsDownload,

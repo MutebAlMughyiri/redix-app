@@ -73,6 +73,7 @@ class _PartnerHistoryScreenState extends State<PartnerHistoryScreen> {
     final words = Words.of(context);
     return HistoryView(
       history: widget.history,
+      project: widget.project,
       title: words.partnersHistory,
       subject: widget.project.name,
       sources: [widget.partners, widget.members],

@@ -10,6 +10,7 @@ import '../format/parts_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'history_list.dart';
+import '../projects/project.dart';
 
 /// What a line of «سجل المشروع» or «سجلي» is filtered under, each knowing its word (redix-api #86).
 enum HistoryArea {
@@ -234,7 +235,8 @@ class ProjectHistoryLine implements HistoryLine {
   @override
   final int id;
 
-  /// When it was done, in the phone's time.
+  /// When it was done, in UTC.
+  @override
   final DateTime at;
 
   /// Who did it.
@@ -267,19 +269,19 @@ class ProjectHistoryLine implements HistoryLine {
   @override
   IconData get icon => action.icon;
 
-  /// What it says, in [words]: what was done to what, and what else it names.
+  /// What it says, in [words]: what was done to what, and what else it names, a retrieved archive's moment on [project]'s clock.
   @override
-  String textIn(Words words) => partsLine([
+  String textIn(Words words, Project project) => partsLine([
     [words.text(action.wordKey), words.text(thing.wordKey), thing.nameIn(words, name)].where((part) => part.isNotEmpty).join(' '),
-    action == HistoryAction.retrieved && about.isNotEmpty ? formatMoment(momentOf(about)) : about,
+    action == HistoryAction.retrieved && about.isNotEmpty ? formatMoment(project.clockOf(momentOf(about))) : about,
     if (nameWas.isNotEmpty) words.historyNameWas.fill([nameWas]),
     if (from.isNotEmpty) words.historyFromTo.fill([from, to]),
     if (amount != 0) formatMoney(amount),
   ]);
 
-  /// Who did it and when, in [words].
+  /// Who did it, in [words].
   @override
-  String whoAndWhenIn(Words words) => partsLine([by, formatMoment(at)]);
+  String whoIn(Words words) => by;
 }
 
 /// «سجل المشروع» of one project, newest first, a page at a time (redix-api #86): every kind or one, everyone's lines or one person's.

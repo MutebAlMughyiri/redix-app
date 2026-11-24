@@ -72,9 +72,13 @@ class Project {
 
   /// The project's today: the server's clock in the project's zone, the same online and offline (redix-app #107, BR-12).
   DateTime todayBy(ServerClock clock) {
-    final local = clock.now().toUtc().add(Duration(minutes: utcOffsetMinutes));
+    final local = clockOf(clock.now());
     return DateTime(local.year, local.month, local.day);
   }
+
+  /// [moment] as the project's clock reads it, its day and hour in the project's zone: every time the app shows - a history line, a file, «وقت الإدخال», a report,
+  /// a last login - is shown so, as the web shows it (findings row 418). The day and hour are read off it; it is no moment to compare.
+  DateTime clockOf(DateTime moment) => moment.toUtc().add(Duration(minutes: utcOffsetMinutes));
 
   /// True for no project.
   bool get isNone => id.isEmpty;

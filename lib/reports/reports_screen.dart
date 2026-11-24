@@ -105,7 +105,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     key: ReportsScreen.periodicKey(report.number),
                     contentPadding: EdgeInsets.zero,
                     title: Text('${words.reportsReportNumber} ${report.number}', key: ReportsScreen.periodicKey(report.number).title),
-                    subtitle: Text(formatDate(report.issuedAt), key: ReportsScreen.periodicKey(report.number).subtitle),
+                    subtitle: Text(formatDate(widget.project.clockOf(report.issuedAt)), key: ReportsScreen.periodicKey(report.number).subtitle),
                     trailing: Icon(Icons.chevron_right, key: ReportsScreen.periodicKey(report.number).icon),
                     onTap: () => context.push(PeriodicReportScreen.pathOf(project.id, report.number), extra: project),
                   ),

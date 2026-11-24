@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
-import '../format/parts_line.dart';
 import '../history/history_list.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
+import '../projects/project.dart';
 
 /// What a line of the partner history says was done, each knowing its word, its icon and what fills the word (redix-app #101).
 enum PartnerHistoryKind {
@@ -71,7 +71,8 @@ class PartnerHistoryLine implements HistoryLine {
   @override
   final int id;
 
-  /// When it was done, in the phone's time.
+  /// When it was done, in UTC.
+  @override
   final DateTime at;
 
   /// Who did it.
@@ -100,11 +101,11 @@ class PartnerHistoryLine implements HistoryLine {
 
   /// What it says, in [words].
   @override
-  String textIn(Words words) => words.text(kind.wordKey).fill(kind._values(this, words));
+  String textIn(Words words, Project project) => words.text(kind.wordKey).fill(kind._values(this, words));
 
-  /// Who did it and when, in [words]: an approval says who approved it.
+  /// Who did it, in [words]: an approval says who approved it.
   @override
-  String whoAndWhenIn(Words words) => partsLine([kind.isApproval ? words.historyApprovedBy.fill([by]) : by, formatMoment(at)]);
+  String whoIn(Words words) => kind.isApproval ? words.historyApprovedBy.fill([by]) : by;
 }
 
 /// A project's partner history, newest first, a page at a time (redix-app #101): every partner the user sees, or one, and everyone's lines, or the signed-in user's own.

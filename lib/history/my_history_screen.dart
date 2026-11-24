@@ -7,15 +7,19 @@ import '../words/words.dart';
 import 'history_view.dart';
 import 'my_history.dart';
 import 'project_history.dart';
+import '../projects/project.dart';
 
 /// «سجلي», from Shared settings (redix-api #86, R9): every line of one's own login, whoever wrote it, newest first, a page at a time; every kind or one, and everything
 /// or only what one did oneself. It belongs to no project, so its people are everyone and «أنا».
 class MyHistoryScreen extends StatefulWidget {
-  /// The [history] of the login of the person called [name].
-  const MyHistoryScreen({super.key, required this.history, required this.name});
+  /// The [history] of the login of the person called [name], its times on [project]'s clock.
+  const MyHistoryScreen({super.key, required this.history, required this.name, required this.project});
 
   /// The signed-in user's history.
   final MyHistory history;
+
+  /// The project Settings was opened from, the one the person works in, whose clock the times are shown on (findings row 418); none, Riyadh's, from the project list.
+  final Project project;
 
   /// The signed-in user's name.
   final String name;
@@ -60,6 +64,7 @@ class _MyHistoryScreenState extends State<MyHistoryScreen> {
     final words = Words.of(context);
     return HistoryView(
       history: widget.history,
+      project: widget.project,
       title: words.historyMyTitle,
       subject: widget.name,
       sources: const [],

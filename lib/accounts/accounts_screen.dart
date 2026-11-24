@@ -184,7 +184,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
             listOf: (rows) => ListView(
               padding: ApiListBody.padding,
               physics: ApiListBody.physics,
-              children: [ReconciliationCard(reconciliations: widget.reconciliations), ...rows],
+              children: [ReconciliationCard(reconciliations: widget.reconciliations, project: widget.project), ...rows],
             ),
             groupOf: (account) => account.type.name,
             headingOf: (type) => _heading(words, AccountType.values.byName(type)),

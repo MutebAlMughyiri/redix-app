@@ -41,12 +41,12 @@ class PermissionRequestsScreen extends StatefulWidget {
   /// The requests, which decide them.
   final PermissionRequests requests;
 
-  /// What [request] asks and why, a line each, and when.
-  static String askedIn(Words words, PermissionRequest request) => [
+  /// What [request] asks and why, a line each, and when, on [project]'s clock.
+  static String askedIn(Words words, PermissionRequest request, Project project) => [
     if (request.gives.isNotEmpty) words.permissionRequestsGives.fill([request.gives.map((permission) => words.text(permission.wordKey)).join('، ')]),
     if (request.takes.isNotEmpty) words.permissionRequestsTakes.fill([request.takes.map((permission) => words.text(permission.wordKey)).join('، ')]),
     request.reason,
-    formatMoment(request.askedAt),
+    formatMoment(project.clockOf(request.askedAt)),
   ].join('\n');
 
   @override
@@ -75,7 +75,7 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
       context,
       ReasonSheet(
         title: words.permissionRequestsRejectTitle.fill([request.displayName]),
-        about: PermissionRequestsScreen.askedIn(words, request),
+        about: PermissionRequestsScreen.askedIn(words, request, widget.project),
         reasonLabel: words.permissionRequestsRejectReason,
         sendLabel: words.permissionRequestsReject,
         onSend: (reason) async {
@@ -103,7 +103,7 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(PermissionRequestsScreen.askedIn(words, request), key: PermissionRequestsScreen.rowKey(request.id).subtitle),
+              Text(PermissionRequestsScreen.askedIn(words, request, widget.project), key: PermissionRequestsScreen.rowKey(request.id).subtitle),
               Wrap(
                 spacing: 8,
                 children: [

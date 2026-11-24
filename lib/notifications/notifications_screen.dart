@@ -85,7 +85,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             key: NotificationsScreen.rowKey(row.id),
             leading: Icon(row.isRead ? Icons.notifications_none : Icons.notifications_active, key: NotificationsScreen.rowKey(row.id).icon),
             title: Text(words.text('notifications.${row.kind}'), key: NotificationsScreen.rowKey(row.id).title, style: row.isRead ? null : const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('${row.projectName} · ${formatDate(row.at)}', key: NotificationsScreen.rowKey(row.id).subtitle),
+            subtitle: Text('${row.projectName} · ${formatDate(widget.projects.byId(row.projectId).clockOf(row.at))}', key: NotificationsScreen.rowKey(row.id).subtitle),
             onTap: () => _open(row),
           ),
         ),

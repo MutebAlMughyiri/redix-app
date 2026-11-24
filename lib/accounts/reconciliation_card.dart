@@ -10,11 +10,12 @@ import '../words/words.dart';
 import 'reconciliation.dart';
 import 'difference_band.dart';
 import '../ui/amount_line.dart';
+import '../projects/project.dart';
 
 /// What the accounts should hold, what they really held, and the difference, red while it is not zero (BR-08).
 class ReconciliationCard extends StatelessWidget {
-  /// The card of [reconciliations].
-  const ReconciliationCard({super.key, required this.reconciliations});
+  /// The card of [reconciliations] of [project], whose clock the last check's day is shown on.
+  const ReconciliationCard({super.key, required this.reconciliations, required this.project});
 
   /// The surplus.
   static const surplusKey = Key('reconciliation.surplus');
@@ -40,6 +41,9 @@ class ReconciliationCard extends StatelessWidget {
   /// What it shows.
   final Reconciliations reconciliations;
 
+  /// The project the accounts are of, whose clock the last check's day is shown on (findings row 418).
+  final Project project;
+
   Widget _line(BuildContext context, Key key, String label, double amount) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: amountLine(key, label, formatMoney(amount), amountStyle: Theme.of(context).textTheme.titleSmall),
@@ -54,7 +58,7 @@ class ReconciliationCard extends StatelessWidget {
       children: [
         DifferenceBand(label: words.reconciliationsDifference, difference: figures.difference, figureKey: differenceKey),
         if (figures.difference != 0) Text(words.reconciliationsDifferenceExplain, key: differenceExplainKey, style: theme.textTheme.bodySmall),
-        Text('${words.reconciliationsLastUpdated}: ${formatDate(figures.at)}', key: lastUpdatedKey, style: theme.textTheme.bodySmall),
+        Text('${words.reconciliationsLastUpdated}: ${formatDate(project.clockOf(figures.at))}', key: lastUpdatedKey, style: theme.textTheme.bodySmall),
       ],
     );
   }

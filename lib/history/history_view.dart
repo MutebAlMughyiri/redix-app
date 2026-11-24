@@ -13,6 +13,9 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'history_list.dart';
 import '../ui/show_more.dart';
+import '../projects/project.dart';
+import '../format/date_format.dart';
+import '../format/parts_line.dart';
 
 /// The one history screen (redix-app #101, #104, redix-api #86): its title over the subject it is of, the search icon with the filters', the shared search line, which
 /// the API searches, with its filters folded under the arrow, a chip choosing every thing it covers or one and a chip choosing everyone, «أنا» or one person; the lines
@@ -24,6 +27,7 @@ class HistoryView extends StatelessWidget {
   const HistoryView({
     super.key,
     required this.history,
+    required this.project,
     required this.title,
     required this.subject,
     this.sources = const [],
@@ -41,6 +45,9 @@ class HistoryView extends StatelessWidget {
 
   /// The history shown.
   final HistoryList history;
+
+  /// The project whose clock its times are shown on: the one it is the history of, or the one the person works in (findings row 418).
+  final Project project;
 
   /// What the history is called, the title bar's and the empty search line's.
   final String title;
@@ -111,8 +118,8 @@ class HistoryView extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 8),
     child: ListTile(
       leading: Icon(line.icon, key: lineKey(line.id).icon),
-      title: Text(line.textIn(words), key: lineKey(line.id).title),
-      subtitle: Text(line.whoAndWhenIn(words), key: lineKey(line.id).subtitle),
+      title: Text(line.textIn(words, project), key: lineKey(line.id).title),
+      subtitle: Text(partsLine([line.whoIn(words), formatMoment(project.clockOf(line.at))]), key: lineKey(line.id).subtitle),
     ),
   );
 

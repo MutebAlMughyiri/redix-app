@@ -97,7 +97,7 @@ lib/
     my_history.dart         «سجلي»'s lines: what happened to one's own login, and who did it
     my_history_screen.dart  «سجلي» from Settings: one's sign-ins, passwords, fingerprint and details, filtered by kind
   format/
-    date_format.dart        A date as the app shows it, in both languages: Gregorian dd.MM.yyyy; a moment the API sends, read in the phone's own time (momentOf)
+    date_format.dart        A date as the app shows it, in both languages: Gregorian dd.MM.yyyy; a moment the API sends, kept in UTC (momentOf) and shown on its project's clock (Project.clockOf), as the web shows it (findings row 418)
     number_format.dart      A number as a person types it: no separators, and as few decimals as it needs, at most two, so 15 is 15 and 7.5 is 7.5
     parts_line.dart         The non-empty parts of a line joined by a middle dot, the one way a row writes its details
   home/

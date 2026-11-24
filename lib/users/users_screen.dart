@@ -23,18 +23,19 @@ import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
+import '../projects/project.dart';
 
 /// The people of one project, for its manager (UC-007, UC-008): one row per user, with a menu to edit, tick permissions, reset the password, and make them inactive in
 /// this project or active again (redix-api #126 D1).
 class UsersScreen extends StatefulWidget {
-  /// The screen, showing and changing the [users] of the project [projectName].
-  const UsersScreen({super.key, required this.users, required this.projectName});
+  /// The screen, showing and changing the [users] of [project].
+  const UsersScreen({super.key, required this.users, required this.project});
 
   /// The users this screen shows and changes.
   final Users users;
 
-  /// The name of their project.
-  final String projectName;
+  /// The project whose users these are, whose clock their last logins are shown on (findings row 418).
+  final Project project;
 
   /// The screen's route.
   static const path = '/projects/:projectId/users';
@@ -140,7 +141,7 @@ class _UsersScreenState extends State<UsersScreen> {
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(
-          title: ScreenTitle(words.usersTitle, subject: widget.projectName),
+          title: ScreenTitle(words.usersTitle, subject: widget.project.name),
           actions: [
             const SearchIcons(),
             TitleBarAdd(buttonKey: UsersScreen.newUserKey, tooltip: words.usersNew, onPressed: () => context.push(NewUserScreen.pathOf(users.projectId))),
@@ -161,11 +162,12 @@ class _UsersScreenState extends State<UsersScreen> {
           search: ListSearch(hint: words.commonSearchIn.fill([words.usersTitle]), textOf: (user) => partsLine([user.displayName, user.username, user.mobile, user.roleName])),
           itemBuilder: (user) => UserRow(
             user: user,
+            project: widget.project,
             onEdit: () => showDialog<void>(
               context: context,
               builder: (_) => EditUserDialog(user: user, users: widget.users),
             ),
-            onPermissions: () => context.push(UserPermissionsScreen.pathOf(users.projectId, user.id), extra: widget.projectName),
+            onPermissions: () => context.push(UserPermissionsScreen.pathOf(users.projectId, user.id), extra: widget.project.name),
             onResetPassword: () => showDialog<void>(
               context: context,
               builder: (_) => ResetPasswordDialog(user: user, users: widget.users),

@@ -271,7 +271,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               ),
             ]),
             _row(SharedSettingsScreen.changePasswordKey, Icons.lock_outline, words.myAccountChangePassword, () => context.push(ChangePasswordScreen.path)),
-            _row(SharedSettingsScreen.myHistoryKey, Icons.manage_history, words.historyMyTitle, () => context.push(MyHistoryScreen.path)),
+            _row(SharedSettingsScreen.myHistoryKey, Icons.manage_history, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
             _row(LegalPage.privacy.key, Icons.privacy_tip_outlined, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
             _row(LegalPage.terms.key, Icons.description_outlined, LegalPage.terms.nameIn(words), LegalPage.terms.open),
             _row(SharedSettingsScreen.licensesKey, Icons.info_outline, words.legalLicenses, () => showLicensePage(context: context)),

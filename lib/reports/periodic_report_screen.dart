@@ -84,7 +84,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('${words.reportsReportNumber} ${report.number} · ${formatDate(report.issuedAt)}', key: PeriodicReportScreen.titleKey, style: Theme.of(context).textTheme.titleMedium),
+        Text('${words.reportsReportNumber} ${report.number} · ${formatDate(widget.project.clockOf(report.issuedAt))}', key: PeriodicReportScreen.titleKey, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

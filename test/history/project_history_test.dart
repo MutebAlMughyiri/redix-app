@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/format/date_format.dart';
 import 'package:redix/history/my_history_screen.dart';
 import 'package:redix/history/project_history_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -66,16 +65,15 @@ void main() {
       expect(text(tester, ProjectHistoryScreen.lineKey(4000).subtitle), startsWith('A · '));
     });
 
-    testWidgets('UC-073 D9: a project archived and one retrieved, the moment of its archive said as a person reads one', (tester) async {
+    testWidgets("UC-073 D9, findings row 418: a project archived and one retrieved, the moment of its archive said as a person reads one, on the project's clock", (tester) async {
       await openProjectHistory(
         tester,
         arrange: (api) => api
           ..addProjectHistoryLine('project-0', 'archived', 'project', name: 'مشروع A', area: 'project')
           ..addProjectHistoryLine('project-0', 'retrieved', 'project', name: 'مشروع A', area: 'project', about: '2026-11-11T18:15:04Z'),
       );
-      final archivedAt = momentOf('2026-11-11T18:15:04Z');
       expect(text(tester, ProjectHistoryScreen.lineKey(4000).title), 'en history.action.archived en history.thing.project مشروع A');
-      expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), 'en history.action.retrieved en history.thing.project مشروع A · ${formatDate(archivedAt)} ${formatTime(archivedAt)}');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), 'en history.action.retrieved en history.thing.project مشروع A · 11.11.2026 21:15');
     });
 
     testWidgets('R5, R13: the kind chip asks for one kind of record, and the person chip for «أنا» or one member, keeping the kind', (tester) async {

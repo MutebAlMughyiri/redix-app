@@ -7,6 +7,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../ui/arabic_spelling.dart';
 import '../words/words.dart';
+import '../projects/project.dart';
 
 /// One line of a history: what was done, by whom and when (redix-app #89, #101).
 abstract interface class HistoryLine {
@@ -16,11 +17,14 @@ abstract interface class HistoryLine {
   /// What shows beside it.
   IconData get icon;
 
-  /// What it says, in [words].
-  String textIn(Words words);
+  /// What it says, in [words], a moment it names on [project]'s clock.
+  String textIn(Words words, Project project);
 
-  /// Who did it and when, in [words].
-  String whoAndWhenIn(Words words);
+  /// Who did it, in [words].
+  String whoIn(Words words);
+
+  /// When it happened, in UTC: the history's view shows it on the project's clock.
+  DateTime get at;
 }
 
 /// A history, newest first, a page at a time: of every thing it covers or one, everyone's lines or one person's, and only those holding what was typed, as the API

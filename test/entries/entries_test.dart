@@ -687,10 +687,10 @@ void main() {
       expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'فاتورة.pdf');
     });
 
-    testWidgets('findings row 416: an opened entry says when it was entered, under its date', (tester) async {
+    testWidgets("findings rows 416, 418: an opened entry says when it was entered, under its date, on its project's clock", (tester) async {
       await openRejected(tester, change: false);
 
-      expect(text(tester, AddEntryScreen.enteredAtKey), 'en entries.enteredAt: ${formatMoment(DateTime.parse('2026-11-06T11:05:00Z').toLocal())}');
+      expect(text(tester, AddEntryScreen.enteredAtKey), 'en entries.enteredAt: 06.11.2026 14:05');
     });
 
     testWidgets('the reason shows at the top, and the form holds what it held', (tester) async {

@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
-import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/ui/confirm_dialog.dart';
@@ -23,8 +22,8 @@ void main() {
   final archive = HomeScreen.archiveKey(project);
   final retrieve = HomeScreen.retrieveKey(project);
   final madeUpArchive = PickedFile('مشروع A - أرشيف.json', '/phone/archive.json', Uint8List.fromList(utf8.encode('{"format": "redix.archive"}')));
-  final archivedAt = momentOf('2026-11-11T18:15:04Z');
-  final when = '${formatDate(archivedAt)} ${formatTime(archivedAt)}';
+  /// When the made-up archive was taken, 18:15 UTC, on the project's clock, Riyadh's (findings row 418).
+  const when = '11.11.2026 21:15';
 
   /// The home of a project in [status], seen with [permissions], [button] brought into view, the archive to retrieve picked from the phone's files.
   Future<FakeApi> onTheHome(WidgetTester tester, Key button, {List<String> permissions = managerAndFinance, String status = 'active'}) async {

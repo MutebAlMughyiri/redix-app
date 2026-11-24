@@ -11,6 +11,7 @@ import 'users_screen.dart';
 import '../ui/app_color.dart';
 import '../format/parts_line.dart';
 import '../ui/row_menu.dart';
+import '../projects/project.dart';
 
 /// One user on the list: their name, username, mobile and how many permissions they hold, a badge when inactive in this project (redix-api #126 D1), and a menu of
 /// what can be done to them.
@@ -19,6 +20,7 @@ class UserRow extends StatelessWidget {
   const UserRow({
     super.key,
     required this.user,
+    required this.project,
     required this.onEdit,
     required this.onPermissions,
     required this.onResetPassword,
@@ -28,6 +30,9 @@ class UserRow extends StatelessWidget {
 
   /// The user this row shows.
   final User user;
+
+  /// The project the list is of, whose clock the last login is shown on.
+  final Project project;
 
   /// Called when Edit is chosen.
   final VoidCallback onEdit;
@@ -77,7 +82,7 @@ class UserRow extends StatelessWidget {
           children: [
             Text(partsLine([user.username, user.roleName, user.mobile]), key: UsersScreen.detailsKey(user.id)),
             Text(words.permissionsCount.fill(['${user.permissionCount}']), key: UsersScreen.permissionsLineKey(user.id)),
-            Text(user.lastSeenIn(words), key: UsersScreen.lastSeenKey(user.id)),
+            Text(user.lastSeenIn(words, project), key: UsersScreen.lastSeenKey(user.id)),
           ],
         ),
         trailing: rowMenu(UsersScreen.menuKey(user.id), [

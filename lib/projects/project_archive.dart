@@ -68,8 +68,8 @@ class ArchiveRetrieval {
   /// The project an archive of another project is of; empty for any other answer.
   final String project;
 
-  /// When the archive was taken, as a person reads a moment.
-  String get when => formatMoment(momentOf(archivedAt));
+  /// When the archive was taken, as a person reads a moment on [project]'s clock.
+  String whenIn(Project project) => formatMoment(project.clockOf(momentOf(archivedAt)));
 
   static Map<ArchivePart, int> _countsOf(Object? sent) {
     final counts = sent as Map<String, dynamic>? ?? const {};
@@ -111,7 +111,7 @@ Future<void> retrieveProject(BuildContext context, Project project, Projects pro
     context: context,
     builder: (_) => ConfirmDialog(
         destroys: true,
-      title: words.projectsRetrieveConfirm.fill([project.name, preview.when]),
+      title: words.projectsRetrieveConfirm.fill([project.name, preview.whenIn(project)]),
       explanation: [
         words.projectsRetrieveTakenBy.fill([preview.archivedBy]),
         for (final part in ArchivePart.values) '${words.text(part.wordKey)}: ${words.projectsRetrieveNow} ${preview.now[part]} · ${words.projectsRetrieveAfter} ${preview.after[part]}',
@@ -129,7 +129,7 @@ Future<void> _retrieve(BuildContext context, Project project, Projects projects,
   final refusal = await whileBusy(context, projects.retrieve(project, file));
   final retrieved = projects.lastRetrieval;
   if (refusal.isEmpty) {
-    showMessage(messenger, words, 'projects.retrieveDone', values: [retrieved.when, '${retrieved.after[ArchivePart.entries]}']);
+    showMessage(messenger, words, 'projects.retrieveDone', values: [retrieved.whenIn(project), '${retrieved.after[ArchivePart.entries]}']);
   } else {
     showMessage(messenger, words, refusal, values: [retrieved.project]);
   }

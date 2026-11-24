@@ -73,6 +73,7 @@ class _AccountHistoryScreenState extends State<AccountHistoryScreen> {
     final words = Words.of(context);
     return HistoryView(
       history: widget.history,
+      project: widget.project,
       title: words.accountsHistory,
       subject: widget.project.name,
       sources: [widget.accounts, widget.members],

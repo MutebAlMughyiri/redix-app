@@ -74,7 +74,7 @@ class EntryRow {
   /// Its date.
   final DateTime date;
 
-  /// «وقت الإدخال», the moment it was entered, in the phone's time (findings row 416).
+  /// «وقت الإدخال», the moment it was entered, in UTC: the entry's screen shows it on its project's clock (findings rows 416, 418).
   final DateTime enteredAt;
 
   /// The code the API would refuse the signed-in user's change of it with now, empty while they may change it: Edit's state and the reason under it when gray,

@@ -90,7 +90,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
           Text(
             [
               words.text('permissionRequests.${request.status.name}').fill([request.rejectionReason]),
-              if (request.status == PermissionRequestStatus.waiting) PermissionRequestsScreen.askedIn(words, request),
+              if (request.status == PermissionRequestStatus.waiting) PermissionRequestsScreen.askedIn(words, request, widget.project),
             ].join('\n'),
             key: MyPermissionsScreen.requestKey,
           ),

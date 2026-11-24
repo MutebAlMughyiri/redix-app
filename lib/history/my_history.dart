@@ -8,6 +8,7 @@ import '../format/date_format.dart';
 import '../format/parts_line.dart';
 import '../words/words.dart';
 import 'history_list.dart';
+import '../projects/project.dart';
 
 /// What a line of «سجلي» says happened to one's login, each knowing its word and its icon (redix-api #86, R9).
 enum LoginHistoryKind {
@@ -64,7 +65,8 @@ class MyHistoryLine implements HistoryLine {
   @override
   final int id;
 
-  /// When it happened, in the phone's time.
+  /// When it happened, in UTC.
+  @override
   final DateTime at;
 
   /// Who did it: the person, or a manager.
@@ -81,11 +83,11 @@ class MyHistoryLine implements HistoryLine {
 
   /// What it says, in [words].
   @override
-  String textIn(Words words) => partsLine([words.text(kind.wordKey), about]);
+  String textIn(Words words, Project project) => partsLine([words.text(kind.wordKey), about]);
 
-  /// Who did it and when, in [words].
+  /// Who did it, in [words].
   @override
-  String whoAndWhenIn(Words words) => partsLine([by, formatMoment(at)]);
+  String whoIn(Words words) => by;
 }
 
 /// «سجلي»: every line of the signed-in user's own login, newest first, a page at a time (redix-api #86, R9).

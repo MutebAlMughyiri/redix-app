@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/accounts/account_history.dart';
+import 'package:redix/projects/project.dart';
 import 'package:redix/words/words.dart';
 
 import '../app_harness.dart';
@@ -13,10 +14,10 @@ void main() {
   AccountHistoryLine custodianLine(String custodian) => AccountHistoryLine.fromJson(FakeApi().addHistoryLine('project-0', 'custodianChanged', account: 'كاش مع B', custodian: custodian));
 
   test('redix-app #89: a custodian line names the account and who holds it now', () {
-    expect(custodianLine('B').textIn(words), 'كاش مع B is now held by B');
+    expect(custodianLine('B').textIn(words, Project.none()), 'كاش مع B is now held by B');
   });
 
   test('redix-app #89: a custodian line whose account nobody holds now says so', () {
-    expect(custodianLine('').textIn(words), 'كاش مع B is now held by nobody');
+    expect(custodianLine('').textIn(words, Project.none()), 'كاش مع B is now held by nobody');
   });
 }

@@ -10,6 +10,7 @@ import '../format/parts_line.dart';
 import '../history/history_list.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
+import '../projects/project.dart';
 
 /// What a line of the approval history says was decided, each knowing its word and its icon (the owner, 12 Nov 2026).
 enum ApprovalHistoryKind {
@@ -45,7 +46,8 @@ class ApprovalHistoryLine implements HistoryLine {
   @override
   final int id;
 
-  /// When it was decided, in the phone's time.
+  /// When it was decided, in UTC.
+  @override
   final DateTime at;
 
   /// Who decided it.
@@ -71,11 +73,11 @@ class ApprovalHistoryLine implements HistoryLine {
 
   /// What it says, in [words]: what was decided on which entry, and a rejection's reason.
   @override
-  String textIn(Words words) => words.text(kind.wordKey).fill([partsLine([item, party, formatMoney(amount)]), reason]);
+  String textIn(Words words, Project project) => words.text(kind.wordKey).fill([partsLine([item, party, formatMoney(amount)]), reason]);
 
   /// Who decided it and when, in [words]: an approval says who approved it.
   @override
-  String whoAndWhenIn(Words words) => partsLine([kind == ApprovalHistoryKind.approved ? words.historyApprovedBy.fill([by]) : by, formatMoment(at)]);
+  String whoIn(Words words) => kind == ApprovalHistoryKind.approved ? words.historyApprovedBy.fill([by]) : by;
 }
 
 /// A project's approval history, newest first, a page at a time (the owner, 12 Nov 2026): every decision or those on one kind of entry, everyone's or the signed-in user's own.
