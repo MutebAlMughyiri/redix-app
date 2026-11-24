@@ -12,6 +12,7 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'picked_file.dart';
+import '../config/app_config.dart';
 import 'picture_compression.dart';
 
 /// The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have.
@@ -58,8 +59,11 @@ class InvoiceCapture {
     return _kept(PickedFile.read(file.uri.pathSegments.last, path, await file.readAsBytes()));
   }
 
-  /// [file] as the app keeps it: a picture under 1 MB (NFR-06); a PDF, and what could not be read or held nothing, as they are.
-  Future<PickedFile> _kept(PickedFile file) async => file.isNone || file.isPdf ? file : PickedFile(file.name, file.path, await compute(compressedPicture, file.bytes));
+  /// [file] as the app keeps it: a picture under the API's pictureLimitBytes (NFR-06, redix-api #97 D2), handed to the isolate that shrinks it, which sees no config of
+  /// its own; a PDF, and what could not be read or held nothing, as they are.
+  Future<PickedFile> _kept(PickedFile file) async => file.isNone || file.isPdf
+      ? file
+      : PickedFile(file.name, file.path, await compute(_shrunk, (bytes: file.bytes, limitBytes: config.pictureLimitBytes)));
 
   /// Hands the PDF [bytes], named [name], to the phone's print dialog: AirPrint on iPhone, the print service on Android and Huawei, with a preview (FR-48).
   Future<void> printPdf(Uint8List bytes, String name) => Printing.layoutPdf(onLayout: (_) async => bytes, name: name);
@@ -113,3 +117,6 @@ class InvoiceCapture {
     }
   }
 }
+
+/// [picture] shrunk under its limit, in the isolate compute runs it in.
+Uint8List _shrunk(({Uint8List bytes, int limitBytes}) picture) => compressedPicture(picture.bytes, picture.limitBytes);

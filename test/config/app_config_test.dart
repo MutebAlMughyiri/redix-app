@@ -26,6 +26,15 @@ void main() {
     expect((next.requestTimeout, next.fileTimeout), (const Duration(seconds: 10), const Duration(seconds: 120)));
   });
 
+  test("redix-api #97 D2: the largest picture is the API's pictureLimitBytes, zero until it is first read", () {
+    final read = AppConfig();
+    expect(read.pictureLimitBytes, 0);
+
+    read.apply({'pictureLimitBytes': '500000'});
+
+    expect(read.pictureLimitBytes, 500000);
+  });
+
   test('UC-070: without a network the kept values stay', () async {
     SharedPreferences.setMockInitialValues({'config': jsonEncode({'requestTimeoutSeconds': '15', 'fileTimeoutSeconds': '90'})});
     final kept = AppConfig();

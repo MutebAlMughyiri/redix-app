@@ -5,16 +5,14 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
-/// A picture must be smaller than this many bytes to be kept (NFR-06): 1 MB, as the API counts it.
-const pictureLimitBytes = 1000000;
-
 const _longestSide = 2000;
 const _qualities = [85, 70, 55, 40];
 
-/// [picture] made smaller than [pictureLimitBytes], keeping its text readable: as it is if it already is, otherwise a JPEG at most 2000 pixels long, at the best quality that fits, and only then with fewer pixels.
+/// [picture] made smaller than [limitBytes], the API's pictureLimitBytes (NFR-06, redix-api #97 D2), keeping its text readable: as it is if it already is, or when no
+/// limit is known yet (zero), otherwise a JPEG at most 2000 pixels long, at the best quality that fits, and only then with fewer pixels.
 /// Throws a [FormatException] for what is not a picture.
-Uint8List compressedPicture(Uint8List picture) {
-  if (picture.length < pictureLimitBytes) {
+Uint8List compressedPicture(Uint8List picture, int limitBytes) {
+  if (limitBytes == 0 || picture.length < limitBytes) {
     return picture;
   }
   final decoded = img.decodeImage(picture);
@@ -28,7 +26,7 @@ Uint8List compressedPicture(Uint8List picture) {
   while (true) {
     for (final quality in _qualities) {
       final compressed = img.encodeJpg(image, quality: quality);
-      if (compressed.length < pictureLimitBytes) {
+      if (compressed.length < limitBytes) {
         return compressed;
       }
     }
