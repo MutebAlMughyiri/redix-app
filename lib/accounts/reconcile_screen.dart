@@ -69,10 +69,16 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
 
   double get _total => _fields.values.map((field) => parseNumber(field.text)).where((number) => !number.isNaN).fold(0, (sum, number) => sum + number);
 
+  /// The accounts typed, each with its figure: one left empty is left out of the count and shows unchecked (the owner, 24 Nov 2026, redix-api #107 D1).
+  Map<String, double> get _typedBalances => {
+    for (final MapEntry(key: accountId, value: field) in _fields.entries)
+      if (field.text.trim().isNotEmpty) accountId: parseNumber(field.text),
+  };
+
   Future<void> _save() async {
-    final balances = _fields.map((accountId, field) => MapEntry(accountId, parseNumber(field.text)));
+    final balances = _typedBalances;
     if (balances.values.any((balance) => balance.isNaN)) {
-      setState(() => _message = 'reconciliations.accountMissing');
+      setState(() => _message = 'reconciliations.invalidAmount');
       return;
     }
     final refusal = await widget.reconciliations.enter(balances);
@@ -110,7 +116,7 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
               ),
             Text('${words.reconciliationsActualTotal}: ${formatMoney(_total)}', key: ReconcileScreen.totalKey),
             Text('${words.reconciliationsDifference}: ${formatMoney(_total - figures.surplus)}', key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
-            ActOnce(builder: (once) => FilledButton(key: ReconcileScreen.saveKey, onPressed: once(_save), child: Text(words.reconciliationsSave, key: ReconcileScreen.saveKey.label))),
+            ActOnce(builder: (once) => FilledButton(key: ReconcileScreen.saveKey, onPressed: _typedBalances.isEmpty ? null : once(_save), child: Text(words.reconciliationsSave, key: ReconcileScreen.saveKey.label))),
           ],
         ),
       ),

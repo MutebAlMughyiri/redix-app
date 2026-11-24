@@ -190,7 +190,29 @@ void main() {
       ]);
     });
 
-    testWidgets('a balance left empty stops it before it is sent', (tester) async {
+    testWidgets('redix-api #107 D1: a balance left empty is left out of the count, and with none typed Save stays gray', (tester) async {
+      final (:api, capture: _) = await openBalances(tester, (api) {
+        api
+          ..addAccount('project-0', 'حساب')
+          ..reconciliationAnswer = reconciled(1000, 0, balances: [balanceRow('account-a', 800, 0), balanceRow('account-b', 200, 0)]);
+      });
+      await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '');
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-b')), '');
+      await tester.pump();
+      expect(isEnabled(tester, ReconcileScreen.saveKey), isFalse);
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '700');
+      await tester.pump();
+      await act(tester, api, () => tester.tap(find.byKey(ReconcileScreen.saveKey)));
+
+      expect(api.sentMoney.single.$2['balances'], [
+        {'accountId': 'account-a', 'actualBalance': 700.0},
+      ]);
+    });
+
+    testWidgets('redix-api #107 R4: a balance that is no number is refused before it is sent, in the words the API says it', (tester) async {
       final (:api, capture: _) = await openBalances(tester, (api) {
         api
           ..addAccount('project-0', 'حساب')
@@ -198,10 +220,11 @@ void main() {
       });
       await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
 
-      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '');
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), 'كثير');
+      await tester.pump();
       await act(tester, api, () => tester.tap(find.byKey(ReconcileScreen.saveKey)));
 
-      expect(find.byKey(ReconcileScreen.messageKey), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.messageKey)).data, 'en reconciliations.invalidAmount');
       expectErrorAbove(tester, ReconcileScreen.messageKey, ReconcileScreen.balanceKey('account-a'));
       expect(api.sentMoney, isEmpty);
     });

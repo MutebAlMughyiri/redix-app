@@ -33,9 +33,6 @@ class SupplierPicker extends StatefulWidget {
   /// The button that adds a missing supplier.
   static const quickAddKey = Key('supplierPicker.quickAdd');
 
-  /// The button that goes on with the supplier already holding the number, in the quick add.
-  static const useExistingKey = Key('supplierPicker.useExisting');
-
   /// The line that says a new supplier waits for approval, in the quick add.
   static const pendingHintKey = Key('supplierPicker.pendingHint');
 

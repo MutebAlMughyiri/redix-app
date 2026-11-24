@@ -204,40 +204,6 @@ void main() {
 
     expect(text(tester, ChangeDialog.messageKey), 'en suppliers.invalidVatNumber');
     expect(opened.picked, isEmpty);
-    expect(find.byKey(SupplierPicker.useExistingKey), findsNothing);
-  });
-
-  testWidgets('a VAT number already used names the existing supplier and offers it instead', (tester) async {
-    final opened = await openPicker(tester, permissions: field);
-    opened.api
-      ..settingsAnswer = (status: 409, code: 'vatNumberTaken')
-      ..supplierHolder = opened.api.suppliers['project-0']!.first;
-
-    await quickAdd(tester, opened.api);
-    await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'النخيل');
-    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), vatNumber);
-    await save(tester, opened.api);
-    expect(text(tester, SuppliersScreen.holderKey), 'en suppliers.holder شركة النخيل');
-
-    await act(tester, opened.api, () => tester.tap(find.byKey(SupplierPicker.useExistingKey)));
-
-    expect(find.byKey(SupplierPicker.searchKey), findsNothing);
-    expect(opened.picked.single.id, opened.palm);
-  });
-
-  testWidgets('a disabled supplier holding the number is named and not offered', (tester) async {
-    final opened = await openPicker(tester, permissions: field);
-    opened.api
-      ..settingsAnswer = (status: 409, code: 'vatNumberTaken')
-      ..supplierHolder = {...opened.api.suppliers['project-0']!.first, 'isActive': false};
-
-    await quickAdd(tester, opened.api);
-    await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'النخيل');
-    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), vatNumber);
-    await save(tester, opened.api);
-
-    expect(text(tester, SuppliersScreen.holderKey), 'en suppliers.holder شركة النخيل');
-    expect(find.byKey(SupplierPicker.useExistingKey), findsNothing);
   });
 
   testWidgets('closing the quick add goes back to the search', (tester) async {

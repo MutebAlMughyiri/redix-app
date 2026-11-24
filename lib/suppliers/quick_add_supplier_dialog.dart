@@ -7,7 +7,6 @@ import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/change_dialog.dart';
-import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'supplier.dart';
 import 'supplier_picker.dart';
@@ -41,7 +40,6 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
   late final _isNumber = RegExp(r'^\d+$').hasMatch(_typed);
   late final _name = TextEditingController(text: _isNumber ? '' : _typed);
   late final _vatNumber = TextEditingController(text: _isNumber ? _typed : '');
-  var _holder = Supplier.none();
 
   @override
   void dispose() {
@@ -55,15 +53,8 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
     final refusal = await suppliers.add((name: _name.text, vatNumber: _vatNumber.text, mobile: '', defaultItemId: ''));
     if (refusal.isEmpty) {
       widget.onPicked(suppliers.added);
-    } else if (mounted) {
-      setState(() => _holder = suppliers.holder);
     }
     return refusal;
-  }
-
-  void _useHolder() {
-    widget.onPicked(_holder);
-    Navigator.of(context).pop();
   }
 
   @override
@@ -81,8 +72,7 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
           decoration: InputDecoration(labelText: words.suppliersName),
         ),
         const SizedBox(height: 8),
-        VatNumberField(controller: _vatNumber, holderName: _holder.name),
-        if (_holder.isActive && _holder.id.isNotEmpty) TextButton(key: SupplierPicker.useExistingKey, onPressed: _useHolder, child: Text(words.suppliersUseExisting, key: SupplierPicker.useExistingKey.label)),
+        VatNumberField(controller: _vatNumber),
         if (!widget.project.may(Permission.manageSettings)) ...[
           const SizedBox(height: 8),
           Text(words.suppliersPendingHint, key: SupplierPicker.pendingHintKey, style: Theme.of(context).textTheme.bodySmall),

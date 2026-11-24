@@ -97,22 +97,6 @@ void main() {
     await save(tester, opened.api);
 
     expect(text(tester, ChangeDialog.messageKey), 'en suppliers.invalidVatNumber');
-    expect(find.byKey(SuppliersScreen.holderKey), findsNothing);
-  });
-
-  testWidgets('a VAT number another supplier holds is refused, naming that supplier', (tester) async {
-    final opened = await openSuppliers(tester);
-    opened.api
-      ..settingsAnswer = (status: 409, code: 'vatNumberTaken')
-      ..supplierHolder = opened.api.suppliers['project-0']!.first;
-
-    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
-    await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'النخيل للتجارة');
-    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), vatNumber);
-    await save(tester, opened.api);
-
-    expect(text(tester, ChangeDialog.messageKey), 'en suppliers.vatNumberTaken');
-    expect(text(tester, SuppliersScreen.holderKey), 'en suppliers.holder شركة النخيل');
   });
 
   testWidgets('editing starts from the supplier and changes it', (tester) async {

@@ -157,15 +157,15 @@ void main() {
       expect($(SuppliersScreen.supplierNameKey), findsOneWidget);
     });
 
-    phoneCase('AC-06.1: a number another supplier holds is refused, naming it', ($) async {
+    phoneCase('redix-api #107 D1: a number another supplier holds is kept too', ($) async {
       final manager = await Given.manager();
       final vat = Given.vatNumber();
       await Given.supplier(manager, name: 'شركة النخيل', vatNumber: vat);
       await onSuppliers($, manager);
       await openNew($, 'مورد آخر');
       await $(SuppliersScreen.vatNumberKey).enterText(vat);
-      await $(ChangeDialog.saveKey).tap();
-      await $.says(SuppliersScreen.holderKey, '${$.words.suppliersHolder} شركة النخيل');
+      final id = await saveAndFind($, manager, 'مورد آخر');
+      expect($(SuppliersScreen.nameKey(id)), findsOneWidget);
     });
 
     phoneCase('the general cash supplier stays active, and the refusal says why', ($) async {

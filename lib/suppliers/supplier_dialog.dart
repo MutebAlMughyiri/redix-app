@@ -36,7 +36,6 @@ class _SupplierDialogState extends State<SupplierDialog> {
   late final _mobile = TextEditingController(text: widget.supplier.mobile);
   late var _defaultItemId = widget.supplier.defaultItemId;
   late var _defaultItemName = widget.supplier.defaultItemName;
-  var _holderName = '';
 
   bool get _isNew => widget.supplier.id.isEmpty;
 
@@ -50,11 +49,7 @@ class _SupplierDialogState extends State<SupplierDialog> {
 
   Future<String> _save() async {
     final fields = (name: _name.text, vatNumber: _vatNumber.text, mobile: _mobile.text, defaultItemId: _defaultItemId);
-    final refusal = await (_isNew ? widget.suppliers.add(fields) : widget.suppliers.edit(widget.supplier, fields));
-    if (mounted) {
-      setState(() => _holderName = widget.suppliers.holder.name);
-    }
-    return refusal;
+    return _isNew ? widget.suppliers.add(fields) : widget.suppliers.edit(widget.supplier, fields);
   }
 
   @override
@@ -72,7 +67,7 @@ class _SupplierDialogState extends State<SupplierDialog> {
           decoration: InputDecoration(labelText: words.suppliersName),
         ),
         const SizedBox(height: 8),
-        VatNumberField(controller: _vatNumber, holderName: _holderName),
+        VatNumberField(controller: _vatNumber),
         const SizedBox(height: 16),
         TextField(
           key: SuppliersScreen.mobileKey,

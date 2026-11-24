@@ -56,9 +56,6 @@ class SuppliersScreen extends StatefulWidget {
   /// The VAT number, in the dialog.
   static const vatNumberKey = Key('suppliers.vatNumber');
 
-  /// The line naming who already holds the VAT number, in the dialog.
-  static const holderKey = Key('suppliers.holder');
-
   /// The mobile, in the dialog.
   static const mobileKey = Key('suppliers.mobile');
 

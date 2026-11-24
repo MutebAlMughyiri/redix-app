@@ -812,9 +812,6 @@ mixin WordGetters {
   /// The word `documents.add`.
   String get documentsAdd => text('documents.add');
 
-  /// The word `documents.documentAlreadyKept`.
-  String get documentsDocumentAlreadyKept => text('documents.documentAlreadyKept');
-
   /// The word `documents.download`.
   String get documentsDownload => text('documents.download');
 
@@ -2072,6 +2069,9 @@ mixin WordGetters {
   /// The word `projects.loadFile.attachmentNotInFile`.
   String get projectsLoadFileAttachmentNotInFile => text('projects.loadFile.attachmentNotInFile');
 
+  /// The word `projects.loadFile.needsWhatLoadingDoes`.
+  String get projectsLoadFileNeedsWhatLoadingDoes => text('projects.loadFile.needsWhatLoadingDoes');
+
   /// The word `projects.loadFile.newerVersion`.
   String get projectsLoadFileNewerVersion => text('projects.loadFile.newerVersion');
 
@@ -2240,9 +2240,6 @@ mixin WordGetters {
   /// The word `projects.unknownTimeZone`.
   String get projectsUnknownTimeZone => text('projects.unknownTimeZone');
 
-  /// The word `reconciliations.accountMissing`.
-  String get reconciliationsAccountMissing => text('reconciliations.accountMissing');
-
   /// The word `reconciliations.actualTotal`.
   String get reconciliationsActualTotal => text('reconciliations.actualTotal');
 
@@ -2272,6 +2269,12 @@ mixin WordGetters {
 
   /// The word `reconciliations.noConnection`.
   String get reconciliationsNoConnection => text('reconciliations.noConnection');
+
+  /// The word `reconciliations.nothingCounted`.
+  String get reconciliationsNothingCounted => text('reconciliations.nothingCounted');
+
+  /// The word `reconciliations.projectFinished`.
+  String get reconciliationsProjectFinished => text('reconciliations.projectFinished');
 
   /// The word `reconciliations.refused`.
   String get reconciliationsRefused => text('reconciliations.refused');
@@ -2458,6 +2461,9 @@ mixin WordGetters {
 
   /// The word `reports.print`.
   String get reportsPrint => text('reports.print');
+
+  /// The word `reports.projectFinished`.
+  String get reportsProjectFinished => text('reports.projectFinished');
 
   /// The word `reports.refused`.
   String get reportsRefused => text('reports.refused');
@@ -2666,9 +2672,6 @@ mixin WordGetters {
   /// The word `suppliers.generalCashSupplier`.
   String get suppliersGeneralCashSupplier => text('suppliers.generalCashSupplier');
 
-  /// The word `suppliers.holder`.
-  String get suppliersHolder => text('suppliers.holder');
-
   /// The word `suppliers.invalidMobile`.
   String get suppliersInvalidMobile => text('suppliers.invalidMobile');
 
@@ -2732,14 +2735,8 @@ mixin WordGetters {
   /// The word `suppliers.unknownItem`.
   String get suppliersUnknownItem => text('suppliers.unknownItem');
 
-  /// The word `suppliers.useExisting`.
-  String get suppliersUseExisting => text('suppliers.useExisting');
-
   /// The word `suppliers.vatNumber`.
   String get suppliersVatNumber => text('suppliers.vatNumber');
-
-  /// The word `suppliers.vatNumberTaken`.
-  String get suppliersVatNumberTaken => text('suppliers.vatNumberTaken');
 
   /// The word `swipe.question`.
   String get swipeQuestion => text('swipe.question');
@@ -2827,6 +2824,9 @@ mixin WordGetters {
 
   /// The word `transfers.invalidAmount`.
   String get transfersInvalidAmount => text('transfers.invalidAmount');
+
+  /// The word `transfers.invalidDate`.
+  String get transfersInvalidDate => text('transfers.invalidDate');
 
   /// The word `transfers.invalidNotes`.
   String get transfersInvalidNotes => text('transfers.invalidNotes');

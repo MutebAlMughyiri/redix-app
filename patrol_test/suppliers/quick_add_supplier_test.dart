@@ -95,7 +95,7 @@ void main() {
       await $.says(ChangeDialog.messageKey, $.words.suppliersInvalidVatNumber);
     });
 
-    phoneCase('a number already used names the supplier and offers it instead', ($) async {
+    phoneCase('redix-api #107 D1: a number another supplier holds is kept too, and the new supplier picked', ($) async {
       final manager = await Given.manager();
       final vat = Given.vatNumber();
       await Given.supplier(manager, name: 'شركة النخيل', vatNumber: vat);
@@ -103,20 +103,7 @@ void main() {
       await openQuickAdd($, 'النخيل الجديدة');
       await $(SuppliersScreen.vatNumberKey).enterText(vat);
       await saveOnTop($).tap();
-      await $.says(SuppliersScreen.holderKey, '${$.words.suppliersHolder} شركة النخيل');
-      await $.reach($(SupplierPicker.useExistingKey));
-    });
-
-    phoneCase('BR-15: a disabled supplier holding it is named and not offered', ($) async {
-      final manager = await Given.manager();
-      final vat = Given.vatNumber();
-      await Given.supplierDisabled(manager, await Given.supplier(manager, name: 'شركة النخيل', vatNumber: vat));
-      await $.onAddEntry(manager);
-      await openQuickAdd($, 'النخيل الجديدة');
-      await $(SuppliersScreen.vatNumberKey).enterText(vat);
-      await saveOnTop($).tap();
-      await $.says(SuppliersScreen.holderKey, '${$.words.suppliersHolder} شركة النخيل');
-      expect($(SupplierPicker.useExistingKey), findsNothing);
+      await $.says(AddEntryScreen.supplierKey.label, 'النخيل الجديدة');
     });
 
     phoneCase('closing goes back to the search', ($) async {

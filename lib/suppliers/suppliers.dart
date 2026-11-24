@@ -24,9 +24,6 @@ class Suppliers extends ApiList<Supplier> {
   /// The supplier the last add made; none when it made none.
   Supplier get added => lastAnswer.containsKey('id') ? Supplier.fromJson(lastAnswer) : Supplier.none();
 
-  /// The supplier holding the VAT number the last change was refused for; none otherwise.
-  Supplier get holder => lastAnswer.containsKey('existing') ? Supplier.fromJson(lastAnswer['existing'] as Map<String, dynamic>) : Supplier.none();
-
   Map<String, Object> _bodyOf(SupplierFields fields) => {
     'name': fields.name,
     'vatNumber': westernDigits(fields.vatNumber.trim()),
