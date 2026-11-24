@@ -97,10 +97,7 @@ class PeriodicReportFigures {
       surplus = (json['surplus'] as num).toDouble(),
       surplusWithoutSales = (json['surplusWithoutSales'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
-      pendingCount = json['pendingCount'] as int,
-      pendingAmount = (json['pendingAmount'] as num).toDouble(),
-      pendingRevenueCount = json['pendingRevenueCount'] as int,
-      pendingRevenueAmount = (json['pendingRevenueAmount'] as num).toDouble(),
+      waiting = WaitingFigures.ofReport(json),
       capitalTotal = (json['capitalTotal'] as num).toDouble(),
       partners = [for (final row in json['partners'] as List<dynamic>) ReportPartner.fromJson(row as Map<String, dynamic>)];
 
@@ -120,10 +117,7 @@ class PeriodicReportFigures {
       surplus = 0,
       surplusWithoutSales = 0,
       reconciliationDifference = 0,
-      pendingCount = 0,
-      pendingAmount = 0,
-      pendingRevenueCount = 0,
-      pendingRevenueAmount = 0,
+      waiting = const WaitingFigures.none(),
       capitalTotal = 0,
       partners = const [];
 
@@ -169,17 +163,8 @@ class PeriodicReportFigures {
   /// The reconciliation difference.
   final double reconciliationDifference;
 
-  /// How many expenses waited.
-  final int pendingCount;
-
-  /// What they came to.
-  final double pendingAmount;
-
-  /// How many revenue entries and partners' movements waited.
-  final int pendingRevenueCount;
-
-  /// What they would have added to revenue.
-  final double pendingRevenueAmount;
+  /// What waited for approval when it was issued, as the summary's two figures (redix-api findings row 410).
+  final WaitingFigures waiting;
 
   /// All partners' capital.
   final double capitalTotal;

@@ -10,6 +10,13 @@ class WaitingFigures {
       revenueCount = json['revenueCount'] as int,
       revenueAmount = (json['revenueAmount'] as num).toDouble();
 
+  /// The figures an issued periodic report kept of what waited when it was issued, under the names its answer gives them (redix-api findings row 410).
+  WaitingFigures.ofReport(Map<String, dynamic> json)
+    : expensesCount = json['pendingCount'] as int,
+      expensesAmount = (json['pendingAmount'] as num).toDouble(),
+      revenueCount = json['pendingRevenueCount'] as int,
+      revenueAmount = (json['pendingRevenueAmount'] as num).toDouble();
+
   /// Nothing waits.
   const WaitingFigures.none() : expensesCount = 0, expensesAmount = 0, revenueCount = 0, revenueAmount = 0;
 
