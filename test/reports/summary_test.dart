@@ -206,6 +206,23 @@ void main() {
     expect(text(tester, ItemReportsScreen.itemKey('item-capital').subtitle), 'en reports.tablesCount 1 · en reports.entriesCount 1');
   });
 
+  testWidgets('redix-api findings row 328: an item the API sends without counts, as it leaves out a 0, holds no table and no entry', (tester) async {
+    final summary = figures();
+    final capital = ((summary['revenueCategories']! as List<Object>).first as Map<String, Object>);
+    capital.remove('entryCount');
+    for (final item in capital['items']! as List<Object>) {
+      (item as Map<String, Object>)
+        ..remove('entryCount')
+        ..remove('tableCount');
+    }
+    final api = await openHome(tester, (api) => api.summaryAnswer = summary);
+    await openSide(tester, api, SummarySide.revenue);
+    await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-capital'))));
+
+    expect(text(tester, ItemReportsScreen.categoryKey('category-capital').subtitle), 'en reports.itemsCount 1 · en reports.entriesCount 0');
+    expect(text(tester, ItemReportsScreen.itemKey('item-capital').subtitle), 'en reports.tablesCount 0 · en reports.entriesCount 0');
+  });
+
   testWidgets('redix-api #109: رأس المال opens to its item like any category, and the item to its report, whose tables are its partners', (tester) async {
     final api = await openHome(tester, (api) => api.summaryAnswer = figures());
     await openSide(tester, api, SummarySide.revenue);

@@ -12,8 +12,8 @@ class ItemTotal {
     : id = json['id'] as String,
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
-      entryCount = json['entryCount'] as int,
-      tableCount = json['tableCount'] as int;
+      entryCount = json['entryCount'] as int? ?? 0,
+      tableCount = json['tableCount'] as int? ?? 0;
 
   /// The item.
   final String id;
@@ -24,7 +24,7 @@ class ItemTotal {
   /// Its purchases and contractor payments, its revenue, or for رأس المال what the partners put in less what they took out.
   final double total;
 
-  /// How many approved entries it holds, and how many of its tables hold one, as its own report counts them (redix-api findings row 328).
+  /// How many approved entries it holds, and how many of its tables hold one, as its own report counts them (redix-api findings row 328); the API leaves out a count of 0.
   final int entryCount, tableCount;
 }
 
@@ -35,7 +35,7 @@ class CategoryTotal {
     : id = json['id'] as String,
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
-      entryCount = json['entryCount'] as int,
+      entryCount = json['entryCount'] as int? ?? 0,
       items = [for (final row in json['items'] as List<dynamic>) ItemTotal.fromJson(row as Map<String, dynamic>)];
 
   /// The category.
@@ -47,7 +47,7 @@ class CategoryTotal {
   /// The sum of its items.
   final double total;
 
-  /// How many approved entries its items hold (redix-api findings row 328).
+  /// How many approved entries its items hold (redix-api findings row 328); the API leaves out a count of 0.
   final int entryCount;
 
   /// What part of [sideTotal] it is, from 0 to 1; 0 while the side holds nothing.
