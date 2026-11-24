@@ -127,10 +127,12 @@ void main() {
     });
 
     testWidgets('R8: for someone who cannot decide it, the link opens the entry read only, saying it waits, and never Approvals', (tester) async {
-      await follow(tester, (api) => api.addEntry(isMine: false), permissions: reader);
+      final api = await follow(tester, (api) => api.addEntry(isMine: false), permissions: reader);
 
       expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.pendingApproval');
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
+      expect(api.entryReads, isNot(contains(0)), reason: 'redix-api findings row 401: the link reads the one entry, never every entry of the project (the home behind reads its newest few)');
+      expect(api.entryRowReads, contains('entry-0'));
     });
 
     testWidgets('R8: an entry no longer waiting opens read only even for whoever decides entries, saying where it stands', (tester) async {

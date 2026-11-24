@@ -49,7 +49,6 @@ import 'entries/entries_screen.dart';
 import 'entries/entry_tables.dart';
 import 'entries/newest_entries.dart';
 import 'entries/opened_entry.dart';
-import 'entries/project_entries.dart';
 import 'notifications/notifications.dart';
 import 'notifications/notifications_screen.dart';
 import 'offline/outbox.dart';
@@ -190,7 +189,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _contractsOf = _kept((projectId) => Contracts(widget.session, projectId));
   late final _attachmentsOf = _kept((projectId) => Attachments(widget.session, projectId));
   late final _recordingOf = _kept((projectId) => EntryRecording(widget.session, projectId, _outbox));
-  late final _entriesOf = _kept((projectId) => ProjectEntries(widget.session, projectId));
   late final _newestEntriesOf = _kept((projectId) => NewestEntries(widget.session, projectId, widget.localConfig));
   late final _searchedEntriesOf = _kept((projectId) => SearchedEntries(widget.session, projectId, widget.localConfig));
   late final _shareEntriesOf = _kept((projectId) => SearchedEntries(widget.session, projectId, widget.localConfig, attachable: true));
@@ -297,7 +295,7 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: EntryLinkScreen.path,
-        builder: (context, state) => EntryLinkScreen(projectId: state.projectId, entryId: state.pathParameters['entryId'] ?? '', projects: _projects, entriesOf: _entriesOf),
+        builder: (context, state) => EntryLinkScreen(projectId: state.projectId, entryId: state.pathParameters['entryId'] ?? '', projects: _projects, openedOf: _openedEntryOf),
       ),
       GoRoute(
         path: AttachmentScreen.path,

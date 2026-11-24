@@ -30,6 +30,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
   var _answeredAt = DateTime.fromMillisecondsSinceEpoch(0);
   var _message = '';
   var _isLoading = false;
+  var _isNotFound = false;
   var _lastAnswer = const <String, dynamic>{};
 
   /// What the API last answered.
@@ -51,6 +52,10 @@ abstract class ApiObject<T> extends ChangeNotifier {
 
   /// True while it is being read.
   bool get isLoading => _isLoading;
+
+  /// True when the last read was answered that what it names is not there (404): gone, or not the user's to see. Never a failure to reach the API, which [message] says
+  /// alone; a 404 says [message] too, so a screen that does not ask tells it as before (redix-api findings row 401).
+  bool get isNotFound => _isNotFound;
 
   /// True while its first read runs, nothing answered yet, so what shows it waits rather than draws the empty value as an answer (findings row
   /// 397).
@@ -103,15 +108,18 @@ abstract class ApiObject<T> extends ChangeNotifier {
     notifyListeners();
     var value = _value;
     var message = '';
+    var isNotFound = false;
     try {
       value = await readAt(path);
     } on Exception catch (error) {
       debugPrint('$path not read: $error');
       message = loadFailedKey;
+      isNotFound = error is NotFound;
     }
     if (path == _path) {
       _value = value;
       _message = message;
+      _isNotFound = isNotFound;
       _isLoading = false;
       notifyListeners();
     }
@@ -122,6 +130,9 @@ abstract class ApiObject<T> extends ChangeNotifier {
   @protected
   Future<T> readAt(String path) async {
     final response = await _session.get(path);
+    if (response.statusCode == 404) {
+      throw NotFound(path);
+    }
     if (response.statusCode != 200) {
       throw http.ClientException('$path answered ${response.statusCode}');
     }
@@ -158,4 +169,16 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return '$prefix.noConnection';
     }
   }
+}
+
+/// A read the API answered that what [path] names is not there (404), as opposed to one that could not reach it (redix-api findings row 401).
+class NotFound implements Exception {
+  /// The read of [path].
+  const NotFound(this.path);
+
+  /// What was read.
+  final String path;
+
+  @override
+  String toString() => '$path answered 404';
 }
