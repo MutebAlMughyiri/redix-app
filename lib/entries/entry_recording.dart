@@ -56,10 +56,14 @@ class EntryRecording {
   String _routeOf(String editing) => editing.isEmpty ? 'entries' : 'entries/$editing';
 
   Future<String> _keep(String route, Map<String, Object> body, PickedFile file, String title, String details) async {
-    await _outbox.keep(projectId: projectId, route: route, body: body, file: file, title: title, details: details);
+    await _outbox.keep(projectId: projectId, route: route, body: _keptBody(route, body), file: file, title: title, details: details);
     _wasKept = true;
     return '';
   }
+
+  /// [body] as it is kept: a new entry with the moment it was typed, by the server's clock as the phone knows it, which the API enters it at, «وقت الإدخال», rather than
+  /// when the network let it arrive (findings row 417); a change as it is, since a change never moves when its entry was entered.
+  Map<String, Object> _keptBody(String route, Map<String, Object> body) => route == _routeOf('') ? {...body, 'enteredAt': _session.clock.now().toUtc().toIso8601String()} : body;
 
   /// Sends [body] to the API, as a new entry or a change of the entry [editing]; kept on the phone with no network, its row saying [title] and [details]. Returns an empty string
   /// once recorded or kept, otherwise the word key of the refusal.

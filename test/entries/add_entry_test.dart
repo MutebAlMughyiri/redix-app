@@ -242,6 +242,30 @@ void main() {
     expect(find.byKey(HomeScreen.waitingKey('project-0')), findsOneWidget);
   });
 
+  testWidgets("findings row 417: an expense kept with no network goes with the moment it was typed, by the server's clock, for the API to enter it at", (tester) async {
+    final opened = await openExpense(tester, arrange: (api) => api.serverClockBehind = const Duration(hours: 5));
+    await fill(tester, opened);
+    opened.api.online = false;
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    final typedAt = opened.api.serverNow;
+
+    opened.api.online = true;
+    await act(tester, opened.api, () => tester.pump(Outbox.tryEvery));
+
+    final enteredAt = DateTime.parse(opened.api.sentEntries.single['enteredAt'] as String);
+    expect(enteredAt.isUtc, isTrue);
+    expect(enteredAt.difference(typedAt).inSeconds.abs(), lessThan(5), reason: "the server's clock, five hours behind the phone's");
+  });
+
+  testWidgets('findings row 417: an expense sent as it was typed carries no moment, the API entering it when it arrives', (tester) async {
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(opened.api.sentEntries.single.containsKey('enteredAt'), isFalse);
+  });
+
   testWidgets('redix-app #83 R1: the message offering Share goes away by itself like any message, never covering the next screen\'s button', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);

@@ -44,6 +44,7 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | An entry the API refuses waits for its author, and is not tried again | `Outbox._refuse` | `offline_test.dart`: an entry the API refuses |
 | A server that could not answer leaves it waiting | `Outbox._sendOne` | `offline_test.dart`: an answer the server could not give |
 | A typed search looks in what was kept, whichever way the name is spelled | `SupplierSearch._findInKeptCopy` | `offline_test.dart`: with no network a typed search |
+| Findings row 417: a new entry kept with no network goes with the moment it was typed, by the server's clock as the phone knows it, and «وقت الإدخال» says that moment; one sent as it was typed carries none, the API entering it when it arrives; a kept change carries none, since it never moves when its entry was entered | `EntryRecording._keptBody` | `add_entry_test.dart`: findings row 417 |
 
 ## On a real phone
 
