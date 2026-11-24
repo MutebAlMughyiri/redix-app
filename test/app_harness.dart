@@ -2176,6 +2176,9 @@ class FakeApi {
       if (segments[3] == 'attachment-pdf') {
         return http.Response.bytes(const [37, 80, 68, 70], 200, headers: {'content-type': 'application/pdf', 'content-disposition': "attachment; filename=invoice.pdf; filename*=UTF-8''%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9.pdf"});
       }
+      if (segments[3] == 'attachment-pdf-nameless') {
+        return http.Response.bytes(const [37, 80, 68, 70], 200, headers: {'content-type': 'application/pdf', 'content-disposition': 'attachment; filename=invoice'});
+      }
       return segments[3] == 'attachment-gone' ? http.Response('', 404) : http.Response.bytes(onePixelPng, 200, headers: {'content-type': 'image/png'});
     }
     if (segments.length >= 3 && segments[2] == 'attachments') {

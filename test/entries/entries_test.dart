@@ -674,6 +674,13 @@ void main() {
           ['en entries.fileInvoice', 'en entries.fileReceipt', 'en entries.fileBankReceipt', 'en entries.fileOther']);
     });
 
+    testWidgets('redix-api findings row 408: a kept PDF whose name says nothing of it is still a PDF, never drawn as a picture', (tester) async {
+      await openRejected(tester, change: false, attachmentId: 'attachment-pdf-nameless');
+
+      expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'invoice');
+      expect(find.byKey(AddEntryScreen.invoicePictureKey), findsNothing);
+    });
+
     testWidgets('findings row 185: a kept PDF shows under the name it was kept with, its Arabic name too', (tester) async {
       await openRejected(tester, change: false, attachmentId: 'attachment-pdf');
 

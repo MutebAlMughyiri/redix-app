@@ -29,8 +29,9 @@ class Attachments {
   Future<PickedFile> read(String attachmentId) async {
     try {
       final response = await _session.read('/projects/$projectId/attachments/$attachmentId', file: true);
-      final isPdf = FileKind.of(response.headers['content-type'] ?? '') == FileKind.pdf;
-      return response.statusCode == 200 ? PickedFile(_nameOf(response.headers, isPdf ? 'file.pdf' : 'file.jpg'), '', response.bodyBytes) : PickedFile.none();
+      final contentType = response.headers['content-type'] ?? '';
+      final fallback = FileKind.of(contentType) == FileKind.pdf ? 'file.pdf' : 'file.jpg';
+      return response.statusCode == 200 ? PickedFile.kept(_nameOf(response.headers, fallback), response.bodyBytes, contentType) : PickedFile.none();
     } on Exception catch (error) {
       debugPrint('File not read: $error');
       return PickedFile.none();
