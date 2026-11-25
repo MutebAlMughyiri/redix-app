@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('Edit sends a mobile typed in Arabic digits in Western digits', (tester) async {
-    final api = await openProjectUsers(tester);
+    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     await act(tester, api, () async {
@@ -161,7 +161,7 @@ void main() {
   });
 
   testWidgets('Edit starts from the current name and mobile, and the row shows the change', (tester) async {
-    final api = await openProjectUsers(tester);
+    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editNameKey)).controller!.text, 'B');
@@ -173,7 +173,7 @@ void main() {
     });
 
     expect(find.byKey(ChangeDialog.saveKey), findsNothing);
-    expect(api.sentUserChanges.first.$2, {'displayName': 'B الأول', 'mobile': '0500000000', 'email': ''});
+    expect(api.sentUserChanges.first.$2, {'displayName': 'B الأول', 'mobile': '0500000000', 'email': 'b@example.com'});
     expect(text(tester, UsersScreen.nameKey('user-1')), 'B الأول');
   });
 
@@ -236,6 +236,32 @@ void main() {
 
     expect(text(tester, ChangeDialog.messageKey), 'en users.invalidName');
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editNameKey)).controller!.text, ' ');
+  });
+
+  testWidgets("redix-api #107 R2: Edit refuses an email the API would refuse in the dialog, with the API's word, and sends nothing", (tester) async {
+    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
+
+    await choose(tester, api, 'user-1', UsersScreen.editKey);
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(UsersScreen.editEmailKey), 'b at example');
+      await tester.tap(find.byKey(ChangeDialog.saveKey));
+    });
+
+    expect(text(tester, ChangeDialog.messageKey), 'en users.emailInvalid');
+    expect(api.sentUserChanges, isEmpty);
+  });
+
+  testWidgets("redix-api #107 R2: Reset password refuses a temporary password the policy refuses in the dialog, with the API's word, and sends nothing", (tester) async {
+    final api = await openProjectUsers(tester);
+
+    await choose(tester, api, 'user-1', UsersScreen.resetPasswordKey);
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(UsersScreen.resetPasswordFieldKey), 'no-digits');
+      await tester.tap(find.byKey(ChangeDialog.saveKey));
+    });
+
+    expect(text(tester, ChangeDialog.messageKey), 'en users.weakPassword');
+    expect(api.sentUserChanges, isEmpty);
   });
 
   testWidgets('Reset password names the user, says what it means, and sends the temporary password', (tester) async {

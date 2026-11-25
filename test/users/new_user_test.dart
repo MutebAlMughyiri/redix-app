@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/users/table_ticks.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/users/new_user_screen.dart';
 import 'package:redix/users/users_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -140,6 +141,35 @@ void main() {
     });
   });
 
+  testWidgets("redix-api #107 R2, R8: a role name longer than the API's roleNameMaxLength is refused on the form with the API's word, what was typed kept, and nothing is sent", (tester) async {
+    config.apply({'roleNameMaxLength': '5'});
+    addTearDown(() => config.apply({}));
+    final api = await openForm(tester);
+
+    await tester.enterText(find.byKey(NewUserScreen.roleNameKey), 'مشرف ميداني');
+    await fillAndSubmit(tester, api);
+
+    expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.invalidRoleName');
+    expect(typed(tester, NewUserScreen.roleNameKey), 'مشرف ميداني');
+    expect(api.sentUserChanges, isEmpty);
+  });
+
+  testWidgets("redix-api #107 R2: a temporary password that is the username is refused on the form with the API's word, and nothing is sent", (tester) async {
+    final api = await openForm(tester);
+
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(NewUserScreen.nameKey), 'B');
+      await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'Builder-1');
+      await tester.enterText(find.byKey(NewUserScreen.emailKey), 'b@example.com');
+      await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'builder-1');
+      await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
+      await tester.tap(find.byKey(NewUserScreen.submitKey));
+    });
+
+    expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.weakPassword');
+    expect(api.sentUserChanges, isEmpty);
+  });
+
   testWidgets('a mobile typed in Arabic digits is sent in Western digits', (tester) async {
     final api = await openForm(tester);
 
@@ -147,6 +177,7 @@ void main() {
       await tester.enterText(find.byKey(NewUserScreen.nameKey), 'B');
       await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'b');
       await tester.enterText(find.byKey(NewUserScreen.mobileKey), '٠٥٠٠٠٠٠٠٠٠');
+      await tester.enterText(find.byKey(NewUserScreen.emailKey), 'b@example.com');
       await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'Temporary-1');
       await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
       await tester.tap(find.byKey(NewUserScreen.submitKey));

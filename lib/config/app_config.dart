@@ -18,7 +18,25 @@ enum Limit {
   name('nameMaxLength'),
 
   /// The longest notes a transfer keeps (FR-23).
-  transferNotes('transferNotesMaxLength');
+  transferNotes('transferNotesMaxLength'),
+
+  /// The longest name a person may have (UC-007).
+  personName('personNameMaxLength'),
+
+  /// The longest username (UC-007).
+  username('usernameMaxLength'),
+
+  /// The longest mobile (UC-007).
+  mobile('mobileMaxLength'),
+
+  /// The longest email (redix-api #127).
+  email('emailMaxLength'),
+
+  /// The longest role name a person has in a project (the owner, 9 Nov 2026).
+  roleName('roleNameMaxLength'),
+
+  /// The longest reason a permission request or its refusal gives (redix-api #112 R8).
+  permissionReason('permissionReasonMaxLength');
 
   const Limit(this.key);
 
@@ -37,6 +55,7 @@ class AppConfig {
   var _fileTimeout = Duration.zero;
   var _pictureLimitBytes = 0;
   var _limits = const <Limit, int>{};
+  var _passwordMinimumLength = 0;
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -53,6 +72,10 @@ class AppConfig {
     final most = _limits[limit] ?? 0;
     return most > 0 && text.trim().runes.length > most;
   }
+
+  /// Whether [password] is shorter than the API's passwordMinimumLength, the instance's config file's (redix-api #97 D1), counted in characters as the API counts it.
+  /// Never before it is first read.
+  bool isTooShortForAPassword(String password) => password.runes.length < _passwordMinimumLength;
 
   /// Takes the values kept from the last start.
   Future<void> restore() async {
@@ -82,6 +105,7 @@ class AppConfig {
     _fileTimeout = Duration(seconds: _wholeOf(values, 'fileTimeoutSeconds'));
     _pictureLimitBytes = _wholeOf(values, 'pictureLimitBytes');
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
+    _passwordMinimumLength = _wholeOf(values, 'passwordMinimumLength');
   }
 
   /// The whole number [values] holds under [key]; zero for none.

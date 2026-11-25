@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
@@ -64,6 +65,21 @@ void main() {
     ]);
     expect(find.byKey(messageKeyOf('permissionRequests.sent')), findsOneWidget);
     expect(find.byType(MyPermissionsScreen), findsOneWidget);
+  });
+
+  testWidgets("R8, redix-api #107 R2, R8: a reason longer than the API's permissionReasonMaxLength is refused before it is sent, with the API's word", (tester) async {
+    config.apply({'permissionReasonMaxLength': '5'});
+    addTearDown(() => config.apply({}));
+    final api = await onMyPermissions(tester);
+    await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
+    await tick(tester, Permission.moveMoney);
+    await act(tester, api, () => tester.tap(find.byKey(PermissionRequestScreen.sendKey)));
+
+    await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'أنقل المال');
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(text(tester, ChangeDialog.messageKey), 'en permissionRequests.invalidReason');
+    expect(api.sentPermissionRequests, isEmpty);
   });
 
   testWidgets('R1: being in the project is not asked for', (tester) async {
@@ -127,6 +143,17 @@ void main() {
 
     expect(api.permissionDecisions.single.$1, '/projects/$project/permission-requests/request-0/reject');
     expect(api.permissionDecisions.single.$2, {'reason': 'ليس الآن'});
+  });
+
+  testWidgets("R8, redix-api #107 R2: refusing with an empty reason is refused before it is sent, with the API's word", (tester) async {
+    final api = await onRequests(tester);
+
+    await act(tester, api, () => tester.tap(find.byKey(PermissionRequestsScreen.rejectKey('request-0'))));
+    await tester.enterText(find.byKey(ReasonSheet.reasonKey), '   ');
+    await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
+
+    expect(text(tester, ReasonSheet.messageKey), 'en permissionRequests.reasonRequired');
+    expect(api.permissionDecisions, isEmpty);
   });
 
   testWidgets('R3: without «إدارة المستخدمين» the card has no «طلبات الصلاحيات»', (tester) async {

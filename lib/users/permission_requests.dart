@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../api_list.dart';
+import '../config/app_config.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
@@ -85,8 +86,11 @@ class PermissionRequests extends ApiList<PermissionRequest> {
   /// Approves [request], applying it as ticking does (R4). Returns an empty string once done, otherwise the word key of the refusal.
   Future<String> approve(PermissionRequest request) => change('/projects/$projectId/permission-requests/${request.id}/approve', {});
 
-  /// Refuses [request] for [reason] (R8); answers as [approve] does.
-  Future<String> reject(PermissionRequest request, String reason) => change('/projects/$projectId/permission-requests/${request.id}/reject', {'reason': reason});
+  /// Refuses [request] for [reason] (R8); answers as [approve] does, a reason the API would refuse refused here first (redix-api #107 R2).
+  Future<String> reject(PermissionRequest request, String reason) async {
+    final refusal = _refusalOfReason(reason);
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/permission-requests/${request.id}/reject', {'reason': reason});
+  }
 }
 
 /// The signed-in person's latest request in a project, waiting or decided (redix-api #112 R1): a list of one, or none.
@@ -102,13 +106,27 @@ class MyPermissionRequest extends ApiList<PermissionRequest> {
   PermissionRequest get latest => all.firstOrNull ?? PermissionRequest.none();
 
   /// Asks for [gives] and to give up [takes], for [reason], replacing a request waiting (R7). Returns an empty string once asked, otherwise the word
-  /// key of the refusal.
-  Future<String> ask(Iterable<Permission> gives, Iterable<Permission> takes, String reason) => change('/projects/$projectId/permission-requests', {
-    'gives': [for (final permission in gives) permission.name],
-    'takes': [for (final permission in takes) permission.name],
-    'reason': reason,
-  });
+  /// key of the refusal, a reason the API would refuse refused here first (redix-api #107 R2).
+  Future<String> ask(Iterable<Permission> gives, Iterable<Permission> takes, String reason) async {
+    final refusal = _refusalOfReason(reason);
+    return refusal.isNotEmpty
+        ? refusal
+        : await change('/projects/$projectId/permission-requests', {
+            'gives': [for (final permission in gives) permission.name],
+            'takes': [for (final permission in takes) permission.name],
+            'reason': reason,
+          });
+  }
 
   /// Withdraws the waiting request; answers as [ask] does.
   Future<String> withdraw() => deleteAt('/projects/$projectId/permission-requests/mine');
+}
+
+/// Why [reason] cannot go with a request or its refusal, as the API's reasonOf answers it (R8, redix-api #107 R2): reasonRequired when it is empty once trimmed,
+/// invalidReason when it is longer than a reason may be; empty when it can.
+String _refusalOfReason(String reason) {
+  if (reason.trim().isEmpty) {
+    return 'permissionRequests.reasonRequired';
+  }
+  return config.isTooLong(reason, Limit.permissionReason) ? 'permissionRequests.invalidReason' : '';
 }
