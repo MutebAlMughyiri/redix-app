@@ -24,7 +24,9 @@ void askForPaymentMethod(BuildContext context, {required PaymentMethods paymentM
       saveLabel: isNew ? words.paymentMethodsNew : words.paymentMethodsSave,
       name: method.name,
       below: [AccountTicks(accounts: accounts, ticked: ticked)],
-      onSave: (name) => isNew ? paymentMethods.add(name, ticked.value) : paymentMethods.rename(method, name, ticked.value),
+      onSave: (name) => isNew
+          ? paymentMethods.add(name, ticked.value, holdsAccounts: accounts.all.isNotEmpty)
+          : paymentMethods.rename(method, name, ticked.value, holdsAccounts: accounts.all.isNotEmpty),
     ),
   ).whenComplete(ticked.dispose);
 }

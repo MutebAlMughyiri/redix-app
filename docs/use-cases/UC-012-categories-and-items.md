@@ -76,6 +76,7 @@ New project, `NewProjectScreen`, signed in:
 | A category is disabled and enabled, and says so | `CategoryCard` | `categories_test.dart`: a category is disabled |
 | A new item takes the type chosen | `AddItemDialog` | `categories_test.dart`: a new item is sent |
 | A refused name stays in its dialog, with why | `ChangeDialog` | `categories_test.dart`: a refused name |
+| redix-api #107 R2: a category's, an item's or a subgroup's name the naming rule refuses is refused before anything is sent, with the API's word | `Categories`, `ItemTables`, `isNamed` | `categories_test.dart`: redix-api #107 R2 |
 | AC-46.8: an item lists every table its sheet prints, and only a subgroup is renamed or removed | `ItemTablesScreen` | `categories_test.dart`: AC-46.8: an item lists every table |
 | A subgroup is added to the tables and renamed there | `ItemTablesScreen`, `ItemTables.addSubgroup` | `categories_test.dart`: a subgroup is added to the tables |
 | A sub-table holds purchases: only an item that takes purchases offers one to add (the owner, 7 Nov 2026) | `ItemType.takesPurchases`, `ItemTablesScreen` | `categories_test.dart`: an item that takes no purchases offers no sub-table |

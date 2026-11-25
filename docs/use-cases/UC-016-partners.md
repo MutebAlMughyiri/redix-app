@@ -47,6 +47,7 @@ The project's home, `HomeScreen`:
 | redix-api #109: adding names the partner and the capital item whose table they are, and sends no login when none is chosen | `PartnerDialog`, `ItemPicker`, `Partners.add` | `redix-api #109: adding names the partner and the capital item` |
 | Adding with a login sends it, and says what it is for | `PartnerDialog`, `MemberPicker` | `adding with a login sends it, and says what it is for` |
 | A refusal stays in the dialog | `ChangeDialog` | `a refusal stays in the dialog with its reason` |
+| redix-api #107 R2: a name the naming rule refuses is refused in the dialog before anything is sent, with the API's word | `Partners`, `isNamed` | `partners_test.dart`: redix-api #107 R2 |
 | Editing starts from the partner and renames them | `PartnerDialog`, `Partners.edit` | `editing starts from the partner and renames them` |
 | Editing can give a login, and take it away | `Partners.edit` | `editing can give a login, and take it away` |
 | A project with no partners says so | `ApiListBody` | `a project with no partners says so` |

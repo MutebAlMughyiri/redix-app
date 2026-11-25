@@ -97,14 +97,14 @@ void main() {
     expect(find.byKey(ChangeDialog.saveKey), findsNothing);
   });
 
-  testWidgets('a refused name stays in the dialog with why', (tester) async {
+  testWidgets("redix-api #107 R2: a name the naming rule refuses stays in the dialog with the API's word, and nothing is sent", (tester) async {
     final opened = await openCategories(tester);
-    opened.api.structureAnswer = (status: 400, code: 'invalidName');
 
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addCategoryKey)));
     await save(tester, opened.api, ' ');
 
     expect(text(tester, ChangeDialog.messageKey), 'en categories.invalidName');
+    expect(opened.api.sentStructureChanges, isEmpty);
   });
 
   testWidgets('a new item is sent with the type chosen, both unless changed', (tester) async {

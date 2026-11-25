@@ -132,6 +132,20 @@ void main() {
     expect(opened.api.sentStructureChanges.single.$2['choices'], [{'name': 'أبيض'}, {'name': 'رمادي'}]);
   });
 
+  testWidgets("redix-api #107 R2: a pick list with no choice once trimmed is refused in its dialog with the API's word, and nothing is sent", (tester) async {
+    final opened = await openColumns(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(ItemColumnsScreen.addKey)));
+    await tester.enterText(find.byKey(ItemColumnsScreen.columnNameKey), 'اللون');
+    await act(tester, opened.api, () => tester.tap(find.byKey(ItemColumnsScreen.dataTypeKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(ItemColumnsScreen.dataTypeOptionKey(ColumnDataType.list).label).hitTestable()));
+    await tester.enterText(find.byKey(ItemColumnsScreen.choicesKey), '  \n ');
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(text(tester, ChangeDialog.messageKey), 'en columns.invalidOptions');
+    expect(opened.api.sentStructureChanges, isEmpty);
+  });
+
   testWidgets('a refused column stays in its dialog with why', (tester) async {
     final opened = await openColumns(tester);
     opened.api.structureAnswer = (status: 400, code: 'invalidOptions');

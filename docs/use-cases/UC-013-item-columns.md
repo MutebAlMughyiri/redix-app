@@ -65,6 +65,7 @@ The question after a change to the template, `ApplyToAllDialog`:
 | AC-41.1: a column is added to this item with what was chosen, asking nothing about other items | `AddColumnDialog`, `Columns.add` | `item_columns_test.dart`: AC-41.1 |
 | A pick list sends its choices, each as `{ name }` with no sign, since a sign is set by no screen yet (redix-api #129); no file type is offered | `ColumnDataType.offered`, `AddColumnDialog`, `Columns.add` | `item_columns_test.dart`: a pick list |
 | A refused column stays in its dialog, with why | `ChangeDialog` | `item_columns_test.dart`: a refused column |
+| redix-api #107 R2: a name the naming rule refuses, then a pick list with no choice once trimmed or one past the naming rule, is refused before anything is sent, with the API's word and in its order; a new choice too | `Columns.add`, `Columns.edit` | `item_columns_test.dart`: redix-api #107 R2 |
 | A core column changes its name only | `EditColumnDialog` | `item_columns_test.dart`: a core column changes |
 | No dialog offers a type to change (AC-41.3) | `EditColumnDialog` | `item_columns_test.dart`: another column changes |
 | A list a person added gains choices, one a line, and those it has stay and show; no other column offers it | `EditColumnDialog`, `ItemColumn.gainsChoices`, `Columns.edit` | `item_columns_test.dart`: a list a person added gains choices; only a list a person added |

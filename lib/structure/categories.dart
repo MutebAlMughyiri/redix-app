@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../naming.dart';
 import 'category.dart';
 
 /// A project's categories with their items and subgroups (UC-012), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
@@ -20,7 +21,7 @@ class Categories extends ApiList<Category> {
   String categoryNameOf(String id) => all.where((category) => category.items.any((item) => item.id == id)).map((category) => category.name).join();
 
   /// Adds a category named [name] at the end of the list.
-  Future<String> addCategory(String name) => change('/projects/$projectId/categories', {'name': name});
+  Future<String> addCategory(String name) async => isNamed(name) ? await change('/projects/$projectId/categories', {'name': name}) : _invalidName;
 
   /// Moves the category at [from] to [to], which is its place in the periodic report.
   Future<String> moveCategory(int from, int to) {
@@ -29,7 +30,7 @@ class Categories extends ApiList<Category> {
   }
 
   /// Names [category] [name].
-  Future<String> renameCategory(Category category, String name) => put('/projects/$projectId/categories/${category.id}', {'name': name});
+  Future<String> renameCategory(Category category, String name) async => isNamed(name) ? await put('/projects/$projectId/categories/${category.id}', {'name': name}) : _invalidName;
 
   /// Takes [category] and its items out of entry; they stay in the reports.
   Future<String> disableCategory(Category category) => change('/projects/$projectId/categories/${category.id}/disable', {});
@@ -38,8 +39,8 @@ class Categories extends ApiList<Category> {
   Future<String> enableCategory(Category category) => change('/projects/$projectId/categories/${category.id}/enable', {});
 
   /// Adds an item named [name] of [type] at the end of [category].
-  Future<String> addItem(Category category, String name, ItemType type) =>
-      change('/projects/$projectId/categories/${category.id}/items', {'name': name, 'type': type.name});
+  Future<String> addItem(Category category, String name, ItemType type) async =>
+      isNamed(name) ? await change('/projects/$projectId/categories/${category.id}/items', {'name': name, 'type': type.name}) : _invalidName;
 
   /// Moves the item of [category] at [from] to [to], which is its place in the periodic report.
   Future<String> moveItem(Category category, int from, int to) {
@@ -50,7 +51,7 @@ class Categories extends ApiList<Category> {
   }
 
   /// Names [item] [name].
-  Future<String> renameItem(Item item, String name) => put('/projects/$projectId/items/${item.id}', {'name': name});
+  Future<String> renameItem(Item item, String name) async => isNamed(name) ? await put('/projects/$projectId/items/${item.id}', {'name': name}) : _invalidName;
 
   /// Takes [item] out of entry; it stays in the reports.
   Future<String> disableItem(Item item) => change('/projects/$projectId/items/${item.id}/disable', {});
@@ -63,4 +64,7 @@ class Categories extends ApiList<Category> {
 
   /// Makes [item] for [type], which the API refuses once it has entries.
   Future<String> changeItemType(Item item, ItemType type) => put('/projects/$projectId/items/${item.id}/type', {'type': type.name});
+
+  /// The word a name the naming rule refuses is refused with here, before it is sent, as the API refuses it (redix-api #107 R2).
+  static const _invalidName = 'categories.invalidName';
 }

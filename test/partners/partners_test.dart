@@ -80,6 +80,16 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {'name': 'B', 'userId': 'user-b'});
   });
 
+  testWidgets("redix-api #107 R2: a name the naming rule refuses is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    final opened = await openPartners(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(PartnersScreen.addKey)));
+    await save(tester, opened.api, '  ');
+
+    expect(text(tester, ChangeDialog.messageKey), 'en partners.invalidName');
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
   testWidgets('a refusal stays in the dialog with its reason', (tester) async {
     final opened = await openPartners(tester);
     opened.api.settingsAnswer = (status: 400, code: 'userTaken');

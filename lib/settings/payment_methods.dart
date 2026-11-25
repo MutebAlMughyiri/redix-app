@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../naming.dart';
 import 'payment_method.dart';
 
 /// A project's payment methods (UC-014), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
@@ -13,12 +14,24 @@ class PaymentMethods extends ApiList<PaymentMethod> {
   /// The project these payment methods belong to.
   final String projectId;
 
-  /// Adds a payment method named [name] at the end of the list, paying from the accounts [accountIds] (redix-app #109).
-  Future<String> add(String name, Set<String> accountIds) => change('/projects/$projectId/payment-methods', {'name': name, 'accountIds': accountIds.toList()});
+  /// Adds a payment method named [name] at the end of the list, paying from the accounts [accountIds] (redix-app #109). A name the naming rule refuses, then no account
+  /// ticked while the project [holdsAccounts], is refused here first, as the API refuses it (redix-api #107 R2).
+  Future<String> add(String name, Set<String> accountIds, {required bool holdsAccounts}) async =>
+      _refusalOf(name, accountIds, holdsAccounts).isNotEmpty ? _refusalOf(name, accountIds, holdsAccounts) : await change('/projects/$projectId/payment-methods', {'name': name, 'accountIds': accountIds.toList()});
 
-  /// Names [method] [name], paying from the accounts [accountIds].
-  Future<String> rename(PaymentMethod method, String name, Set<String> accountIds) =>
-      put('/projects/$projectId/payment-methods/${method.id}', {'name': name, 'accountIds': accountIds.toList()});
+  /// Names [method] [name], paying from the accounts [accountIds], refused here first as [add] is.
+  Future<String> rename(PaymentMethod method, String name, Set<String> accountIds, {required bool holdsAccounts}) async => _refusalOf(name, accountIds, holdsAccounts).isNotEmpty
+      ? _refusalOf(name, accountIds, holdsAccounts)
+      : await put('/projects/$projectId/payment-methods/${method.id}', {'name': name, 'accountIds': accountIds.toList()});
+
+  /// Why a method named [name] paying from [accountIds] cannot be kept, as the API answers it: invalidName, then paysFromNothing for no account while the project
+  /// [holdsAccounts] (redix-app #109 R10); empty when it can.
+  static String _refusalOf(String name, Set<String> accountIds, bool holdsAccounts) {
+    if (!isNamed(name)) {
+      return 'paymentMethods.invalidName';
+    }
+    return accountIds.isEmpty && holdsAccounts ? 'paymentMethods.paysFromNothing' : '';
+  }
 
   /// Takes [method] out of entry; it stays on the entries that used it.
   Future<String> disable(PaymentMethod method) => change('/projects/$projectId/payment-methods/${method.id}/disable', {});

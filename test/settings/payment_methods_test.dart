@@ -97,15 +97,27 @@ void main() {
     expect(opened.api.sentSettingsChanges.last.$2, {'name': 'شبكة', 'accountIds': [opened.custody, opened.bank]});
   });
 
-  testWidgets('a refused name stays in the dialog with its reason', (tester) async {
+  testWidgets("redix-api #107 R2: a name the naming rule refuses stays in the dialog with the API's word, and nothing is sent", (tester) async {
     final opened = await openMethods(tester);
-    opened.api.settingsAnswer = (status: 400, code: 'invalidName');
 
     await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.addKey)));
     await saveName(tester, opened.api, ' ');
 
     expect(text(tester, ChangeDialog.messageKey), 'en paymentMethods.invalidName');
     expect(find.byKey(OneFieldDialog.fieldKey), findsOneWidget);
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
+  testWidgets("redix-app #109 R10, redix-api #107 R2: a method paying from no account while the project holds some is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    final opened = await openWithAccounts(tester);
+    await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.addKey)));
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.accountTickKey(opened.bank))));
+    await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.accountTickKey(opened.custody))));
+    await saveName(tester, opened.api, 'نقداً');
+
+    expect(text(tester, ChangeDialog.messageKey), 'en paymentMethods.paysFromNothing');
+    expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
   testWidgets('renaming starts from the name and sends the new one', (tester) async {

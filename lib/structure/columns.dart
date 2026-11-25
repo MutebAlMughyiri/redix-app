@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../naming.dart';
 import 'category.dart';
 import 'item_column.dart';
 
@@ -20,24 +21,48 @@ class Columns extends ApiList<ItemColumn> {
   /// The API's address of the default template of the project [projectId] for [type].
   static String templatePath(String projectId, ItemType type) => '/projects/$projectId/default-columns/${type.name}';
 
-  /// Adds a column at the end, with the [choices] of a list, named as typed, each giving no sign (redix-api #129).
-  Future<String> add(String name, ColumnDataType dataType, {required bool isRequired, required bool showInReports, required List<String> choices, required bool applyToAll}) => change(_path, {
-    'name': name,
-    'dataType': dataType.name,
-    'isRequired': isRequired,
-    'showInReports': showInReports,
-    'choices': [for (final choice in choices) {'name': choice}],
-    'applyToAllItems': applyToAll,
-  });
+  /// Adds a column at the end, with the [choices] of a list, named as typed, each giving no sign (redix-api #129). What the API's refusalOfNew would refuse is refused here
+  /// first, in its order (redix-api #107 R2): a name the naming rule refuses, then a list with no choice once trimmed, or one the naming rule refuses.
+  Future<String> add(String name, ColumnDataType dataType, {required bool isRequired, required bool showInReports, required List<String> choices, required bool applyToAll}) async {
+    if (!isNamed(name)) {
+      return 'columns.invalidName';
+    }
+    if (dataType == ColumnDataType.list && !_areChoices(choices)) {
+      return 'columns.invalidOptions';
+    }
+    return change(_path, {
+      'name': name,
+      'dataType': dataType.name,
+      'isRequired': isRequired,
+      'showInReports': showInReports,
+      'choices': [for (final choice in choices) {'name': choice}],
+      'applyToAllItems': applyToAll,
+    });
+  }
 
-  /// Changes [column], and adds [newChoices] to its choices, each giving no sign; its type never changes, and no choice is taken away.
-  Future<String> edit(ItemColumn column, String name, {required bool isRequired, required bool showInReports, List<String> newChoices = const [], required bool applyToAll}) => put('$_path/${column.id}', {
-    'name': name,
-    'isRequired': isRequired,
-    'showInReports': showInReports,
-    if (newChoices.isNotEmpty) 'newChoices': [for (final choice in newChoices) {'name': choice}],
-    'applyToAllItems': applyToAll,
-  });
+  /// Changes [column], and adds [newChoices] to its choices, each giving no sign; its type never changes, and no choice is taken away. A name the naming rule refuses, then
+  /// a new choice it refuses, is refused here first, as the API's edited refuses them (redix-api #107 R2).
+  Future<String> edit(ItemColumn column, String name, {required bool isRequired, required bool showInReports, List<String> newChoices = const [], required bool applyToAll}) async {
+    if (!isNamed(name)) {
+      return 'columns.invalidName';
+    }
+    if (!_namedChoices(newChoices).every(isNamed)) {
+      return 'columns.invalidOptions';
+    }
+    return put('$_path/${column.id}', {
+      'name': name,
+      'isRequired': isRequired,
+      'showInReports': showInReports,
+      if (newChoices.isNotEmpty) 'newChoices': [for (final choice in newChoices) {'name': choice}],
+      'applyToAllItems': applyToAll,
+    });
+  }
+
+  /// The choices of [typed] the API keeps, as its choicesOf takes them: each trimmed, none empty.
+  static Iterable<String> _namedChoices(List<String> typed) => typed.map((choice) => choice.trim()).where((choice) => choice.isNotEmpty);
+
+  /// Whether [typed] gives a list a choice at least, each one the naming rule takes, as the API's acceptable asks.
+  static bool _areChoices(List<String> typed) => _namedChoices(typed).isNotEmpty && _namedChoices(typed).every(isNamed);
 
   /// Deletes [column]: it leaves entry, and its values stay.
   Future<String> delete(ItemColumn column, {required bool applyToAll}) => deleteAt('$_path/${column.id}?applyToAllItems=$applyToAll');

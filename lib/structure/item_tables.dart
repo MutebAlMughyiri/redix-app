@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../naming.dart';
 
 /// What a table of an item's sheet prints, as the API names it.
 enum ItemTableKind {
@@ -71,10 +72,11 @@ class ItemTables extends ApiList<ItemTable> {
   }
 
   /// Adds a subgroup named [name], after the item's other tables.
-  Future<String> addSubgroup(String name) => change('/projects/$projectId/items/$itemId/subgroups', {'name': name});
+  Future<String> addSubgroup(String name) async => isNamed(name) ? await change('/projects/$projectId/items/$itemId/subgroups', {'name': name}) : 'categories.invalidName';
 
   /// Names the subgroup [table] [name].
-  Future<String> renameSubgroup(ItemTable table, String name) => put('/projects/$projectId/items/$itemId/subgroups/${table.id}', {'name': name});
+  Future<String> renameSubgroup(ItemTable table, String name) async =>
+      isNamed(name) ? await put('/projects/$projectId/items/$itemId/subgroups/${table.id}', {'name': name}) : 'categories.invalidName';
 
   /// Removes the subgroup [table], which the API refuses while entries use it.
   Future<String> deleteSubgroup(ItemTable table) => deleteAt('/projects/$projectId/items/$itemId/subgroups/${table.id}');
