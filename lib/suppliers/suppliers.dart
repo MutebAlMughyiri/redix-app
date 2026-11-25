@@ -3,7 +3,10 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import '../format/number_format.dart';
+import '../naming.dart';
+import '../users/person_rules.dart';
 import 'supplier.dart';
 import 'supplier_search.dart';
 
@@ -31,11 +34,25 @@ class Suppliers extends ApiList<Supplier> {
     if (fields.defaultItemId.isNotEmpty) 'defaultItemId': fields.defaultItemId,
   };
 
-  /// Adds a supplier with [fields].
-  Future<String> add(SupplierFields fields) => change('/projects/$projectId/suppliers', _bodyOf(fields));
+  /// Adds a supplier with [fields], what the API would refuse refused here first ([_refusalOf]).
+  Future<String> add(SupplierFields fields) async => _refusalOf(fields).isNotEmpty ? _refusalOf(fields) : await change('/projects/$projectId/suppliers', _bodyOf(fields));
 
-  /// Changes [supplier] to [fields].
-  Future<String> edit(Supplier supplier, SupplierFields fields) => put('/projects/$projectId/suppliers/${supplier.id}', _bodyOf(fields));
+  /// Changes [supplier] to [fields], refused here first as [add] is.
+  Future<String> edit(Supplier supplier, SupplierFields fields) async =>
+      _refusalOf(fields).isNotEmpty ? _refusalOf(fields) : await put('/projects/$projectId/suppliers/${supplier.id}', _bodyOf(fields));
+
+  /// Why [fields] cannot be a supplier, as the API's refusalOf answers it, in its order (BR-16, redix-api #107 R2): a name the naming rule refuses; a VAT number, in
+  /// Western digits once trimmed, of anything but digits or longer than the API's vatNumberMaxLength; a mobile [isAcceptableMobile] refuses. Empty when it may be one.
+  static String _refusalOf(SupplierFields fields) {
+    final vatNumber = westernDigits(fields.vatNumber.trim());
+    if (!isNamed(fields.name)) {
+      return 'suppliers.invalidName';
+    }
+    if (!RegExp(r'^[0-9]*$').hasMatch(vatNumber) || config.isTooLong(vatNumber, Limit.vatNumber)) {
+      return 'suppliers.invalidVatNumber';
+    }
+    return isAcceptableMobile(fields.mobile) ? '' : 'suppliers.invalidMobile';
+  }
 
   /// Takes [supplier] out of entry; it stays in the reports.
   Future<String> disable(Supplier supplier) => change('/projects/$projectId/suppliers/${supplier.id}/disable', {});

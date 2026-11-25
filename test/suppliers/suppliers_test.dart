@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/item_picker.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
@@ -47,6 +48,36 @@ void main() {
     final opened = await openSuppliers(tester);
 
     expect(text(tester, SuppliersScreen.detailsKey(opened.pending)), 'en suppliers.pendingApproval');
+  });
+
+  testWidgets("BR-16, redix-api #107 R2: a VAT number of anything but digits, then a mobile the mobile rule refuses, is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    final opened = await openSuppliers(tester);
+    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
+    await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'شركة الأفق');
+
+    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), '3111-1111');
+    await save(tester, opened.api);
+    expect(text(tester, ChangeDialog.messageKey), 'en suppliers.invalidVatNumber');
+
+    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), '311111111111113');
+    await tester.enterText(find.byKey(SuppliersScreen.mobileKey), '05-0000');
+    await save(tester, opened.api);
+    expect(text(tester, ChangeDialog.messageKey), 'en suppliers.invalidMobile');
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
+  testWidgets("redix-api #107 R2, R8: a VAT number longer than the API's vatNumberMaxLength is refused in the dialog, and nothing is sent", (tester) async {
+    config.apply({'vatNumberMaxLength': '20'});
+    addTearDown(() => config.apply({}));
+    final opened = await openSuppliers(tester);
+    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
+    await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'شركة الأفق');
+
+    await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), '3' * 21);
+    await save(tester, opened.api);
+
+    expect(text(tester, ChangeDialog.messageKey), 'en suppliers.invalidVatNumber');
+    expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
   testWidgets('adding sends the name and the VAT number, and only what was filled in', (tester) async {

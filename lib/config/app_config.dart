@@ -45,7 +45,19 @@ enum Limit {
   projectReason('projectReasonMaxLength'),
 
   /// The longest reason an entry's rejection gives (AC-19.1).
-  approvalReason('approvalReasonMaxLength');
+  approvalReason('approvalReasonMaxLength'),
+
+  /// The longest notes a contract keeps (UC-020).
+  contractNotes('contractNotesMaxLength'),
+
+  /// The most digits a supplier's VAT number has (BR-16).
+  vatNumber('vatNumberMaxLength'),
+
+  /// The longest name a document keeps (UC-064).
+  documentName('documentNameMaxLength'),
+
+  /// The longest group a document is kept in (UC-064).
+  documentGroup('documentGroupMaxLength');
 
   const Limit(this.key);
 
@@ -63,6 +75,7 @@ class AppConfig {
   var _requestTimeout = Duration.zero;
   var _fileTimeout = Duration.zero;
   var _pictureLimitBytes = 0;
+  var _fileLimitBytes = 0;
   var _limits = const <Limit, int>{};
   var _passwordMinimumLength = 0;
   var _codeDigits = 0;
@@ -85,6 +98,9 @@ class AppConfig {
   int fieldLengthOf(Limit limit) => _most(limit) > 0 ? _most(limit) : -1;
 
   int _most(Limit limit) => _limits[limit] ?? 0;
+
+  /// Whether a file of [bytes] is larger than a document's may be, the API's fileLimitBytes (NFR-06, redix-api #97 D2, #107 R2). Never before it is first read.
+  bool isTooLargeAFile(int bytes) => _fileLimitBytes > 0 && bytes > _fileLimitBytes;
 
   /// Whether [password] is shorter than the API's passwordMinimumLength, the instance's config file's (redix-api #97 D1), counted in characters as the API counts it.
   /// Never before it is first read.
@@ -121,6 +137,7 @@ class AppConfig {
     _requestTimeout = Duration(seconds: _wholeOf(values, 'requestTimeoutSeconds'));
     _fileTimeout = Duration(seconds: _wholeOf(values, 'fileTimeoutSeconds'));
     _pictureLimitBytes = _wholeOf(values, 'pictureLimitBytes');
+    _fileLimitBytes = _wholeOf(values, 'fileLimitBytes');
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
     _passwordMinimumLength = _wholeOf(values, 'passwordMinimumLength');
     _codeDigits = _wholeOf(values, 'codeDigits');

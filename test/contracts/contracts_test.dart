@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
@@ -229,6 +230,21 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ContractsScreen.filterKey(ContractFilter.overrun))));
 
     expect(text(tester, ApiListBody.emptyKey), 'en contracts.empty');
+  });
+
+  testWidgets("UC-020, redix-api #107 R2, R8: notes longer than the API's contractNotesMaxLength are refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    config.apply({'contractNotesMaxLength': '10'});
+    addTearDown(() => config.apply({}));
+    final opened = await openContracts(tester);
+    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
+    await pickContractor(tester, opened.api, opened.contractor);
+    await pickItem(tester, opened.api, opened.item);
+    await tester.enterText(find.byKey(ContractsScreen.valueKey), '34000');
+    await tester.enterText(find.byKey(ContractsScreen.notesKey), 'دفعات شهرية على مراحل');
+    await save(tester, opened.api);
+
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.invalidNotes');
+    expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
   testWidgets('adding sends the contractor, item and terms', (tester) async {

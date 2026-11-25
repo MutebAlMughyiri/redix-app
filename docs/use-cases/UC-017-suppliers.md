@@ -50,6 +50,7 @@ The project's home, `HomeScreen`:
 | A supplier pending approval is marked, and one with no number shows none | `Supplier.detailsIn` | `a supplier pending approval is marked, and one with no number shows none` |
 | Adding sends only what was filled in | `Suppliers.add` | `adding sends the name and the VAT number, and only what was filled in` |
 | Arabic digits are sent as Western ones | `westernDigits`, `Suppliers` | `a VAT number and a mobile typed in Arabic digits are sent in Western ones` |
+| BR-16, redix-api #107 R2, R8: what the API's refusalOf would refuse is refused before anything is sent, with its word and in its order: a name the naming rule refuses, a VAT number of anything but digits or past `vatNumberMaxLength`, a mobile `isAcceptableMobile` refuses, as a person's | `Suppliers._refusalOf`, `isNamed`, `isAcceptableMobile` | `suppliers_test.dart`: BR-16, redix-api #107 R2 |
 | BR-16: the VAT number may stay empty, which is no number, and there is no switch for it (AC-06.2) | `VatNumberField`, `Suppliers` | `BR-16: a supplier is sent with its VAT number left empty` |
 | An invalid number stays in the dialog with the rule (AC-06.1) | `ChangeDialog` | `an invalid VAT number stays in the dialog with the rule` |
 | A number another supplier holds is refused, naming it (AC-06.1) | `Suppliers.holder`, `VatNumberField` | `a VAT number another supplier holds is refused, naming that supplier` |

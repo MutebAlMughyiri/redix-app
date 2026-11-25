@@ -4,6 +4,7 @@
 import '../api_list.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import '../format/date_format.dart';
 
 /// A document kept for the project (UC-064): any file under a name, in a group when one was given.
@@ -51,8 +52,20 @@ class Documents extends ApiList<Document> {
   /// The groups the project's documents are in, each once, in the list's order.
   List<String> get groups => {for (final document in all) if (document.group.isNotEmpty) document.group}.toList();
 
-  /// Keeps [file] as the document [name], in [group], or in none when that is empty.
-  Future<String> add(PickedFile file, String name, String group) => sendFile('/projects/$projectId/documents', file.name, file.bytes, fields: {'name': name, 'group': group});
+  /// Keeps [file] as the document [name], in [group], or in none when that is empty. What the API's Add would refuse is refused here first, in its order (UC-064, redix-api
+  /// #107 R2): a name empty once trimmed or longer than documentNameMaxLength, a group longer than documentGroupMaxLength, a file larger than fileLimitBytes.
+  Future<String> add(PickedFile file, String name, String group) async {
+    if (name.trim().isEmpty || config.isTooLong(name, Limit.documentName)) {
+      return 'documents.invalidName';
+    }
+    if (config.isTooLong(group, Limit.documentGroup)) {
+      return 'documents.invalidGroup';
+    }
+    if (config.isTooLargeAFile(file.bytes.length)) {
+      return 'documents.fileTooLarge';
+    }
+    return sendFile('/projects/$projectId/documents', file.name, file.bytes, fields: {'name': name, 'group': group});
+  }
 
   /// Takes [document] off the list; its file stays kept.
   Future<String> remove(Document document) => deleteAt('/projects/$projectId/documents/${document.id}');

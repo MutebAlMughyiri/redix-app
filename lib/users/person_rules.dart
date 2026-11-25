@@ -13,14 +13,19 @@ final _email = RegExp(r'^[^@\s]+@[^@\s]+$');
 final _letter = RegExp(r'\p{L}', unicode: true);
 final _digit = RegExp(r'\p{Nd}', unicode: true);
 
-/// invalidName when [displayName], once trimmed, is empty or longer than a person's name may be; invalidMobile when [mobile], in Western digits once trimmed, is
-/// anything but digits after one leading plus, or longer than a mobile may be.
+/// invalidName when [displayName], once trimmed, is empty or longer than a person's name may be; invalidMobile when [mobile] is not [isAcceptableMobile].
 String refusalOfDetails(String displayName, String mobile) {
   if (displayName.trim().isEmpty || config.isTooLong(displayName, Limit.personName)) {
     return 'invalidName';
   }
+  return isAcceptableMobile(mobile) ? '' : 'invalidMobile';
+}
+
+/// Whether [mobile] may be kept for a person or a supplier, as the API's users.IsAcceptableMobile takes it: in Western digits once trimmed, empty, or digits after one
+/// leading plus, no longer than a mobile may be.
+bool isAcceptableMobile(String mobile) {
   final typed = westernDigits(mobile).trim();
-  return _mobile.hasMatch(typed) && !config.isTooLong(typed, Limit.mobile) ? '' : 'invalidMobile';
+  return _mobile.hasMatch(typed) && !config.isTooLong(typed, Limit.mobile);
 }
 
 /// emailInvalid when [email], once trimmed, cannot be an address: empty, with no single @ between a name and a domain, a space in it, or longer than an email may be.

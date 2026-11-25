@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import 'contract.dart';
 
 /// What can change on a contract: its [value], or that it [isOpenValue], its [unitPrice] and [quantity], 0 when not used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does.
@@ -29,17 +30,26 @@ class Contracts extends ApiList<Contract> {
   };
 
   /// Adds a contract with the contractor [supplierId], for [itemId], on [terms]. Either still empty goes as nothing chosen, for the API to refuse by name.
-  Future<String> add(String supplierId, String itemId, ContractTerms terms) => change('/projects/$projectId/contracts', {
-    'supplierId': supplierId.isEmpty ? _nothingChosen : supplierId,
-    'itemId': itemId.isEmpty ? _nothingChosen : itemId,
-    ..._bodyOf(terms),
-  });
+  /// Notes longer than a contract keeps are refused here first (redix-api #107 R2).
+  Future<String> add(String supplierId, String itemId, ContractTerms terms) async => _refusalOf(terms).isNotEmpty
+      ? _refusalOf(terms)
+      : await change('/projects/$projectId/contracts', {
+          'supplierId': supplierId.isEmpty ? _nothingChosen : supplierId,
+          'itemId': itemId.isEmpty ? _nothingChosen : itemId,
+          ..._bodyOf(terms),
+        });
 
   /// Amends [contract] to [terms], with the contractor [supplierId], for [itemId] while no payment names it.
-  Future<String> amend(Contract contract, ContractTerms terms, String supplierId, String itemId) => put('/projects/$projectId/contracts/${contract.id}', {
-    if (!contract.hasPayments) ...{'supplierId': supplierId, 'itemId': itemId},
-    ..._bodyOf(terms),
-  });
+  /// Notes longer than a contract keeps are refused here first (redix-api #107 R2).
+  Future<String> amend(Contract contract, ContractTerms terms, String supplierId, String itemId) async => _refusalOf(terms).isNotEmpty
+      ? _refusalOf(terms)
+      : await put('/projects/$projectId/contracts/${contract.id}', {
+          if (!contract.hasPayments) ...{'supplierId': supplierId, 'itemId': itemId},
+          ..._bodyOf(terms),
+        });
+
+  /// invalidNotes when [terms]' notes, once trimmed, are longer than the API's contractNotesMaxLength (UC-020); empty when they are not.
+  static String _refusalOf(ContractTerms terms) => config.isTooLong(terms.notes, Limit.contractNotes) ? 'contracts.invalidNotes' : '';
 
   /// Disables [contract]; it stays in the reports.
   Future<String> disable(Contract contract) => change('/projects/$projectId/contracts/${contract.id}/disable', {});

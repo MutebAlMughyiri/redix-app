@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/attachments/attachment_screen.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/documents/documents_screen.dart';
@@ -112,6 +113,28 @@ void main() {
     expect(path, '/projects/project-0/documents');
     expect(fields, {'name': 'رخصة البناء', 'group': 'التراخيص', 'file': 'permit.docx'});
     expect(find.byKey(DocumentsScreen.groupHeadingKey('التراخيص')), findsOneWidget);
+  });
+
+  testWidgets("UC-064, redix-api #107 R2, R8: a name past documentNameMaxLength, a group past documentGroupMaxLength, a file past fileLimitBytes, each is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    config.apply({'documentNameMaxLength': '12', 'documentGroupMaxLength': '8', 'fileLimitBytes': '3'});
+    addTearDown(() => config.apply({}));
+    final (:api, :capture) = await openDocuments(tester);
+    capture.files = PickedFile('permit.docx', '/phone/permit.docx', Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]));
+    await openDialog(tester, api, 'رخصة البناء للفلة الغربية');
+    await act(tester, api, () => tester.tap(find.byKey(DocumentsScreen.fileKey)));
+
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+    expect(tester.widget<Text>(find.byKey(ChangeDialog.messageKey)).data, 'en documents.invalidName');
+
+    await tester.enterText(find.byKey(DocumentsScreen.nameKey), 'رخصة البناء');
+    await tester.enterText(find.byKey(DocumentsScreen.groupKey), 'التراخيص والتصاريح');
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+    expect(tester.widget<Text>(find.byKey(ChangeDialog.messageKey)).data, 'en documents.invalidGroup');
+
+    await tester.enterText(find.byKey(DocumentsScreen.groupKey), 'التراخيص');
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+    expect(tester.widget<Text>(find.byKey(ChangeDialog.messageKey)).data, 'en documents.fileTooLarge');
+    expect(api.sentDocuments, isEmpty);
   });
 
   testWidgets('findings row 193: a file of no bytes says it is empty, and nothing is sent', (tester) async {
