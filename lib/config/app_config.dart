@@ -9,15 +9,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 
-/// The configurable values the API keeps (UC-070): how long a request waits for its answer, and how large a picture may be (redix-api #97 D2). Read at start, before
-/// anyone signs in, and kept for the next start. Until the first answer ever arrives each is zero: a request waits as long as the phone lets it, and a picture is sent
-/// as it is, for the API to refuse if it is too large.
+/// The configurable values the API keeps (UC-070): how long a request waits for its answer, and how large a picture may be (redix-api #97 D2); and the fixed limits
+/// its checks hold to, so a field is checked against the API's own number before it is sent (redix-api #107 R8). Read at start, before anyone signs in, and kept for
+/// the next start. Until the first answer ever arrives each is zero: a request waits as long as the phone lets it, and a picture or a description is sent as it is,
+/// for the API to refuse.
 class AppConfig {
   static const _keptKey = 'config';
 
   var _requestTimeout = Duration.zero;
   var _fileTimeout = Duration.zero;
   var _pictureLimitBytes = 0;
+  var _entryDescriptionMaxLength = 0;
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -27,6 +29,10 @@ class AppConfig {
 
   /// The size a picture an entry keeps must stay under, in bytes, the API's pictureLimitBytes (NFR-06, redix-api #97 D2); zero until it is first read.
   int get pictureLimitBytes => _pictureLimitBytes;
+
+  /// Whether [description] is longer than an entry keeps, the API's entryDescriptionMaxLength (BR-11, redix-api #107 R8), counted as the API counts it: in
+  /// characters, once trimmed. Never before the limit is first read.
+  bool isTooLongForAnEntry(String description) => _entryDescriptionMaxLength > 0 && description.trim().runes.length > _entryDescriptionMaxLength;
 
   /// Takes the values kept from the last start.
   Future<void> restore() async {
@@ -52,12 +58,14 @@ class AppConfig {
   /// Takes [values] as the API answers them, each by its key as text.
   @visibleForTesting
   void apply(Map<String, dynamic> values) {
-    _requestTimeout = _secondsOf(values, 'requestTimeoutSeconds');
-    _fileTimeout = _secondsOf(values, 'fileTimeoutSeconds');
-    _pictureLimitBytes = int.tryParse('${values['pictureLimitBytes'] ?? ''}') ?? 0;
+    _requestTimeout = Duration(seconds: _wholeOf(values, 'requestTimeoutSeconds'));
+    _fileTimeout = Duration(seconds: _wholeOf(values, 'fileTimeoutSeconds'));
+    _pictureLimitBytes = _wholeOf(values, 'pictureLimitBytes');
+    _entryDescriptionMaxLength = _wholeOf(values, 'entryDescriptionMaxLength');
   }
 
-  static Duration _secondsOf(Map<String, dynamic> values, String key) => Duration(seconds: int.tryParse('${values[key] ?? ''}') ?? 0);
+  /// The whole number [values] holds under [key]; zero for none.
+  static int _wholeOf(Map<String, dynamic> values, String key) => int.tryParse('${values[key] ?? ''}') ?? 0;
 }
 
 /// The app's one config, read at start.

@@ -16,6 +16,7 @@ import '../attachments/attachment_screen.dart';
 import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../attachments/picked_file.dart';
+import '../config/app_config.dart';
 import '../contractor_payments/contract_figures.dart';
 import '../contracts/contract.dart';
 import '../contracts/contracts.dart';
@@ -463,21 +464,27 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     };
   }
 
-  /// The word key of what stops this being sent as it stands: an amount that is no number, or a deduction without its reason (D14); empty when nothing does.
-  String get _whatIsWrong {
+  /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about: an amount that is no number, a deduction without its
+  /// reason (D14), a description longer than an entry keeps (BR-11), or, when [submit], the first of the item's required columns left empty (FR-41); the refusal
+  /// empty when nothing does (redix-api #107 R2).
+  ({String refusal, String columnKey}) _whatIsWrong(bool submit) {
     if (_amount.text.trim().isNotEmpty && parseNumber(_amount.text).isNaN) {
-      return 'expenses.invalidAmount';
+      return (refusal: 'expenses.invalidAmount', columnKey: '');
     }
     if (_noAccountForMethod) {
-      return 'expenses.noAccountForMethod';
+      return (refusal: 'expenses.noAccountForMethod', columnKey: '');
     }
-    return _isDeduction && _description.text.trim().isEmpty ? 'expenses.deductionNeedsDescription' : '';
+    if (_isDeduction && _description.text.trim().isEmpty) {
+      return (refusal: 'expenses.deductionNeedsDescription', columnKey: '');
+    }
+    if (config.isTooLongForAnEntry(_description.text)) {
+      return (refusal: 'expenses.invalidDescription', columnKey: '');
+    }
+    final empty = _itemsOwn.where((column) => submit && column.isRequired && (_columnValues[column.key] ?? '').trim().isEmpty).map((column) => column.key).firstOrNull ?? '';
+    return (refusal: empty.isEmpty ? '' : 'expenses.requiredColumnMissing', columnKey: empty);
   }
 
   Future<String> _record(bool submit) async {
-    if (_whatIsWrong.isNotEmpty) {
-      return _whatIsWrong;
-    }
     final refusal = await whileBusy(context, _file.keep(widget.attachments));
     if (refusal == 'attachments.noConnection') {
       return widget.recording.keep(_body(submit), _file.picked, editing: widget.editingId, title: _table.label, details: _supplier.name);
@@ -497,7 +504,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Future<void> _save(bool submit) async {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final refusal = await _record(submit);
+    final wrong = _whatIsWrong(submit);
+    final refusal = wrong.refusal.isNotEmpty ? wrong.refusal : await _record(submit);
     if (!mounted) {
       return;
     }
@@ -513,9 +521,12 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     }
     setState(() {
       _message = refusal;
-      _refusedColumn = widget.recording.refusedColumnKey;
+      _refusedColumn = wrong.refusal.isNotEmpty ? wrong.columnKey : widget.recording.refusedColumnKey;
     });
   }
+
+  /// The item's own columns the chosen table asks, each a field of the form.
+  Iterable<ItemColumn> get _itemsOwn => _columns.where((column) => !column.isEntryField && _table.asks(column.key));
 
   bool _requires(String key) => _columns.any((column) => column.key == key && column.isRequired);
 
@@ -576,7 +587,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// quantity and the product where the table has them, «نوع القيد» and «نوع الحركة» as dropdowns of their choices.
   List<Widget> _itemsOwnFields(Words words) => [
     if (_columnsMessage.isNotEmpty) Text(words.text(_columnsMessage), key: AddEntryScreen.columnsMessageKey),
-    for (final column in _columns.where((column) => !column.isEntryField && _table.asks(column.key)))
+    for (final column in _itemsOwn)
       ColumnValueField(
         column: column,
         value: _columnValues[column.key] ?? '',

@@ -35,6 +35,16 @@ void main() {
     expect(read.pictureLimitBytes, 500000);
   });
 
+  test("redix-api #107 R8: a description is too long for an entry past the API's entryDescriptionMaxLength, counted in characters once trimmed; never before it is read", () {
+    final read = AppConfig();
+    expect(read.isTooLongForAnEntry('أ' * 5000), isFalse);
+
+    read.apply({'entryDescriptionMaxLength': '4'});
+
+    expect(read.isTooLongForAnEntry('  دفعة  '), isFalse);
+    expect(read.isTooLongForAnEntry('دفعات'), isTrue);
+  });
+
   test('UC-070: without a network the kept values stay', () async {
     SharedPreferences.setMockInitialValues({'config': jsonEncode({'requestTimeoutSeconds': '15', 'fileTimeoutSeconds': '90'})});
     final kept = AppConfig();

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/add_entry_screen.dart';
@@ -350,7 +351,7 @@ void main() {
     expect(find.byKey(HomeScreen.waitingKey('project-0')), findsNothing);
   });
 
-  testWidgets('AC-41.1: a required custom column is marked, asked only in its item, and the refusal marks its field', (tester) async {
+  testWidgets('AC-41.1, redix-api #107 R2: a required custom column is marked and asked only in its item; sent empty it is refused on the phone, its field marked, and nothing is sent', (tester) async {
     final opened = await openExpense(tester);
     opened.api.addColumn('/projects/project-0/items/${opened.item}/columns', 'custom.area', dataType: 'number', isCustom: true, isRequired: true);
 
@@ -361,10 +362,33 @@ void main() {
     expect(find.text('custom.area *'), findsOneWidget);
 
     await fill(tester, opened);
-    opened.api.entryAnswer = (status: 400, body: const {'code': 'requiredColumnMissing', 'columnKey': 'custom.area'});
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
 
     expect(find.descendant(of: find.byKey(AddEntryScreen.columnKey('custom.area')), matching: find.text('en expenses.requiredColumnMissing')), findsOneWidget);
+    expect(opened.api.sentEntries, isEmpty);
+  });
+
+  testWidgets('FR-41, redix-api #107 R2: a draft is kept with a required column empty, which the API asks only when it is sent', (tester) async {
+    final opened = await openExpense(tester);
+    opened.api.addColumn('/projects/project-0/items/${opened.item}/columns', 'custom.area', dataType: 'number', isCustom: true, isRequired: true);
+    await fill(tester, opened);
+
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(opened.api.sentEntries.single['submit'], isFalse);
+  });
+
+  testWidgets("BR-11, redix-api #107 R2, R8: a description longer than the API's entryDescriptionMaxLength is refused on the phone with the API's word, and nothing is sent", (tester) async {
+    config.apply({'entryDescriptionMaxLength': '10'});
+    addTearDown(() => config.apply({}));
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+
+    await type(tester, AddEntryScreen.descriptionKey, 'دفعة على الحساب');
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidDescription');
+    expect(opened.api.sentEntries, isEmpty);
   });
 
   testWidgets('FR-41: each custom column is drawn from what it holds, and its value is sent under its key', (tester) async {
