@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -56,6 +57,29 @@ void main() {
     expect([confirmPath, confirmed], ['/me/email/confirm', {'code': '482913'}]);
     expect(find.byKey(SharedSettingsScreen.myEmailCodeKey), findsNothing);
     expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), 'owner@redix.sa');
+  });
+
+  testWidgets("redix-api #107 R2: an address that cannot be one is refused in the first step with the API's word, and no code is asked", (tester) async {
+    final api = await openSettings(tester);
+
+    await askCode(tester, api, 'owner at redix');
+
+    expect(text(tester, ChangeDialog.messageKey), 'en users.emailInvalid');
+    expect(api.sentCodeRequests, isEmpty);
+  });
+
+  testWidgets("redix-api #107 R2, R8: a code that is not the API's codeDigits digits is refused in the dialog, spending none of its tries; one in Arabic digits is sent in Western digits", (tester) async {
+    config.apply({'codeDigits': '6'});
+    addTearDown(() => config.apply({}));
+    final api = await openSettings(tester);
+    await askCode(tester, api, 'owner@redix.sa');
+
+    await enterCode(tester, api, '12345');
+    expect(text(tester, ChangeDialog.messageKey), 'en auth.codeWrong');
+    expect(api.sentCodeRequests.map((sent) => sent.$1), ['/me/email']);
+
+    await enterCode(tester, api, '١٢٣٤٥٦');
+    expect(api.sentCodeRequests.last.$2['code'], '123456');
   });
 
   testWidgets('redix-api #127 AC-10.4: a wrong code stays in the dialog saying so, and the old address stays', (tester) async {

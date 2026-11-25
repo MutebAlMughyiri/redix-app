@@ -346,8 +346,8 @@ void main() {
 
       await act(tester, api, () async {
         await tester.enterText(find.byKey(ChangePasswordScreen.currentKey), 'temporary');
-        await tester.enterText(find.byKey(ChangePasswordScreen.newKey), 'chosen-pass');
-        await tester.enterText(find.byKey(ChangePasswordScreen.confirmKey), 'chosen-pass');
+        await tester.enterText(find.byKey(ChangePasswordScreen.newKey), 'Chosen-pass-1');
+        await tester.enterText(find.byKey(ChangePasswordScreen.confirmKey), 'Chosen-pass-1');
         await tester.tap(find.byKey(ChangePasswordScreen.submitKey));
       });
       final runningId = running['id'] as String;

@@ -17,6 +17,8 @@ import '../words/words.dart';
 import 'biometrics.dart';
 import 'permission.dart';
 import '../config/app_config.dart';
+import '../users/person_rules.dart';
+import 'email_code.dart';
 
 /// The signed-in session (UC-002): the tokens the API issued, kept only in the Keychain or Keystore (NFR-09), and the one way to call the API as the user.
 class Session extends ChangeNotifier {
@@ -165,8 +167,12 @@ class Session extends ChangeNotifier {
   }
 
   /// Signs in with [username] and [password] (FR-01). Returns an empty string once the session is open, otherwise the word key of the
-  /// refusal: `signIn.invalidCredentials`, `signIn.accountLocked` or `signIn.noConnection`.
+  /// refusal: `signIn.invalidCredentials`, `signIn.accountLocked` or `signIn.noConnection`. An empty username or password is refused here first, as the API refuses it
+  /// (redix-api #107 R2).
   Future<String> signIn(String username, String password) async {
+    if (username.trim().isEmpty || password.isEmpty) {
+      return 'signIn.invalidCredentials';
+    }
     try {
       final response = await timed(http.post(apiUri('/auth/sign-in'), headers: jsonHeaders, body: jsonEncode({'username': username, 'password': password})));
       if (response.statusCode != 200) {
@@ -194,8 +200,12 @@ class Session extends ChangeNotifier {
 
   /// Replaces the password (UC-003): ends the forced change of a temporary one and signs out the user's other phones. Returns an empty string
   /// once changed, otherwise the word key of the refusal: `changePassword.invalidCredentials`, `changePassword.accountLocked`,
-  /// `changePassword.weakPassword` or `changePassword.noConnection`.
+  /// `changePassword.weakPassword` or `changePassword.noConnection`. A new password the policy refuses, or the current one again, is refused here first (redix-api #107 R2);
+  /// a wrong current one only the API knows.
   Future<String> changePassword(String currentPassword, String newPassword) async {
+    if (!keepsPasswordPolicy(newPassword, _username) || newPassword == currentPassword) {
+      return 'changePassword.weakPassword';
+    }
     try {
       final response = await post('/auth/change-password', {'currentPassword': currentPassword, 'newPassword': newPassword});
       if (response.statusCode != 200) {
@@ -223,7 +233,11 @@ class Session extends ChangeNotifier {
 
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-10.4), in [language], the phone's (AC-02.10); the email stays as it was until the
   /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken`, `auth.tooManyRequests` or `users.noConnection`.
+  /// An email that cannot be an address is refused here first (redix-api #107 R2).
   Future<String> askEmailCode(String email, String language) async {
+    if (refusalOfEmail(email).isNotEmpty) {
+      return 'users.${refusalOfEmail(email)}';
+    }
     try {
       final response = await post('/me/email', {'email': email}, language: language);
       return response.statusCode < 300 ? '' : refusalIn(response, 'users');
@@ -235,7 +249,12 @@ class Session extends ChangeNotifier {
 
   /// Makes the address the last code went to the user's email once [code] is entered (redix-api #127, AC-10.4), then renews the session, which says it. Returns an empty string once
   /// made, otherwise the word key of the refusal: `auth.codeWrong`, `users.emailTaken` or `users.noConnection`, the word the first step says too.
-  Future<String> confirmEmail(String code) async {
+  /// A code that cannot be right is refused here first, spending none of the API's tries; one typed in Arabic digits is sent in Western digits (redix-api #107 R2).
+  Future<String> confirmEmail(String typedCode) async {
+    final code = codeAsSent(typedCode);
+    if (refusalOfCode(code).isNotEmpty) {
+      return refusalOfCode(code);
+    }
     try {
       final response = await post('/me/email/confirm', {'code': code});
       if (response.statusCode >= 300) {

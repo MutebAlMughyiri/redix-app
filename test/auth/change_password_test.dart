@@ -14,7 +14,7 @@ import '../app_harness.dart';
 void main() {
   String message(WidgetTester tester) => tester.widget<Text>(find.byKey(ChangePasswordScreen.messageKey)).data!;
 
-  Future<void> change(WidgetTester tester, FakeApi api, {String current = 'temporary', String newPassword = 'chosen-pass', String? confirm}) =>
+  Future<void> change(WidgetTester tester, FakeApi api, {String current = 'temporary', String newPassword = 'Chosen-pass-1', String? confirm}) =>
       act(tester, api, () async {
         await tester.enterText(find.byKey(ChangePasswordScreen.currentKey), current);
         await tester.enterText(find.byKey(ChangePasswordScreen.newKey), newPassword);
@@ -77,6 +77,18 @@ void main() {
     expect(message(tester), 'en changePassword.mismatch');
     expectErrorAbove(tester, ChangePasswordScreen.messageKey, ChangePasswordScreen.currentKey);
     expect(api.sentAccessTokens, isEmpty);
+  });
+
+  testWidgets("redix-api #107 R2: a new password the policy refuses, or the current one again, is refused here with the API's word, and nothing is sent", (tester) async {
+    for (final newPassword in ['no-digits', 'Temporary-1']) {
+      final api = FakeApi()..mustChangePassword = true;
+      await pumpRedix(tester, api, stored: {'session': keptTemporarySession});
+
+      await change(tester, api, current: 'Temporary-1', newPassword: newPassword);
+
+      expect(message(tester), 'en changePassword.weakPassword', reason: newPassword);
+      expect(find.byKey(ChangePasswordScreen.newKey), findsOneWidget, reason: 'the API, answering 200, would have opened home');
+    }
   });
 
   testWidgets('a refusal from the API shows its own line', (tester) async {

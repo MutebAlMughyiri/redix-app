@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/auth/forgot_password_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/ui/messages.dart';
@@ -76,6 +77,40 @@ void main() {
     expect([sent.$1, sent.$2], ['/auth/reset-with-code', {'login': 'owner', 'code': '482913', 'newPassword': 'Remembered-2'}]);
     expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
     expect(text(tester, messageKeyOf('auth.passwordReset').label), 'en auth.passwordReset');
+  });
+
+  testWidgets('redix-api #107 R2: a code typed in Arabic digits is sent in Western digits, as the API compares it', (tester) async {
+    final api = FakeApi();
+    await openForgotPassword(tester, api);
+    await askCode(tester, api, 'owner');
+
+    await reset(tester, api, code: '٤٨٢٩١٣');
+
+    expect(api.sentCodeRequests.last.$2['code'], '482913');
+  });
+
+  testWidgets("redix-api #107 R2, R8: a code that is not the API's codeDigits digits is refused here with the API's word, spending none of its tries", (tester) async {
+    config.apply({'codeDigits': '6'});
+    addTearDown(() => config.apply({}));
+    final api = FakeApi();
+    await openForgotPassword(tester, api);
+    await askCode(tester, api, 'owner');
+
+    await reset(tester, api, code: '48291');
+
+    expect(text(tester, ForgotPasswordScreen.messageKey), 'en auth.codeWrong');
+    expect(api.sentCodeRequests.map((sent) => sent.$1), ['/auth/forgot-password']);
+  });
+
+  testWidgets("redix-api #107 R2: a new password the policy refuses is refused here with the API's word, and nothing is sent", (tester) async {
+    final api = FakeApi();
+    await openForgotPassword(tester, api);
+    await askCode(tester, api, 'owner');
+
+    await reset(tester, api, password: 'no-digits', again: 'no-digits');
+
+    expect(text(tester, ForgotPasswordScreen.messageKey), 'en auth.weakPassword');
+    expect(api.sentCodeRequests.map((sent) => sent.$1), ['/auth/forgot-password']);
   });
 
   testWidgets('redix-api #127: new passwords that differ send nothing and say so', (tester) async {

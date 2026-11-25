@@ -62,6 +62,19 @@ void main() {
     expect(tester.widget<Text>(find.byKey(SignInScreen.titleKey)).data, 'ar app.title');
   });
 
+  testWidgets("redix-api #107 R2: an empty username or password is refused here with the API's word, and nothing is sent", (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(SignInScreen.usernameKey), 'owner');
+      await tester.tap(find.byKey(SignInScreen.submitKey));
+    });
+
+    expect(tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data, 'en signIn.invalidCredentials');
+    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget, reason: 'the API, answering 200, would have opened home');
+  });
+
   testWidgets('the right password opens home and keeps the session in secure storage', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api);

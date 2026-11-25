@@ -32,6 +32,7 @@
 | The change cannot be skipped while the password is temporary | `RedixApp` router redirect | `change_password_test.dart`: cannot be skipped |
 | A changed password opens home | `Session.changePassword` | `change_password_test.dart`: a changed password opens home |
 | New passwords that differ are caught before anything is sent | `ChangePasswordScreen` | `change_password_test.dart`: new passwords that differ |
+| redix-api #107 R2: a new password the policy refuses, or the current one again, is refused before anything is sent, with the API's word; a wrong current one only the API knows | `Session.changePassword`, `keepsPasswordPolicy` | `change_password_test.dart`: redix-api #107 R2 |
 | A refusal shows its own line: wrong current password, locked, or a weak new password | `Session.changePassword`, the API's `code` | `change_password_test.dart`: a refusal from the API |
 | An expired access token is renewed once and the request sent again | `Session.post` | `change_password_test.dart`: an expired access token |
 | Without a network the change says so | `Session.changePassword` | `change_password_test.dart`: without a network |
