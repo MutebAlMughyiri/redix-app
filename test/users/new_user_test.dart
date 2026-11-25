@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/users/permission_ticks.dart';
+import 'package:redix/users/table_ticks.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/users/new_user_screen.dart';
 import 'package:redix/users/users_screen.dart';
@@ -42,7 +42,7 @@ void main() {
 
     final (path, body) = api.sentUserChanges.single;
     expect(path, '/projects/project-0/users');
-    expect(body, {'displayName': 'B', 'username': 'b', 'roleName': '', 'mobile': '0500000000', 'email': 'b@example.com', 'temporaryPassword': 'Temporary-1', 'permissions': ['readProject'], 'partnerIds': <String>[], 'unseenTableIds': <String>[]});
+    expect(body, {'displayName': 'B', 'username': 'b', 'roleName': '', 'mobile': '0500000000', 'email': 'b@example.com', 'temporaryPassword': 'Temporary-1', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
     expect(find.byKey(NewUserScreen.submitKey), findsNothing);
     expect(tester.widget<Text>(find.byKey(UsersScreen.nameKey('user-1'))).data, 'B');
   });
@@ -104,7 +104,7 @@ void main() {
     expect(api.sentUserChanges.single.$2['permissions'], ['readProject']);
   });
 
-  group('redix-api #106: the partners a new person sees', () {
+  group('redix-api #106, #184: the partners a new person sees, ticked among the tables', () {
     /// The form on a screen tall enough for every tick and both partners, whose send button then needs no scrolling (UC-073 added «ملفات المشروع»'s tick).
     Future<(FakeApi, String, String)> openWithPartners(WidgetTester tester) async {
       tester.view.physicalSize = const Size(2400, 9000);
@@ -125,29 +125,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the partners ticked under رأس مال شركاء محددين are sent with the new person; one unticked again is not', (tester) async {
+    testWidgets('a partner unticked among the tables is sent unseen with the new person; one ticked again is not', (tester) async {
       final (api, khaled, saad) = await openWithPartners(tester);
-      await tap(tester, NewUserScreen.permissionKey(Permission.seeChosenCapital).body);
-      await tap(tester, PermissionTicks.partnerKey(khaled).body);
-      await tap(tester, PermissionTicks.partnerKey(saad).body);
-      await tap(tester, PermissionTicks.partnerKey(saad).body);
+      await tap(tester, TableTicks.categoryKey('category-capital'));
+      await tap(tester, TableTicks.tableKey(khaled).body);
+      await tap(tester, TableTicks.tableKey(saad).body);
+      await tap(tester, TableTicks.tableKey(saad).body);
 
-      expect(tester.widget<CheckboxListTile>(find.byKey(PermissionTicks.partnerKey(khaled).body)).value, isTrue);
+      expect(tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(khaled).body)).value, isFalse);
       await fillAndSubmit(tester, api);
 
-      expect(api.sentUserChanges.single.$2['permissions'], ['readProject', 'seeChosenCapital']);
-      expect(api.sentUserChanges.single.$2['partnerIds'], [khaled]);
-    });
-
-    testWidgets('رأس مال كل الشركاء takes رأس مال شركاء محددين, and the partners chosen under it are not sent', (tester) async {
-      final (api, khaled, _) = await openWithPartners(tester);
-      await tap(tester, NewUserScreen.permissionKey(Permission.seeChosenCapital).body);
-      await tap(tester, PermissionTicks.partnerKey(khaled).body);
-      await tap(tester, NewUserScreen.permissionKey(Permission.seeAllCapital).body);
-      await fillAndSubmit(tester, api);
-
-      expect(api.sentUserChanges.single.$2['permissions'], ['readProject', 'seeAllCapital']);
-      expect(api.sentUserChanges.single.$2['partnerIds'], isEmpty);
+      expect(api.sentUserChanges.single.$2['permissions'], ['readProject']);
+      expect(api.sentUserChanges.single.$2['unseenTableIds'], [khaled]);
     });
   });
 

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
-import '../partners/partners.dart';
 import '../projects/project.dart';
 import '../projects/projects.dart';
 import '../ui/api_list_body.dart';
@@ -29,7 +28,7 @@ import 'table_ticks.dart';
 class MyPermissionsScreen extends StatefulWidget {
   /// The permissions of the signed-in user in [project], read again from [projects] when pulled down, with the [partners] they see and their latest
   /// request, [mine].
-  const MyPermissionsScreen({super.key, required this.project, required this.projects, required this.partners, required this.tables, required this.mine});
+  const MyPermissionsScreen({super.key, required this.project, required this.projects, required this.tables, required this.mine});
 
   /// The screen's route.
   static const path = '/projects/:projectId/my-permissions';
@@ -58,9 +57,6 @@ class MyPermissionsScreen extends StatefulWidget {
   /// The user's projects, which hold what they may do in each.
   final Projects projects;
 
-  /// The partners the user sees: with chosen capital, those chosen for them.
-  final Partners partners;
-
   /// The project's tables, ticked where the user sees them (redix-api #106 D9).
   final ProjectTables tables;
 
@@ -75,7 +71,6 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
   @override
   void initState() {
     super.initState();
-    widget.partners.loadOnOpen();
     widget.tables.loadOnOpen();
     widget.mine.loadOnOpen();
   }
@@ -129,7 +124,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
             SearchLine(hint: words.commonSearchIn.fill([words.permissionsMine])),
             Expanded(
               child: ListenableBuilder(
-                listenable: Listenable.merge([projects, widget.partners, widget.tables, widget.mine]),
+                listenable: Listenable.merge([projects, widget.tables, widget.mine]),
                 builder: (context, _) {
                   final latest = projects.latest(widget.project);
                   final typed = ScreenSearch.of(context).typed;
@@ -146,9 +141,6 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
                           keyOf: MyPermissionsScreen.permissionKey,
                           holds: latest.may,
                           onChangedOf: (_) => null,
-                          partners: widget.partners.all,
-                          chosen: (_) => true,
-                          onChooseOf: (_) => null,
                           shows: (permission) => ListSearch.matchesText('${words.text(permission.wordKey)} ${words.text(permission.hintKey)}', typed),
                         ),
                         TableTicks(

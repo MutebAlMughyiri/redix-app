@@ -312,7 +312,7 @@ void main() {
     phoneCase('redix-api #131: without «يُصدر التقارير» a contract\'s PDF and Excel show gray in its ⋮, saying why', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
-      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.seeAllCapital]);
+      final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       await onContracts($, member);
       await $.tapOn(ContractsScreen.menuKey(contract.id));
       await $.reach($(ContractsScreen.fileKey(ReportFileKind.pdf)));

@@ -12,12 +12,6 @@ enum Permission {
   /// Add people to a project and tick their permissions.
   manageUsers,
 
-  /// See every partner in a project and their capital; holding it takes [seeChosenCapital].
-  seeAllCapital,
-
-  /// See only the partners chosen for one in a project, and their capital (redix-api #106); holding it takes [seeAllCapital].
-  seeChosenCapital,
-
   /// Rename a project, add and delete its units, keep its documents and close it.
   manageProject,
 
@@ -69,18 +63,15 @@ enum Permission {
   /// What can be ticked in a project, in this order: every permission but the system's own.
   static List<Permission> get inAProject => values.where((permission) => permission != approveProjects).toList();
 
-  /// The two capital ticks, which exclude each other (redix-api #106).
-  static const capitalTicks = {seeAllCapital, seeChosenCapital};
-
   /// The key of the word naming it.
   String get wordKey => 'permissions.$name';
 
   /// The key of the word explaining it.
   String get hintKey => 'permissions.${name}Hint';
 
-  /// The key of the word heading the group of ticks it sits in: «رأس المال» over the capital ticks, «التقارير» over the report ticks (redix-api #131); empty for a tick under none.
+  /// The key of the word heading the group of ticks it sits in: «التقارير» over the report ticks (redix-api #131); empty for a tick under none. A partner is ticked among the
+  /// tables (redix-api #184).
   String get groupWordKey => switch (this) {
-    seeAllCapital || seeChosenCapital => 'permissions.capitalGroup',
     seeReports || generateReports => 'permissions.reportsGroup',
     _ => '',
   };

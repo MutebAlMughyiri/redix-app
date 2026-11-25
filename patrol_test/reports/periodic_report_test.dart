@@ -88,7 +88,7 @@ void main() {
     });
 
     phoneCase('redix-api #131: without «يُصدر التقارير» Issue shows gray, moving money and seeing all capital or not', ($) async {
-      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.moveMoney, Permission.seeAllCapital]);
+      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.moveMoney]);
       await onReports($, member);
       await $.reach($(ReportsScreen.issueKey));
       expect($.isEnabled(ReportsScreen.issueKey), isFalse);
@@ -106,7 +106,7 @@ void main() {
     phoneCase('redix-api #131: whoever holds «يرى التقارير» alone reads the report, its PDF, Excel and Print gray, never hidden', ($) async {
       final manager = await Given.manager();
       await Given.reportIssued(manager);
-      final member = await Given.member(manager, permissions: [Permission.seeReports, Permission.seeAllCapital]);
+      final member = await Given.member(manager, permissions: [Permission.seeReports]);
       await onReports($, member);
       await $.tapOn(ReportsScreen.periodicKey(1));
       await $.reach($(PeriodicReportScreen.surplusKey));

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
+import '../format/parts_line.dart';
 import '../partners/partners.dart';
 import '../ui/api_list_body.dart';
 import '../ui/messages.dart';
@@ -77,6 +78,10 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
             return const SizedBox.shrink();
           }
           final User user = matching.first;
+          final ownPartner = widget.partners.all.where((partner) => partner.userId == user.id).firstOrNull?.id ?? '';
+          final managesUsers = user.holds(Permission.manageUsers);
+          // The tables the person sees whatever is ticked: every one while they manage the users, and the partner they sign in as (redix-api #184 D2, D3).
+          bool alwaysSees(String tableId) => managesUsers || tableId == ownPartner;
           return RefreshIndicator(
             onRefresh: () => Future.wait([users.load(), widget.tables.load()]),
             child: ListView(
@@ -90,16 +95,17 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
                   keyOf: UserPermissionsScreen.permissionKey,
                   holds: user.holds,
                   onChangedOf: (permission) => (ticked) => showRefusalOf(context, ticked ? users.give(user, permission) : users.take(user, permission)),
-                  partners: widget.partners.all,
-                  chosen: (partner) => user.sees(partner.id),
-                  onChooseOf: (partner) => (ticked) => showRefusalOf(context, ticked ? users.choosePartner(user, partner.id) : users.unchoosePartner(user, partner.id)),
                 ),
                 TableTicks(
                   heading: words.usersTables,
-                  hint: words.usersTablesHint,
+                  hint: partsLine([
+                    words.usersTablesHint,
+                    if (managesUsers) words.permissionsManagerSeesEveryTable,
+                    if (ownPartner.isNotEmpty) words.permissionsPartnerSeesOwnTable,
+                  ]),
                   categories: widget.tables.all,
                   sees: user.seesTable,
-                  onChangedOf: (tableIds) => (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
+                  onChangedOf: (tableIds) => tableIds.every(alwaysSees) ? null : (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
                 ),
               ],
             ),

@@ -86,7 +86,7 @@ void main() {
     });
 
     phoneCase('redix-api #131: without «يُصدر التقارير» the workbook shows gray, never hidden', ($) async {
-      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.seeAllCapital]);
+      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports]);
       await onStatement($, member);
       await $.reach(excelButton($));
       expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);

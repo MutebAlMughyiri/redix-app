@@ -3,7 +3,7 @@
 # UC-016: Manage partners
 
 **What it is for:** keeping the list of a project's partners, and linking each to their login, so that person's capital is theirs to see (BR-31).
-**Who uses it:** whoever holds `manageSettings` changes them, which is Finance. Whoever holds `seeAllCapital` reads them.
+**Who uses it:** whoever holds `manageSettings` changes them, which is Finance. Each person reads the partners ticked for them among the tables on their Permissions (redix-api #184): every one until unticked; whoever manages the users all; a partner always their own.
 **Issue:** redix-app #35; the API side is redix-api #34.
 
 ## Screens
@@ -14,7 +14,7 @@ The project's home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Partners | `HomeScreen.partnersKey(id)` | Opens the screen below; shown with `seeAllCapital`. Someone else's own capital comes with UC-044 |
+| Partners | `HomeScreen.partnersKey(id)` | Opens the screen below, listing the partners ticked for the person (redix-api #184). Someone else's own capital comes with UC-044 |
 
 [Partners](../guide/partners.md), `PartnersScreen` at `/projects/:projectId/partners`:
 
@@ -52,7 +52,7 @@ The project's home, `HomeScreen`:
 | A project with no partners says so | `ApiListBody` | `a project with no partners says so` |
 | Seeing all capital without keeping the settings shows them with nothing to change | `Project.mayManageSettings` | `seeing all capital without keeping the settings shows them with nothing to change` |
 | A finished project shows them with nothing to change (AC-04.1) | `Project.mayManageSettings` | `a finished project shows its partners with nothing to change` |
-| Everyone in the project has a way in, each seeing their own line; whoever holds `seeAllCapital` sees every partner (BR-31) | `ProjectSettingsCard`, `PartnersScreen` | `partners_test.dart`: everyone in the project has a way in |
+| Everyone in the project has a way in, each seeing their own line; each partner shows to whoever their table is ticked for (BR-31, redix-api #184) | `ProjectSettingsCard`, `PartnersScreen` | `partners_test.dart`: everyone in the project has a way in |
 | A list that cannot be read says so | `ApiListBody` | `a list that cannot be read says so` |
 | It fits 360 points wide in both languages (AC-N03) | `PartnersScreen`, `PartnerDialog` | `AC-N03` in `test/settings/account_test.dart` |
 

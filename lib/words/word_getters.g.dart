@@ -1856,9 +1856,6 @@ mixin WordGetters {
   /// The word `permissions.attachFilesHint`.
   String get permissionsAttachFilesHint => text('permissions.attachFilesHint');
 
-  /// The word `permissions.capitalGroup`.
-  String get permissionsCapitalGroup => text('permissions.capitalGroup');
-
   /// The word `permissions.chargeAnyAccount`.
   String get permissionsChargeAnyAccount => text('permissions.chargeAnyAccount');
 
@@ -1919,6 +1916,9 @@ mixin WordGetters {
   /// The word `permissions.manageUsersHint`.
   String get permissionsManageUsersHint => text('permissions.manageUsersHint');
 
+  /// The word `permissions.managerSeesEveryTable`.
+  String get permissionsManagerSeesEveryTable => text('permissions.managerSeesEveryTable');
+
   /// The word `permissions.mine`.
   String get permissionsMine => text('permissions.mine');
 
@@ -1933,6 +1933,9 @@ mixin WordGetters {
 
   /// The word `permissions.moveMoneyHint`.
   String get permissionsMoveMoneyHint => text('permissions.moveMoneyHint');
+
+  /// The word `permissions.partnerSeesOwnTable`.
+  String get permissionsPartnerSeesOwnTable => text('permissions.partnerSeesOwnTable');
 
   /// The word `permissions.readProject`.
   String get permissionsReadProject => text('permissions.readProject');
@@ -1958,14 +1961,8 @@ mixin WordGetters {
   /// The word `permissions.seeAllCapital`.
   String get permissionsSeeAllCapital => text('permissions.seeAllCapital');
 
-  /// The word `permissions.seeAllCapitalHint`.
-  String get permissionsSeeAllCapitalHint => text('permissions.seeAllCapitalHint');
-
   /// The word `permissions.seeChosenCapital`.
   String get permissionsSeeChosenCapital => text('permissions.seeChosenCapital');
-
-  /// The word `permissions.seeChosenCapitalHint`.
-  String get permissionsSeeChosenCapitalHint => text('permissions.seeChosenCapitalHint');
 
   /// The word `permissions.seeProjectHistory`.
   String get permissionsSeeProjectHistory => text('permissions.seeProjectHistory');

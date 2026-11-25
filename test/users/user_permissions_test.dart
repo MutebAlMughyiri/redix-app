@@ -10,6 +10,7 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/screen_title.dart';
 import 'package:redix/users/permission_ticks.dart';
+import 'package:redix/users/table_ticks.dart';
 import 'package:redix/users/user_permissions_screen.dart';
 import 'package:redix/users/users_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -17,16 +18,17 @@ import 'package:redix/home/home_screen.dart';
 import '../app_harness.dart';
 
 void main() {
-  Future<FakeApi> openScreen(WidgetTester tester) async {
+  /// B's Permissions, B holding [permissions], a partner's login when [partnerOfB] (redix-api #184 D3).
+  Future<FakeApi> openScreen(WidgetTester tester, {List<String> permissions = reader, bool partnerOfB = false}) async {
     final api = FakeApi()..addProject('مشروع A');
     api
-      ..addPartner('project-0', 'خالد')
+      ..addPartner('project-0', 'خالد', userId: partnerOfB ? 'user-1' : '')
       ..addPartner('project-0', 'سعد');
     final manager = api.addUser('A', username: 'owner');
     final user = api.addUser('B', username: 'b');
     api
       ..give(manager, 'project-0', managerAndFinance)
-      ..give(user, 'project-0', reader);
+      ..give(user, 'project-0', permissions);
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
     await act(tester, api, () => tester.tap(find.byKey(UsersScreen.menuKey('user-1'))));
@@ -108,22 +110,29 @@ void main() {
     expect(find.byKey(UsersScreen.rowKey('user-0')), findsOneWidget);
   });
 
-  Finder partnerTick(FakeApi api, String name) => find.byKey(PermissionTicks.partnerKey(api.partners['project-0']!.singleWhere((partner) => partner['name'] == name)['id']! as String));
+  String partnerId(FakeApi api, String name) => api.partners['project-0']!.singleWhere((partner) => partner['name'] == name)['id']! as String;
 
-  testWidgets('redix-api #106: the two capital ticks sit under رأس المال, and the partners show only under a ticked رأس مال شركاء محددين', (tester) async {
+  /// Opens رأس المال among the tables, whose partners' ticks then show (redix-api #184).
+  Future<void> openCapital(WidgetTester tester, FakeApi api) async {
+    await bringIntoView(tester, find.byKey(TableTicks.categoryKey('category-capital')));
+    await act(tester, api, () => tester.tap(find.byKey(TableTicks.categoryKey('category-capital'))));
+  }
+
+  Future<CheckboxListTile> tableTick(WidgetTester tester, String tableId) async {
+    await bringIntoView(tester, find.byKey(TableTicks.tableKey(tableId)));
+    return tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(tableId).body));
+  }
+
+  testWidgets('redix-api #184: the partners are ticked among the tables, every one seen until unticked, and no capital tick is left', (tester) async {
     final api = await openScreen(tester);
+    await openCapital(tester, api);
 
-    expect(find.byKey(PermissionTicks.capitalGroupKey), findsOneWidget);
-    expect(partnerTick(api, 'خالد'), findsNothing);
-    await toggle(tester, api, Permission.seeChosenCapital);
-
-    expect(isTicked(tester, Permission.seeChosenCapital), isTrue);
-    await tester.scrollUntilVisible(partnerTick(api, 'سعد'), 100);
-    expect(partnerTick(api, 'خالد'), findsOneWidget);
-    expect(partnerTick(api, 'سعد'), findsOneWidget);
+    expect((await tableTick(tester, partnerId(api, 'خالد'))).value, isTrue);
+    expect((await tableTick(tester, partnerId(api, 'سعد'))).value, isTrue);
+    expect(find.byKey(const Key('permissions.capitalGroup')), findsNothing);
   });
 
-  testWidgets('redix-api #131: the two report ticks sit under التقارير, the way the capital ticks sit under رأس المال', (tester) async {
+  testWidgets('redix-api #131: the two report ticks sit under التقارير', (tester) async {
     await openScreen(tester);
     final heading = find.byKey(PermissionTicks.reportsGroupKey);
 
@@ -135,32 +144,35 @@ void main() {
     expect(tester.getTopLeft(find.byKey(UserPermissionsScreen.permissionKey(Permission.moveMoney))).dy, lessThan(above));
   });
 
-  testWidgets('redix-api #106: unticking a chosen partner takes them from the person', (tester) async {
+  testWidgets('redix-api #184: unticking a partner sends it unseen at once, and ticking it sends it seen', (tester) async {
     final api = await openScreen(tester);
-    await toggle(tester, api, Permission.seeChosenCapital);
-    final khaled = api.partners['project-0']!.first['id']! as String;
-    await tester.scrollUntilVisible(find.byKey(PermissionTicks.partnerKey(khaled)), 100);
-    await act(tester, api, () => tester.tap(find.byKey(PermissionTicks.partnerKey(khaled).body)));
+    await openCapital(tester, api);
+    final khaled = partnerId(api, 'خالد');
+    await tableTick(tester, khaled);
 
-    await act(tester, api, () => tester.tap(find.byKey(PermissionTicks.partnerKey(khaled).body)));
+    await act(tester, api, () => tester.tap(find.byKey(TableTicks.tableKey(khaled).body)));
+    expect(api.sentUserChanges.last.$1, '/projects/project-0/users/user-1/tables');
+    expect(api.sentUserChanges.last.$2, {'seen': false, 'tableIds': [khaled]});
+    expect((await tableTick(tester, khaled)).value, isFalse);
 
-    expect(api.sentUserChanges.last.$1, 'DELETE /projects/project-0/users/user-1/partners/$khaled');
-    expect(tester.widget<CheckboxListTile>(find.byKey(PermissionTicks.partnerKey(khaled).body)).value, isFalse);
+    await act(tester, api, () => tester.tap(find.byKey(TableTicks.tableKey(khaled).body)));
+    expect(api.sentUserChanges.last.$2, {'seen': true, 'tableIds': [khaled]});
   });
 
-  testWidgets('redix-api #106: ticking a partner chooses them for the person, and رأس مال كل الشركاء takes chosen capital and closes the list', (tester) async {
-    final api = await openScreen(tester);
-    await toggle(tester, api, Permission.seeChosenCapital);
-    final khaled = api.partners['project-0']!.first['id']! as String;
+  testWidgets('redix-api #184 D2: for someone managing the users every table stands gray, the hint saying they see every one', (tester) async {
+    final api = await openScreen(tester, permissions: const ['readProject', 'manageUsers']);
+    await openCapital(tester, api);
 
-    await tester.scrollUntilVisible(find.byKey(PermissionTicks.partnerKey(khaled)), 100);
-    await act(tester, api, () => tester.tap(find.byKey(PermissionTicks.partnerKey(khaled).body)));
-    expect(api.sentUserChanges.last.$1, '/projects/project-0/users/user-1/partners/$khaled');
-    expect(tester.widget<CheckboxListTile>(find.byKey(PermissionTicks.partnerKey(khaled).body)).value, isTrue);
+    expect((await tableTick(tester, partnerId(api, 'سعد'))).onChanged, isNull);
+    expect(tester.widget<Text>(find.byKey(TableTicks.headingKey.subtitle)).data, contains('en permissions.managerSeesEveryTable'));
+  });
 
-    await toggle(tester, api, Permission.seeAllCapital);
+  testWidgets("redix-api #184 D3: a partner's own table stands gray for them, the hint saying they always see it, and the others can change", (tester) async {
+    final api = await openScreen(tester, partnerOfB: true);
+    await openCapital(tester, api);
 
-    expect((isTicked(tester, Permission.seeAllCapital), isTicked(tester, Permission.seeChosenCapital)), (true, false));
-    expect(find.byKey(PermissionTicks.partnerKey(khaled)), findsNothing);
+    expect((await tableTick(tester, partnerId(api, 'خالد'))).onChanged, isNull);
+    expect((await tableTick(tester, partnerId(api, 'سعد'))).onChanged, isNotNull);
+    expect(tester.widget<Text>(find.byKey(TableTicks.headingKey.subtitle)).data, contains('en permissions.partnerSeesOwnTable'));
   });
 }

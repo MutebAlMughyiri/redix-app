@@ -102,7 +102,7 @@ void main() {
       final manager = await Given.manager();
       await Given.entriesApproved(manager, [await Given.entry(manager)]);
       final table = await Given.firstPurchaseTable(manager);
-      final member = await Given.member(manager, permissions: [Permission.seeReports, Permission.seeAllCapital]);
+      final member = await Given.member(manager, permissions: [Permission.seeReports]);
       await onReports($, member);
       await openCategory($, member, table.category);
       await $.tapOn(ItemReportsScreen.itemKey(table.itemId));
@@ -120,12 +120,12 @@ void main() {
       expect($(ItemReportsScreen.itemKey(table.itemId)), findsNothing);
     });
 
-    phoneCase('BR-31, redix-api #106: with a chosen partner someone sees only that partner\'s table',($) async {
+    phoneCase("BR-31, redix-api #184: with a partner unticked someone sees only the others' tables", ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.seeReports]);
       final own = await Given.partner(manager, 'B');
       final other = await Given.partner(manager, 'C');
-      await Given.choosePartner(manager, member, own);
+      await Given.tableUnticked(manager, member, other);
       await Given.entriesApproved(manager, [await Given.partnerMoney(manager, own), await Given.partnerMoney(manager, other)]);
       await onReports($, member, side: SummarySide.revenue);
       await openCategory($, member, 'رأس المال');

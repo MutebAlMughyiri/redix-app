@@ -15,9 +15,9 @@ class Users extends ApiList<User> {
   /// The project these people belong to.
   final String projectId;
 
-  /// Creates a login in this project holding [permissions], seeing the partners [partnerIds] and every table but [unseenTableIds] (redix-api #106), called [roleName] there,
+  /// Creates a login in this project holding [permissions] and seeing every table but [unseenTableIds], a partner's among them (redix-api #106, #184), called [roleName] there,
   /// reached at [email], which is required (redix-api #127, AC-07.8), who must change [temporaryPassword] at first sign-in.
-  Future<String> create(String displayName, String username, String roleName, String mobile, String email, String temporaryPassword, Set<Permission> permissions, Set<String> partnerIds, Set<String> unseenTableIds) =>
+  Future<String> create(String displayName, String username, String roleName, String mobile, String email, String temporaryPassword, Set<Permission> permissions, Set<String> unseenTableIds) =>
       change('/projects/$projectId/users', {
         'displayName': displayName,
         'username': username,
@@ -26,7 +26,6 @@ class Users extends ApiList<User> {
         'email': email,
         'temporaryPassword': temporaryPassword,
         'permissions': [for (final permission in permissions) permission.name],
-        'partnerIds': [...partnerIds],
         'unseenTableIds': [...unseenTableIds],
       });
 
@@ -60,12 +59,6 @@ class Users extends ApiList<User> {
 
   /// Takes the [permission] in this project from [user]; taking [Permission.readProject] takes them out of it.
   Future<String> take(User user, Permission permission) => deleteAt('/projects/$projectId/users/${user.id}/permissions/${permission.name}');
-
-  /// Chooses the partner [partnerId] for [user], who then sees their capital (redix-api #106).
-  Future<String> choosePartner(User user, String partnerId) => change('/projects/$projectId/users/${user.id}/partners/$partnerId', {});
-
-  /// Takes the partner [partnerId] from those chosen for [user].
-  Future<String> unchoosePartner(User user, String partnerId) => deleteAt('/projects/$projectId/users/${user.id}/partners/$partnerId');
 
   /// Ticks the tables [tableIds] for [user] when [sees], who then sees their entries, or unticks them (redix-api #106), all an item's in one
   /// request (findings row 280).

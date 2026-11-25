@@ -114,32 +114,23 @@ void main() {
       expect($.topOf(PartnersScreen.totalKey), lessThan($.topOf(PartnersScreen.nameKey(first))));
     });
 
-    phoneCase('BR-31: whoever holds seeAllCapital sees every partner', ($) async {
+    phoneCase('BR-31, redix-api #184: someone sees every partner until one is unticked for them', ($) async {
       final manager = await Given.manager();
       final first = await Given.partner(manager, 'A');
       final second = await Given.partner(manager, 'C');
-      final member = await Given.member(manager, permissions: [Permission.seeAllCapital]);
+      final member = await Given.member(manager);
       await onPartners($, member);
       await $.reach($(PartnersScreen.nameKey(first)));
       await $.reach($(PartnersScreen.nameKey(second)));
     });
 
-    phoneCase('BR-31, redix-api #106: a partner chosen for someone shows to them', ($) async {
-      final manager = await Given.manager();
-      final member = await Given.member(manager);
-      final chosen = await Given.partner(manager, 'B');
-      await Given.choosePartner(manager, member, chosen);
-      await onPartners($, member);
-      await $.reach($(PartnersScreen.nameKey(chosen)));
-    });
-
-    phoneCase('redix-api #106: a partner\'s own account gives no sight: linked but not chosen, the partner does not show', ($) async {
+    phoneCase("redix-api #184 D3: a partner always sees their own, even unticked for them", ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       final own = await Given.partner(manager, 'B', login: member);
+      await Given.tableUnticked(manager, member, own);
       await onPartners($, member);
-      await $.says(ApiListBody.emptyKey, $.words.partnersEmpty);
-      expect($(PartnersScreen.nameKey(own)), findsNothing);
+      await $.reach($(PartnersScreen.nameKey(own)));
     });
 
     phoneCase('pulling down reads the capital again', ($) async {
@@ -152,21 +143,21 @@ void main() {
       await $.says(PartnersScreen.totalKey, '500.00');
     });
 
-    phoneCase('BR-31, redix-api #106: with chosen partners someone sees only those, not the others', ($) async {
+    phoneCase('BR-31, redix-api #184: a partner unticked for someone does not show to them, the others do', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       final chosen = await Given.partner(manager, 'B');
       final other = await Given.partner(manager, 'A');
-      await Given.choosePartner(manager, member, chosen);
+      await Given.tableUnticked(manager, member, other);
       await onPartners($, member);
       await $.reach($(PartnersScreen.nameKey(chosen)));
       expect($(PartnersScreen.nameKey(other)), findsNothing);
     });
 
-    phoneCase('seeing all capital without keeping the settings shows them with nothing to change', ($) async {
+    phoneCase('seeing the partners without keeping the settings shows them with nothing to change', ($) async {
       final manager = await Given.manager();
       final id = await Given.partner(manager, 'A');
-      final member = await Given.member(manager, permissions: [Permission.seeAllCapital]);
+      final member = await Given.member(manager, permissions: []);
       await onPartners($, member);
       await $.reach($(PartnersScreen.nameKey(id)));
       expect($.isEnabled(PartnersScreen.addKey), isFalse);
@@ -195,7 +186,7 @@ void main() {
 
     phoneCase("findings row 202: without Delete entries, a partner one's own draft names has Delete gray, saying that deleting the draft needs it", ($) async {
       final manager = await Given.manager();
-      final keeper = await Given.member(manager, permissions: [Permission.seeAllCapital, Permission.manageSettings, Permission.recordEntries, Permission.moveMoney]);
+      final keeper = await Given.member(manager, permissions: [Permission.manageSettings, Permission.recordEntries, Permission.moveMoney]);
       final partner = await Given.partner(manager, 'B');
       await Given.partnerMoney(keeper, partner, sent: false, accountId: await Given.account(manager));
       await onPartners($, keeper);
@@ -205,7 +196,7 @@ void main() {
 
     phoneCase("findings rows 199 and 202: with Delete entries, Delete is offered and says the person's own draft goes with the partner", ($) async {
       final manager = await Given.manager();
-      final keeper = await Given.member(manager, permissions: [Permission.seeAllCapital, Permission.manageSettings, Permission.recordEntries, Permission.moveMoney, Permission.deleteEntries]);
+      final keeper = await Given.member(manager, permissions: [Permission.manageSettings, Permission.recordEntries, Permission.moveMoney, Permission.deleteEntries]);
       final partner = await Given.partner(manager, 'B');
       await Given.partnerMoney(keeper, partner, sent: false, accountId: await Given.account(manager));
       await onPartners($, keeper);

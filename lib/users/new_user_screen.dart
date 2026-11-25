@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../format/parts_line.dart';
 import '../auth/permission.dart';
-import '../partners/partners.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
@@ -22,13 +21,10 @@ import '../ui/act_once.dart';
 class NewUserScreen extends StatefulWidget {
   /// The form, adding to the project's [users], choosing among its [partners] whose capital the new one sees and ticking which of its [tables] they see
   /// (redix-api #106).
-  const NewUserScreen({super.key, required this.users, required this.partners, required this.tables});
+  const NewUserScreen({super.key, required this.users, required this.tables});
 
   /// The users the new one joins.
   final Users users;
-
-  /// The project's partners.
-  final Partners partners;
 
   /// The project's tables, every one ticked until unticked (redix-api #106 D1).
   final ProjectTables tables;
@@ -82,30 +78,16 @@ class _NewUserScreenState extends State<NewUserScreen> {
   final _password = TextEditingController();
   var _message = '';
   final _ticked = {Permission.readProject};
-  final _chosen = <String>{};
   final _unseen = <String>{};
 
   @override
   void initState() {
     super.initState();
-    widget.partners.loadOnOpen();
     widget.tables.loadOnOpen();
   }
 
-  /// Ticks or unticks [permission]; a capital tick takes the other, and unticking chosen capital forgets the partners chosen under it (redix-api #106).
-  void _tick(Permission permission, bool ticked) => setState(() {
-    if (!ticked) {
-      _ticked.remove(permission);
-    } else {
-      if (Permission.capitalTicks.contains(permission)) {
-        _ticked.removeAll(Permission.capitalTicks);
-      }
-      _ticked.add(permission);
-    }
-    if (!_ticked.contains(Permission.seeChosenCapital)) {
-      _chosen.clear();
-    }
-  });
+  /// Ticks or unticks [permission].
+  void _tick(Permission permission, bool ticked) => setState(() => ticked ? _ticked.add(permission) : _ticked.remove(permission));
 
   @override
   void dispose() {
@@ -120,7 +102,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
 
   Future<void> _add() async {
     setState(() => _message = '');
-    final refusal = await widget.users.create(_name.text, _username.text, _roleName.text, _mobile.text, _email.text, _password.text, _ticked, _chosen, _unseen);
+    final refusal = await widget.users.create(_name.text, _username.text, _roleName.text, _mobile.text, _email.text, _password.text, _ticked, _unseen);
     if (!mounted) {
       return;
     }
@@ -168,16 +150,10 @@ class _NewUserScreenState extends State<NewUserScreen> {
               const SizedBox(height: 16),
               Text(words.permissionsTitle, key: NewUserScreen.permissionsHeadingKey, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              ListenableBuilder(
-                listenable: widget.partners,
-                builder: (context, _) => PermissionTicks(
-                  keyOf: NewUserScreen.permissionKey,
-                  holds: _ticked.contains,
-                  onChangedOf: (permission) => permission == Permission.readProject ? null : (ticked) => _tick(permission, ticked),
-                  partners: widget.partners.all,
-                  chosen: (partner) => _chosen.contains(partner.id),
-                  onChooseOf: (partner) => (ticked) => setState(() => ticked ? _chosen.add(partner.id) : _chosen.remove(partner.id)),
-                ),
+              PermissionTicks(
+                keyOf: NewUserScreen.permissionKey,
+                holds: _ticked.contains,
+                onChangedOf: (permission) => permission == Permission.readProject ? null : (ticked) => _tick(permission, ticked),
               ),
               ListenableBuilder(
                 listenable: widget.tables,

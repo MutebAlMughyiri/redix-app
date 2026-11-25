@@ -58,15 +58,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
 
   Iterable<Permission> get _takes => _held.difference(_wanted);
 
-  void _tick(Permission permission, bool ticked) => setState(() {
-    if (!ticked) {
-      _wanted.remove(permission);
-      return;
-    }
-    _wanted
-      ..removeAll(Permission.capitalTicks.contains(permission) ? Permission.capitalTicks : const <Permission>{})
-      ..add(permission);
-  });
+  void _tick(Permission permission, bool ticked) => setState(() => ticked ? _wanted.add(permission) : _wanted.remove(permission));
 
   Future<void> _send() async {
     final words = Words.of(context);
@@ -111,9 +103,6 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
             keyOf: PermissionRequestScreen.permissionKey,
             holds: _wanted.contains,
             onChangedOf: (permission) => permission == Permission.readProject ? null : (ticked) => _tick(permission, ticked),
-            partners: const [],
-            chosen: (_) => false,
-            onChooseOf: (_) => null,
           ),
         ],
       ),

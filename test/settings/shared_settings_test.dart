@@ -12,6 +12,7 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/users/my_permissions_screen.dart';
 import 'package:redix/users/permission_ticks.dart';
+import 'package:redix/users/table_ticks.dart';
 import 'package:redix/auth/permission.dart';
 
 import '../app_harness.dart';
@@ -196,20 +197,22 @@ void main() {
     }
   });
 
-  testWidgets('redix-api #106: صلاحياتي of a person seeing chosen partners shows them ticked, and none can be unticked there', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: [...field, 'seeChosenCapital']);
+  testWidgets('redix-api #184: صلاحياتي shows each partner among the tables, ticked while seen, and none can be unticked there', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: field);
     final khaled = api.addPartner('project-0', 'خالد')['id']! as String;
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.myPermissionsKey('project-0'));
     await scrollAndTap(tester, api, HomeScreen.myPermissionsKey('project-0'));
-    await tester.scrollUntilVisible(find.byKey(PermissionTicks.partnerKey(khaled)), 100);
+    await bringIntoView(tester, find.byKey(TableTicks.categoryKey('category-capital')));
+    await act(tester, api, () => tester.tap(find.byKey(TableTicks.categoryKey('category-capital'))));
+    await bringIntoView(tester, find.byKey(TableTicks.tableKey(khaled)));
 
-    final tick = tester.widget<CheckboxListTile>(find.byKey(PermissionTicks.partnerKey(khaled).body));
+    final tick = tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(khaled).body));
     expect(tick.value, isTrue);
     expect(tick.onChanged, isNull);
   });
 
-  testWidgets('the owner, 12 Nov 2026: صلاحياتي is searched: what was typed keeps the permissions whose name or what it allows holds it, the capital heading over a capital tick kept', (tester) async {
+  testWidgets('the owner, 12 Nov 2026: صلاحياتي is searched: what was typed keeps the permissions whose name or what it allows holds it, the reports heading over a report tick kept', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: field);
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.myPermissionsKey('project-0'));
@@ -217,12 +220,12 @@ void main() {
     await searchFor(tester, api, 'approveEntries');
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.approveEntries)), findsOneWidget);
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.recordEntries)), findsNothing);
-    expect(find.byKey(PermissionTicks.capitalGroupKey), findsNothing);
+    expect(find.byKey(PermissionTicks.reportsGroupKey), findsNothing);
 
-    await searchFor(tester, api, 'seeChosenCapitalHint');
-    expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.seeChosenCapital)), findsOneWidget);
-    expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.seeAllCapital)), findsNothing);
-    expect(find.byKey(PermissionTicks.capitalGroupKey), findsOneWidget);
+    await searchFor(tester, api, 'seeReportsHint');
+    expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.seeReports)), findsOneWidget);
+    expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.generateReports)), findsNothing);
+    expect(find.byKey(PermissionTicks.reportsGroupKey), findsOneWidget);
 
     await searchFor(tester, api, '');
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.inAProject.first)), findsOneWidget);

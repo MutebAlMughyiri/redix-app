@@ -244,7 +244,6 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => MyPermissionsScreen(
           project: _projectOf(state),
           projects: _projects,
-          partners: _partnersOf(state.projectId),
           tables: _projectTablesOf(state.projectId),
           mine: _myPermissionRequestOf(state.projectId),
         ),
@@ -315,7 +314,7 @@ class _RedixAppState extends State<RedixApp> {
         path: UsersScreen.path,
         builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), project: _projectOf(state)),
       ),
-      GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(users: _usersOf(state.projectId), partners: _partnersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
+      GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(users: _usersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
       ),
       GoRoute(
         path: UserPermissionsScreen.path,

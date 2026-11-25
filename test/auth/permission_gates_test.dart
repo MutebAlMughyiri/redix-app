@@ -369,8 +369,8 @@ void main() {
     return api;
   }
 
-  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, chargeAnyAccount only widens the accounts offered, seeChosenCapital only narrows the partners the API answers (redix-api #106), and seeAllCapital, since its files went to generateReports, only widens them (redix-api #131)', () {
-    expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeChosenCapital, Permission.seeAllCapital}));
+  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, and chargeAnyAccount only widens the accounts offered (a partner is ticked as a table since redix-api #184)', () {
+    expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount}));
   });
 
   for (final gate in _gates) {

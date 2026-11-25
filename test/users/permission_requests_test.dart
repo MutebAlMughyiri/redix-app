@@ -66,13 +66,11 @@ void main() {
     expect(find.byType(MyPermissionsScreen), findsOneWidget);
   });
 
-  testWidgets('R1: being in the project is not asked for, and one capital tick takes the other', (tester) async {
-    final api = await onMyPermissions(tester, permissions: const ['readProject', 'seeAllCapital']);
+  testWidgets('R1: being in the project is not asked for', (tester) async {
+    final api = await onMyPermissions(tester, permissions: const ['readProject']);
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
 
     expect(tester.widget<CheckboxListTile>(find.byKey(PermissionRequestScreen.permissionKey(Permission.readProject).body)).onChanged, isNull);
-    await tick(tester, Permission.seeChosenCapital);
-    expect(tester.widget<CheckboxListTile>(find.byKey(PermissionRequestScreen.permissionKey(Permission.seeAllCapital).body)).value, isFalse);
   });
 
   testWidgets('R7: a waiting request shows what it asks above the ticks, and withdrawing it sends the withdrawal', (tester) async {

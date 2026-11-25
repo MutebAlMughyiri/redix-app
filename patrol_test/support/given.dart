@@ -315,12 +315,7 @@ class Given {
     return all.cast<Map<String, dynamic>>().singleWhere((partner) => partner['name'] == name)['id'] as String;
   }
 
-  /// [manager] chooses the partner [partnerId] for [person], who then holds رأس مال شركاء محددين and sees that partner's capital (redix-api #106).
-  static Future<void> choosePartner(Person manager, Person person, String partnerId) async {
-    await _post('${manager.project}/users/${person.id}/partners/$partnerId', {}, await _tokenOf(manager));
-  }
-
-  /// [manager] unticks the table [tableId] for [person], who then no longer sees its entries (redix-api #106).
+  /// [manager] unticks the table [tableId] for [person], who then no longer sees its entries, a partner's capital among them (redix-api #106, #184).
   static Future<void> tableUnticked(Person manager, Person person, String tableId) async {
     await _post('${manager.project}/users/${person.id}/tables', {'seen': false, 'tableIds': [tableId]}, await _tokenOf(manager));
   }

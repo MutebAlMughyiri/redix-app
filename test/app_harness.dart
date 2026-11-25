@@ -78,7 +78,7 @@ Map<String, String> wordsIn(String language) => {
     'permissionRequests.rejectReason', 'permissionRequests.nothingAsked', 'permissionRequests.lastManager', 'permissionRequests.noConnection',
     'permissionRequests.refused', 'notifications.permissionRequested', 'notifications.permissionRequestApproved',
     'notifications.permissionRequestRejected', 'history.thing.permissionRequest',
-    'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.seeAllCapital', 'permissions.seeAllCapitalHint', 'permissions.seeChosenCapital', 'permissions.seeChosenCapitalHint', 'permissions.capitalGroup', 'permissions.reportsGroup', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
+    'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.seeAllCapital', 'permissions.seeChosenCapital', 'permissions.reportsGroup', 'permissions.managerSeesEveryTable', 'permissions.partnerSeesOwnTable', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
     'users.addExisting', 'users.unknownUser', 'users.invalidPermission', 'users.lastManager', 'users.unknownPartner', 'users.otherProject',
     'signIn.registerProject', 'register.hint', 'register.sent', 'register.tooManyTries', 'register.invalidName', 'register.invalidUsername',
     'register.invalidMobile', 'register.unitNameTaken', 'projects.unitNameTaken', 'register.weakPassword', 'register.usernameTaken', 'register.noConnection', 'register.refused',
@@ -188,7 +188,7 @@ const keptTemporarySession = '{"accessToken": "kept-access", "refreshToken": "ke
 const admin = ['approveProjects'];
 
 /// What a project manager who also does the finance may do in a project.
-const managerAndFinance = ['manageUsers', 'readProject', 'seeAllCapital', 'manageProject', 'manageStructure', 'manageSettings', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'chargeAnyAccount', 'approveEntries', 'manageAnyEntry', 'moveMoney', 'seeReports', 'generateReports', 'manageProjectFiles'];
+const managerAndFinance = ['manageUsers', 'readProject', 'manageProject', 'manageStructure', 'manageSettings', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'chargeAnyAccount', 'approveEntries', 'manageAnyEntry', 'moveMoney', 'seeReports', 'generateReports', 'manageProjectFiles'];
 
 /// What someone in the field may do in a project.
 const field = ['readProject', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'seeReports'];
@@ -1512,8 +1512,8 @@ class FakeApi {
   /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101): by active category, each active item that takes purchases with its general
   /// and named tables, and each that takes contractor payments with its active contracts. A contract on an item the test never added to a category is listed under one category of
   /// its own. Whoever moves money in the project also gets the revenue items, and last a group with no id and no name holding each active partner.
-  List<Map<String, Object>> entryTablesOf(String projectId) {
-    final movesMoney = (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
+  List<Map<String, Object>> entryTablesOf(String projectId, {bool everyPartner = false}) {
+    final movesMoney = everyPartner || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
     List<String> keysOf(String itemId, Set<String> notAsked) => [
       for (final column in columns['/projects/$projectId/items/$itemId/columns'] ?? const <Map<String, Object>>[])
@@ -1761,18 +1761,11 @@ class FakeApi {
     final project = projects.singleWhere((project) => project['id'] == projectId);
     final lines = user['projects'] as List<Map<String, Object>>;
     if (!lines.any((line) => line['projectId'] == projectId)) {
-      lines.add({'projectId': projectId, 'name': project['name'] as String, 'isInactive': false, 'permissions': <String>[], 'partnerIds': <String>[], 'unseenTables': <String>[]});
+      lines.add({'projectId': projectId, 'name': project['name'] as String, 'isInactive': false, 'permissions': <String>[], 'unseenTables': <String>[]});
     }
     final line = lines.singleWhere((line) => line['projectId'] == projectId);
     final held = line['permissions']! as List<String>;
-    for (final permission in permissions.where((permission) => !held.contains(permission))) {
-      held
-        ..removeWhere((other) => _capitalTicks.contains(permission) && _capitalTicks.contains(other))
-        ..add(permission);
-    }
-    if (!held.contains('seeChosenCapital')) {
-      (line['partnerIds']! as List<String>).clear();
-    }
+    held.addAll(permissions.where((permission) => !held.contains(permission)));
   }
 
   /// Makes [user], as [addUser] answered them, inactive in the project [projectId], as its manager's «تعطيل» does (redix-api #126 D1).
@@ -1780,9 +1773,6 @@ class FakeApi {
 
   /// The line of [user] for the project [projectId].
   static Map<String, Object> _lineOf(Map<String, Object> user, String projectId) => (user['projects'] as List<Map<String, Object>>).singleWhere((line) => line['projectId'] == projectId);
-
-  /// The two capital ticks, which the API lets nobody hold together (redix-api #106).
-  static const _capitalTicks = {'seeAllCapital', 'seeChosenCapital'};
 
   /// [user] as a project's list answers them: only that project's lines.
   Map<String, Object> _inProject(Map<String, Object> user, String projectId) => {
@@ -1806,7 +1796,6 @@ class FakeApi {
       give(user, projectId, ['readProject', ...(body['permissions'] as List<dynamic>).cast<String>()]);
       (user['projects'] as List<Map<String, Object>>).singleWhere((line) => line['projectId'] == projectId)
         ..['roleName'] = body['roleName'] as String
-        ..['partnerIds'] = (body['partnerIds'] as List<dynamic>).cast<String>().toList()
         ..['unseenTables'] = (body['unseenTableIds'] as List<dynamic>).cast<String>().toList();
       return _json(_inProject(user, projectId), 201);
     }
@@ -1829,15 +1818,6 @@ class FakeApi {
           unseen.add(tableId);
         }
       }
-    } else if (segments[4] == 'partners') {
-      if (request.method != 'DELETE') {
-        give(user, projectId, ['seeChosenCapital']);
-      }
-      final chosen = lines.singleWhere((line) => line['projectId'] == projectId)['partnerIds']! as List<String>;
-      chosen.remove(segments[5]);
-      if (request.method != 'DELETE') {
-        chosen.add(segments[5]);
-      }
     } else if (request.method != 'DELETE') {
       give(user, projectId, [segments[5]]);
     } else if (segments[5] == 'readProject') {
@@ -1845,9 +1825,6 @@ class FakeApi {
     } else {
       final line = lines.singleWhere((line) => line['projectId'] == projectId);
       (line['permissions']! as List<String>).remove(segments[5]);
-      if (segments[5] == 'seeChosenCapital') {
-        (line['partnerIds']! as List<String>).clear();
-      }
     }
     return _json(_inProject(user, projectId), 200);
   }
@@ -1989,7 +1966,7 @@ class FakeApi {
       return _json(entryTablesOf(segments[1]), 200);
     }
     if (segments.length == 3 && segments[2] == 'tables') {
-      return _json([for (final category in entryTablesOf(segments[1])) if (category['id'] != 'category-capital') category], 200);
+      return _json(entryTablesOf(segments[1], everyPartner: true), 200);
     }
     if (segments.length >= 3 && (segments[2] == 'categories' || segments[2] == 'items')) {
       return _answerStructure(request);
