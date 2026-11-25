@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
+import '../naming.dart';
 import '../projects/member_picker.dart';
 import '../projects/members.dart';
 import '../ui/change_dialog.dart';
@@ -48,7 +48,7 @@ class _AccountDialogState extends State<AccountDialog> {
   /// The word key of what stops the account being kept as it stands, as the API refuses it: a name empty or longer than a name may be, or a cash custody
   /// nobody holds (UC-015, redix-api #107 R2); empty when nothing does.
   String get _whatIsWrong {
-    if (_name.text.trim().isEmpty || config.isTooLong(_name.text, Limit.name)) {
+    if (!isNamed(_name.text)) {
       return 'accounts.invalidName';
     }
     return _type == AccountType.cashCustody && _custodianId.isEmpty ? 'accounts.custodianRequired' : '';

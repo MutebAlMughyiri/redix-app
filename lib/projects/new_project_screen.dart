@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config/app_config.dart';
 import '../format/date_format.dart';
 import '../legal/legal_page.dart';
 import '../auth/sign_in_screen.dart';
@@ -11,7 +12,6 @@ import '../ui/part_keys.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
-import 'project.dart';
 import 'project_registration.dart';
 import 'projects.dart';
 import '../ui/typed_names.dart';
@@ -192,7 +192,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 controller: _description,
                 minLines: 2,
                 maxLines: 6,
-                maxLength: Project.descriptionMaxLength,
+                maxLength: config.fieldLengthOf(Limit.projectDescription),
                 decoration: InputDecoration(labelText: words.projectsDescription),
               ),
               const SizedBox(height: 16),

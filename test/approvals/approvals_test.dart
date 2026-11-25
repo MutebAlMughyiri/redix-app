@@ -197,13 +197,14 @@ void main() {
     expect(tester.widget<Text>(find.byKey(ApprovalsScreen.failedKey('entry-1'))).data, 'en approvals.entryNotPending');
   });
 
-  testWidgets('AC-19.1: rejecting needs a reason, and the refusal shows on the sheet', (tester) async {
+  testWidgets('AC-19.1, redix-api #107 R2: rejecting needs a reason, refused on the sheet before anything is sent', (tester) async {
     final api = await openInbox(tester, (api) => api.addPending());
     await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.rejectKey('entry-0'))));
 
     await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
 
     expect(tester.widget<Text>(find.byKey(ReasonSheet.messageKey)).data, 'en approvals.reasonRequired');
+    expect(api.sentRejections, isEmpty);
     expectErrorAbove(tester, ReasonSheet.messageKey, ReasonSheet.reasonKey);
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
   });

@@ -36,7 +36,16 @@ enum Limit {
   roleName('roleNameMaxLength'),
 
   /// The longest reason a permission request or its refusal gives (redix-api #112 R8).
-  permissionReason('permissionReasonMaxLength');
+  permissionReason('permissionReasonMaxLength'),
+
+  /// The longest description a project keeps (UC-004).
+  projectDescription('projectDescriptionMaxLength'),
+
+  /// The longest reason a project's rejection gives (AC-52.2).
+  projectReason('projectReasonMaxLength'),
+
+  /// The longest reason an entry's rejection gives (AC-19.1).
+  approvalReason('approvalReasonMaxLength');
 
   const Limit(this.key);
 
@@ -69,10 +78,13 @@ class AppConfig {
 
   /// Whether [text] is longer than [limit] lets it be (redix-api #107 R8), counted as the API counts it: in characters, once trimmed. Never before the limit
   /// is first read.
-  bool isTooLong(String text, Limit limit) {
-    final most = _limits[limit] ?? 0;
-    return most > 0 && text.trim().runes.length > most;
-  }
+  bool isTooLong(String text, Limit limit) => _most(limit) > 0 && text.trim().runes.length > _most(limit);
+
+  /// The most characters a field may hold under [limit], for its maxLength: the API's number, or -1, TextField.noMaxLength, which counts with no limit, before the
+  /// limit is first read (redix-api #107 R8).
+  int fieldLengthOf(Limit limit) => _most(limit) > 0 ? _most(limit) : -1;
+
+  int _most(Limit limit) => _limits[limit] ?? 0;
 
   /// Whether [password] is shorter than the API's passwordMinimumLength, the instance's config file's (redix-api #97 D1), counted in characters as the API counts it.
   /// Never before it is first read.

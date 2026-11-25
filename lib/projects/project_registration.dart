@@ -10,9 +10,11 @@ import '../api.dart';
 import '../format/number_format.dart';
 import '../config/app_config.dart';
 import '../format/date_format.dart';
+import '../users/person_rules.dart';
+import 'project_rules.dart';
 
 /// Registers a project from the sign-in page, with its [units], its [partners] (redix-api #109) and [description], no session, and a new login as its manager (UC-066). Returns an
-/// empty string once sent, otherwise the word key of the refusal.
+/// empty string once sent, otherwise the word key of the refusal, what the API would refuse refused here first in its order: the project, then its manager (redix-api #107 R2).
 Future<String> registerProject(
   String name,
   DateTime startDate,
@@ -24,6 +26,11 @@ Future<String> registerProject(
   required String mobile,
   required String password,
 }) async {
+  final project = refusalOfProject(name, description, units, partners);
+  final refusal = project.isNotEmpty ? project : refusalOfNewPerson(displayName, username, mobile, password);
+  if (refusal.isNotEmpty) {
+    return 'register.$refusal';
+  }
   try {
     final response = await timed(http.post(
       apiUri('/projects/register'),

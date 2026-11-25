@@ -35,6 +35,22 @@ void main() {
 
   String typed(WidgetTester tester, Key key) => tester.widget<TextField>(find.byKey(key)).controller!.text;
 
+  testWidgets("UC-066, redix-api #107 R2: a manager's password the policy refuses is refused on the form with the API's word, and nothing is sent", (tester) async {
+    final api = await openForm(tester);
+
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(NewProjectScreen.nameKey), 'مشروع C');
+      await tester.enterText(find.byKey(NewProjectScreen.managerNameKey), 'ريم');
+      await tester.enterText(find.byKey(NewProjectScreen.usernameKey), 'reem');
+      await tester.enterText(find.byKey(NewProjectScreen.passwordKey), 'no-digits');
+      await tester.ensureVisible(find.byKey(NewProjectScreen.submitKey));
+      await tester.tap(find.byKey(NewProjectScreen.submitKey));
+    });
+
+    expect(tester.widget<Text>(find.byKey(NewProjectScreen.messageKey)).data, 'en register.weakPassword');
+    expect(api.sentRegistrations, isEmpty);
+  });
+
   testWidgets('a mobile typed in Arabic digits is sent in Western digits', (tester) async {
     final api = await openForm(tester);
 

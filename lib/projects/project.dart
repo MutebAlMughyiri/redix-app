@@ -83,9 +83,6 @@ class Project {
   /// True for no project.
   bool get isNone => id.isEmpty;
 
-  /// The longest description the API keeps (redix-api 93).
-  static const descriptionMaxLength = 2000;
-
   /// The project's id.
   final String id;
 

@@ -4,7 +4,10 @@
 import '../api_list.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
+import '../naming.dart';
 import 'project.dart';
+import 'project_rules.dart';
 import 'project_file_refusal.dart';
 import '../format/date_format.dart';
 import 'project_archive.dart';
@@ -30,33 +33,42 @@ class Projects extends ApiList<Project> {
 
   /// Creates a project with its [units], its [partners], each a table of its رأس المال once approved (redix-api #109), and [description], all or nothing, copying its
   /// structure when approved from the earlier project [structureSourceId], or from the default template when that is empty. Returns an empty string once created, otherwise the
-  /// word key of the refusal.
-  Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description, {String structureSourceId = ''}) => change('/projects', {
-    'name': name,
-    'startDate': apiDate(startDate),
-    'units': units,
-    'partners': partners,
-    'description': description,
-    if (structureSourceId.isNotEmpty) 'structureSourceId': structureSourceId,
-  });
+  /// word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
+  Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description, {String structureSourceId = ''}) async {
+    final refusal = refusalOfProject(name, description, units, partners);
+    return refusal.isNotEmpty
+        ? 'projects.$refusal'
+        : await change('/projects', {
+            'name': name,
+            'startDate': apiDate(startDate),
+            'units': units,
+            'partners': partners,
+            'description': description,
+            if (structureSourceId.isNotEmpty) 'structureSourceId': structureSourceId,
+          });
+  }
 
-  /// Names [project] [name]. Returns an empty string once named, otherwise the word key of the refusal.
-  Future<String> rename(Project project, String name) => put('/projects/${project.id}', {'name': name});
+  /// Names [project] [name]. Returns an empty string once named, otherwise the word key of the refusal, a name the naming rule refuses refused here first.
+  Future<String> rename(Project project, String name) async => isNamed(name) ? await put('/projects/${project.id}', {'name': name}) : 'projects.invalidName';
 
-  /// Keeps [description] as what [project] is; empty clears it. Returns an empty string once kept, otherwise the word key of the refusal.
-  Future<String> describe(Project project, String description) => put('/projects/${project.id}/description', {'description': description});
+  /// Keeps [description] as what [project] is; empty clears it. Returns an empty string once kept, otherwise the word key of the refusal, one longer than a project
+  /// keeps refused here first.
+  Future<String> describe(Project project, String description) async =>
+      config.isTooLong(description, Limit.projectDescription) ? 'projects.invalidDescription' : await put('/projects/${project.id}/description', {'description': description});
 
   /// Puts [project] in the zone [timeZone], one the API offers (redix-app #107). Returns an empty string once put, otherwise the word key of the refusal.
   Future<String> setTimeZone(Project project, String timeZone) => put('/projects/${project.id}/time-zone', {'timeZone': timeZone});
 
-  /// Names the [unit] of [project] [name]. Returns an empty string once named, otherwise the word key of the refusal.
-  Future<String> renameUnit(Project project, Unit unit, String name) => put('/projects/${project.id}/units/${unit.id}', {'name': name});
+  /// Names the [unit] of [project] [name]. Returns an empty string once named, otherwise the word key of the refusal, a name the naming rule refuses refused here first;
+  /// one another unit holds only the API knows.
+  Future<String> renameUnit(Project project, Unit unit, String name) async => isNamed(name) ? await put('/projects/${project.id}/units/${unit.id}', {'name': name}) : 'projects.invalidName';
 
   /// Deletes the [unit] of [project], which nothing may use. Returns an empty string once deleted, otherwise the word key of the refusal.
   Future<String> deleteUnit(Project project, Unit unit) => deleteAt('/projects/${project.id}/units/${unit.id}');
 
-  /// Adds a unit named [name] to [project]. Returns an empty string once added, otherwise the word key of the refusal.
-  Future<String> addUnit(Project project, String name) => change('/projects/${project.id}/units', {'name': name});
+  /// Adds a unit named [name] to [project]. Returns an empty string once added, otherwise the word key of the refusal, a name the naming rule refuses refused here first;
+  /// one another unit holds only the API knows.
+  Future<String> addUnit(Project project, String name) async => isNamed(name) ? await change('/projects/${project.id}/units', {'name': name}) : 'projects.invalidName';
 
   /// Closes [project], which is read-only from then on. Returns an empty string once closed, otherwise the word key of the refusal.
   Future<String> close(Project project) => change('/projects/${project.id}/close', {});

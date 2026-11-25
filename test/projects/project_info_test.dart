@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -158,7 +159,9 @@ void main() {
       expect(api.projects.single['description'], '');
     });
 
-    testWidgets('R10: the field takes at most 2,000 characters and counts them', (tester) async {
+    testWidgets("R10, redix-api #107 R8: the field takes at most the API's projectDescriptionMaxLength characters and counts them", (tester) async {
+      config.apply({'projectDescriptionMaxLength': '2000'});
+      addTearDown(() => config.apply({}));
       final api = FakeApi()..addProject('مشروع A');
       await openInfo(tester, api);
 
@@ -192,6 +195,19 @@ void main() {
 
       expect(text(tester, messageKeyOf('projects.noConnection').label), 'en projects.noConnection');
       expect(typed(tester, ProjectInfoScreen.descriptionKey), 'فيلتان');
+    });
+
+    testWidgets("UC-004, redix-api #107 R2: a name the naming rule refuses is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+      final api = FakeApi()..addProject('مشروع A');
+      await openInfo(tester, api);
+
+      await tap(tester, api, ProjectInfoScreen.nameMenuKey);
+      await tap(tester, api, ProjectInfoScreen.renameKey);
+      await tester.enterText(find.byKey(OneFieldDialog.fieldKey), '   ');
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+      expect(text(tester, ChangeDialog.messageKey), 'en projects.invalidName');
+      expect(api.sentProjectChanges, isEmpty);
     });
 
     testWidgets('R14: reading the project again never replaces what is being typed', (tester) async {

@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../config/app_config.dart';
 import 'form_error.dart';
 import 'package:flutter/material.dart';
 
@@ -140,4 +141,14 @@ class _ReasonSheetState extends State<ReasonSheet> {
       ),
     );
   }
+}
+
+/// Why [reason] cannot go with a refusal or a request (redix-api #107 R2): [empty] when it is empty once trimmed, [tooLong] when it is longer than [limit] lets it be,
+/// each the word the API answers; empty when it may go. The API answers its own code for each reason - an entry's reasonRequired for both, a project's invalidReason for
+/// both, a permission request's one each - so each owner names its two.
+String refusalOfReason(String reason, Limit limit, {required String empty, required String tooLong}) {
+  if (reason.trim().isEmpty) {
+    return empty;
+  }
+  return config.isTooLong(reason, limit) ? tooLong : '';
 }

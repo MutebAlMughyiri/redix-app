@@ -31,7 +31,7 @@
 | Approving one sends it, and it leaves | `Approvals.approve` | `approvals_test.dart`: approving one |
 | Approve selected sends what was ticked | `_ApprovalsScreenState._approve` | `approvals_test.dart`: Approve selected |
 | AC-19.2: what could not be approved stays, saying why | `Approvals.failed` | `approvals_test.dart`: AC-19.2 |
-| AC-19.1: rejecting needs a reason | `RejectSheet` | `approvals_test.dart`: AC-19.1 |
+| AC-19.1, redix-api #107 R2: rejecting needs a reason, one empty or past the API's `approvalReasonMaxLength` refused on the sheet before anything is sent | `Approvals.reject`, `refusalOfReason` | `approvals_test.dart`: AC-19.1 |
 | A quick reason fills the field, and rejecting closes | `RejectSheet` | `approvals_test.dart`: a quick reason |
 | A finished project offers no decision | `ApprovalsScreen` | `approvals_test.dart`: a finished project |
 | redix-app #83 R7, D7: for whoever decides entries, a shared link of one waiting opens Approvals on it alone, with Approve and Reject, everything waiting one tap away and the project's home behind | `EntryLinkScreen`, `ApprovalsScreen.focusEntryId` | `entry_share_test.dart`: R7, D7 |

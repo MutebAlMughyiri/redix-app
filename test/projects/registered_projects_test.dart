@@ -94,14 +94,27 @@ void main() {
     expect(find.byKey(RegisteredProjectsScreen.cardKey('registered-0')), findsNothing);
   });
 
-  testWidgets('a refused reason stays in the dialog', (tester) async {
+  testWidgets('a reason the API refuses stays in the dialog', (tester) async {
     final api = await openList(tester);
     await act(tester, api, () => tester.tap(find.byKey(RegisteredProjectsScreen.rejectKey('registered-0'))));
 
     api.registrationAnswer = (status: 400, code: 'invalidReason');
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(ReasonSheet.reasonKey), 'الاسم مكرر');
+      await tester.tap(find.byKey(ReasonSheet.sendKey));
+    });
+
+    expect(text(tester, ReasonSheet.messageKey), 'en registered.invalidReason');
+  });
+
+  testWidgets("AC-52.2, redix-api #107 R2: an empty reason is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    final api = await openList(tester);
+    await act(tester, api, () => tester.tap(find.byKey(RegisteredProjectsScreen.rejectKey('registered-0'))));
+
     await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
 
     expect(text(tester, ReasonSheet.messageKey), 'en registered.invalidReason');
+    expect(api.sentRegistrations, isEmpty);
   });
 
   testWidgets('without a network the list says so, and Try again reads it', (tester) async {

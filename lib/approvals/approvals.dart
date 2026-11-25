@@ -4,6 +4,8 @@
 import '../api.dart';
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
+import '../ui/reason_sheet.dart';
 import 'pending_approval.dart';
 
 /// What waits for a decision in a project (UC-031), and the way to decide it (UC-032).
@@ -24,6 +26,9 @@ class Approvals extends ApiList<PendingApproval> {
   Future<String> approve(Iterable<String> ids) => change('/projects/$projectId/entries/approve', {'entryIds': ids.toList()});
 
 
-  /// Rejects the entry [id], saying [reason]. Returns an empty string once rejected, otherwise the word key of the refusal.
-  Future<String> reject(String id, String reason) => change('/projects/$projectId/entries/$id/reject', {'reason': reason});
+  /// Rejects the entry [id], saying [reason]. Returns an empty string once rejected, otherwise the word key of the refusal, a reason the API would refuse refused here first (AC-19.1, redix-api #107 R2).
+  Future<String> reject(String id, String reason) async {
+    final refusal = refusalOfReason(reason, Limit.approvalReason, empty: 'approvals.reasonRequired', tooLong: 'approvals.reasonRequired');
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/entries/$id/reject', {'reason': reason});
+  }
 }

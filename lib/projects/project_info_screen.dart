@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'time_zones.dart';
+import '../config/app_config.dart';
 import '../ui/picker_sheet.dart';
 
 import '../format/date_format.dart';
@@ -218,7 +219,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
             controller: _description,
             minLines: 3,
             maxLines: 8,
-            maxLength: Project.descriptionMaxLength,
+            maxLength: config.fieldLengthOf(Limit.projectDescription),
             decoration: InputDecoration(helperText: words.projectInfoDescriptionHint),
           ),
           Align(

@@ -3,6 +3,7 @@
 
 import '../api_list.dart';
 import '../config/app_config.dart';
+import '../ui/reason_sheet.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
@@ -122,11 +123,6 @@ class MyPermissionRequest extends ApiList<PermissionRequest> {
   Future<String> withdraw() => deleteAt('/projects/$projectId/permission-requests/mine');
 }
 
-/// Why [reason] cannot go with a request or its refusal, as the API's reasonOf answers it (R8, redix-api #107 R2): reasonRequired when it is empty once trimmed,
-/// invalidReason when it is longer than a reason may be; empty when it can.
-String _refusalOfReason(String reason) {
-  if (reason.trim().isEmpty) {
-    return 'permissionRequests.reasonRequired';
-  }
-  return config.isTooLong(reason, Limit.permissionReason) ? 'permissionRequests.invalidReason' : '';
-}
+/// Why [reason] cannot go with a request or its refusal, as the API's reasonOf answers it (R8, redix-api #107 R2).
+String _refusalOfReason(String reason) =>
+    refusalOfReason(reason, Limit.permissionReason, empty: 'permissionRequests.reasonRequired', tooLong: 'permissionRequests.invalidReason');

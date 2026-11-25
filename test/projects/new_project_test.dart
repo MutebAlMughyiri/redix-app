@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -107,8 +108,11 @@ void main() {
   });
 
   testWidgets('R10: the description takes at most 2,000 characters, and a refused one says why and stays', (tester) async {
+    config.apply({'projectDescriptionMaxLength': '2000'});
+    addTearDown(() => config.apply({}));
     final api = FakeApi();
     await openForm(tester, api);
+    await tester.enterText(find.byKey(NewProjectScreen.nameKey), 'مشروع A');
     await tester.enterText(find.byKey(NewProjectScreen.descriptionKey), 'و' * 2001);
     expect(tester.widget<TextField>(find.byKey(NewProjectScreen.descriptionKey)).controller!.text.length, 2000);
 
@@ -117,6 +121,19 @@ void main() {
 
     expect(tester.widget<Text>(find.byKey(NewProjectScreen.messageKey)).data, 'en projects.invalidDescription');
     expect(tester.widget<TextField>(find.byKey(NewProjectScreen.descriptionKey)).controller!.text.length, 2000);
+  });
+
+  testWidgets("UC-006, redix-api #107 R2: two units of one name are refused on the form with the API's word, and nothing is sent", (tester) async {
+    final api = FakeApi();
+    await openForm(tester, api);
+    await tester.enterText(find.byKey(NewProjectScreen.nameKey), 'مشروع A');
+    await addUnit(tester, api, 'الفلة الشرقية');
+    await addUnit(tester, api, 'الفلة الشرقية');
+
+    await submit(tester, api);
+
+    expect(tester.widget<Text>(find.byKey(NewProjectScreen.messageKey)).data, 'en projects.unitNameTaken');
+    expect(api.sentProjectChanges, isEmpty);
   });
 
   testWidgets('a project needs no units', (tester) async {

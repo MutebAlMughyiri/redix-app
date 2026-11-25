@@ -24,9 +24,11 @@
 | --- | --- |
 | The sign-in page leads to the form, with no session | `sign_in_test.dart` |
 | A refusal stays on the form with what was typed | `register_project_test.dart` |
+| redix-api #107 R2: what the API would refuse is refused on the form before anything is sent, with its word and in its order: the project (`refusalOfProject`), then its manager (`refusalOfNewPerson`) | `register_project_test.dart`: UC-066, redix-api #107 R2 |
 | A refusal under the send button comes into view, since on a phone it would fall below the screen | `patrol_test/projects/register_project_test.dart`, `new_project_test.dart` |
 | Once sent, it returns to sign-in and says so | `register_project_test.dart` |
 | A waiting or rejected project offers nothing | `projects_test.dart` |
 | Only `approveProjects` sees Registered projects | `shared_settings_test.dart` |
 | Approve, and Reject with a reason | `registered_projects_test.dart` |
+| AC-52.2, redix-api #107 R2: a rejection's reason empty or past the API's `projectReasonMaxLength` is refused in the dialog before anything is sent, `registered.invalidReason` | `registered_projects_test.dart`: AC-52.2, redix-api #107 R2 |
 | On a real phone, against the real API | `patrol_test/projects/register_project_test.dart`, `patrol_test/projects/approve_projects_test.dart` |

@@ -10,7 +10,7 @@
 
 At start the app reads `GET /config`, which answers without a session, and keeps the values for the next start. `AppConfig` owns them: `requestTimeout` for any request, `fileTimeout` for a file sent or read (an invoice, a document, a report's file). Every request goes through `timed()`, which gives up after its time. Until the values were ever read, a request waits as long as the phone lets it.
 
-The same answer carries the fixed limits the API's checks hold to, so the app checks a field against the API's own number before it sends (redix-api #107 R8): each a `Limit` - `entryDescription`, `name`, `transferNotes`, a person's `personName`, `username`, `mobile`, `email`, `roleName`, and `permissionReason` - which `AppConfig.isTooLong` answers for the screen that checks it; `passwordMinimumLength`, which `AppConfig.isTooShortForAPassword` answers; and `codeDigits`, which `AppConfig.isCodeShaped` answers. Until it was ever read no description is refused here, and the API answers.
+The same answer carries the fixed limits the API's checks hold to, so the app checks a field against the API's own number before it sends (redix-api #107 R8): each a `Limit` - `entryDescription`, `name`, `transferNotes`, a person's `personName`, `username`, `mobile`, `email`, `roleName`, `permissionReason`, a project's `projectDescription` and `projectReason`, and `approvalReason` - which `AppConfig.isTooLong` answers for the screen that checks it, and `AppConfig.fieldLengthOf` for a field's `maxLength`; `passwordMinimumLength`, which `AppConfig.isTooShortForAPassword` answers; and `codeDigits`, which `AppConfig.isCodeShaped` answers. Until it was ever read no description is refused here, and the API answers.
 
 ## API calls
 
