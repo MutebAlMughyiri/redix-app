@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/accounts/account.dart';
 import 'package:redix/accounts/accounts_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/member_picker.dart';
@@ -118,14 +119,37 @@ void main() {
     expect(text(tester, AccountsScreen.balanceKey(opened.custody)), '2,750.00');
   });
 
-  testWidgets('choosing nobody sends no custodian', (tester) async {
+  testWidgets('choosing nobody for a bank account sends no custodian', (tester) async {
     final opened = await openAccounts(tester);
-
-    await chooseInMenu(tester, opened.api, opened.custody, AccountsScreen.editKey);
+    await chooseInMenu(tester, opened.api, opened.bank, AccountsScreen.editKey);
+    await chooseCustodian(tester, opened.api, 'user-d');
     await chooseCustodian(tester, opened.api, '');
     await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
     expect(opened.api.sentSettingsChanges.single.$2.containsKey('custodianId'), isFalse);
+  });
+
+  testWidgets('UC-015, redix-api #107 R2: a cash custody nobody holds is refused in the dialog with the API\'s word, and nothing is sent', (tester) async {
+    final opened = await openAccounts(tester);
+    await chooseInMenu(tester, opened.api, opened.custody, AccountsScreen.editKey);
+    await chooseCustodian(tester, opened.api, '');
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(text(tester, ChangeDialog.messageKey), 'en accounts.custodianRequired');
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
+  testWidgets("UC-015, redix-api #107 R2, R8: a name left empty, or longer than the API's nameMaxLength, is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+    config.apply({'nameMaxLength': '10'});
+    addTearDown(() => config.apply({}));
+    final opened = await openAccounts(tester);
+    await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.addKey)));
+
+    await save(tester, opened.api, name: '  ');
+    expect(text(tester, ChangeDialog.messageKey), 'en accounts.invalidName');
+    await save(tester, opened.api, name: 'حساب المؤسسة الثاني');
+    expect(text(tester, ChangeDialog.messageKey), 'en accounts.invalidName');
+    expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
   testWidgets('a custodian who left the project stays on offer until changed', (tester) async {

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import '../projects/member_picker.dart';
 import '../projects/members.dart';
 import '../ui/change_dialog.dart';
@@ -44,7 +45,21 @@ class _AccountDialogState extends State<AccountDialog> {
     super.dispose();
   }
 
-  Future<String> _save() => _isNew ? widget.accounts.add(_type, _name.text, _custodianId) : widget.accounts.edit(widget.account, _name.text, _custodianId);
+  /// The word key of what stops the account being kept as it stands, as the API refuses it: a name empty or longer than a name may be, or a cash custody
+  /// nobody holds (UC-015, redix-api #107 R2); empty when nothing does.
+  String get _whatIsWrong {
+    if (_name.text.trim().isEmpty || config.isTooLong(_name.text, Limit.name)) {
+      return 'accounts.invalidName';
+    }
+    return _type == AccountType.cashCustody && _custodianId.isEmpty ? 'accounts.custodianRequired' : '';
+  }
+
+  Future<String> _save() async {
+    if (_whatIsWrong.isNotEmpty) {
+      return _whatIsWrong;
+    }
+    return _isNew ? widget.accounts.add(_type, _name.text, _custodianId) : widget.accounts.edit(widget.account, _name.text, _custodianId);
+  }
 
   @override
   Widget build(BuildContext context) {

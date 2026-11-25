@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/accounts/account_history_screen.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/accounts/transfer_dialog.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -104,6 +105,20 @@ void main() {
 
       final riyadh = DateTime.now().toUtc().subtract(const Duration(days: 2)).add(const Duration(hours: 3));
       expect(opened.api.sentTransfers.single.$2['date'], riyadh.toIso8601String().substring(0, 10));
+    });
+
+    testWidgets("FR-23, redix-api #107 R2, R8: notes longer than the API's transferNotesMaxLength are refused in the dialog with the API's word, and nothing is sent", (tester) async {
+      config.apply({'transferNotesMaxLength': '10'});
+      addTearDown(() => config.apply({}));
+      final opened = await openAccounts(tester);
+      await openTransfer(tester, opened.api);
+
+      await tester.enterText(find.byKey(TransferDialog.amountKey), '400');
+      await tester.enterText(find.byKey(TransferDialog.notesKey), 'تغذية العهدة للموقع');
+      await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+      expect(opened.api.sentTransfers, isEmpty);
+      expect(text(tester, ChangeDialog.messageKey), 'en transfers.invalidNotes');
     });
 
     testWidgets('an amount that is not a number is refused in the dialog, and nothing is sent', (tester) async {

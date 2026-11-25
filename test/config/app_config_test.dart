@@ -35,14 +35,16 @@ void main() {
     expect(read.pictureLimitBytes, 500000);
   });
 
-  test("redix-api #107 R8: a description is too long for an entry past the API's entryDescriptionMaxLength, counted in characters once trimmed; never before it is read", () {
+  test("redix-api #107 R8: a text is too long past the API's limit, read under the limit's key and counted in characters once trimmed; never before it is read", () {
     final read = AppConfig();
-    expect(read.isTooLongForAnEntry('أ' * 5000), isFalse);
+    expect(read.isTooLong('أ' * 5000, Limit.entryDescription), isFalse);
 
-    read.apply({'entryDescriptionMaxLength': '4'});
+    read.apply({'entryDescriptionMaxLength': '4', 'nameMaxLength': '3', 'transferNotesMaxLength': '5'});
 
-    expect(read.isTooLongForAnEntry('  دفعة  '), isFalse);
-    expect(read.isTooLongForAnEntry('دفعات'), isTrue);
+    expect(read.isTooLong('  دفعة  ', Limit.entryDescription), isFalse);
+    expect(read.isTooLong('دفعات', Limit.entryDescription), isTrue);
+    expect(read.isTooLong('دفعة', Limit.name), isTrue);
+    expect(read.isTooLong('دفعات', Limit.transferNotes), isFalse);
   });
 
   test('UC-070: without a network the kept values stay', () async {

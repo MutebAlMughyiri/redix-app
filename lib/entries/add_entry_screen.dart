@@ -477,7 +477,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (_isDeduction && _description.text.trim().isEmpty) {
       return (refusal: 'expenses.deductionNeedsDescription', columnKey: '');
     }
-    if (config.isTooLongForAnEntry(_description.text)) {
+    if (config.isTooLong(_description.text, Limit.entryDescription)) {
       return (refusal: 'expenses.invalidDescription', columnKey: '');
     }
     final empty = _itemsOwn.where((column) => submit && column.isRequired && (_columnValues[column.key] ?? '').trim().isEmpty).map((column) => column.key).firstOrNull ?? '';

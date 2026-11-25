@@ -9,6 +9,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 
+/// A limit the API's checks hold to, which `GET /config` answers under its [key] (redix-api #107 R8).
+enum Limit {
+  /// The longest description an entry keeps (BR-11).
+  entryDescription('entryDescriptionMaxLength'),
+
+  /// The longest name anything of a project may have: an account, an item, a partner (naming.MaxLength).
+  name('nameMaxLength'),
+
+  /// The longest notes a transfer keeps (FR-23).
+  transferNotes('transferNotesMaxLength');
+
+  const Limit(this.key);
+
+  /// The key `GET /config` answers it under.
+  final String key;
+}
+
 /// The configurable values the API keeps (UC-070): how long a request waits for its answer, and how large a picture may be (redix-api #97 D2); and the fixed limits
 /// its checks hold to, so a field is checked against the API's own number before it is sent (redix-api #107 R8). Read at start, before anyone signs in, and kept for
 /// the next start. Until the first answer ever arrives each is zero: a request waits as long as the phone lets it, and a picture or a description is sent as it is,
@@ -19,7 +36,7 @@ class AppConfig {
   var _requestTimeout = Duration.zero;
   var _fileTimeout = Duration.zero;
   var _pictureLimitBytes = 0;
-  var _entryDescriptionMaxLength = 0;
+  var _limits = const <Limit, int>{};
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -30,9 +47,12 @@ class AppConfig {
   /// The size a picture an entry keeps must stay under, in bytes, the API's pictureLimitBytes (NFR-06, redix-api #97 D2); zero until it is first read.
   int get pictureLimitBytes => _pictureLimitBytes;
 
-  /// Whether [description] is longer than an entry keeps, the API's entryDescriptionMaxLength (BR-11, redix-api #107 R8), counted as the API counts it: in
-  /// characters, once trimmed. Never before the limit is first read.
-  bool isTooLongForAnEntry(String description) => _entryDescriptionMaxLength > 0 && description.trim().runes.length > _entryDescriptionMaxLength;
+  /// Whether [text] is longer than [limit] lets it be (redix-api #107 R8), counted as the API counts it: in characters, once trimmed. Never before the limit
+  /// is first read.
+  bool isTooLong(String text, Limit limit) {
+    final most = _limits[limit] ?? 0;
+    return most > 0 && text.trim().runes.length > most;
+  }
 
   /// Takes the values kept from the last start.
   Future<void> restore() async {
@@ -61,7 +81,7 @@ class AppConfig {
     _requestTimeout = Duration(seconds: _wholeOf(values, 'requestTimeoutSeconds'));
     _fileTimeout = Duration(seconds: _wholeOf(values, 'fileTimeoutSeconds'));
     _pictureLimitBytes = _wholeOf(values, 'pictureLimitBytes');
-    _entryDescriptionMaxLength = _wholeOf(values, 'entryDescriptionMaxLength');
+    _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
   }
 
   /// The whole number [values] holds under [key]; zero for none.
