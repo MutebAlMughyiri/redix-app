@@ -12,7 +12,7 @@ The first screen after signing in continues with the file. The capital movement 
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-49.1, AC-46.10b: a shared file opens the share screen with the file and the project | `_RedixAppState._openShared` | `AC-49.1, AC-46.10b, AC-46.10c, D3: a shared file opens the share screen` |
+| AC-49.1, FR-49, AC-46.10b: a shared file opens the share screen with the file and the project | `_RedixAppState._openShared` | `AC-49.1, AC-46.10b, AC-46.10c, D3: a shared file opens the share screen` |
 | AC-49.1: not signed in, sign in comes first and continues with the file | `_RedixAppState._redirect` | `AC-49.1: not signed in, sign in comes first and the share screen continues with the file` |
 | Without a project to enter in, the screen says so | `ShareScreen` | `without a project to enter in, the screen says so` |
 | With more than one project, the person chooses, and the list is the project chosen | `ShareScreen._chooseProject` | `with more than one project, the person chooses, and the list is the project chosen` |

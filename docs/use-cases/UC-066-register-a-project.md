@@ -27,7 +27,7 @@
 | redix-api #107 R2: what the API would refuse is refused on the form before anything is sent, with its word and in its order: the project (`refusalOfProject`), then its manager (`refusalOfNewPerson`) | `register_project_test.dart`: UC-066, redix-api #107 R2 |
 | A refusal under the send button comes into view, since on a phone it would fall below the screen | `patrol_test/projects/register_project_test.dart`, `new_project_test.dart` |
 | Once sent, it returns to sign-in and says so | `register_project_test.dart` |
-| A waiting or rejected project offers nothing | `projects_test.dart` |
+| AC-52.1: a waiting or rejected project offers nothing, its role counting only once approved | `projects_test.dart`: AC-52.1 |
 | Only `approveProjects` sees Registered projects | `shared_settings_test.dart` |
 | Approve, and Reject with a reason | `registered_projects_test.dart` |
 | AC-52.2, redix-api #107 R2, R4: a rejection's reason empty (`registered.reasonRequired`) or past the API's `projectReasonMaxLength` (`registered.invalidReason`) is refused in the dialog before anything is sent, one word for each, as the API answers them | `registered_projects_test.dart`: AC-52.2, redix-api #107 R2 |

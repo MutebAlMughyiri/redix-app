@@ -75,7 +75,7 @@ void main() {
     }
   });
 
-  testWidgets('a list read once answers from what was kept when the network is gone (FR-16)', (tester) async {
+  testWidgets('NFR-07: a list read once answers from what was kept when the network is gone (FR-16)', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await pumpRedix(tester, api, stored: {'session': keptSession});
 

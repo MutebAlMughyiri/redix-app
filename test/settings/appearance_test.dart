@@ -47,7 +47,7 @@ void main() {
 
   String? text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data;
 
-  testWidgets('redix-app #97 T1, R1: on System, a dark phone draws the app dark, and a light one light', (tester) async {
+  testWidgets('redix-app #97 T1, R1, NFR-14: on System, a dark phone draws the app dark, and a light one light', (tester) async {
     await phoneIs(tester, Brightness.dark);
     await openSettings(tester);
     expect(themeChoice(tester).selected, {ThemeMode.system});
@@ -69,7 +69,7 @@ void main() {
     expect(settingsBrightness(tester), Brightness.light);
   });
 
-  testWidgets('T3, R2: Light stays light on a dark phone, and Dark stays dark on a light one', (tester) async {
+  testWidgets('T3, R2, NFR-14: Light stays light on a dark phone, and Dark stays dark on a light one', (tester) async {
     await phoneIs(tester, Brightness.dark);
     final api = await openSettings(tester);
     await choose(tester, api, SharedSettingsScreen.themeLightKey);

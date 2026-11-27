@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | UC-053: issuing asks first, saying its number, and the report then shows | `ReportsScreen._askToIssue` | `UC-053: issuing asks first, saying its number, and the report then shows` |
 | UC-053: a report opens as issued, with the difference from the last | `PeriodicReportScreen` | `UC-053: a report opens as it was issued, with the difference from the last` |
-| AC-48.1: print opens the printer with the PDF; share hands the workbook on | `ReportFiles.hand`, `InvoiceCapture.printPdf`, `shareFile` | `AC-48.1: print opens the phone's printer with the PDF, and share hands the workbook on` |
+| AC-48.1, FR-48: print opens the printer with the PDF; share hands the workbook on | `ReportFiles.hand`, `InvoiceCapture.printPdf`, `shareFile` | `AC-48.1: print opens the phone's printer with the PDF, and share hands the workbook on` |
 | redix-api #131: «يرى التقارير» alone reads the report, its Issue, PDF, Excel and Print gray, never hidden | `Project.mayIssueReports`, `Project.mayTakeReportFiles`, `ReportFileButtons.mayTake` | `redix-api #131: someone holding «يرى التقارير» alone reads the report, and its Issue, PDF, Excel and Print show gray, never hidden` |
 | redix-api #131: «يُصدر التقارير» issues and takes the files without moving money or seeing all capital | `Project.mayIssueReports`, `Project.mayTakeReportFiles` | `redix-api #131: «يُصدر التقارير» issues and takes the files without moving money or seeing all capital` |
 | redix-api #131: a finished project issues nothing, and its files are still taken | `Project.mayIssueReports`, `Project.mayTakeReportFiles` | `redix-api #131: a finished project issues nothing, and «يُصدر التقارير» still takes its files` |

@@ -58,7 +58,7 @@ void main() {
       expect(text(tester, TransferDialog.balanceNowKey), 'en transfers.balanceNow');
     });
 
-    testWidgets('R14: To never offers From, so the same account cannot be chosen twice', (tester) async {
+    testWidgets('R14, AC-23.2: To never offers From, so the same account cannot be chosen twice', (tester) async {
       final opened = await openAccounts(tester);
       await openTransfer(tester, opened.api);
 
@@ -78,7 +78,7 @@ void main() {
       expect(tester.widget<DropdownButton<String>>(find.byKey(TransferDialog.toKey)).value, opened.bank);
     });
 
-    testWidgets('a transfer sends both accounts, the amount, the day and the notes, closes, and both balances follow at once', (tester) async {
+    testWidgets('AC-23.1: a transfer sends both accounts, the amount, the day and the notes, closes, and both balances follow at once', (tester) async {
       final opened = await openAccounts(tester);
       await openTransfer(tester, opened.api);
 
@@ -144,7 +144,7 @@ void main() {
       expect(text(tester, ChangeDialog.messageKey), 'en transfers.invalidAmount');
     });
 
-    testWidgets('R26: a refusal stays in the dialog in the transfer\'s own words, and nothing moves', (tester) async {
+    testWidgets('R26, AC-23.2: a refusal stays in the dialog in the transfer\'s own words, and nothing moves', (tester) async {
       final opened = await openAccounts(tester);
       opened.api.settingsAnswer = (status: 400, code: 'insufficientBalance');
       await openTransfer(tester, opened.api);
@@ -157,7 +157,7 @@ void main() {
       expect(text(tester, AccountsScreen.balanceKey(opened.bank)), '1,000.00');
     });
 
-    testWidgets('a disabled account is offered neither as From nor as To', (tester) async {
+    testWidgets('AC-23.2: a disabled account is offered neither as From nor as To', (tester) async {
       late String old;
       final opened = await openAccounts(tester, arrange: (api) => old = api.addAccount('project-0', 'قديم', isActive: false)['id']! as String);
       await openTransfer(tester, opened.api);

@@ -72,7 +72,7 @@ void main() {
     expect(find.byKey(ProjectsScreen.newProjectKey), findsOneWidget);
   });
 
-  testWidgets('a project waiting for approval says so, does not open and has no star', (tester) async {
+  testWidgets('AC-52.1: a project waiting for approval says so, does not open and has no star', (tester) async {
     final api = FakeApi()..addProject('مشروع C', status: 'pendingApproval', permissions: []);
     await openProjects(tester, api);
 

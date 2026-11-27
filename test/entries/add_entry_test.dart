@@ -231,7 +231,7 @@ void main() {
     expect(opened.api.sentEntries, isEmpty);
   });
 
-  testWidgets('without a network the expense is kept on the phone, and the screen says so', (tester) async {
+  testWidgets('NFR-07: without a network the expense is kept on the phone, and the screen says so', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
     opened.api.online = false;
@@ -558,7 +558,7 @@ void main() {
     expect((opened.api.sentEntries.single['itemId'], opened.api.sentEntries.single['tableId']), (opened.item, subgroups.last['id']));
   });
 
-  testWidgets('open question 4, redix-app #109 D2: Field is offered only what they hold, and the one account is named on its line and sent', (tester) async {
+  testWidgets('open question 4, redix-app #109 D2, AC-40.3: Field is offered only what they hold, and the one account is named on its line and sent', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
 
@@ -579,7 +579,7 @@ void main() {
     expect(tester.getTopLeft(find.byKey(PaymentChoices.methodChoiceKey)).dy, lessThan(tester.getTopLeft(find.byKey(PaymentChoices.accountHeadingKey)).dy));
   });
 
-  testWidgets('redix-app #109 R5: only the accounts the chosen method pays from are offered', (tester) async {
+  testWidgets('redix-app #109 R5, AC-40.3: only the accounts the chosen method pays from are offered', (tester) async {
     final opened = await openExpense(tester, permissions: managerAndFinance, arrange: (api) => payOnlyFrom(api, 'حساب المؤسسة'));
     await fill(tester, opened);
 
@@ -587,7 +587,7 @@ void main() {
     expect(find.byKey(PaymentChoices.accountKey(opened.custody)), findsNothing);
   });
 
-  testWidgets("redix-app #109 R8, redix-api #107 D7: a method paying from no account the person holds says so in the API's word, and the expense cannot be sent", (tester) async {
+  testWidgets("redix-app #109 R8, redix-api #107 D7, AC-40.4: a method paying from no account the person holds says so in the API's word, and the expense cannot be sent", (tester) async {
     final opened = await openExpense(tester, arrange: (api) => payOnlyFrom(api, 'حساب المؤسسة'));
     await fill(tester, opened);
 

@@ -58,7 +58,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(PeriodicReportScreen.differenceKey)).data, '40.00');
   });
 
-  testWidgets('AC-48.1: print opens the phone\'s printer with the PDF, and share hands the workbook on', (tester) async {
+  testWidgets('AC-48.1, FR-48: print opens the phone\'s printer with the PDF, and share hands the workbook on', (tester) async {
     final (:api, :capture) = await openReports(tester, (api) {
       api
         ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})

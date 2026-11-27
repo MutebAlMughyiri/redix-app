@@ -44,7 +44,7 @@ Under the language, Appearance (المظهر) offers System, Light or Dark (ال
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| Appearance is System, Light or Dark, words only; each draws every screen at once; on System the app turns with the phone at once, even while open; the language does not change | `LocalConfig.chooseThemeMode`, `RedixApp` (`themeMode`), `appThemeOf` | `settings/appearance_test.dart`: T1, T2, T3, T8, T9, T11, #87 R7; `patrol_test/settings/appearance_test.dart` |
+| NFR-14: Appearance is System, Light or Dark, words only; each draws every screen at once; on System the app turns with the phone at once, even while open; the language does not change | `LocalConfig.chooseThemeMode`, `RedixApp` (`themeMode`), `appThemeOf` | `settings/appearance_test.dart`: T1, T2, T3, T8, T9, T11, #87 R7; `patrol_test/settings/appearance_test.dart` |
 | The phone keeps `themeMode_state`, 0 light, 1 dark and 2 the phone's, and opens in it from the first frame; a phone that never chose follows the phone and keeps 2, as does one that ran #87, whose `darkMode_state` is never read; a number no build kept reads as the phone's | `LocalConfig.restore` | `settings/appearance_test.dart`: T4, T5, T6, T7; Patrol: kept for the next start, and through signing out |
 | Sign-in and the no-words screen follow the choice | `RedixApp` | `settings/appearance_test.dart`: #87 R9 |
 | Every Settings row sits in its own frame, each heading and its choice in one | `SharedSettingsScreen` | `settings/appearance_test.dart`: #87 R5 |

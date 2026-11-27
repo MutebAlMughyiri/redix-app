@@ -73,7 +73,7 @@ void main() {
 
   bool ticked(WidgetTester tester, String accountId) => tester.widget<CheckboxListTile>(find.byKey(PaymentMethodsScreen.accountTickKey(accountId))).value!;
 
-  testWidgets('redix-app #109 R3, D1b: a new method starts with every account ticked, and sends the ones left ticked', (tester) async {
+  testWidgets('redix-app #109 R3, D1b, AC-40.2: a new method starts with every account ticked, and sends the ones left ticked', (tester) async {
     final opened = await openWithAccounts(tester);
     await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.addKey)));
 
@@ -84,7 +84,7 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {'name': 'نقداً', 'accountIds': [opened.custody]});
   });
 
-  testWidgets('redix-app #109 R3: the row of a method names the accounts it pays from, and its dialog starts from them', (tester) async {
+  testWidgets('redix-app #109 R3, AC-40.2: the row of a method names the accounts it pays from, and its dialog starts from them', (tester) async {
     final opened = await openWithAccounts(tester, paysFrom: ['custody']);
 
     expect(text(tester, PaymentMethodsScreen.paysFromKey(opened.card)), 'en paymentMethods.paysFrom: عهدتي');

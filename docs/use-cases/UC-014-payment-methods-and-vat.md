@@ -46,6 +46,7 @@ The home of a project, `HomeScreen`:
 | redix-app #109 R10, redix-api #107 R2: a name the naming rule refuses, then a method paying from no account while the project holds some, is refused before anything is sent, with the API's word | `PaymentMethods`, `isNamed` | `payment_methods_test.dart`: redix-api #107 R2; redix-app #109 R10 |
 | Renaming starts from the name | `PaymentMethodRow`, `NameDialog` | `renaming starts from the name and sends the new one` |
 | A disabled method stays on the list, and Enable brings it back (AC-40.1) | `PaymentMethods.disable`, `enable` | `disabling keeps the method on the list, and enable brings it back` |
+| AC-40.2: a method's row names the accounts it pays from, its dialog ticks them, and a new method starts with every account ticked (redix-app #109 R3, D1b) | `PaymentMethodsScreen` | `payment_methods_test.dart`: AC-40.2, twice |
 | A swipe deletes a method once confirmed in its row (redix-api #119); a method an expense was paid with is not deleted, and the refusal says to disable it | `PaymentMethods.delete`, `SwipeToRemove` | `redix-api #102: a swipe deletes a method once confirmed in its row (redix-api #119), and the method leaves the list`, `a method an expense was paid with is not deleted, and the refusal says to disable it` |
 | A refused change says why | `showRefusalOf` | `a refused disable says why` |
 | A number may be typed in Arabic digits, since the app is Arabic first | `parseNumber` | `a typed number reads Western and Arabic digits and thousands separators` |

@@ -40,7 +40,7 @@ void main() {
   /// The entries the share screen lists, by their row's key, in their order.
   List<String> listed() => idsKeyedBy(EntriesScreen.rowKey);
 
-  testWidgets('AC-49.1, AC-46.10b, AC-46.10c, D3: a shared file opens the share screen with the file, its middle القيود\'s list and its search, asking the API only entries that take a file', (tester) async {
+  testWidgets('AC-49.1, FR-49, AC-46.10b, AC-46.10c, D3: a shared file opens the share screen with the file, its middle القيود\'s list and its search, asking the API only entries that take a file', (tester) async {
     final (:api, capture: _) = await share(tester, (api) => api..addEntry(id: 'entry-1')..addEntry(id: 'entry-2', takesAFile: false));
 
     expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'en share.title');

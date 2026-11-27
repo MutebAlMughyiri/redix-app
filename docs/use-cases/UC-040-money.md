@@ -17,7 +17,7 @@ A partner paying with their own money is a capital movement (redix-api #96, D27)
 | Typing a balance shows the total and the difference, and saving sends each | `ReconcileScreen` | `typing a balance shows the total and the difference, and saving sends each` |
 | A balance left empty stops it before it is sent | `ReconcileScreen._save` | `a balance left empty stops it before it is sent` |
 | Only whoever moves money enters balances; everyone sees the card | `AccountsScreen._above`, `Project.mayMoveMoney` | `only whoever moves money enters balances, and everyone sees the card` |
-| Transfers between accounts are gone: FR-23 and AC-23.1 are retired (the owner, 8 Nov 2026) | `AccountsScreen` | `transfers between accounts are gone: Accounts offers only the actual balances` |
+| Transfers between accounts are UC-015's: their removal of 8 Nov 2026 was undone on 10 Nov (the owner) | `AccountsScreen`, `TransferDialog` | `transfers_history_test.dart`: FR-23, AC-23.1 |
 | AC-27.1: a balance and a share with ten decimals, under the total | `PartnersScreen._row`, `formatShare` | `AC-27.1: each partner shows their balance and a share with ten decimals, under the total` |
 | Pulling Partners down reads the capital above the partners again; there is no Refresh button (the owner, 9 Nov 2026) | `PartnersScreen` (`alsoRefresh`) | `the owner, 9 Nov 2026: there is no Refresh button, and pulling the list down reads the capital above the partners again` |
 | BR-31: a reader has a way in | `ProjectSettingsCard`, `PartnersScreen` | `BR-31: a reader has a way in` |
