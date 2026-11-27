@@ -57,7 +57,7 @@ Map<String, String> wordsIn(String language) => {
     'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.entriesShown', 'sharedSettings.entriesShownHint',
     'signIn.username', 'signIn.password', 'signIn.hint', 'signIn.submit',
     'projects.timeZone', 'timeZone.riyadh', 'timeZone.beijing', 'timeZone.newYork',
-    'expenses.paidFrom', 'expenses.noAccountForMethod', 'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
+    'expenses.paidFrom', 'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
     'auth.forgotPassword', 'auth.loginOrEmail', 'auth.sendCode', 'auth.codeSent', 'auth.code', 'auth.resetWithCode', 'auth.passwordReset', 'auth.codeWrong', 'auth.tooManyRequests',
     'auth.weakPassword', 'auth.noConnection', 'auth.refused', 'users.email', 'users.emailInvalid', 'users.emailTaken', 'settings.myEmail',
     'signIn.invalidCredentials', 'signIn.accountLocked', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',

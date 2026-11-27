@@ -96,7 +96,7 @@ class PaymentChoices extends StatelessWidget {
                 },
               ),
             if (failure.isEmpty && !accounts.isLoading && held.isEmpty) Text(words.expensesNoAccount, key: noAccountKey),
-            if (failure.isEmpty && held.isNotEmpty && methodChosen && offered.isEmpty) Text(words.expensesNoAccountForMethod, key: noAccountForMethodKey),
+            if (failure.isEmpty && held.isNotEmpty && methodChosen && offered.isEmpty) Text(words.expensesAccountNotOffered, key: noAccountForMethodKey),
             if (asksPaymentMethod && offered.length == 1) Text('${words.expensesPaidFrom}: ${offered.single.name}', key: paidFromKey),
             if (offered.length > 1 || (!asksPaymentMethod && offered.isNotEmpty))
               Column(

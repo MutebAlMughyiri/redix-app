@@ -587,13 +587,14 @@ void main() {
     expect(find.byKey(PaymentChoices.accountKey(opened.custody)), findsNothing);
   });
 
-  testWidgets('redix-app #109 R8: a method paying from no account the person holds says so, and the expense cannot be sent', (tester) async {
+  testWidgets("redix-app #109 R8, redix-api #107 D7: a method paying from no account the person holds says so in the API's word, and the expense cannot be sent", (tester) async {
     final opened = await openExpense(tester, arrange: (api) => payOnlyFrom(api, 'حساب المؤسسة'));
     await fill(tester, opened);
 
-    expect(find.byKey(PaymentChoices.noAccountForMethodKey), findsOneWidget);
+    expect(shown(tester, PaymentChoices.noAccountForMethodKey), 'en expenses.accountNotOffered');
     expect(tester.widget<FilledButton>(find.byKey(AddEntryScreen.sendKey)).onPressed, isNull);
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.accountNotOffered');
     expect(opened.api.sentEntries, isEmpty);
   });
 

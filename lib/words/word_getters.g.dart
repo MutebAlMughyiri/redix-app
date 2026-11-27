@@ -1127,9 +1127,6 @@ mixin WordGetters {
   /// The word `expenses.noAccount`.
   String get expensesNoAccount => text('expenses.noAccount');
 
-  /// The word `expenses.noAccountForMethod`.
-  String get expensesNoAccountForMethod => text('expenses.noAccountForMethod');
-
   /// The word `expenses.noConnection`.
   String get expensesNoConnection => text('expenses.noConnection');
 

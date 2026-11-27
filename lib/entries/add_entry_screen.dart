@@ -484,7 +484,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       return (refusal: 'expenses.invalidAmount', columnKey: '');
     }
     if (_noAccountForMethod) {
-      return (refusal: 'expenses.noAccountForMethod', columnKey: '');
+      return (refusal: 'expenses.accountNotOffered', columnKey: '');
     }
     if (_isDeduction && _description.text.trim().isEmpty) {
       return (refusal: 'expenses.deductionNeedsDescription', columnKey: '');
