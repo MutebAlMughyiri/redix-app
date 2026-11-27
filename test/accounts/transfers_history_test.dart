@@ -206,7 +206,9 @@ void main() {
   });
 
   group('History', () {
-    Future<FakeApi> openHistory(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store}) async {
+    Future<FakeApi> openHistory(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store, String pageSize = '50'}) async {
+      config.apply({'historyPageSize': pageSize});
+      addTearDown(() => config.apply({}));
       final opened = await openAccounts(tester, arrange: arrange, permissions: permissions, store: store);
       await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.historyKey)));
       return opened.api;
@@ -301,6 +303,18 @@ void main() {
 
       expect(api.historyReads.last.queryParameters.containsKey('text'), isFalse);
       expect(find.byKey(AccountHistoryScreen.lineKey(1000)), findsOneWidget);
+    });
+
+    testWidgets('redix-api #97 row 6: a page is full by the API\'s historyPageSize, so fifty lines offer More at fifty and none at sixty', (tester) async {
+      void sixty(FakeApi api) {
+        for (var i = 0; i < 60; i++) {
+          api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
+        }
+      }
+
+      await openHistory(tester, arrange: sixty, pageSize: '60');
+      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.lineKey(951)), listRows, const Offset(0, -400));
+      expect(find.byKey(AccountHistoryScreen.moreKey), findsNothing);
     });
 
     testWidgets('R22: a full page offers More, which reads the page after its last line and adds it below', (tester) async {

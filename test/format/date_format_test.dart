@@ -15,6 +15,11 @@ void main() {
     final moment = momentOf('2026-11-15T22:30:00Z');
 
     expect(moment.isAtSameMomentAs(DateTime.utc(2026, 11, 15, 22, 30)), isTrue);
-    expect(formatMoment(Project.none().clockOf(moment)), '16.11.2026 01:30');
+    final riyadh = Project.fromJson({
+      'id': 'project-0', 'name': 'مشروع A', 'startDate': '2026-11-01', 'status': 'active', 'rejectionReason': '', 'description': '', 'isInactive': false,
+      'holdsEntries': false, 'units': <Object>[], 'permissions': <Object>[], 'roleName': '', 'unseenTables': <Object>[], 'timeZone': 'Asia/Riyadh',
+      'utcOffsetMinutes': 180,
+    });
+    expect(formatMoment(riyadh.clockOf(moment)), '16.11.2026 01:30');
   });
 }

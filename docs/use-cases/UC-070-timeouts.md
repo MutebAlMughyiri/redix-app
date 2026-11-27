@@ -26,4 +26,5 @@ The same answer carries the fixed limits the API's checks hold to, so the app ch
 | Without a network the kept values stay | `AppConfig` | `app_config_test.dart`: UC-070: without a network the kept values stay |
 | A request with no answer is given up after its time, a file after its own | `timed`, `AppConfig.requestTimeout`, `fileTimeout` | `app_config_test.dart`: UC-070: a request with no answer is given up after its time |
 | Before the config was ever read a request waits as long as the phone lets it | `AppConfig` | `app_config_test.dart`: UC-070: before the config was ever read |
+| A history's page is full by the API's `historyPageSize`, after which More reads the next; before it is first read no page counts as full (redix-api #97 row 6) | `AppConfig.historyPageSize`, `HistoryList.mayHaveMore` | `transfers_history_test.dart`: redix-api #97 row 6 |
 | A text is too long past the API's limit, read under the limit's key and counted as the API counts it, in characters once trimmed; never before it is read (redix-api #107 R8) | `Limit`, `AppConfig.isTooLong` | `app_config_test.dart`: redix-api #107 R8 |

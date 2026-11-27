@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import '../ui/arabic_spelling.dart';
 import '../words/words.dart';
 import '../projects/project.dart';
@@ -35,9 +36,6 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
 
   final Session _session;
 
-  /// How many lines a page holds, as the API gives them.
-  static const pageSize = 50;
-
   /// The route the history is read from.
   final String path;
 
@@ -63,8 +61,8 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
   /// True while a filter narrows the lines, so the title bar's filter icon says so (redix-app #104, R6).
   bool get isFiltered => _chosenId.isNotEmpty || _by.isNotEmpty;
 
-  /// True while the last page read was full, so another may follow.
-  bool get mayHaveMore => all.isNotEmpty && all.length % pageSize == 0;
+  /// True while the last page read was full, by the API's page size, so another may follow.
+  bool get mayHaveMore => all.isNotEmpty && config.historyPageSize > 0 && all.length % config.historyPageSize == 0;
 
   /// Shows every line from the newest, nothing filtered or typed, as a history screen opens: a search does not outlive its screen.
   Future<void> open() {

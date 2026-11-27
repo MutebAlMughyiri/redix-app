@@ -82,6 +82,7 @@ class AppConfig {
   var _limits = const <Limit, int>{};
   var _passwordMinimumLength = 0;
   var _codeDigits = 0;
+  var _historyPageSize = 0;
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -108,6 +109,9 @@ class AppConfig {
   /// Whether [password] is shorter than the API's passwordMinimumLength, the instance's config file's (redix-api #97 D1), counted in characters as the API counts it.
   /// Never before it is first read.
   bool isTooShortForAPassword(String password) => password.runes.length < _passwordMinimumLength;
+
+  /// How many lines a page of a history holds, the API's historyPageSize (redix-api #97 row 6); zero until it is first read, when no page counts as full.
+  int get historyPageSize => _historyPageSize;
 
   /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (AC-02.8, AC-10.4, redix-api #107 R8). Any code has it before
   /// the config was first read.
@@ -144,6 +148,7 @@ class AppConfig {
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
     _passwordMinimumLength = _wholeOf(values, 'passwordMinimumLength');
     _codeDigits = _wholeOf(values, 'codeDigits');
+    _historyPageSize = _wholeOf(values, 'historyPageSize');
   }
 
   /// The whole number [values] holds under [key]; zero for none.

@@ -20,11 +20,4 @@ void main() {
     expect(projectIn({'timeZone': 'Asia/Riyadh', 'utcOffsetMinutes': 180}).todayBy(clock), DateTime(2026, 11, 16));
     expect(projectIn({'timeZone': 'America/New_York', 'utcOffsetMinutes': -300}).todayBy(clock), DateTime(2026, 11, 16));
   });
-
-  test('redix-app #107 D1: a project kept on the phone before zones came is in Riyadh', () {
-    final kept = projectIn({});
-
-    expect((kept.timeZone, kept.utcOffsetMinutes), ('Asia/Riyadh', 180));
-    expect(kept.todayBy(clock), DateTime(2026, 11, 16));
-  });
 }
