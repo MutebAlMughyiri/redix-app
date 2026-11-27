@@ -229,6 +229,28 @@ void main() {
       expect(api.sentMoney, isEmpty);
     });
 
+    testWidgets("FR-24, redix-api #107 R2: a balance with more than two decimals is refused before it is sent, in the API's word; one below zero is taken", (tester) async {
+      final (:api, capture: _) = await openBalances(tester, (api) {
+        api
+          ..addAccount('project-0', 'حساب')
+          ..reconciliationAnswer = reconciled(1000, 0, balances: [balanceRow('account-a', 800, 0)]);
+      });
+      await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '700.125');
+      await tester.pump();
+      await act(tester, api, () => tester.tap(find.byKey(ReconcileScreen.saveKey)));
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.messageKey)).data, 'en reconciliations.invalidAmount');
+      expect(api.sentMoney, isEmpty);
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '-50');
+      await tester.pump();
+      await act(tester, api, () => tester.tap(find.byKey(ReconcileScreen.saveKey)));
+      expect(api.sentMoney.single.$2['balances'], [
+        {'accountId': 'account-a', 'actualBalance': -50.0},
+      ]);
+    });
+
     testWidgets('only whoever moves money transfers and enters balances: both bottom buttons are grayed for anyone else, and everyone sees the card', (tester) async {
       await openBalances(tester, (api) => api..addAccount('project-0', 'حساب')..addAccount('project-0', 'كاش'), permissions: field);
 

@@ -189,6 +189,18 @@ void main() {
       expect(text(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
     });
 
+    testWidgets("redix-api #107 R2: revenue below zero is refused here with the API's word, and nothing is sent", (tester) async {
+      final (:api, capture: _, :refund, partner: _, :account) = await openAddEntry(tester);
+      await pick(tester, api, refund);
+
+      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '-140');
+      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+
+      expect(api.sentEntries, isEmpty);
+      expect(text(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+    });
+
     testWidgets('R10: an amount that is no number stops it before it is sent, and nothing is lost', (tester) async {
       final (:api, capture: _, :refund, partner: _, account: _) = await openAddEntry(tester);
       await pick(tester, api, refund);

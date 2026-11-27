@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../config/app_config.dart';
 import '../format/number_format.dart';
 import '../words/words.dart';
 
@@ -133,6 +134,14 @@ class ItemColumn {
 
   /// Whether it can gain choices: only a list a person added, since the others read a register.
   bool get gainsChoices => dataType == ColumnDataType.list && isCustom;
+
+  /// Whether an entry may give it [typed], as the API's structure.Accepts takes a value (FR-41, redix-api #107 R2): a number or an amount not negative with at most two
+  /// decimals; any other value typed no longer than the API's columnValueMaxLength; a date and a list's choice, which their pickers give.
+  bool accepts(String typed) => switch (dataType) {
+    ColumnDataType.number || ColumnDataType.amount => isMoney(typed) && parseNumber(typed) >= 0,
+    ColumnDataType.date || ColumnDataType.list => true,
+    _ => !config.isTooLong(typed, Limit.columnValue),
+  };
 
   /// What the API is sent for [typed]: a number in Western digits with no separators, anything else as it is.
   String valueToSend(String typed) {

@@ -468,6 +468,44 @@ void main() {
     expect(sent.containsKey('unitPrice'), isFalse);
   });
 
+  testWidgets("redix-api #107 R2: an amount with more than two decimals, or a total of zero, is refused here with the API's word, and nothing is sent", (tester) async {
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+
+    await type(tester, AddEntryScreen.amountKey, '6000.125');
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+
+    await type(tester, AddEntryScreen.amountKey, '');
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+    expect(opened.api.sentEntries, isEmpty);
+  });
+
+  testWidgets('BR-01, redix-api #107 R2: with no amount typed, a purchase totals its unit price times its quantity, and is sent', (tester) async {
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+
+    await type(tester, AddEntryScreen.amountKey, '');
+    await type(tester, AddEntryScreen.columnKey('unitPrice'), '230');
+    await type(tester, AddEntryScreen.columnKey('quantity'), '5');
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(opened.api.sentEntries.single.containsKey('amount'), isFalse);
+  });
+
+  testWidgets("FR-41, redix-api #107 R2: a number column's value below zero is refused here with the API's word, its field marked, and nothing is sent", (tester) async {
+    final opened = await openExpense(tester);
+    opened.api.addColumn('/projects/project-0/items/${opened.item}/columns', 'custom.area', dataType: 'number', isCustom: true);
+    await fill(tester, opened);
+
+    await type(tester, AddEntryScreen.columnKey('custom.area'), '-12');
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(find.descendant(of: find.byKey(AddEntryScreen.columnKey('custom.area')), matching: find.text('en expenses.invalidColumnValue')), findsOneWidget);
+    expect(opened.api.sentEntries, isEmpty);
+  });
+
   testWidgets('choosing another item starts its fields afresh', (tester) async {
     final opened = await openExpense(tester);
     opened.api.addColumn('/projects/project-0/items/${opened.item}/columns', 'custom.area', dataType: 'number', isCustom: true);
@@ -655,6 +693,20 @@ void main() {
     expect(((sent['columnValues'] as Map<String, dynamic>)['entryType'], sent['amount']), ('choice-creditNote', 320));
     expect(sent.containsKey('isCreditNote'), isFalse);
     expect(sent.containsKey('originalEntryId'), isFalse);
+  });
+
+  testWidgets("AC-14.2, redix-api #107 R2: a credit note's amount below zero is refused here with the API's word, and nothing is sent", (tester) async {
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+    await tapVisible(tester, opened.api, AddEntryScreen.columnKey('entryType'));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.columnOptionKey('entryType', 'choice-creditNote').label).hitTestable()));
+    await type(tester, AddEntryScreen.amountKey, '-320');
+    await type(tester, AddEntryScreen.descriptionKey, 'مرتجع البلاط');
+
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+
+    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+    expect(opened.api.sentEntries, isEmpty);
   });
 
   testWidgets('AC-14.1, D14: a deduction is a negative amount, typed in either digits, sent as it is with why in its notes', (tester) async {

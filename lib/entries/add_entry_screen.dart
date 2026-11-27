@@ -440,7 +440,18 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     return number.isNaN ? 0 : number;
   }
 
-  bool get _isDeduction => _typedAmount < 0;
+  /// Whether it is a deduction: an expense's amount below zero (D14), as the API's refusalOfTyped asks a reason of the expense side alone; revenue below zero is refused.
+  bool get _isDeduction => _table.isExpense && _typedAmount < 0;
+
+  /// The entry's total as the API works it out (BR-01): the amount typed, or, left out, a purchase's unit price times its quantity when both are above zero; zero for none.
+  double get _total {
+    final unitPrice = parseNumber(_columnValues['unitPrice'] ?? '');
+    final quantity = parseNumber(_columnValues['quantity'] ?? '');
+    if (_typedAmount != 0 || !_table.asksSupplier || !(unitPrice > 0 && quantity > 0)) {
+      return _typedAmount;
+    }
+    return unitPrice * quantity;
+  }
 
   /// The contract of the table chosen; none for any other table.
   Contract get _contract => widget.contracts.all.where((contract) => _table.asksContract && contract.id == _table.id).firstOrNull ?? Contract.none();
@@ -464,11 +475,12 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     };
   }
 
-  /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about: an amount that is no number, a deduction without its
-  /// reason (D14), a description longer than an entry keeps (BR-11), or, when [submit], the first of the item's required columns left empty (FR-41); the refusal
-  /// empty when nothing does (redix-api #107 R2).
+  /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about, in the API's order (redix-api #107 R2): an amount that is no
+  /// number or has more than two decimals; a deduction without its reason (D14); a description longer than an entry keeps (BR-11); a total of zero, a revenue's below
+  /// zero, or one below zero on a minus choice; a value its column refuses (FR-41); or, when [submit], the first of the item's required columns left empty. The refusal
+  /// is empty when nothing does.
   ({String refusal, String columnKey}) _whatIsWrong(bool submit) {
-    if (_amount.text.trim().isNotEmpty && parseNumber(_amount.text).isNaN) {
+    if (_amount.text.trim().isNotEmpty && !isMoney(_amount.text)) {
       return (refusal: 'expenses.invalidAmount', columnKey: '');
     }
     if (_noAccountForMethod) {
@@ -479,6 +491,13 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     }
     if (config.isTooLong(_description.text, Limit.entryDescription)) {
       return (refusal: 'expenses.invalidDescription', columnKey: '');
+    }
+    if (_total == 0 || (_total < 0 && (_table.isRevenue || ItemColumn.signOf(_columns, _columnValues) == ChoiceSign.minus))) {
+      return (refusal: 'expenses.invalidAmount', columnKey: '');
+    }
+    final unfit = _itemsOwn.where((column) => (_columnValues[column.key] ?? '').trim().isNotEmpty && !column.accepts(_columnValues[column.key]!.trim())).map((column) => column.key).firstOrNull ?? '';
+    if (unfit.isNotEmpty) {
+      return (refusal: 'expenses.invalidColumnValue', columnKey: unfit);
     }
     final empty = _itemsOwn.where((column) => submit && column.isRequired && (_columnValues[column.key] ?? '').trim().isEmpty).map((column) => column.key).firstOrNull ?? '';
     return (refusal: empty.isEmpty ? '' : 'expenses.requiredColumnMissing', columnKey: empty);

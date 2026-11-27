@@ -82,17 +82,22 @@ class _ContractDialogState extends State<ContractDialog> {
 
   double _optional(String typed) => typed.trim().isEmpty ? 0 : parseNumber(typed);
 
+  /// Whether [typed], left empty for none, is an amount not below zero with at most two decimals, as a contract's unit price and quantity are kept.
+  static bool _isOptionalMoney(String typed) => typed.trim().isEmpty || (isMoney(typed) && parseNumber(typed) >= 0);
+
+  /// The contract as typed, or the word key of what stops it as it stands, as the API's refusal answers it, in its order (UC-020, redix-api #107 R2): a value not above
+  /// zero unless the contract is of open value, a unit price or a quantity below zero, any of them with more than two decimals.
   Future<String> _save() async {
     final value = _isOpenValue ? 0.0 : parseNumber(_value.text);
     final unitPrice = _optional(_unitPrice.text);
     final quantity = _optional(_quantity.text);
-    if (value.isNaN) {
+    if (!_isOpenValue && (!isMoney(_value.text) || value <= 0)) {
       return 'contracts.invalidValue';
     }
-    if (unitPrice.isNaN) {
+    if (!_isOptionalMoney(_unitPrice.text)) {
       return 'contracts.invalidUnitPrice';
     }
-    if (quantity.isNaN) {
+    if (!_isOptionalMoney(_quantity.text)) {
       return 'contracts.invalidQuantity';
     }
     final terms = (value: value, isOpenValue: _isOpenValue, unitPrice: unitPrice, quantity: quantity, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);

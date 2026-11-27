@@ -121,6 +121,18 @@ void main() {
       expect(text(tester, ChangeDialog.messageKey), 'en transfers.invalidNotes');
     });
 
+    testWidgets("FR-23, redix-api #107 R2: an amount of zero or with more than two decimals is refused in the dialog with the API's word, and nothing is sent", (tester) async {
+      final opened = await openAccounts(tester);
+      await openTransfer(tester, opened.api);
+
+      for (final amount in ['0', '400.125']) {
+        await tester.enterText(find.byKey(TransferDialog.amountKey), amount);
+        await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+        expect(text(tester, ChangeDialog.messageKey), 'en transfers.invalidAmount', reason: amount);
+      }
+      expect(opened.api.sentTransfers, isEmpty);
+    });
+
     testWidgets('an amount that is not a number is refused in the dialog, and nothing is sent', (tester) async {
       final opened = await openAccounts(tester);
       await openTransfer(tester, opened.api);

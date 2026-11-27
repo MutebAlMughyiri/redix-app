@@ -75,11 +75,11 @@ class _TransferDialogState extends State<TransferDialog> {
     }
   });
 
-  /// The transfer as typed, or the word key of what stops it as it stands, as the API refuses it: an amount that is no number, or notes longer than a transfer
-  /// keeps (FR-23, redix-api #107 R2).
+  /// The transfer as typed, or the word key of what stops it as it stands, as the API refuses it: an amount that is no number, not above zero or with more than two
+  /// decimals, or notes longer than a transfer keeps (FR-23, redix-api #107 R2).
   Future<String> _save() async {
     final amount = parseNumber(_amount.text);
-    if (amount.isNaN) {
+    if (!isMoney(_amount.text) || amount <= 0) {
       return 'transfers.invalidAmount';
     }
     if (config.isTooLong(_notes.text, Limit.transferNotes)) {

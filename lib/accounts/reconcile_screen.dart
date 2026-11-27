@@ -75,9 +75,10 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
       if (field.text.trim().isNotEmpty) accountId: parseNumber(field.text),
   };
 
+  /// Sends the balances typed; one that is no number or has more than two decimals is refused here first, as the API refuses it (FR-24, redix-api #107 R2).
   Future<void> _save() async {
     final balances = _typedBalances;
-    if (balances.values.any((balance) => balance.isNaN)) {
+    if (_fields.values.any((field) => field.text.trim().isNotEmpty && !isMoney(field.text))) {
       setState(() => _message = 'reconciliations.invalidAmount');
       return;
     }

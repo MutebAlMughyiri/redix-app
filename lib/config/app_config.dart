@@ -57,7 +57,10 @@ enum Limit {
   documentName('documentNameMaxLength'),
 
   /// The longest group a document is kept in (UC-064).
-  documentGroup('documentGroupMaxLength');
+  documentGroup('documentGroupMaxLength'),
+
+  /// The longest value an entry gives a text column (FR-41).
+  columnValue('columnValueMaxLength');
 
   const Limit(this.key);
 

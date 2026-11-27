@@ -314,6 +314,27 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2['value'], 0.0);
   });
 
+  testWidgets("UC-020, redix-api #107 R2: a value of zero, a unit price below zero, a quantity with more than two decimals are refused before anything is sent, each in the API's word", (tester) async {
+    final opened = await openContracts(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
+    await tester.enterText(find.byKey(ContractsScreen.valueKey), '0');
+    await save(tester, opened.api);
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.invalidValue');
+
+    await tester.enterText(find.byKey(ContractsScreen.valueKey), '1000');
+    await tester.enterText(find.byKey(ContractsScreen.unitPriceKey), '-5');
+    await save(tester, opened.api);
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.invalidUnitPrice');
+
+    await tester.enterText(find.byKey(ContractsScreen.unitPriceKey), '');
+    await tester.enterText(find.byKey(ContractsScreen.quantityKey), '2.125');
+    await save(tester, opened.api);
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.invalidQuantity');
+
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
   testWidgets('figures that are not numbers are refused before anything is sent', (tester) async {
     final opened = await openContracts(tester);
 
