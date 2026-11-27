@@ -1148,7 +1148,7 @@ void main() {
       ..addProject('مشروع A', permissions: field, units: ['الفلة الغربية'])
       ..entryAnswer = (status: 409, body: const {'code': 'entryApproved'});
     final store = MemoryStore();
-    await store.write('outbox', 'entry-0', '{"ownerId":"user-signed-in","projectId":"project-0","route":"entries/entry-0","body":{"id":"entry-0","amount":9},"fileName":"","refusal":""}');
+    await store.write('outbox', 'entry-0', '{"ownerId":"user-signed-in","projectId":"project-0","route":"entries/entry-0","body":{"id":"entry-0","amount":9},"fileName":"","refusal":"","title":"","details":""}');
     await openProject(tester, api, store: store);
     await act(tester, api, () => tester.pump(const Duration(seconds: 20)));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.waitingKey('project-0'))));

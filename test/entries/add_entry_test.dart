@@ -359,7 +359,7 @@ void main() {
     expect(find.byKey(AddEntryScreen.columnKey('custom.area')), findsNothing);
 
     await pickItem(tester, opened.api, opened.item);
-    expect(find.text('custom.area *'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(AddEntryScreen.columnKey('custom.area')), matching: find.text('custom.area *')), findsOneWidget);
 
     await fill(tester, opened);
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);

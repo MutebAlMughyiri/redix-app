@@ -63,6 +63,9 @@ class ShareScreen extends StatefulWidget {
   /// The spinner while the projects are read.
   static const loadingKey = Key('share.loading');
 
+  /// The screen's body, the file and the project above the list, which scrolls them away under the pinned search line.
+  static const scrollKey = Key('share.scroll');
+
   /// The picture shared, when it is one.
   static const pictureKey = Key('share.picture');
 
@@ -196,6 +199,7 @@ class _ShareScreenState extends State<ShareScreen> {
             // the body 43 px on a Pixel 6 (findings row 268; the owner, 19 Nov 2026: "Pin the search").
             Expanded(
               child: NestedScrollView(
+                key: ShareScreen.scrollKey,
                 headerSliverBuilder: (context, _) => [
                   SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header)),
                   SliverOverlapAbsorber(

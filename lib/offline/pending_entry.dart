@@ -7,7 +7,7 @@ class PendingEntry {
   /// [title] and [details] its row says (redix-app #103).
   PendingEntry({required this.ownerId, required this.projectId, required this.route, required this.body, this.fileName = '', this.refusal = '', this.title = '', this.details = ''});
 
-  /// An entry as it was kept. One kept before redix-app #103 has no title or details, which read as empty here, the one place a kept entry is read.
+  /// An entry as it was kept, the one place a kept entry is read.
   PendingEntry.fromJson(Map<String, dynamic> json)
     : ownerId = json['ownerId'] as String,
       projectId = json['projectId'] as String,
@@ -15,8 +15,8 @@ class PendingEntry {
       body = Map<String, Object>.from(json['body'] as Map<String, dynamic>),
       fileName = json['fileName'] as String,
       refusal = json['refusal'] as String,
-      title = json['title'] as String? ?? '',
-      details = json['details'] as String? ?? '';
+      title = json['title'] as String,
+      details = json['details'] as String;
 
   /// Who entered it: only they send it.
   final String ownerId;
@@ -36,7 +36,7 @@ class PendingEntry {
   /// The word key of why the API refused it; empty while it waits.
   String refusal;
 
-  /// What its row is called: its table, as Add entry showed it; empty for one kept before redix-app #103. Never sent.
+  /// What its row is called: its table, as Add entry showed it. Never sent.
   final String title;
 
   /// What its row says under the title: its supplier; empty when it has none. Never sent.

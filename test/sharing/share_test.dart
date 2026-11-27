@@ -99,9 +99,9 @@ void main() {
         ..addEntry(id: 'entry-other');
     }, screen: const Size(360, 640), textScale: 2);
 
-    await act(tester, api, () => tester.drag(find.byType(NestedScrollView), const Offset(0, -600)));
+    await act(tester, api, () => tester.drag(find.byKey(ShareScreen.scrollKey), const Offset(0, -600)));
 
-    expect(tester.getRect(find.byKey(EntriesScreen.rowKey('entry-other'))).overlaps(tester.getRect(find.byType(NestedScrollView))), isTrue);
+    expect(tester.getRect(find.byKey(EntriesScreen.rowKey('entry-other'))).overlaps(tester.getRect(find.byKey(ShareScreen.scrollKey))), isTrue);
   });
 
   testWidgets('findings row 303: nothing is chosen until the person chooses an entry, and the attach button waits', (tester) async {
