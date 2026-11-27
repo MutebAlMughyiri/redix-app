@@ -10,6 +10,7 @@ import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/phone_screens.dart';
 import '../support/steps.dart';
@@ -44,6 +45,7 @@ void main() {
       await $(_saveChoice($, manager.projectName)).tap();
 
       await $.messageShows('reports.downloaded');
+      await Pc.expectDownloaded($.words.projectsArchiveFileName.fill([manager.projectName, '']));
     });
 
     phoneCase('AC-73.2, AC-73.3: an entry recorded after the archive is gone once the archive is retrieved, after the question says what changes', ($) async {

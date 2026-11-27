@@ -149,7 +149,7 @@ void main() {
       await $.onTheEntry(member, entry);
       await $.reach($(AddEntryScreen.changeKey));
       expect($.isEnabled(AddEntryScreen.changeKey), isFalse);
-      await $.says(AddEntryScreen.cannotChangeKey, $.words.entriesNotYours);
+      await $.says(AddEntryScreen.cannotChangeKey, $.words.expensesNotYourEntry);
     });
 
     phoneCase('an approved entry\'s تعديل is grayed, saying it does not change', ($) async {
@@ -159,7 +159,7 @@ void main() {
       await $.onTheEntry(manager, entry);
       await $.reach($(AddEntryScreen.changeKey));
       expect($.isEnabled(AddEntryScreen.changeKey), isFalse);
-      await $.says(AddEntryScreen.cannotChangeKey, $.words.entriesApprovedCannotChange);
+      await $.says(AddEntryScreen.cannotChangeKey, $.words.expensesEntryApproved);
     });
 
     phoneCase('redix-app #90: اعتماد is gray for whoever may not approve', ($) async {

@@ -49,7 +49,7 @@ void main() {
       await $.openReportCategory(manager, table.category);
       await $.says(ItemReportsScreen.itemKey(table.itemId).trailing, '120.75');
       await $.tapOn(ItemReportsScreen.itemKey(table.itemId));
-      await $.says(ItemReportScreen.totalKey, '120.75');
+      await $.says(ItemReportScreen.totalKey, '120.75 ${$.words.accountsRiyal}');
     });
 
     phoneCase('UC-063: the completion is the expenses over the revenue, to two decimals', ($) async {
@@ -91,7 +91,7 @@ void main() {
       await $.says(PeriodicReportScreen.surplusKey, '200.00');
       await $.back();
       await $.back();
-      await $.says(SummaryCard.surplusKey, '150.00');
+      await $.says(SummaryCard.surplusKey, '150.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('the next report shows the expenses since the last one', ($) async {

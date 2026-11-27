@@ -101,7 +101,7 @@ class Given {
 
   /// A new person in the project of [manager], holding [permissions] beside seeing it, reached at an email of their username's (redix-api #127). With [temporary] they still
   /// hold the password they must change.
-  static Future<Person> member(Person manager, {bool temporary = false, List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = ''}) async {
+  static Future<Person> member(Person manager, {bool temporary = false, List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const []}) async {
     final mark = unique();
     final username = 'member-$mark';
     final displayName = name.isEmpty ? 'Member $mark' : name;
@@ -114,6 +114,7 @@ class Given {
       'temporaryPassword': temporaryPassword,
       'permissions': [for (final permission in permissions) permission.name],
       'roleName': roleName,
+      'unseenTableIds': unseenTables,
     }, await _tokenOf(manager));
     final id = user['id'] as String;
     if (temporary) {

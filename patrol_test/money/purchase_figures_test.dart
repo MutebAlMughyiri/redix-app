@@ -150,7 +150,7 @@ void main() {
       await $.openReportCategory(manager, name);
       await $.says(ItemReportsScreen.itemKey(made.item).trailing, '100.50');
       await $.tapOn(ItemReportsScreen.itemKey(made.item));
-      await $.says(ItemReportScreen.totalKey, '100.50');
+      await $.says(ItemReportScreen.totalKey, '100.50 ${$.words.accountsRiyal}');
       await $.says(ItemReportScreen.subgroupTotalKey(made.table), '70.00');
       await $.says(ItemReportScreen.subgroupTotalKey(other), '30.50');
     });

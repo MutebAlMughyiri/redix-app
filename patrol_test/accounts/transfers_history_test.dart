@@ -209,13 +209,13 @@ void main() {
       await historySays($, await historyLine(manager, (line) => line['kind'] == 'accountCreated' && line['account'] == name), $.words.historyAccountCreated.fill([name]));
     });
 
-    phoneCase('H9: a partner\'s money shows in History only to whoever sees all capital', ($) async {
+    phoneCase('H9, redix-api #184: a partner\'s money shows in History only to whoever sees that partner\'s table', ($) async {
       final manager = await Given.manager();
       final name = 'حساب ${Given.unique()}';
       final account = await Given.account(manager, name: name);
       final partner = await Given.partner(manager, 'C');
       await Given.entriesApproved(manager, [await Given.partnerMoney(manager, partner, amount: 5000, accountId: account)]);
-      final reader = await Given.member(manager);
+      final reader = await Given.member(manager, unseenTables: [partner]);
       final partnerMoney = await historyLine(manager, (line) => line['kind'] == 'entryIn' && line['entryKind'] == 'capitalIn');
       await onAccounts($, manager);
       await onHistory($);

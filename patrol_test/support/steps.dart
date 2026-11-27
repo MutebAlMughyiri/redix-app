@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:redix/auth/change_password_screen.dart';
 import 'package:redix/auth/session.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
@@ -82,6 +83,10 @@ extension Steps on PatrolIntegrationTester {
       await pumpWidget(const SizedBox());
       _session.dispose();
     }
+    // The API's config, as main's start reads it: its limits give each field its maxLength (redix-api #107 R8). Read before the first screen, so no case
+    // types into a field the answer has not reached yet.
+    await config.restore();
+    await config.refresh();
     _session = Session();
     final language = AppLanguage();
     await _session.restore();

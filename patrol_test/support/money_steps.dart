@@ -26,9 +26,9 @@ Future<({Person manager, String account})> aProjectWithMoney() async {
 
 /// The steps of reading a project's money, shared by every class that checks a figure.
 extension MoneySteps on PatrolIntegrationTester {
-  /// The home shows these three figures.
+  /// The home shows these three figures, the surplus a headline figure with ر.س after it (redix-app 090d049).
   Future<void> homeFigures({required String surplus, required String revenue, required String expenses}) async {
-    await says(SummaryCard.surplusKey, surplus);
+    await says(SummaryCard.surplusKey, '$surplus ${words.accountsRiyal}');
     await says(SummaryCard.revenueKey, revenue);
     await says(SummaryCard.expensesKey, expenses);
   }

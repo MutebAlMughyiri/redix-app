@@ -44,7 +44,7 @@ void main() {
       await $.homeFigures(surplus: '5,000.00', revenue: '5,000.00', expenses: '0.00');
       await $.tapOn(HomeScreen.partnersKey(manager.projectId));
       await $.reach($(PartnersScreen.addKey));
-      await $.says(PartnersScreen.totalKey, '5,000.00');
+      await $.says(PartnersScreen.totalKey, '5,000.00 ${$.words.accountsRiyal}');
       await $.says(PartnersScreen.balanceKey(partner), '5,000.00');
       await $.says(PartnersScreen.shareKey(partner), '100.0000000000%');
       await $.back();
@@ -58,7 +58,7 @@ void main() {
       await approvedMoney(manager, partner, 1000, accountId: account);
       await approvedMoney(manager, partner, 300, withdrawal: true, accountId: account);
       await onPartners($, manager);
-      await $.says(PartnersScreen.totalKey, '700.00');
+      await $.says(PartnersScreen.totalKey, '700.00 ${$.words.accountsRiyal}');
       await $.says(PartnersScreen.balanceKey(partner), '700.00');
       await $.back();
       await $.homeFigures(surplus: '700.00', revenue: '700.00', expenses: '0.00');
@@ -119,7 +119,7 @@ void main() {
       await approvedMoney(manager, first, 1000);
       await approvedMoney(manager, second, 3000);
       await onPartners($, manager);
-      await $.says(PartnersScreen.totalKey, '4,000.00');
+      await $.says(PartnersScreen.totalKey, '4,000.00 ${$.words.accountsRiyal}');
       await $.says(PartnersScreen.shareKey(first), '25.0000000000%');
       await $.says(PartnersScreen.shareKey(second), '75.0000000000%');
     });
@@ -132,7 +132,7 @@ void main() {
       await approvedMoney(manager, second, 3000);
       await approvedMoney(manager, second, 1000, withdrawal: true);
       await onPartners($, manager);
-      await $.says(PartnersScreen.totalKey, '3,000.00');
+      await $.says(PartnersScreen.totalKey, '3,000.00 ${$.words.accountsRiyal}');
       await $.says(PartnersScreen.shareKey(first), '33.3333333333%');
       await $.says(PartnersScreen.shareKey(second), '66.6666666667%');
     });

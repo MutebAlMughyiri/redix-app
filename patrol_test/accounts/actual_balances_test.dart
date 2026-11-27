@@ -85,15 +85,13 @@ void main() {
       await $.says(ReconciliationCard.actualTotalKey, '100.00');
     });
 
-    phoneCase('a balance left empty stops it before it is sent', ($) async {
+    phoneCase('redix-api #107 D1: a balance left empty is left out of the count, and with none typed Save stays gray', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       await onBalances($, manager);
       await $.tapOn(AccountsScreen.updateKey);
       await $.fill(ReconcileScreen.balanceKey(account), '');
-      await $.tapOn(ReconcileScreen.saveKey);
-      await $.reach($(ReconcileScreen.messageKey));
-      expect($(ReconcileScreen.saveKey), findsOneWidget);
+      expect($.isEnabled(ReconcileScreen.saveKey), isFalse);
     });
 
     phoneCase('FR-24: without moveMoney Update and Transfer are gray', ($) async {

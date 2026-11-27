@@ -125,6 +125,7 @@ void main() {
       await $.tapOn(ReportFileButtons.buttonKey('report-1', ReportFileKind.excel));
       await $.tapOn(ReportFileButtons.handingKey('report-1', ReportFileKind.excel, FileHandling.save));
       await $.messageShows('reports.downloaded');
+      await Pc.expectDownloaded('report-1');
     });
 
     phoneCase('a file that cannot be read says so', ($) async {

@@ -91,7 +91,7 @@ void main() {
       await $.openReportCategory(made.manager, table.category);
       await $.says(ItemReportsScreen.itemKey(table.itemId).trailing, '400.00');
       await $.tapOn(ItemReportsScreen.itemKey(table.itemId));
-      await $.says(ItemReportScreen.totalKey, '400.00');
+      await $.says(ItemReportScreen.totalKey, '400.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('D4: a credit note is held to no bill, so one above what is left of every bill is sent', ($) async {

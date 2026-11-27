@@ -48,7 +48,7 @@ void main() {
       final account = await approvedMoney(manager, expense: 100.25, revenue: 300.75);
       await Given.reconciled(manager, {account: 150.5});
       await $.onTheHome(manager);
-      await $.says(SummaryCard.surplusKey, '200.50');
+      await $.says(SummaryCard.surplusKey, '200.50 ${$.words.accountsRiyal}');
       await $.says(SummaryCard.revenueKey, '300.75');
       await $.says(SummaryCard.expensesKey, '100.25');
       await $.says(SummaryCard.differenceKey, '(50.00)');
@@ -132,7 +132,7 @@ void main() {
       final manager = await Given.manager();
       await approvedMoney(manager, expense: 500, revenue: 300);
       await $.onTheHome(manager);
-      await $.says(SummaryCard.surplusKey, '(200.00)');
+      await $.says(SummaryCard.surplusKey, '(200.00) ${$.words.accountsRiyal}');
     });
 
     phoneCase('what waits opens the inbox, and coming back reads the figures again', ($) async {
@@ -163,7 +163,7 @@ void main() {
       await Given.entryRejected(manager, await Given.entry(manager));
       await $.onTheHome(manager);
       await $.says(SummaryCard.expensesKey, '0.00');
-      await $.says(SummaryCard.surplusKey, '0.00');
+      await $.says(SummaryCard.surplusKey, '0.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('AC-34.1: before any reconciliation there is no difference to show', ($) async {

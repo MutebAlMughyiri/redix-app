@@ -109,13 +109,13 @@ void main() {
       expect($(ProjectsScreen.titleKey), findsOneWidget);
     });
 
-    phoneCase('a refused or empty reason stays in the sheet', ($) async {
+    phoneCase('redix-api #107 R4: an empty reason is refused with its own word, and the sheet stays', ($) async {
       final manager = await Given.registered();
       await onRegisteredProjects($);
       await $.tapOn(RegisteredProjectsScreen.rejectKey(manager.projectId));
       await $.reach($(ReasonSheet.sendKey));
       await $(ReasonSheet.sendKey).tap();
-      await $.says(ReasonSheet.messageKey, $.words.registeredInvalidReason);
+      await $.says(ReasonSheet.messageKey, $.words.registeredReasonRequired);
       expect($(ReasonSheet.reasonKey), findsOneWidget);
     });
 

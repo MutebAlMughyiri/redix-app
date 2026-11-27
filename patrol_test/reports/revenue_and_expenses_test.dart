@@ -55,7 +55,7 @@ void main() {
       await openCategory($, manager, table.category);
       await $.says(ItemReportsScreen.itemKey(table.itemId).trailing, '150.00');
       await $.tapOn(ItemReportsScreen.itemKey(table.itemId));
-      await $.says(ItemReportScreen.totalKey, '150.00');
+      await $.says(ItemReportScreen.totalKey, '150.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('AC-30.1: an item report shows its total, a table per subgroup, and each contract with what remains', ($) async {

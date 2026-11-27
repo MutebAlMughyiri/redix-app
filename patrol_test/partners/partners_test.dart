@@ -108,7 +108,7 @@ void main() {
       final second = await Given.partner(manager, 'C');
       await Given.entriesApproved(manager, [await Given.partnerMoney(manager, first, amount: 2000), await Given.partnerMoney(manager, second, amount: 1000)]);
       await onPartners($, manager);
-      await $.says(PartnersScreen.totalKey, '3,000.00');
+      await $.says(PartnersScreen.totalKey, '3,000.00 ${$.words.accountsRiyal}');
       await $.says(PartnersScreen.balanceKey(first), '2,000.00');
       await $.says(PartnersScreen.shareKey(first), '66.6666666667%');
       expect($.topOf(PartnersScreen.totalKey), lessThan($.topOf(PartnersScreen.nameKey(first))));
@@ -137,10 +137,10 @@ void main() {
       final manager = await Given.manager();
       final id = await Given.partner(manager, 'A');
       await onPartners($, manager);
-      await $.says(PartnersScreen.totalKey, '0.00');
+      await $.says(PartnersScreen.totalKey, '0.00 ${$.words.accountsRiyal}');
       await Given.entriesApproved(manager, [await Given.partnerMoney(manager, id, amount: 500)]);
       await $.pullDown();
-      await $.says(PartnersScreen.totalKey, '500.00');
+      await $.says(PartnersScreen.totalKey, '500.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('BR-31, redix-api #184: a partner unticked for someone does not show to them, the others do', ($) async {

@@ -884,9 +884,6 @@ mixin WordGetters {
   /// The word `entries.approved`.
   String get entriesApproved => text('entries.approved');
 
-  /// The word `entries.approvedCannotChange`.
-  String get entriesApprovedCannotChange => text('entries.approvedCannotChange');
-
   /// The word `entries.clearFilters`.
   String get entriesClearFilters => text('entries.clearFilters');
 
