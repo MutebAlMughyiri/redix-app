@@ -17,7 +17,7 @@ class RegisteredProjects extends ApiList<RegisteredProject> {
 
   /// Refuses [project], saying why in [reason], which its manager sees.
   Future<String> reject(RegisteredProject project, String reason) async {
-    final refusal = refusalOfReason(reason, Limit.projectReason, empty: 'registered.invalidReason', tooLong: 'registered.invalidReason');
+    final refusal = refusalOfReason(reason, Limit.projectReason, 'registered');
     return refusal.isNotEmpty ? refusal : await change('/projects/${project.id}/reject', {'reason': reason});
   }
 }

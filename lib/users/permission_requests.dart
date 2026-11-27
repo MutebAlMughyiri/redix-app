@@ -125,4 +125,4 @@ class MyPermissionRequest extends ApiList<PermissionRequest> {
 
 /// Why [reason] cannot go with a request or its refusal, as the API's reasonOf answers it (R8, redix-api #107 R2).
 String _refusalOfReason(String reason) =>
-    refusalOfReason(reason, Limit.permissionReason, empty: 'permissionRequests.reasonRequired', tooLong: 'permissionRequests.invalidReason');
+    refusalOfReason(reason, Limit.permissionReason, 'permissionRequests');

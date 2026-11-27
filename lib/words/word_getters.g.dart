@@ -143,6 +143,9 @@ mixin WordGetters {
   /// The word `approvals.history`.
   String get approvalsHistory => text('approvals.history');
 
+  /// The word `approvals.invalidReason`.
+  String get approvalsInvalidReason => text('approvals.invalidReason');
+
   /// The word `approvals.loadFailed`.
   String get approvalsLoadFailed => text('approvals.loadFailed');
 
@@ -2341,6 +2344,9 @@ mixin WordGetters {
 
   /// The word `registered.reason`.
   String get registeredReason => text('registered.reason');
+
+  /// The word `registered.reasonRequired`.
+  String get registeredReasonRequired => text('registered.reasonRequired');
 
   /// The word `registered.refused`.
   String get registeredRefused => text('registered.refused');

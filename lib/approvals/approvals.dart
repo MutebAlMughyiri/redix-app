@@ -28,7 +28,7 @@ class Approvals extends ApiList<PendingApproval> {
 
   /// Rejects the entry [id], saying [reason]. Returns an empty string once rejected, otherwise the word key of the refusal, a reason the API would refuse refused here first (AC-19.1, redix-api #107 R2).
   Future<String> reject(String id, String reason) async {
-    final refusal = refusalOfReason(reason, Limit.approvalReason, empty: 'approvals.reasonRequired', tooLong: 'approvals.reasonRequired');
+    final refusal = refusalOfReason(reason, Limit.approvalReason, 'approvals');
     return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/entries/$id/reject', {'reason': reason});
   }
 }

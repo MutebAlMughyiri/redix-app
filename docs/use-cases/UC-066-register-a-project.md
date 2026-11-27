@@ -30,5 +30,5 @@
 | A waiting or rejected project offers nothing | `projects_test.dart` |
 | Only `approveProjects` sees Registered projects | `shared_settings_test.dart` |
 | Approve, and Reject with a reason | `registered_projects_test.dart` |
-| AC-52.2, redix-api #107 R2: a rejection's reason empty or past the API's `projectReasonMaxLength` is refused in the dialog before anything is sent, `registered.invalidReason` | `registered_projects_test.dart`: AC-52.2, redix-api #107 R2 |
+| AC-52.2, redix-api #107 R2, R4: a rejection's reason empty (`registered.reasonRequired`) or past the API's `projectReasonMaxLength` (`registered.invalidReason`) is refused in the dialog before anything is sent, one word for each, as the API answers them | `registered_projects_test.dart`: AC-52.2, redix-api #107 R2 |
 | On a real phone, against the real API | `patrol_test/projects/register_project_test.dart`, `patrol_test/projects/approve_projects_test.dart` |

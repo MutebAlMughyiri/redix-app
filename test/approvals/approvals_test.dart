@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/attachments/attachment_screen.dart';
 import 'package:redix/format/date_format.dart';
@@ -207,6 +208,19 @@ void main() {
     expect(api.sentRejections, isEmpty);
     expectErrorAbove(tester, ReasonSheet.messageKey, ReasonSheet.reasonKey);
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
+  });
+
+  testWidgets("AC-19.1, redix-api #107 R4: a reason longer than the API's approvalReasonMaxLength is refused on the sheet with its own word, and nothing is sent", (tester) async {
+    config.apply({'approvalReasonMaxLength': '5'});
+    addTearDown(() => config.apply({}));
+    final api = await openInbox(tester, (api) => api.addPending());
+    await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.rejectKey('entry-0'))));
+
+    await tester.enterText(find.byKey(ReasonSheet.reasonKey), 'الفاتورة غير واضحة');
+    await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
+
+    expect(tester.widget<Text>(find.byKey(ReasonSheet.messageKey)).data, 'en approvals.invalidReason');
+    expect(api.sentRejections, isEmpty);
   });
 
   testWidgets('a quick reason fills the field, and rejecting sends it and closes', (tester) async {

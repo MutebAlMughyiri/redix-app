@@ -113,7 +113,7 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
 
-    expect(text(tester, ReasonSheet.messageKey), 'en registered.invalidReason');
+    expect(text(tester, ReasonSheet.messageKey), 'en registered.reasonRequired');
     expect(api.sentRegistrations, isEmpty);
   });
 

@@ -143,12 +143,11 @@ class _ReasonSheetState extends State<ReasonSheet> {
   }
 }
 
-/// Why [reason] cannot go with a refusal or a request (redix-api #107 R2): [empty] when it is empty once trimmed, [tooLong] when it is longer than [limit] lets it be,
-/// each the word the API answers; empty when it may go. The API answers its own code for each reason - an entry's reasonRequired for both, a project's invalidReason for
-/// both, a permission request's one each - so each owner names its two.
-String refusalOfReason(String reason, Limit limit, {required String empty, required String tooLong}) {
+/// Why [reason] cannot go with a refusal or a request, as the API answers it (redix-api #107 R2, R4): reasonRequired when it is empty once trimmed, invalidReason when it
+/// is longer than [limit] lets it be, under the words of the [screen] that asks; empty when it may go.
+String refusalOfReason(String reason, Limit limit, String screen) {
   if (reason.trim().isEmpty) {
-    return empty;
+    return '$screen.reasonRequired';
   }
-  return config.isTooLong(reason, limit) ? tooLong : '';
+  return config.isTooLong(reason, limit) ? '$screen.invalidReason' : '';
 }
