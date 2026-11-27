@@ -69,7 +69,7 @@ void main() {
     expect(api.entryReads, everyElement(7));
   });
 
-  testWidgets('R2, R5: each Show more adds as many again, and Show more goes once no older entry is left', (tester) async {
+  testWidgets('R2, R5, redix-api findings row 383: each Show more adds as many again, reading only the page after the last entry shown, and goes once no older entry is left', (tester) async {
     final api = await openHome(tester, 12, preferences: {countKey: 5});
 
     await showMore(tester, api);
@@ -79,7 +79,8 @@ void main() {
     await showMore(tester, api);
     expect(shown(tester, api), 12);
     expect(more, findsNothing);
-    expect(api.entryReads, [5, 10, 15]);
+    expect(api.entryReads, [5, 5, 5]);
+    expect([for (final query in api.entryQueries) query['before']], [null, ['entry-7'], ['entry-2']]);
   });
 
   testWidgets('R4: coming back to the home keeps what showed, at the count chosen meanwhile in Settings', (tester) async {

@@ -2012,7 +2012,13 @@ class FakeApi {
       entryReads.add(take);
       entryQueries.add(request.url.queryParametersAll);
       final kept = [for (final row in entryRows) if (_searchKeeps(row, request.url)) _answeredRow(row, segments[1])];
-      return heldEntries.future.then((_) => _json(take > 0 ? kept.take(take).toList() : kept, 200));
+      final before = request.url.queryParameters['before'] ?? '';
+      final after = before.isEmpty ? 0 : entryRows.indexWhere((row) => row['id'] == before) + 1;
+      if (before.isNotEmpty && after == 0) {
+        return _json({'code': 'unknownEntry'}, 400);
+      }
+      final page = kept.where((row) => entryRows.indexWhere((entry) => entry['id'] == row['id']) >= after).toList();
+      return heldEntries.future.then((_) => _json(take > 0 ? page.take(take).toList() : page, 200));
     }
     if (segments.length == 4 && segments[2] == 'entries' && segments[3] == 'count') {
       return _json({'shown': entryRows.where((row) => _searchKeeps(row, request.url)).length, 'seen': entryRows.length}, 200);

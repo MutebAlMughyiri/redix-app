@@ -1077,7 +1077,8 @@ void main() {
       await tester.dragUntilVisible(find.byKey(EntriesScreen.rowKey('entry-0')), listRows, const Offset(0, -200));
 
       expect(find.byKey(EntriesScreen.moreKey), findsNothing);
-      expect(api.entryReads.last, 10);
+      expect(api.entryReads.last, 5);
+      expect(api.entryQueries.last['before'], ['entry-2']);
     });
 
     testWidgets('redix-app #104: Show more asks for as many again with what was typed and chosen still asked', (tester) async {
@@ -1095,7 +1096,7 @@ void main() {
       await tester.dragUntilVisible(find.byKey(EntriesScreen.moreKey), listRows, const Offset(0, -200));
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.moreKey)));
 
-      expect(api.entryReads.last, 10);
+      expect(api.entryReads.last, 5);
       expect(api.entryQueries.last['kinds'], ['purchase']);
       expect(api.entryQueries.last.containsKey('mine'), isFalse);
     });

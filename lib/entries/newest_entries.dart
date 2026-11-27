@@ -7,9 +7,10 @@ import '../config/local_config.dart';
 import 'entry_row.dart';
 import 'project_entries.dart';
 
-/// The newest of a project's entries, as many at a time as this phone shows (redix-app #105): the home reads only these, never the whole list, and each Show more reads as many
-/// again. Every read asks for the pages shown at the count chosen now, so coming back keeps what showed and a count changed in Settings applies at the next read. The one
-/// owner of reading entries a page at a time: the Entries screen's search adds its own [query] (redix-app #104).
+/// The newest of a project's entries, as many at a time as this phone shows (redix-app #105): the home reads only these, never the whole list, and each Show more reads the
+/// page after the last entry shown, and no other (redix-api findings row 383). A read of the list asks for the pages shown at the count chosen now, so coming back keeps what
+/// showed and a count changed in Settings applies at the next read. The one owner of reading entries a page at a time: the Entries screen's search adds its own [query]
+/// (redix-app #104).
 class NewestEntries extends ProjectEntries {
   /// The newest entries of the project [projectId], seen through [session], as many at a time as [_localConfig] keeps.
   NewestEntries(super.session, super.projectId, this._localConfig);
@@ -38,18 +39,22 @@ class NewestEntries extends ProjectEntries {
 
   @override
   Future<void> load() {
-    pointAt(Uri(path: '/projects/$projectId/entries', queryParameters: {...query, 'take': '$_asked'}).toString());
+    pointAt(_pathOf({'take': '$_asked'}));
     return super.load();
   }
 
-  /// Reads as many again as show at a time. Returns an empty string once read, otherwise the word key saying they could not be; what showed stays, and Show more with it.
+  String _pathOf(Map<String, String> page) => Uri(path: '/projects/$projectId/entries', queryParameters: {...query, ...page}).toString();
+
+  /// Reads the page after the last entry shown, as many as show at a time, and adds it under them. Returns an empty string once read, otherwise the word key saying it could
+  /// not be; what showed stays, and Show more with it.
   Future<String> showMore() async {
-    final asked = ++_pages;
-    await load();
-    if (message.isNotEmpty && _pages == asked) {
+    final after = all.last.id;
+    _pages++;
+    final refusal = await loadMore(_pathOf({'take': '${_localConfig.entriesShown}', 'before': after}));
+    if (refusal.isNotEmpty) {
       _pages--;
     }
-    return message;
+    return refusal;
   }
 
   /// True while the last read filled every page asked for, so older entries may follow.
