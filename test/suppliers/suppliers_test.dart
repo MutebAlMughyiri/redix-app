@@ -107,7 +107,7 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {'name': 'مورد', 'vatNumber': '311111111111113', 'mobile': '0500'});
   });
 
-  testWidgets('BR-16: a supplier is sent with its VAT number left empty, as having none, and there is no switch for it', (tester) async {
+  testWidgets('BR-16, AC-06.2: a supplier is sent with its VAT number left empty, as having none, and there is no switch for it', (tester) async {
     final opened = await openSuppliers(tester);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
@@ -118,7 +118,7 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {'name': 'مورد', 'vatNumber': ''});
   });
 
-  testWidgets('an invalid VAT number stays in the dialog with the rule', (tester) async {
+  testWidgets('AC-06.1: an invalid VAT number stays in the dialog with the rule', (tester) async {
     final opened = await openSuppliers(tester);
     opened.api.settingsAnswer = (status: 400, code: 'invalidVatNumber');
 

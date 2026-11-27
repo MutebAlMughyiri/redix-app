@@ -132,7 +132,7 @@ void main() {
     expect(text(tester, PaymentMethodsScreen.nameKey(opened.card)), 'بطاقة');
   });
 
-  testWidgets('disabling keeps the method on the list, and enable brings it back', (tester) async {
+  testWidgets('AC-40.1: disabling keeps the method on the list, and enable brings it back', (tester) async {
     final opened = await openMethods(tester);
 
     await chooseInMenu(tester, opened.api, opened.card, PaymentMethodsScreen.disableKey);

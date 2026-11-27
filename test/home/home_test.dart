@@ -51,7 +51,7 @@ void main() {
     expect(find.byKey(HomeScreen.roleNameKey), findsNothing);
   });
 
-  testWidgets('the buttons follow the permissions in the open project', (tester) async {
+  testWidgets('AC-36.2: the buttons follow the permissions in the open project', (tester) async {
     final api = FakeApi()
       ..addProject('مشروع A')
       ..addProject('مشروع B', permissions: ['readProject']);

@@ -94,4 +94,4 @@ The real app and API run it together on a real phone in `patrol_test/structure/c
 
 | What | Use case |
 | --- | --- |
-| AC-05.1 and AC-38.1 on the phone: the item picker at entry | The entry use cases; the API's rule and test are in now |
+| AC-05.1 on the phone: an item added is offered at entry; which tables an entry may take is the API's offer (redix-api UC-022, UC-027) | `TablePicker` | `add_entry_test.dart`: AC-05.1 |

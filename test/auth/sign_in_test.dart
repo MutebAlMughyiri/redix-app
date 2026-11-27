@@ -75,7 +75,7 @@ void main() {
     expect(find.byKey(SignInScreen.usernameKey), findsOneWidget, reason: 'the API, answering 200, would have opened home');
   });
 
-  testWidgets('the right password opens home and keeps the session in secure storage', (tester) async {
+  testWidgets('FR-01, NFR-09: the right password opens home and keeps the session in secure storage', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api);
 
@@ -86,7 +86,7 @@ void main() {
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('new-refresh'));
   });
 
-  testWidgets('a wrong password shows one line that does not say which field was wrong', (tester) async {
+  testWidgets('AC-01.2: a wrong password shows one line that does not say which field was wrong', (tester) async {
     final api = FakeApi()..signInAnswer = (status: 401, code: 'invalidCredentials');
     await pumpRedix(tester, api);
 
@@ -97,7 +97,7 @@ void main() {
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
-  testWidgets('a locked account says to try again later', (tester) async {
+  testWidgets('AC-01.2: a locked account says to try again later', (tester) async {
     final api = FakeApi()..signInAnswer = (status: 401, code: 'accountLocked');
     await pumpRedix(tester, api);
 
@@ -139,7 +139,7 @@ void main() {
     expect(await const FlutterSecureStorage().read(key: 'session'), keptSession);
   });
 
-  testWidgets('a kept session the API refuses ends on sign-in, saying the session ended', (tester) async {
+  testWidgets('AC-01.3, NFR-09: a kept session the API refuses ends on sign-in, saying the session ended', (tester) async {
     await pumpRedix(tester, FakeApi()..refreshStatus = 401, stored: {'session': keptSession});
 
     expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);

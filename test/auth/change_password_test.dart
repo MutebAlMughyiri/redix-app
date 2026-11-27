@@ -22,7 +22,7 @@ void main() {
         await tester.tap(find.byKey(ChangePasswordScreen.submitKey));
       });
 
-  testWidgets('signing in with a temporary password leads straight to the password change', (tester) async {
+  testWidgets('AC-02.1: signing in with a temporary password leads straight to the password change', (tester) async {
     final api = FakeApi()..mustChangePassword = true;
     await pumpRedix(tester, api);
 

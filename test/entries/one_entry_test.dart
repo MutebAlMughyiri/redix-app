@@ -284,7 +284,7 @@ void main() {
       expect(text(tester, AddEntryScreen.changeKey.label), 'en entries.fix');
     });
 
-    testWidgets('R12: a shared file offers New entry and no capital receipt, and goes with a partner picked in Add entry', (tester) async {
+    testWidgets('R12, AC-49.4: a shared file offers New entry and no capital receipt, and goes with a partner picked in Add entry', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance, units: ['الفلة']);
       final partner = api.addPartner('project-0', 'B')['id']! as String;
       final account = api.addAccount('project-0', 'حساب المؤسسة')['id']! as String;

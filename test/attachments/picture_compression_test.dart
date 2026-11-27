@@ -25,7 +25,7 @@ void main() {
     return img.encodeJpg(photo, quality: 95);
   }
 
-  test('AC-10.1: a photo of an invoice comes back under 1 MB', () {
+  test('NFR-06, AC-10.1: a photo of an invoice comes back under 1 MB', () {
     final photo = aPhoto(2400, 1800);
     expect(photo.length, greaterThan(limit));
 

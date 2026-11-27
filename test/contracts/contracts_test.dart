@@ -141,7 +141,7 @@ void main() {
     expect(find.byKey(ContractsScreen.documentMessageKey), findsNothing);
   });
 
-  testWidgets('each contract shows its contractor, item and figures', (tester) async {
+  testWidgets('FR-07, AC-31.1: each contract shows its contractor, item and figures', (tester) async {
     final opened = await openContracts(tester);
 
     expect(text(tester, ContractsScreen.nameKey(opened.running)), 'مبلط الغربية');
@@ -157,7 +157,7 @@ void main() {
     expect(text(tester, ContractsScreen.standingKey(opened.running).label), 'en contracts.running');
   });
 
-  testWidgets('AC-07.1: an overrun shows its remaining in brackets, with an alert', (tester) async {
+  testWidgets('AC-07.1, AC-31.1: an overrun shows its remaining in brackets, with an alert', (tester) async {
     final opened = await openContracts(tester);
 
     expect(text(tester, ContractsScreen.remainingKey(opened.overrun)), '(1,000.00)');

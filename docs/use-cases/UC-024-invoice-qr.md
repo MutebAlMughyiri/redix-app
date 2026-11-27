@@ -1,6 +1,12 @@
 [Documentation](../README.md) › UC-024
 
-# UC-024: Fill the expense from the e-invoice QR
+# UC-024: Fill the expense from the e-invoice QR (retired)
+
+**Retired:** 23 November 2026, by the owner (redix-api findings row 303): the invoice QR was taken away from the app, the web and the API.
+
+An invoice's date, total and supplier are typed, as every expense's are. `InvoiceQr`, the QR's keys on Add entry, the quick add from a code and the
+phone's barcode reader (`mobile_scanner`) went with it. AC-11.1 and AC-11.2 are retired with FR-11 in the BRS. What follows is the page as it stood,
+kept for the record.
 
 **What it is for:** avoiding typing what the invoice already carries.
 **Who uses it:** whoever enters an expense, each time they take or pick the invoice's picture.

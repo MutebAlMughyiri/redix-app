@@ -88,7 +88,7 @@ void main() {
     expect(find.byKey(SupplierPicker.rowKey(opened.palm)), findsOneWidget);
   });
 
-  testWidgets('picking closes the sheet and answers the supplier, with its VAT number', (tester) async {
+  testWidgets('FR-43: picking closes the sheet and answers the supplier, with its VAT number', (tester) async {
     final opened = await openPicker(tester);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(SupplierPicker.rowKey(opened.palm))));
@@ -193,7 +193,7 @@ void main() {
     expect(opened.picked.single.status, SupplierStatus.approved);
   });
 
-  testWidgets('an invalid VAT number is blocked with the rule shown', (tester) async {
+  testWidgets('AC-06.1: an invalid VAT number is blocked with the rule shown', (tester) async {
     final opened = await openPicker(tester, permissions: field);
     opened.api.settingsAnswer = (status: 400, code: 'invalidVatNumber');
 

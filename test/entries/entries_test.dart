@@ -447,7 +447,7 @@ void main() {
     expect(api.sentEntryChanges, isEmpty);
   });
 
-  testWidgets('redix-api #119: an approved entry swipes away for whoever holds the removal', (tester) async {
+  testWidgets('AC-50.1, redix-api #119: an approved entry swipes away for whoever holds the removal', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
     expect(find.byKey(EntriesScreen.rowKey('entry-0').bar), findsOneWidget);
 

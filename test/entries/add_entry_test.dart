@@ -518,7 +518,7 @@ void main() {
     expect(opened.api.sentEntries.single['columnValues'], isEmpty);
   });
 
-  testWidgets('the table sheet searches the items\' and the tables\' names in one spelling, and says when nothing matches', (tester) async {
+  testWidgets('AC-05.1: the table sheet offers an item added, and searches the items\' and the tables\' names in one spelling, and says when nothing matches', (tester) async {
     var steel = <String, Object>{};
     final opened = await openExpense(tester, arrange: (api) => steel = api.addItem(api.categories['project-0']!.single, 'أعمال الحديد'));
     String generalOf(String itemId) => tableIdsOf(opened.api, itemId).first;
@@ -616,7 +616,7 @@ void main() {
     expect(find.byKey(PaymentChoices.accountHeadingKey), findsNothing);
   });
 
-  testWidgets('a disabled payment method is not on offer', (tester) async {
+  testWidgets('AC-40.1: a disabled payment method is not on offer', (tester) async {
     final opened = await openExpense(tester);
     final disabled = opened.api.paymentMethods['project-0']!.singleWhere((method) => method['name'] == 'معطّلة')['id']! as String;
 
@@ -656,7 +656,7 @@ void main() {
     expect(body.containsKey('bankFees'), isFalse);
   });
 
-  testWidgets('findings row 79: Field reaches the supplier sheet from the expense, and goes on with a supplier quick-added', (tester) async {
+  testWidgets('FR-44, findings row 79: Field reaches the supplier sheet from the expense, and goes on with a supplier quick-added', (tester) async {
     final opened = await openExpense(tester);
 
     await tapVisible(tester, opened.api, AddEntryScreen.supplierKey);
