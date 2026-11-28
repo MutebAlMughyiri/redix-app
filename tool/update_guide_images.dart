@@ -5,7 +5,7 @@ import 'dart:io';
 
 /// Copies the screenshots the last `patrol test` run pulled into `patrol_test/screenshots/` to `docs/guide/images/{tag}.png`,
 /// the newest of each tag, so the user guide links stay the same while its pictures follow the app. Then clears the pulled folder.
-/// Run after `patrol test`: `dart run tool/update_guide_images.dart`
+/// Run after `patrol test --no-label`, without which Patrol draws the test's name in red over every picture: `dart run tool/update_guide_images.dart`
 void main() {
   final pulled = Directory('patrol_test/screenshots');
   final shots = pulled.listSync(recursive: true).whereType<File>().where((file) => file.path.endsWith('.png')).toList()
