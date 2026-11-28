@@ -32,7 +32,7 @@ void main() {
     expect(refusalOfEmail(' sara@example.com '), '');
   });
 
-  test('redix-api #127, AC-07.8: no email, no single @, a space, or one longer than emailMaxLength is emailInvalid', () {
+  test('redix-api #127, AC-55.1: no email, no single @, a space, or one longer than emailMaxLength is emailInvalid', () {
     for (final email in ['', 'sara', 'sara@a@b', 'sara@ex ample.com', 'averyveryverylong@example.com']) {
       expect(refusalOfEmail(email), 'emailInvalid', reason: email);
     }

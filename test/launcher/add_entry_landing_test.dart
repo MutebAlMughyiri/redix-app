@@ -25,7 +25,7 @@ void main() {
   Future<void> follow(WidgetTester tester, FakeApi api, Key from) =>
       act(tester, api, () async => GoRouter.of(tester.element(find.byKey(from))).go(LauncherAddEntry.path));
 
-  testWidgets('redix-app #86 AC-86.1, AC-86.2: whoever records in the default project lands on Add entry in it, its home behind to come back to', (tester) async {
+  testWidgets('redix-app #86 AC-59.1, AC-59.2: whoever records in the default project lands on Add entry in it, its home behind to come back to', (tester) async {
     final api = apiWith();
     await pumpRedix(tester, api, stored: {'session': keptWithDefault});
 
@@ -36,7 +36,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(HomeScreen.titleKey)).data, 'مشروع A');
   });
 
-  testWidgets('redix-app #86 AC-86.1: started by the link, before the projects are read, the app still lands on Add entry in the default project', (tester) async {
+  testWidgets('redix-app #86 AC-59.1: started by the link, before the projects are read, the app still lands on Add entry in the default project', (tester) async {
     tester.platformDispatcher.defaultRouteNameTestValue = LauncherAddEntry.path;
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
 
@@ -45,7 +45,7 @@ void main() {
     expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
   });
 
-  testWidgets('redix-app #86 AC-86.3: without a default project, the link opens the project list', (tester) async {
+  testWidgets('redix-app #86 AC-59.3: without a default project, the link opens the project list', (tester) async {
     final api = apiWith(hasDefault: false);
     await pumpRedix(tester, api, stored: {'session': keptSession});
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
@@ -56,7 +56,7 @@ void main() {
     expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
   });
 
-  testWidgets('redix-app #86 AC-86.3: with a default project the person is no longer active in, the link opens the project list', (tester) async {
+  testWidgets('redix-app #86 AC-59.3: with a default project the person is no longer active in, the link opens the project list', (tester) async {
     final api = apiWith();
     await pumpRedix(tester, api, stored: {'session': keptWithDefault});
     api.makeInactive(api.projects.single);
@@ -67,7 +67,7 @@ void main() {
     expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
   });
 
-  testWidgets('redix-app #86 AC-86.6: for whoever may not record in the default project, the link opens its home, «إضافة قيد» gray', (tester) async {
+  testWidgets('redix-app #86 AC-59.6: for whoever may not record in the default project, the link opens its home, «إضافة قيد» gray', (tester) async {
     final api = apiWith(permissions: reader);
     await pumpRedix(tester, api, stored: {'session': keptWithDefault});
 
@@ -78,7 +78,7 @@ void main() {
     expect(isEnabled(tester, HomeScreen.addEntryKey('project-0')), isFalse);
   });
 
-  testWidgets('redix-app #86 AC-86.5, G1: signed out, the link opens sign-in, and signing in lands on the home as every sign-in does', (tester) async {
+  testWidgets('redix-app #86 AC-59.5, G1: signed out, the link opens sign-in, and signing in lands on the home as every sign-in does', (tester) async {
     final api = apiWith();
     await pumpRedix(tester, api);
 

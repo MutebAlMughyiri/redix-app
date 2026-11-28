@@ -9,7 +9,7 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'project_file_refusal.dart';
 
-/// What a project file's load refused (UC-071, AC-53.5, D14): nothing was saved, and every row or part refused is listed at once, by the file's item and table and the row's
+/// What a project file's load refused (UC-071, AC-57.5, D14): nothing was saved, and every row or part refused is listed at once, by the file's item and table and the row's
 /// place as its sheet numbers it, each with its owner's own word for why, so the file is fixed and loaded again.
 class ProjectFileRefusalsScreen extends StatelessWidget {
   /// The [refusals] of loading a file into the project [projectName].

@@ -16,7 +16,7 @@ import '../ui/form_error.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 
-/// The new user form (UC-007): their name, username, mobile, email, which is required (redix-api #127, AC-07.8), and a temporary password they change at first sign-in (AC-02.1).
+/// The new user form (UC-007): their name, username, mobile, email, which is required (redix-api #127, AC-55.1), and a temporary password they change at first sign-in (AC-02.1).
 /// A new login is born in a project.
 class NewUserScreen extends StatefulWidget {
   /// The form, adding to the project's [users], choosing among its [partners] whose capital the new one sees and ticking which of its [tables] they see

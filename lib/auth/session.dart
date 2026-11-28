@@ -228,10 +228,10 @@ class Session extends ChangeNotifier {
   /// Their name as it shows on entries; empty when nobody is.
   String get displayName => _displayName;
 
-  /// Their email, which Settings shows under «بريدي» (redix-api #127, AC-10.4); empty while none is set.
+  /// Their email, which Settings shows under «بريدي» (redix-api #127, AC-56.1); empty while none is set.
   String get email => _email;
 
-  /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-10.4), in [language], the phone's (AC-02.10); the email stays as it was until the
+  /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
   /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken`, `auth.tooManyRequests` or `users.noConnection`.
   /// An email that cannot be an address is refused here first (redix-api #107 R2).
   Future<String> askEmailCode(String email, String language) async {
@@ -247,7 +247,7 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Makes the address the last code went to the user's email once [code] is entered (redix-api #127, AC-10.4), then renews the session, which says it. Returns an empty string once
+  /// Makes the address the last code went to the user's email once [code] is entered (redix-api #127, AC-56.1), then renews the session, which says it. Returns an empty string once
   /// made, otherwise the word key of the refusal: `auth.codeWrong`, `users.emailTaken` or `users.noConnection`, the word the first step says too.
   /// A code that cannot be right is refused here first, spending none of the API's tries; one typed in Arabic digits is sent in Western digits (redix-api #107 R2).
   Future<String> confirmEmail(String typedCode) async {

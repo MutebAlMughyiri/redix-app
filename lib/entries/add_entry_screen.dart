@@ -169,7 +169,7 @@ class AddEntryScreen extends StatefulWidget {
   /// The line that says why the file was not taken.
   static const invoiceMessageKey = Key('addEntry.invoiceMessage');
 
-  /// The line of the file [attachmentId] on an entry read only, which opens it (redix-app #115, AC-46.10g).
+  /// The line of the file [attachmentId] on an entry read only, which opens it (redix-app #115, AC-49.10).
   static Key fileKey(String attachmentId) => Key('addEntry.file.$attachmentId');
 
   /// Why the entry being changed was rejected.
@@ -675,7 +675,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     );
   }
 
-  /// Every file an entry read only holds, the oldest first, each «فاتورة · 15/11/2026», opening as a file opens anywhere in the app (redix-app #115, AC-46.10g, D7).
+  /// Every file an entry read only holds, the oldest first, each «فاتورة · 15/11/2026», opening as a file opens anywhere in the app (redix-app #115, AC-49.10, D7).
   List<Widget> _files(Words words) => [
     for (final file in _saved.attachments)
       ListTile(

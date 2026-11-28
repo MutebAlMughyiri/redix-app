@@ -113,7 +113,7 @@ class AppConfig {
   /// How many lines a page of a history holds, the API's historyPageSize (redix-api #97 row 6); zero until it is first read, when no page counts as full.
   int get historyPageSize => _historyPageSize;
 
-  /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (AC-02.8, AC-10.4, redix-api #107 R8). Any code has it before
+  /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (AC-02.8, AC-56.1, redix-api #107 R8). Any code has it before
   /// the config was first read.
   bool isCodeShaped(String code) => _codeDigits == 0 || RegExp('^[0-9]{$_codeDigits}\$').hasMatch(code);
 

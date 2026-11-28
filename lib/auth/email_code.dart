@@ -4,7 +4,7 @@
 import '../config/app_config.dart';
 import '../format/number_format.dart';
 
-/// A code an email carried, as the API compares it: in Western digits once trimmed, however it was typed (AC-02.8, AC-10.4).
+/// A code an email carried, as the API compares it: in Western digits once trimmed, however it was typed (AC-02.8, AC-56.1).
 String codeAsSent(String typed) => westernDigits(typed).trim();
 
 /// auth.codeWrong when [code], as [codeAsSent] gives it, cannot be one the API's emails carry, so it spends none of the tries the API counts (redix-api #107 R2); empty

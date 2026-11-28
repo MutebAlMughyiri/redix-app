@@ -28,7 +28,7 @@ Future<void> onTheDefaultHome(PatrolIntegrationTester $, Person person) async {
 
 void main() {
   phoneClass('Add an entry from the app\'s icon and the home-screen widget (UC-072)', () {
-    phoneCase('redix-app #86 AC-86.2: the widget\'s «إضافة قيد» opens Add entry in the default project, its home behind', ($) async {
+    phoneCase('redix-app #86 AC-59.2: the widget\'s «إضافة قيد» opens Add entry in the default project, its home behind', ($) async {
       final manager = await Given.manager();
       await Given.defaultProject(manager);
       await onTheDefaultHome($, manager);
@@ -37,7 +37,7 @@ void main() {
       expect($.canGoBack, isTrue);
     });
 
-    phoneCase('redix-app #86 AC-86.3: without a default project, the widget\'s «إضافة قيد» opens the project list', ($) async {
+    phoneCase('redix-app #86 AC-59.3: without a default project, the widget\'s «إضافة قيد» opens the project list', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await Pc.tapTheWidget(addEntryLink);
@@ -45,7 +45,7 @@ void main() {
       expect($(AddEntryScreen.tableKey), findsNothing);
     });
 
-    phoneCase('redix-app #86 AC-86.6: for whoever may not record in the default project, the widget opens its home, «إضافة قيد» gray', ($) async {
+    phoneCase('redix-app #86 AC-59.6: for whoever may not record in the default project, the widget opens its home, «إضافة قيد» gray', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await Given.defaultProject(member);
@@ -56,7 +56,7 @@ void main() {
       expect($(AddEntryScreen.tableKey), findsNothing);
     });
 
-    phoneCase('redix-app #86 AC-86.5: signed out, the widget\'s «إضافة قيد» opens sign-in', ($) async {
+    phoneCase('redix-app #86 AC-59.5: signed out, the widget\'s «إضافة قيد» opens sign-in', ($) async {
       await $.startApp();
       await Pc.tapTheWidget(addEntryLink);
       await $.pumpAndSettle();
@@ -64,7 +64,7 @@ void main() {
       expect($(AddEntryScreen.tableKey), findsNothing);
     });
 
-    phoneCase('redix-app #86 AC-86.7: a row of the widget opens its entry', ($) async {
+    phoneCase('redix-app #86 AC-59.7: a row of the widget opens its entry', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
       final member = await Given.member(manager);

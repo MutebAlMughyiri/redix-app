@@ -35,14 +35,14 @@ void main() {
     await tester.tap(find.byKey(ChangeDialog.saveKey));
   });
 
-  testWidgets('redix-api #127 AC-10.4: «بريدي» shows the email the session says', (tester) async {
+  testWidgets('redix-api #127 AC-56.1: «بريدي» shows the email the session says', (tester) async {
     await openSettings(tester);
 
     expect(text(tester, SharedSettingsScreen.myEmailKey.title), 'en settings.myEmail');
     expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), 'owner@example.com');
   });
 
-  testWidgets('redix-api #127 AC-10.4, AC-02.10: a new address is sent a code in the phone\'s language, the code makes it the email, and Settings shows it', (tester) async {
+  testWidgets('redix-api #127 AC-56.1, AC-02.10: a new address is sent a code in the phone\'s language, the code makes it the email, and Settings shows it', (tester) async {
     final api = await openSettings(tester, locale: const Locale('ar'));
 
     await askCode(tester, api, ' owner@redix.sa ');
@@ -82,7 +82,7 @@ void main() {
     expect(api.sentCodeRequests.last.$2['code'], '123456');
   });
 
-  testWidgets('redix-api #127 AC-10.4: a wrong code stays in the dialog saying so, and the old address stays', (tester) async {
+  testWidgets('redix-api #127 AC-56.1: a wrong code stays in the dialog saying so, and the old address stays', (tester) async {
     final api = await openSettings(tester);
     api.codeAnswers['/me/email/confirm'] = (status: 400, code: 'codeWrong');
     await askCode(tester, api, 'owner@redix.sa');

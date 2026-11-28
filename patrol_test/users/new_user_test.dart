@@ -61,7 +61,7 @@ void main() {
       await $.reach($(ChangePasswordScreen.currentKey));
     });
 
-    phoneCase('redix-api #127 AC-07.8: an email that is not one address is refused, and the form stays with what was typed', ($) async {
+    phoneCase('redix-api #127 AC-55.1: an email that is not one address is refused, and the form stays with what was typed', ($) async {
       await onTheForm($);
       await fillForm($, 'b-${Given.unique()}', email: 'b');
       await send($);

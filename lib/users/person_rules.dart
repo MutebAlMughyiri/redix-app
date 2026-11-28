@@ -29,7 +29,7 @@ bool isAcceptableMobile(String mobile) {
 }
 
 /// emailInvalid when [email], once trimmed, cannot be an address: empty, with no single @ between a name and a domain, a space in it, or longer than an email may be.
-/// Every person keeps one (redix-api #127, AC-07.8).
+/// Every person keeps one (redix-api #127, AC-55.1).
 String refusalOfEmail(String email) {
   final typed = email.trim();
   return _email.hasMatch(typed) && !config.isTooLong(typed, Limit.email) ? '' : 'emailInvalid';

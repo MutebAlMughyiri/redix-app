@@ -17,7 +17,7 @@ class Users extends ApiList<User> {
   final String projectId;
 
   /// Creates a login in this project holding [permissions] and seeing every table but [unseenTableIds], a partner's among them (redix-api #106, #184), called [roleName] there,
-  /// reached at [email], which is required (redix-api #127, AC-07.8), who must change [temporaryPassword] at first sign-in.
+  /// reached at [email], which is required (redix-api #127, AC-55.1), who must change [temporaryPassword] at first sign-in.
   /// What the API would refuse is refused here first, in its order: the role name, the username, the password and the details, then the email (redix-api #107 R2).
   Future<String> create(String displayName, String username, String roleName, String mobile, String email, String temporaryPassword, Set<Permission> permissions, Set<String> unseenTableIds) async {
     final refusal = _firstOf([refusalOfRoleName(roleName), refusalOfNewPerson(displayName, username, mobile, temporaryPassword), refusalOfEmail(email)]);
@@ -36,7 +36,7 @@ class Users extends ApiList<User> {
   /// Adds someone who already has a login to this project, by their exact [username].
   Future<String> addExisting(String username) => change('/projects/$projectId/users/existing', {'username': username});
 
-  /// Changes what was changed of [user]: the name, mobile and email (redix-api #127, AC-07.8), which every project they are in shares, then what they are called in this project,
+  /// Changes what was changed of [user]: the name, mobile and email (redix-api #127, AC-55.1), which every project they are in shares, then what they are called in this project,
   /// [roleName] (the owner, 9 Nov 2026). A part left as it was is not sent, so a role name is never refused for a name nobody changed. Returns the first refusal.
   /// What the API would refuse of what changed is refused here first (redix-api #107 R2).
   Future<String> edit(User user, String displayName, String mobile, String email, String roleName) async {

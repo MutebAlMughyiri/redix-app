@@ -2,7 +2,7 @@
 
 # UC-071: Load a project file
 
-**What it is for:** bringing a project that lived in Excel into REDIX in one step (FR-53, BR-43): its manager picks the project's JSON file, and REDIX adds the tables it names, records and approves every row through the same rules as Add entry, enters the actual balances and issues the file's report. One refused row, and nothing is saved.
+**What it is for:** bringing a project that lived in Excel into REDIX in one step (FR-57, BR-43): its manager picks the project's JSON file, and REDIX adds the tables it names, records and approves every row through the same rules as Add entry, enters the actual balances and issues the file's report. One refused row, and nothing is saved.
 **Who uses it:** the manager who created the project, who holds `manageProject` (D1), into an open project that holds no entry yet (D4).
 **Issue:** redix-api #132 "Load a project's JSON file into REDIX: its structure, entries, actual balances and last report"; the API side is redix-api's UC-071.
 
@@ -35,13 +35,13 @@
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-53.2, D1: without «إدارة المشروع» the button is gray, never hidden | `Project.mayLoadFile`, `ProjectSettingsCard` | `project_file_loading_test.dart`: AC-53.2, D1; Patrol `project_file_test.dart`: AC-53.2; `buttons_test.dart`: redix-api #132, AC-53.2 |
-| AC-53.3, D4, D15: once the API says the project holds an entry, the button is gray | `Project.holdsEntries`, `Project.mayLoadFile` | `project_file_loading_test.dart`: AC-53.3, D4, D15 |
+| AC-57.2, D1: without «إدارة المشروع» the button is gray, never hidden | `Project.mayLoadFile`, `ProjectSettingsCard` | `project_file_loading_test.dart`: AC-57.2, D1; Patrol `project_file_test.dart`: AC-57.2; `buttons_test.dart`: redix-api #132, AC-57.2 |
+| AC-57.3, D4, D15: once the API says the project holds an entry, the button is gray | `Project.holdsEntries`, `Project.mayLoadFile` | `project_file_loading_test.dart`: AC-57.3, D4, D15 |
 | redix-api findings row 342 (the owner, 24 Nov 2026): loading approves its rows, records the real balances and issues its report in the user's name, so the button is gray too unless they see every table and hold اعتماد القيود, تحريك الأموال and إصدار التقارير, as the API refuses them | `Project.mayLoadFile` | `project_settings_test.dart`: redix-api findings row 342 |
-| FR-53: the question names the file and the project, and going back sends nothing | `loadProjectFile` | `project_file_loading_test.dart`: FR-53: the picked file is named in the question |
-| FR-53, AC-53.1: once loaded the bar says what the API loaded, and the button turns gray | `loadProjectFile`, `Projects.loadFile`, `Projects.lastLoad` | `project_file_loading_test.dart`: FR-53, AC-53.1; Patrol `project_file_test.dart`: AC-53.1 |
-| AC-53.5, D14: every refused row is listed by its item, table and row, each in its owner's word, and nothing changes | `ProjectFileRefusalsScreen`, `ProjectFileRefusal`, `ProjectFileOwner` | `project_file_loading_test.dart`: AC-53.5, D14; Patrol `project_file_test.dart`: AC-53.5 |
+| FR-57: the question names the file and the project, and going back sends nothing | `loadProjectFile` | `project_file_loading_test.dart`: FR-57: the picked file is named in the question |
+| FR-57, AC-57.1: once loaded the bar says what the API loaded, and the button turns gray | `loadProjectFile`, `Projects.loadFile`, `Projects.lastLoad` | `project_file_loading_test.dart`: FR-57, AC-57.1; Patrol `project_file_test.dart`: AC-57.1 |
+| AC-57.5, D14: every refused row is listed by its item, table and row, each in its owner's word, and nothing changes | `ProjectFileRefusalsScreen`, `ProjectFileRefusal`, `ProjectFileOwner` | `project_file_loading_test.dart`: AC-57.5, D14; Patrol `project_file_test.dart`: AC-57.5 |
 | D9: a file that carries no report is loaded with a bar that names no report | `loadProjectFile` | `project_file_loading_test.dart`: D9: a file that carries no report |
 | AC-29.3: a report the project issued already is listed with its number | `ProjectFileRefusal.reasonIn` | `project_file_loading_test.dart`: AC-29.3: a report the project issued already |
-| AC-53.9: a file that is not a project file says so in the bar | `loadProjectFile` | `project_file_loading_test.dart`: AC-53.9; Patrol `project_file_test.dart`: AC-53.9 |
+| AC-57.9: a file that is not a project file says so in the bar | `loadProjectFile` | `project_file_loading_test.dart`: AC-57.9; Patrol `project_file_test.dart`: AC-57.9 |
 | Picking nothing asks nothing and sends nothing | `loadProjectFile`, `InvoiceCapture.fromProjectFiles` | `project_file_loading_test.dart`: a person who picks nothing |

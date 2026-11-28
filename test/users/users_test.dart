@@ -195,7 +195,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editRoleNameKey)).controller!.text, 'مشرف مالي');
   });
 
-  testWidgets('redix-api #127 AC-07.8: Edit starts from the email and sends a changed one with the name and mobile', (tester) async {
+  testWidgets('redix-api #127 AC-55.1: Edit starts from the email and sends a changed one with the name and mobile', (tester) async {
     final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);

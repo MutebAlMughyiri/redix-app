@@ -42,7 +42,7 @@ void main() {
     return 'en projects.archiveFileName مشروع A ${at.year}-${two(at.month)}-${two(at.day)} ${two(at.hour)}.${two(at.minute)}';
   }
 
-  testWidgets('AC-73.1: «أرشفة المشروع» asks whether to save or share, and takes the archive as JSON from its address, named for the project and the moment', (tester) async {
+  testWidgets('AC-58.1: «أرشفة المشروع» asks whether to save or share, and takes the archive as JSON from its address, named for the project and the moment', (tester) async {
     final api = await onTheHome(tester, archive);
     final before = DateTime.now();
 
@@ -54,7 +54,7 @@ void main() {
     expect(api.sentFileReads.last, '/projects/$project/archive/json');
   });
 
-  testWidgets('AC-73.2, D8: the picked archive is previewed, and the question names the project and the archive\'s moment, who took it, each count now and after, and what stays; going back retrieves nothing', (tester) async {
+  testWidgets('AC-58.2, D8: the picked archive is previewed, and the question names the project and the archive\'s moment, who took it, each count now and after, and what stays; going back retrieves nothing', (tester) async {
     final api = await onTheHome(tester, retrieve);
 
     await act(tester, api, () => tester.tap(find.byKey(retrieve)));
@@ -76,7 +76,7 @@ void main() {
     expect(api.sentArchives, hasLength(1));
   });
 
-  testWidgets('AC-73.3: once confirmed the archive is retrieved, and the bar says when it was taken and how many entries the project holds, from the API\'s answer', (tester) async {
+  testWidgets('AC-58.3: once confirmed the archive is retrieved, and the bar says when it was taken and how many entries the project holds, from the API\'s answer', (tester) async {
     final api = await onTheHome(tester, retrieve);
 
     await act(tester, api, () => tester.tap(find.byKey(retrieve)));
@@ -97,7 +97,7 @@ void main() {
     expect(find.byKey(ConfirmDialog.dialogKey), findsNothing);
   });
 
-  testWidgets('AC-73.5: a file that is no archive says so in the bar, and nothing is asked', (tester) async {
+  testWidgets('AC-58.5: a file that is no archive says so in the bar, and nothing is asked', (tester) async {
     final api = await onTheHome(tester, retrieve);
     api.retrieveAnswer = (status: 400, body: {'code': 'notAnArchive'});
 

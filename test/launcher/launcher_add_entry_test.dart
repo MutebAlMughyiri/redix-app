@@ -32,7 +32,7 @@ void main() {
 
   group('the words', () {
     for (final language in ['ar', 'en']) {
-      testWidgets('redix-app #86 R1, AC-86.4: in $language, the icon\'s menu holds «إضافة قيد» alone and the widget\'s button says it, both the app\'s word', (tester) async {
+      testWidgets('redix-app #86 R1, AC-59.4: in $language, the icon\'s menu holds «إضافة قيد» alone and the widget\'s button says it, both the app\'s word', (tester) async {
         final launcher = FakeLauncher();
         await pumpRedix(tester, apiWithDefault(), stored: {'session': keptWithDefault}, locale: Locale(language));
 
@@ -54,7 +54,7 @@ void main() {
   });
 
   group('the icon\'s menu', () {
-    testWidgets('redix-app #86 AC-86.1: tapping «إضافة قيد» on the icon\'s menu opens Add entry in the default project', (tester) async {
+    testWidgets('redix-app #86 AC-59.1: tapping «إضافة قيد» on the icon\'s menu opens Add entry in the default project', (tester) async {
       final launcher = FakeLauncher();
       final api = apiWithDefault();
       await pumpRedix(tester, api, stored: {'session': keptWithDefault});
@@ -65,13 +65,13 @@ void main() {
       expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
     });
 
-    testWidgets('redix-app #86 AC-86.1: started by «إضافة قيد» on the icon\'s menu, the app opens on Add entry in the default project', (tester) async {
+    testWidgets('redix-app #86 AC-59.1: started by «إضافة قيد» on the icon\'s menu, the app opens on Add entry in the default project', (tester) async {
       FakeLauncher(startedFrom: 'addEntry');
       await pumpRedix(tester, apiWithDefault(), stored: {'session': keptWithDefault});
       expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
     });
 
-    testWidgets('redix-app #86 AC-86.1: started from the icon itself, the app opens on the home, not on Add entry', (tester) async {
+    testWidgets('redix-app #86 AC-59.1: started from the icon itself, the app opens on the home, not on Add entry', (tester) async {
       FakeLauncher();
       await pumpRedix(tester, apiWithDefault(), stored: {'session': keptWithDefault});
       expect(find.byKey(HomeScreen.titleKey), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
   });
 
   group('signing out', () {
-    testWidgets('redix-app #86 R10, AC-86.8: signing out empties the widget\'s rows and when they were read', (tester) async {
+    testWidgets('redix-app #86 R10, AC-59.8: signing out empties the widget\'s rows and when they were read', (tester) async {
       final launcher = FakeLauncher();
       final api = apiWithDefault();
       await pumpRedix(tester, api, stored: {'session': keptWithDefault});
@@ -120,7 +120,7 @@ void main() {
     /// The links of the newest [count] entries [api] holds, as the home lists them.
     List<String> newestLinks(FakeApi api, int count) => [for (final entry in api.entryRows.take(count)) 'https://redix.test/projects/project-0/entries/${entry['id']}/open'];
 
-    testWidgets('redix-app #86 R9, AC-86.7: under the button the widget lists the entries «آخر القيود» read, as many as show at a time, each as its card says it, and «آخر تحديث» with when they were read', (tester) async {
+    testWidgets('redix-app #86 R9, AC-59.7: under the button the widget lists the entries «آخر القيود» read, as many as show at a time, each as its card says it, and «آخر تحديث» with when they were read', (tester) async {
       final launcher = FakeLauncher();
       final api = await openHome(tester, 7);
 
@@ -172,7 +172,7 @@ void main() {
       expect([for (final row in launcher.entries) row['link']], newestLinks(api, 5));
     });
 
-    testWidgets('redix-app #86 AC-86.7: a row\'s link opens its entry, as a shared entry\'s link does', (tester) async {
+    testWidgets('redix-app #86 AC-59.7: a row\'s link opens its entry, as a shared entry\'s link does', (tester) async {
       final launcher = FakeLauncher();
       final api = await openHome(tester, 1);
       final link = Uri.parse(launcher.entries.single['link']! as String);
@@ -182,7 +182,7 @@ void main() {
       expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.pendingApproval');
     });
 
-    testWidgets('redix-app #86 R10, AC-86.8: the rows read before signing out are gone once signed out', (tester) async {
+    testWidgets('redix-app #86 R10, AC-59.8: the rows read before signing out are gone once signed out', (tester) async {
       final launcher = FakeLauncher();
       final api = await openHome(tester, 3);
       expect(launcher.entries, hasLength(3));

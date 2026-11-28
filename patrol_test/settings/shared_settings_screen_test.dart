@@ -43,7 +43,7 @@ void main() {
       await $.picture('my-account');
     });
 
-    phoneCase('redix-api #127 AC-10.4: «بريدي» sends a code to a new address, names it, and a wrong code leaves the email as it was', ($) async {
+    phoneCase('redix-api #127 AC-56.1: «بريدي» sends a code to a new address, names it, and a wrong code leaves the email as it was', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       final email = '${member.username}@example.com';

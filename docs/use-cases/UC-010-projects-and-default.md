@@ -36,7 +36,7 @@ Settings, `SharedSettingsScreen`, has **Default project** (`SharedSettingsScreen
 
 The star and the tick change the default through one owner, `toggleDefaultProject`.
 
-Settings has **«بريدي»** (`SharedSettingsScreen.myEmailKey`, `.title`, `.subtitle` the email the session says), the person's own email (redix-api #127, AC-10.4). Tapping it opens two steps, each a `ChangeDialog`:
+Settings has **«بريدي»** (`SharedSettingsScreen.myEmailKey`, `.title`, `.subtitle` the email the session says), the person's own email (redix-api #127, AC-56.1). Tapping it opens two steps, each a `ChangeDialog`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ The button beside Settings, `HomeScreen.collapseKey`, hides the conclusion (`Sum
 | redix-api #126 D2: a project the user was made inactive in shows gray and disabled, saying so under its name, with no star, and does not open; one he is active in beside it opens | `projects_test.dart` |
 | redix-api #126 R4: made inactive in the open project, the project list replaces its screens at the next renewal; still active, the home stays | `home_test.dart` |
 | Switch project reaches the list | `shared_settings_test.dart` |
-| redix-api #127 AC-10.4: «بريدي» shows the session's email; a new address is sent a code in the phone's language, its sentence names it, the code makes it the email and «بريدي» shows it; until then the old one stays | `SharedSettingsScreen`, `MyEmailDialog`, `MyEmailCodeDialog`, `Session.askEmailCode`, `Session.confirmEmail` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
+| redix-api #127 AC-56.1: «بريدي» shows the session's email; a new address is sent a code in the phone's language, its sentence names it, the code makes it the email and «بريدي» shows it; until then the old one stays | `SharedSettingsScreen`, `MyEmailDialog`, `MyEmailCodeDialog`, `Session.askEmailCode`, `Session.confirmEmail` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
 | redix-api #107 R2, R8: an address that cannot be one is refused before a code is asked, and a code that is not the API's `codeDigits` digits before it is sent, spending none of its tries; a code in Arabic digits is sent in Western digits | `Session.askEmailCode`, `Session.confirmEmail`, `email_code.dart` | `my_email_test.dart`: redix-api #107 R2 |
 | redix-api #127: a wrong code stays in its dialog saying so; an address another account holds is refused in the first step, and no code is asked; asking too often says so | `MyEmailDialog`, `MyEmailCodeDialog` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
 | On a real phone, against the real API | `patrol_test/projects/project_list_test.dart`, `patrol_test/projects/default_project_test.dart`, `patrol_test/home/collapse_home_test.dart` |

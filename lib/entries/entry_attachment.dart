@@ -4,7 +4,7 @@
 import '../format/date_format.dart';
 import 'entry_attachment_role.dart';
 
-/// A file an entry holds, as its page lists it (redix-app #115, AC-46.10g): what it is to the entry, its name and type, which open it, and when it was sent.
+/// A file an entry holds, as its page lists it (redix-app #115, AC-49.10): what it is to the entry, its name and type, which open it, and when it was sent.
 class EntryAttachment {
   /// A file as `GET /projects/{id}/entries/{entryId}` answers it under `attachments`.
   EntryAttachment.fromJson(Map<String, dynamic> json)

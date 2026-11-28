@@ -41,7 +41,7 @@ void main() {
       await $.says(UsersScreen.nameKey(people.member.id), 'B الأول');
     });
 
-    phoneCase('redix-api #127 AC-07.8: Edit starts from the email and changes it', ($) async {
+    phoneCase('redix-api #127 AC-55.1: Edit starts from the email and changes it', ($) async {
       final people = await onThePeople($);
       final email = 'changed-${Given.unique()}@example.com';
       await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.editKey);

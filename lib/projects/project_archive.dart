@@ -42,7 +42,7 @@ enum ArchivePart {
   String get wordKey => 'projects.retrieve.part.$name';
 }
 
-/// What the API answered a retrieve or its preview (UC-073 AC-73.2): when the archive was taken and by whom, how many of each part the project holds now and
+/// What the API answered a retrieve or its preview (UC-073 AC-58.2): when the archive was taken and by whom, how many of each part the project holds now and
 /// after; and, when it was refused as another project's archive, that project's name.
 class ArchiveRetrieval {
   /// The answer [json].
@@ -77,7 +77,7 @@ class ArchiveRetrieval {
   }
 }
 
-/// Takes [project]'s archive through [files] and hands it to the phone, saved or shared as a report's file is (UC-073 AC-73.1), named «{project} - أرشيف {date time}»
+/// Takes [project]'s archive through [files] and hands it to the phone, saved or shared as a report's file is (UC-073 AC-58.1), named «{project} - أرشيف {date time}»
 /// by the server's clock.
 Future<void> archiveProject(BuildContext context, Project project, ReportFiles files) {
   final at = files.clock.now();
@@ -87,7 +87,7 @@ Future<void> archiveProject(BuildContext context, Project project, ReportFiles f
 }
 
 /// Retrieves an archive over [project] (UC-073): its holder picks the `.json` through [capture], and [projects] asks the API what retrieving it would do, which the
-/// question shows with what stays (AC-73.2, D8); once they say yes it is sent again and retrieved, and the bar says when the archive was taken and how many entries
+/// question shows with what stays (AC-58.2, D8); once they say yes it is sent again and retrieved, and the bar says when the archive was taken and how many entries
 /// the project holds now, from the API's own answer. A refusal is the bar's, naming another project's archive; picking nothing changes nothing.
 Future<void> retrieveProject(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
   final words = Words.of(context);

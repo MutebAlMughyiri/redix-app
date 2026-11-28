@@ -9,7 +9,7 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'shared_settings_screen.dart';
 
-/// Settings › «بريدي», its second step (redix-api #127, AC-10.4): the code sent to [email], which makes it the user's email once entered; until then the old one holds.
+/// Settings › «بريدي», its second step (redix-api #127, AC-56.1): the code sent to [email], which makes it the user's email once entered; until then the old one holds.
 class MyEmailCodeDialog extends StatefulWidget {
   /// The dialog confirming [email] for [session]'s user.
   const MyEmailCodeDialog({super.key, required this.session, required this.email});

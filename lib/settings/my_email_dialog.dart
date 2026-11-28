@@ -8,7 +8,7 @@ import '../ui/change_dialog.dart';
 import '../words/words.dart';
 import 'shared_settings_screen.dart';
 
-/// Settings › «بريدي», its first step (redix-api #127, AC-10.4): the new address, to which a code is sent in the phone's language (AC-02.10); the email stays as it was until the
+/// Settings › «بريدي», its first step (redix-api #127, AC-56.1): the new address, to which a code is sent in the phone's language (AC-02.10); the email stays as it was until the
 /// code is entered in the second step, `MyEmailCodeDialog`, which Settings opens once [onSent] is told.
 class MyEmailDialog extends StatefulWidget {
   /// The dialog asking a code for [session]'s user, telling [onSent] the address it went to.

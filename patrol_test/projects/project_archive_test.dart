@@ -34,7 +34,7 @@ Future<void> pickArchive(PatrolIntegrationTester $, Person manager, List<int> ar
 
 void main() {
   phoneClass('Archive a project and retrieve it (UC-073, redix-api #130)', () {
-    phoneCase('AC-73.1: the manager archives the project, saved in Downloads', ($) async {
+    phoneCase('AC-58.1: the manager archives the project, saved in Downloads', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await $.goTo($(HomeScreen.archiveKey(manager.projectId)));
@@ -48,7 +48,7 @@ void main() {
       await Pc.expectDownloaded($.words.projectsArchiveFileName.fill([manager.projectName, '']));
     });
 
-    phoneCase('AC-73.2, AC-73.3: an entry recorded after the archive is gone once the archive is retrieved, after the question says what changes', ($) async {
+    phoneCase('AC-58.2, AC-58.3: an entry recorded after the archive is gone once the archive is retrieved, after the question says what changes', ($) async {
       final manager = await Given.manager();
       final archive = await Given.archiveOf(manager);
       final entries = (await Given.entries(manager)).length;

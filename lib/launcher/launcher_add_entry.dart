@@ -40,10 +40,10 @@ abstract final class LauncherAddEntry {
   static const _shortcutIcon = 'ic_add_entry';
   static const _widgetProvider = 'redix.AddEntryWidget';
 
-  /// Opens [path] through [open] when the icon's «إضافة قيد» is tapped, the tap that started the app included (R1, AC-86.1).
+  /// Opens [path] through [open] when the icon's «إضافة قيد» is tapped, the tap that started the app included (R1, AC-59.1).
   static Future<void> listen(ValueChanged<String> open) => _reach('The icon\'s menu', () => const QuickActions().initialize((_) => open(path)));
 
-  /// Writes «إضافة قيد» in [words], the app's language, on the icon's menu and the widget's button, each time the words load (R5, AC-86.4). Nothing while the phone has no
+  /// Writes «إضافة قيد» in [words], the app's language, on the icon's menu and the widget's button, each time the words load (R5, AC-59.4). Nothing while the phone has no
   /// words yet.
   static Future<void> showWords(Words words) async {
     if (words.isEmpty) {
@@ -55,7 +55,7 @@ abstract final class LauncherAddEntry {
 
   /// Lists [entries], the newest the home of [project] read, under the widget's button with [answeredAt], when the API answered them, a kept copy's time when the
   /// phone had no network, on the project's clock (findings row 418): each row as its entry card says it in [words], and opening its entry's own link (R9, D8, D9,
-  /// AC-86.7).
+  /// AC-59.7).
   static Future<void> showEntries(Project project, List<EntryRow> entries, DateTime answeredAt, Words words) {
     final projectId = project.id;
     final readAt = project.clockOf(answeredAt);
@@ -67,7 +67,7 @@ abstract final class LauncherAddEntry {
     });
   }
 
-  /// Empties the widget's rows once the session ends, so the home screen, which anyone holding the phone sees, shows the button alone (R10, D10, AC-86.8).
+  /// Empties the widget's rows once the session ends, so the home screen, which anyone holding the phone sees, shows the button alone (R10, D10, AC-59.8).
   static Future<void> forgetEntries() => _save({widgetEntries: '[]', widgetReadAt: ''});
 
   static Future<void> _save(Map<String, String> data) => _reach('The home-screen widget', () async {

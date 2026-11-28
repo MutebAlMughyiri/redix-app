@@ -38,7 +38,7 @@ New user, `NewUserScreen` at `/projects/:projectId/users/new`:
 | Username | `NewUserScreen.usernameKey` | 1 to 50 characters, unique; never changes |
 | What they are called in this project | `NewUserScreen.roleNameKey` | May be empty (UC-008) |
 | Mobile | `NewUserScreen.mobileKey` | Up to 20 characters; may be empty |
-| Email | `NewUserScreen.emailKey` | Required: one address no other account holds, where a forgotten password's code goes (redix-api #127, AC-07.8) |
+| Email | `NewUserScreen.emailKey` | Required: one address no other account holds, where a forgotten password's code goes (redix-api #127, AC-55.1) |
 | Temporary password | `NewUserScreen.passwordKey` | At least 8 characters; shown as typed, to pass on |
 | Permissions | `NewUserScreen.permissionsHeadingKey`, `NewUserScreen.permissionKey(permission)` | What the new login may do in this project, See the project always ticked (UC-008) |
 | Add user | `NewUserScreen.submitKey` | Sends everything; disabled while waiting |
@@ -61,8 +61,8 @@ New user, `NewUserScreen` at `/projects/:projectId/users/new`:
 | --- | --- | --- |
 | A new user can sign in and must change the temporary password (AC-02.1) | The API; `RedixApp`'s redirect | `ProjectUsersTests.AManagerCreatesALoginInTheProjectWhoStartsAsTheLastRoleAndMustChangeThePassword`, in the API |
 | A refusal shows its own line, and nothing typed is lost | `Users`, `NewUserScreen` | `new_user_test.dart`: a taken username |
-| redix-api #127 AC-07.8: the form asks for the email and sends it; an email the API refuses says why, keeping what was typed | `NewUserScreen`, `Users.create` | `new_user_test.dart`: the form asks for the email, an email the API refuses; `patrol_test/users/new_user_test.dart` |
-| redix-api #127 AC-07.8: Edit starts from the email and sends a changed one with the name and mobile; one another account holds stays in the dialog saying so | `EditUserDialog`, `Users.edit` | `users_test.dart`: Edit starts from the email, an email another account holds; `patrol_test/users/change_user_test.dart` |
+| redix-api #127 AC-55.1: the form asks for the email and sends it; an email the API refuses says why, keeping what was typed | `NewUserScreen`, `Users.create` | `new_user_test.dart`: the form asks for the email, an email the API refuses; `patrol_test/users/new_user_test.dart` |
+| redix-api #127 AC-55.1: Edit starts from the email and sends a changed one with the name and mobile; one another account holds stays in the dialog saying so | `EditUserDialog`, `Users.edit` | `users_test.dart`: Edit starts from the email, an email another account holds; `patrol_test/users/change_user_test.dart` |
 | A row shows the username alone when there is no mobile | `UserRow` | `users_test.dart`: a row shows |
 | redix-api #107 R2: what the API's users rules would refuse is refused before anything is sent, with the API's word and in its order: a role name past `roleNameMaxLength`; a username empty or past `usernameMaxLength`; a password shorter than `passwordMinimumLength`, without a letter or a digit, or the username; a name empty or past `personNameMaxLength`; a mobile with anything but digits after one plus, or past `mobileMaxLength`; an email that cannot be an address. New user, Edit and Reset password ask one owner, `person_rules.dart`, through `Users` | `person_rules.dart`, `Users.create`, `Users.edit`, `Users.resetPassword` | `person_rules_test.dart`; `new_user_test.dart`, `users_test.dart`: redix-api #107 R2 |
 | redix-api #112 R8, #107 R2: a permission request's reason, and a refusal's, empty or past `permissionReasonMaxLength`, is refused before it is sent, with the API's word | `_refusalOfReason` in `permission_requests.dart` | `permission_requests_test.dart`: R8, redix-api #107 R2 |

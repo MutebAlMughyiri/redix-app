@@ -41,17 +41,17 @@ The widget is `res/layout/add_entry_widget.xml`: the button in the app's own col
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-86.1, AC-86.2: whoever records in the default project lands on Add entry in it, the home behind | `HomeScreen.addEntryLandingOf`, the `/add-entry` route in `main.dart` | `launcher/add_entry_landing_test.dart`: AC-86.1, AC-86.2 |
-| AC-86.1: started by the link, before the projects are read, the app still lands on Add entry | `_addEntryLanding` in `main.dart` | `launcher/add_entry_landing_test.dart`: started by the link |
-| AC-86.3: without a default project, or with one the person is inactive in, the project list | `HomeScreen.addEntryLandingOf`, `Project.mayOpen` | `launcher/add_entry_landing_test.dart`: AC-86.3, twice |
-| AC-86.6: whoever may not record lands on the home, «إضافة قيد» gray | `HomeScreen.addEntryLandingOf`, `Project.mayEnterExpenses` | `launcher/add_entry_landing_test.dart`: AC-86.6 |
-| AC-86.5, G1: signed out, sign-in; then the home | the router's redirect in `main.dart` | `launcher/add_entry_landing_test.dart`: AC-86.5, G1 |
-| R1, AC-86.4: the icon's menu holds «إضافة قيد» alone, and the widget's button says it, in the app's language | `LauncherAddEntry.showWords`, `WordsDelegate.onLoaded` | `launcher/launcher_add_entry_test.dart`: R1, AC-86.4, in each language |
+| AC-59.1, AC-59.2: whoever records in the default project lands on Add entry in it, the home behind | `HomeScreen.addEntryLandingOf`, the `/add-entry` route in `main.dart` | `launcher/add_entry_landing_test.dart`: AC-59.1, AC-59.2 |
+| AC-59.1: started by the link, before the projects are read, the app still lands on Add entry | `_addEntryLanding` in `main.dart` | `launcher/add_entry_landing_test.dart`: started by the link |
+| AC-59.3: without a default project, or with one the person is inactive in, the project list | `HomeScreen.addEntryLandingOf`, `Project.mayOpen` | `launcher/add_entry_landing_test.dart`: AC-59.3, twice |
+| AC-59.6: whoever may not record lands on the home, «إضافة قيد» gray | `HomeScreen.addEntryLandingOf`, `Project.mayEnterExpenses` | `launcher/add_entry_landing_test.dart`: AC-59.6 |
+| AC-59.5, G1: signed out, sign-in; then the home | the router's redirect in `main.dart` | `launcher/add_entry_landing_test.dart`: AC-59.5, G1 |
+| R1, AC-59.4: the icon's menu holds «إضافة قيد» alone, and the widget's button says it, in the app's language | `LauncherAddEntry.showWords`, `WordsDelegate.onLoaded` | `launcher/launcher_add_entry_test.dart`: R1, AC-59.4, in each language |
 | R5: a first start with no words writes nothing outside the app | `LauncherAddEntry.showWords` | `launcher/launcher_add_entry_test.dart`: R5 |
-| AC-86.1: a tap on the icon's «إضافة قيد», or a start from it, opens Add entry in the default project; a start from the icon itself, the home | `LauncherAddEntry.listen`, `RedixApp` | `launcher/launcher_add_entry_test.dart`: AC-86.1, three cases |
-| R10, AC-86.8: however the session ends, the widget's rows and their time are emptied; a renewal empties nothing | `LauncherAddEntry.forgetEntries`, `RedixApp` listening to `Session.access` | `launcher/launcher_add_entry_test.dart`: R10, AC-86.8; R10: a renewal |
-| R9, AC-86.7: the widget lists what «آخر القيود» read, as many as show at a time, each as its card says it, and when, in the word «آخر تحديث {0}» | `HomeScreen`, `NewestEntries.firstPage`, `LauncherAddEntry.showEntries`, `EntryCard.detailsOf` | `launcher/launcher_add_entry_test.dart`: R9, AC-86.7; R9, G7: at 8 |
+| AC-59.1: a tap on the icon's «إضافة قيد», or a start from it, opens Add entry in the default project; a start from the icon itself, the home | `LauncherAddEntry.listen`, `RedixApp` | `launcher/launcher_add_entry_test.dart`: AC-59.1, three cases |
+| R10, AC-59.8: however the session ends, the widget's rows and their time are emptied; a renewal empties nothing | `LauncherAddEntry.forgetEntries`, `RedixApp` listening to `Session.access` | `launcher/launcher_add_entry_test.dart`: R10, AC-59.8; R10: a renewal |
+| R9, AC-59.7: the widget lists what «آخر القيود» read, as many as show at a time, each as its card says it, and when, in the word «آخر تحديث {0}» | `HomeScreen`, `NewestEntries.firstPage`, `LauncherAddEntry.showEntries`, `EntryCard.detailsOf` | `launcher/launcher_add_entry_test.dart`: R9, AC-59.7; R9, G7: at 8 |
 | R9: Show more adds nothing to the widget | `NewestEntries.firstPage` | `launcher/launcher_add_entry_test.dart`: R9: Show more |
-| AC-86.7: a row's link opens its entry | `EntryShare.linkOf`, `EntryLinkScreen` | `launcher/launcher_add_entry_test.dart`: AC-86.7: a row's link |
-| R10, AC-86.8: the rows read before signing out are gone once signed out | `LauncherAddEntry.forgetEntries` | `launcher/launcher_add_entry_test.dart`: R10, AC-86.8: the rows |
-| AC-86.2, AC-86.3, AC-86.5, AC-86.6, AC-86.7 on the phone: the widget's tap lands as the rule says, and a row opens its entry | `AddEntryWidget`, the router | Patrol `launcher/add_entry_launcher_test.dart`, through `Pc.tapTheWidget` |
+| AC-59.7: a row's link opens its entry | `EntryShare.linkOf`, `EntryLinkScreen` | `launcher/launcher_add_entry_test.dart`: AC-59.7: a row's link |
+| R10, AC-59.8: the rows read before signing out are gone once signed out | `LauncherAddEntry.forgetEntries` | `launcher/launcher_add_entry_test.dart`: R10, AC-59.8: the rows |
+| AC-59.2, AC-59.3, AC-59.5, AC-59.6, AC-59.7 on the phone: the widget's tap lands as the rule says, and a row opens its entry | `AddEntryWidget`, the router | Patrol `launcher/add_entry_launcher_test.dart`, through `Pc.tapTheWidget` |

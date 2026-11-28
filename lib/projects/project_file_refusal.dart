@@ -10,7 +10,7 @@ enum ProjectFileOwner {
   /// The file itself, read as a project: an account the project lacks, a file named in a row, a choice the lists do not hold, a report the project issued already.
   file('projects.loadFile'),
 
-  /// Add entry, which every row goes through (AC-53.4).
+  /// Add entry, which every row goes through (AC-57.4).
   entry('expenses'),
 
   /// The structure: a category, an item or a subgroup.
@@ -37,7 +37,7 @@ enum ProjectFileOwner {
   final String wordPrefix;
 }
 
-/// One refusal of a project file's load, as the API answers it (UC-071, AC-53.5): where it is by the file's own names and the row's place, whose rule refused it, and why.
+/// One refusal of a project file's load, as the API answers it (UC-071, AC-57.5): where it is by the file's own names and the row's place, whose rule refused it, and why.
 class ProjectFileRefusal {
   /// The refusal the API describes in [json].
   ProjectFileRefusal.fromJson(Map<String, dynamic> json)

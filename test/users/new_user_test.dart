@@ -48,7 +48,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(UsersScreen.nameKey('user-1'))).data, 'B');
   });
 
-  testWidgets('redix-api #127 AC-07.8: the form asks for the email, which is sent with the new person', (tester) async {
+  testWidgets('redix-api #127 AC-55.1: the form asks for the email, which is sent with the new person', (tester) async {
     final api = await openForm(tester);
 
     expect(tester.widget<TextField>(find.byKey(NewUserScreen.emailKey)).decoration!.labelText, 'en users.email');
@@ -57,7 +57,7 @@ void main() {
     expect(api.sentUserChanges.single.$2['email'], 'b@example.com');
   });
 
-  testWidgets('redix-api #127 AC-07.8, R9: an email the API refuses keeps the form open saying why, with what was typed', (tester) async {
+  testWidgets('redix-api #127 AC-55.1, R9: an email the API refuses keeps the form open saying why, with what was typed', (tester) async {
     final api = await openForm(tester);
     api.userAnswer = (status: 409, code: 'emailTaken');
 

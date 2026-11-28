@@ -31,7 +31,7 @@ import '../ui/app_version.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
 /// admin, the language (UC-004), the appearance (redix-app #87, #97), how many entries the home shows at a time (redix-app #105), signing in with fingerprint or face (UC-011), «بريدي», the
-/// user's own email changed with a code to the new address (redix-api #127, AC-10.4), the way to change the password (UC-003), and signing out
+/// user's own email changed with a code to the new address (redix-api #127, AC-56.1), the way to change the password (UC-003), and signing out
 /// (UC-062), each in its own border (the owner, 10 Nov 2026: "i like borders for each component"). A project's own screens open from its home.
 class SharedSettingsScreen extends StatefulWidget {
   /// The screen for the user signed in through [session], opened from [project], whose [projects] the default is chosen among, switching [language] and the mode kept in
@@ -104,7 +104,7 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The line that says why fingerprint or face did not change.
   static const biometricsMessageKey = Key('sharedSettings.biometricsMessage');
 
-  /// «بريدي»: the user's email, and the way to change it (redix-api #127, AC-10.4).
+  /// «بريدي»: the user's email, and the way to change it (redix-api #127, AC-56.1).
   static const myEmailKey = Key('sharedSettings.myEmail');
 
   /// The new address, in «بريدي»'s first step.
@@ -143,7 +143,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     }
   }
 
-  /// The new address first; once its code is sent, the code (AC-10.4).
+  /// The new address first; once its code is sent, the code (AC-56.1).
   Future<void> _changeMyEmail() async {
     var sentTo = '';
     await showDialog<void>(context: context, builder: (_) => MyEmailDialog(session: widget.session, onSent: (email) => sentTo = email));

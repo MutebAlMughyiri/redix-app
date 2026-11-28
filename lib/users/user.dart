@@ -38,7 +38,7 @@ class User {
   /// The user's mobile; empty when none.
   final String mobile;
 
-  /// Where a code reaches the user, which their manager typed and may change (redix-api #127, AC-07.8); empty while none is set.
+  /// Where a code reaches the user, which their manager typed and may change (redix-api #127, AC-55.1); empty while none is set.
   final String email;
 
   /// When they last signed in, on a phone or the web: their latest device's last sight; the API's "never" until they first do (redix-api #182).

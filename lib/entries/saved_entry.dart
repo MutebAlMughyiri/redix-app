@@ -85,7 +85,7 @@ class SavedEntry {
   /// True for a payment outside its contract.
   final bool isOutsideContract;
 
-  /// Every file it holds, the oldest first, which its page lists (redix-app #115, AC-46.10g); none when it has none.
+  /// Every file it holds, the oldest first, which its page lists (redix-app #115, AC-49.10); none when it has none.
   final List<EntryAttachment> attachments;
 
   /// Its first file, the one Add entry shows and sends again; empty when it has none.

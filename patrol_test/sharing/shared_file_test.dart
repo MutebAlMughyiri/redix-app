@@ -38,7 +38,7 @@ Future<void> shareInto(PatrolIntegrationTester $, Person person) async {
 
 void main() {
   phoneClass('A shared file (UC-038, UC-039 and UC-046)', () {
-    phoneCase('AC-49.1, AC-46.10b, AC-46.10c: a shared file opens the share screen, القيود\'s list and its search in its middle', ($) async {
+    phoneCase('AC-49.1, AC-49.6, AC-49.7: a shared file opens the share screen, القيود\'s list and its search in its middle', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
       await shareInto($, manager);
@@ -64,7 +64,7 @@ void main() {
       await $.reach($(ShareScreen.projectKey(other.projectId)));
     });
 
-    phoneCase('AC-46.10a, D15: a file goes on an approved entry, which stays approved', ($) async {
+    phoneCase('AC-49.5, D15: a file goes on an approved entry, which stays approved', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
       await Given.entriesApproved(manager, [entry]);
@@ -76,7 +76,7 @@ void main() {
       expect((await Given.entries(manager)).single['status'], 'approved');
     });
 
-    phoneCase('AC-46.10f: someone without «إدارة قيود الآخرين» finds only their own entries', ($) async {
+    phoneCase('AC-49.9: someone without «إدارة قيود الآخرين» finds only their own entries', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.attachFiles, Permission.chargeAnyAccount]);
       final theirs = await Given.entry(manager);
