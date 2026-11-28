@@ -14,7 +14,7 @@ A partner's login decides whose capital is theirs: with a login, a partner sees 
 | To | Do this |
 | --- | --- |
 | Add a partner | Tap **Add partner**, type their name, and choose their login if they have one. |
-| Rename a partner, or change their login | Tap the pencil on their row. |
+| Rename a partner, or change their login | Open the menu on their row and tap **Edit partner**. |
 
 The login must belong to someone in this project, so add them under **Users** first. A partner stays in the project once added.
 
@@ -35,7 +35,7 @@ The login must belong to someone in this project, so add them under **Users** fi
 | لكي | افعل هذا |
 | --- | --- |
 | تضيف شريكاً | اضغط **إضافة شريك**، واكتب اسمه، واختر حساب دخوله إن كان له حساب. |
-| تعيد تسمية شريك أو تغيّر حساب دخوله | اضغط القلم في صفه. |
+| تعيد تسمية شريك أو تغيّر حساب دخوله | افتح القائمة في صفه واضغط **تعديل الشريك**. |
 
 يجب أن يكون حساب الدخول لشخص في هذا المشروع، فأضفه أولاً من **المستخدمون**. ويبقى الشريك في المشروع بعد إضافته.
 

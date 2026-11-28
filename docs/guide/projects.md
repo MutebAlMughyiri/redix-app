@@ -24,7 +24,7 @@ After you sign in, REDIX lists the projects you have access to. Tap one to open 
 
 On a project's home, open **More info**. It shows the project's name, start date, status, units and description to everyone in the project. Whoever does the project's finance also changes them there, while the project is active:
 
-- **Rename:** tap the pencil beside the name.
+- **Rename:** open the menu beside the name and tap **Rename project**.
 - **Add a unit:** tap **Add unit**, type its name, and tap **Add unit**. To rename a unit, use the menu on its row; to delete it, swipe its row. Entries and contracts belong to the project, not a unit, so any unit can be deleted.
 - **Description:** write what the project is, up to 2,000 characters, and tap **Save description**. "Description saved." confirms it. Saving it empty clears it.
 
@@ -63,7 +63,7 @@ A closed project shows **Finished · Read-only** on its home, stays in the list,
 
 في الشاشة الرئيسية للمشروع، افتح **معلومات المشروع**. تعرض اسم المشروع وتاريخ بدئه وحالته ووحداته ووصفه لكل من في المشروع. ويغيّرها منها من يتولى مالية المشروع، ما دام نشطاً:
 
-- **تعديل الاسم:** اضغط القلم بجانب الاسم.
+- **تعديل الاسم:** افتح القائمة بجانب الاسم واضغط **تعديل اسم المشروع**.
 - **إضافة وحدة:** اضغط **إضافة وحدة**، واكتب اسمها، ثم اضغط **إضافة وحدة**. ولتعديل اسم وحدة استخدم القائمة في سطرها، ولحذفها اسحب سطرها؛ فالقيود والعقود للمشروع لا للوحدة، فتُحذف أي وحدة.
 - **الوصف:** اكتب ما هو المشروع، حتى 2000 حرف، واضغط **حفظ الوصف**، فتظهر "تم حفظ الوصف.". وحفظه فارغاً يمسحه.
 
