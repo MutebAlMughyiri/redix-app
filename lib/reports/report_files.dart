@@ -31,21 +31,18 @@ Future<String> _print(InvoiceCapture capture, Uint8List bytes, String name, Stri
 /// What can be done with a report's file on the phone (FR-48).
 enum FileHandling {
   /// Kept in the phone's Download folder, to be copied to a computer.
-  save('reports.save', Icons.download_outlined, _save),
+  save('reports.save', _save),
 
   /// Handed to the share sheet, for WhatsApp or email.
-  share('reports.share', Icons.share_outlined, _share),
+  share('reports.share', _share),
 
   /// Sent to the phone's printer, with a preview.
-  print('reports.print', Icons.print_outlined, _print);
+  print('reports.print', _print);
 
-  const FileHandling(this.wordKey, this.icon, this._hand);
+  const FileHandling(this.wordKey, this._hand);
 
   /// The key of the word that names it.
   final String wordKey;
-
-  /// Its icon.
-  final IconData icon;
 
   final Future<String> Function(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) _hand;
 
@@ -132,7 +129,6 @@ Future<void> handReportFile(BuildContext context, ReportFiles files, String addr
           for (final handing in kind.handings)
             ListTile(
               key: ReportFileButtons.handingKey(name, kind, handing),
-              leading: Icon(handing.icon, key: ReportFileButtons.handingKey(name, kind, handing).icon),
               title: Text(words.text(handing.wordKey), key: ReportFileButtons.handingKey(name, kind, handing).title),
               onTap: () {
                 Navigator.pop(sheet);

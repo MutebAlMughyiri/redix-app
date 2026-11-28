@@ -93,7 +93,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: BottomButton(
+      bottomNavigationBar: BottomButton.add(
         buttonKey: ProjectsScreen.newProjectKey,
         label: words.projectsNew,
         onPressed: () => context.push(NewProjectScreen.path),

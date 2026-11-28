@@ -84,7 +84,7 @@ class _DocumentDialogState extends State<DocumentDialog> {
             onChanged: (typed) => _group = typed,
           ),
         ),
-        OutlinedButton.icon(key: DocumentsScreen.fileKey, icon: Icon(Icons.attach_file, key: DocumentsScreen.fileKey.icon), label: Text(_file.isNone ? words.documentsFile : _file.name, key: DocumentsScreen.fileKey.label), onPressed: _pickFile),
+        OutlinedButton(key: DocumentsScreen.fileKey, onPressed: _pickFile, child: Text(_file.isNone ? words.documentsFile : _file.name, key: DocumentsScreen.fileKey.label)),
         Text(_fileMessage.isEmpty ? words.documentsFileHint : words.text(_fileMessage), key: DocumentsScreen.fileHintKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );

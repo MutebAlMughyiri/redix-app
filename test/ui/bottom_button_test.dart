@@ -30,8 +30,8 @@ const _project = 'project-0';
 /// Every permission there is.
 const _every = [...admin, ...managerAndFinance];
 
-/// A screen's main action (issue #85): reached by [reach] once [arrange] has filled the API, keyed [key], showing [icon].
-typedef MainAction = ({String name, void Function(FakeApi api) arrange, List<Key> reach, Key key, IconData icon});
+/// A screen's main action (issue #85): reached by [reach] once [arrange] has filled the API, keyed [key]; [adds] when it adds, so a + shows before its word.
+typedef MainAction = ({String name, void Function(FakeApi api) arrange, List<Key> reach, Key key, bool adds});
 
 void _nothing(FakeApi api) {}
 
@@ -42,41 +42,41 @@ void _anItem(FakeApi api) => api.addItem(api.addCategory(_project, 'التشطي
 final _theItemsCategory = [_card, HomeScreen.categoriesKey(_project), CategoriesScreen.categoryTileKey('category-0')];
 
 final List<MainAction> _mainActions = [
-  (name: 'Home: إضافة قيد', arrange: _nothing, reach: [_card], key: HomeScreen.addEntryKey(_project), icon: Icons.add),
-  (name: 'Suppliers', arrange: _nothing, reach: [_card, HomeScreen.suppliersKey(_project)], key: SuppliersScreen.addKey, icon: Icons.add),
-  (name: 'Contracts', arrange: _nothing, reach: [_card, HomeScreen.contractsKey(_project)], key: ContractsScreen.addKey, icon: Icons.add),
-  (name: 'Categories', arrange: _nothing, reach: [_card, HomeScreen.categoriesKey(_project)], key: CategoriesScreen.addCategoryKey, icon: Icons.add),
+  (name: 'Home: إضافة قيد', arrange: _nothing, reach: [_card], key: HomeScreen.addEntryKey(_project), adds: true),
+  (name: 'Suppliers', arrange: _nothing, reach: [_card, HomeScreen.suppliersKey(_project)], key: SuppliersScreen.addKey, adds: true),
+  (name: 'Contracts', arrange: _nothing, reach: [_card, HomeScreen.contractsKey(_project)], key: ContractsScreen.addKey, adds: true),
+  (name: 'Categories', arrange: _nothing, reach: [_card, HomeScreen.categoriesKey(_project)], key: CategoriesScreen.addCategoryKey, adds: true),
   (
     name: 'An item\'s tables',
     arrange: _anItem,
     reach: [..._theItemsCategory, CategoriesScreen.itemMenuKey('item-1'), CategoriesScreen.tablesKey],
     key: ItemTablesScreen.addKey,
-    icon: Icons.add,
+    adds: true,
   ),
   (
     name: 'An item\'s columns',
     arrange: _anItem,
     reach: [..._theItemsCategory, CategoriesScreen.itemColumnsKey('item-1')],
     key: ItemColumnsScreen.addKey,
-    icon: Icons.add,
+    adds: true,
   ),
-  (name: 'Projects', arrange: _nothing, reach: [], key: ProjectsScreen.newProjectKey, icon: Icons.add),
-  (name: 'Share: a new entry with the file', arrange: _nothing, reach: [], key: ShareScreen.newEntryKey, icon: Icons.add),
+  (name: 'Projects', arrange: _nothing, reach: [], key: ProjectsScreen.newProjectKey, adds: true),
+  (name: 'Share: a new entry with the file', arrange: _nothing, reach: [], key: ShareScreen.newEntryKey, adds: true),
   (
     name: 'Approvals: approve selected',
     arrange: (api) => api.addPending(),
     reach: [_card, HomeScreen.approvalsKey(_project), ApprovalsScreen.selectKey('entry-0')],
     key: ApprovalsScreen.approveSelectedKey,
-    icon: Icons.done_all,
+    adds: false,
   ),
 ];
 
 /// The screens whose add is a + in the title bar, as the actions used less (redix-app #106): each with the word its tooltip says and the permission it grays without, if
 /// the screen opens at all without it.
 final List<(MainAction, String, Permission?)> _titleBarAdds = [
-  ((name: 'Documents', arrange: _nothing, reach: [_card, HomeScreen.documentsKey(_project)], key: DocumentsScreen.addKey, icon: Icons.add), 'en documents.add', Permission.manageProject),
-  ((name: 'Payment methods', arrange: _nothing, reach: [_card, HomeScreen.paymentMethodsKey(_project)], key: PaymentMethodsScreen.addKey, icon: Icons.add), 'en paymentMethods.new', null),
-  ((name: 'Users', arrange: _nothing, reach: [_card, HomeScreen.usersKey(_project)], key: UsersScreen.newUserKey, icon: Icons.add), 'en users.new', null),
+  ((name: 'Documents', arrange: _nothing, reach: [_card, HomeScreen.documentsKey(_project)], key: DocumentsScreen.addKey, adds: true), 'en documents.add', Permission.manageProject),
+  ((name: 'Payment methods', arrange: _nothing, reach: [_card, HomeScreen.paymentMethodsKey(_project)], key: PaymentMethodsScreen.addKey, adds: true), 'en paymentMethods.new', null),
+  ((name: 'Users', arrange: _nothing, reach: [_card, HomeScreen.usersKey(_project)], key: UsersScreen.newUserKey, adds: true), 'en users.new', null),
 ];
 
 void main() {
@@ -109,7 +109,13 @@ void main() {
       final button = find.descendant(of: find.byKey(BottomButton.barKey), matching: find.byKey(action.key));
       expect(isEnabled(tester, action.key), isTrue);
       expect(tester.getSize(button).width, 900 - 16);
-      expect(tester.widget<Icon>(find.byKey(action.key.icon)).icon, action.icon);
+    });
+
+    testWidgets('redix-app #110 D2: ${action.name} ${action.adds ? 'shows a + before its word, as it adds' : 'says its word alone, as it does not add'}', (tester) async {
+      await open(tester, action);
+
+      expect(find.descendant(of: find.byKey(action.key), matching: find.byIcon(Icons.add)), action.adds ? findsOneWidget : findsNothing);
+      expect(find.descendant(of: find.byKey(action.key), matching: find.byType(Icon)), action.adds ? findsOneWidget : findsNothing);
     });
 
     testWidgets('#85: ${action.name} has no floating button', (tester) async {
@@ -140,7 +146,7 @@ void main() {
         ..addAccount(_project, 'كاش'),
       reach: [_card, HomeScreen.accountsKey(_project)],
       key: AccountsScreen.transferKey,
-      icon: Icons.sync_alt,
+      adds: false,
     ));
 
     final bar = find.byKey(BottomButton.barKey);
@@ -149,7 +155,9 @@ void main() {
       expect(isEnabled(tester, key), isTrue);
       expect(tester.getSize(find.descendant(of: bar, matching: find.byKey(key))).width, (900 - 16 - 8) / 2);
     }
-    expect(tester.widget<Icon>(find.byKey(AccountsScreen.transferKey.icon)).icon, Icons.sync_alt);
+    for (final key in [AccountsScreen.transferKey, AccountsScreen.updateKey]) {
+      expect(find.byKey(key.icon), findsNothing, reason: 'redix-app #110: neither adds, so each says its word alone');
+    }
   });
 
   for (final (action, tooltip, permission) in _titleBarAdds) {

@@ -43,7 +43,6 @@ class AccountRow extends StatelessWidget {
       child: ListTile(
         key: AccountsScreen.rowKey(account.id).body,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
-        leading: Icon(account.type == AccountType.bank ? Icons.account_balance_outlined : Icons.payments_outlined, key: AccountsScreen.rowKey(account.id).icon),
         title: Text(
           account.name,
           key: AccountsScreen.nameKey(account.id),

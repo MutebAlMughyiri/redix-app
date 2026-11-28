@@ -171,8 +171,8 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: parts),
   );
 
-  Widget _row(Key key, IconData icon, String title, VoidCallback onTap) => _bordered([
-    ListTile(key: key, leading: Icon(icon, key: key.icon), title: Text(title, key: key.title), trailing: Icon(Icons.chevron_right, key: key.trailing), onTap: onTap),
+  Widget _row(Key key, String title, VoidCallback onTap) => _bordered([
+    ListTile(key: key, title: Text(title, key: key.title), trailing: Icon(Icons.chevron_right, key: key.trailing), onTap: onTap),
   ]);
 
   @override
@@ -190,19 +190,17 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.whoKey,
-                leading: Icon(Icons.account_circle_outlined, key: SharedSettingsScreen.whoKey.icon),
                 title: Text(session.displayName, key: SharedSettingsScreen.whoKey.title),
                 subtitle: Text(partsLine([session.username, widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
               ),
             ]),
-            _row(SharedSettingsScreen.switchProjectKey, Icons.swap_horiz, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
-            _row(SharedSettingsScreen.defaultProjectKey, Icons.star_outline, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
+            _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
+            _row(SharedSettingsScreen.defaultProjectKey, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
             if (session.may(Permission.approveProjects))
-              _row(SharedSettingsScreen.registeredKey, Icons.approval_outlined, words.registeredTitle, () => context.push(RegisteredProjectsScreen.path)),
+              _row(SharedSettingsScreen.registeredKey, words.registeredTitle, () => context.push(RegisteredProjectsScreen.path)),
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.languageKey,
-                leading: Icon(Icons.language, key: SharedSettingsScreen.languageKey.icon),
                 title: Text(words.myAccountLanguage, key: SharedSettingsScreen.languageKey.title),
               ),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: LanguageSwitch(language: widget.language)),
@@ -210,7 +208,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.appearanceKey,
-                leading: Icon(Icons.dark_mode_outlined, key: SharedSettingsScreen.appearanceKey.icon),
                 title: Text(words.sharedSettingsAppearance, key: SharedSettingsScreen.appearanceKey.title),
               ),
               Padding(
@@ -230,7 +227,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.entriesShownKey,
-                leading: Icon(Icons.format_list_numbered, key: SharedSettingsScreen.entriesShownKey.icon),
                 title: Text(words.sharedSettingsEntriesShown, key: SharedSettingsScreen.entriesShownKey.title),
                 subtitle: Text(words.sharedSettingsEntriesShownHint, key: SharedSettingsScreen.entriesShownKey.subtitle),
                 trailing: DropdownButton<int>(
@@ -248,7 +244,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               SwitchListTile(
                 key: SharedSettingsScreen.biometricsKey,
-                secondary: Icon(Icons.fingerprint, key: SharedSettingsScreen.biometricsKey.icon),
                 title: Text(words.biometricsSignIn, key: SharedSettingsScreen.biometricsKey.title),
                 subtitle: Text(words.biometricsHint, key: SharedSettingsScreen.biometricsKey.subtitle),
                 value: session.usesBiometrics,
@@ -263,24 +258,21 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.myEmailKey,
-                leading: Icon(Icons.alternate_email, key: SharedSettingsScreen.myEmailKey.icon),
                 title: Text(words.settingsMyEmail, key: SharedSettingsScreen.myEmailKey.title),
                 subtitle: Text(session.email, key: SharedSettingsScreen.myEmailKey.subtitle),
                 trailing: Icon(Icons.chevron_right, key: SharedSettingsScreen.myEmailKey.trailing),
                 onTap: _changeMyEmail,
               ),
             ]),
-            _row(SharedSettingsScreen.changePasswordKey, Icons.lock_outline, words.myAccountChangePassword, () => context.push(ChangePasswordScreen.path)),
-            _row(SharedSettingsScreen.myHistoryKey, Icons.manage_history, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
-            _row(LegalPage.privacy.key, Icons.privacy_tip_outlined, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
-            _row(LegalPage.terms.key, Icons.description_outlined, LegalPage.terms.nameIn(words), LegalPage.terms.open),
-            _row(SharedSettingsScreen.licensesKey, Icons.info_outline, words.legalLicenses, () => showLicensePage(context: context)),
+            _row(SharedSettingsScreen.changePasswordKey, words.myAccountChangePassword, () => context.push(ChangePasswordScreen.path)),
+            _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
+            _row(LegalPage.privacy.key, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
+            _row(LegalPage.terms.key, LegalPage.terms.nameIn(words), LegalPage.terms.open),
+            _row(SharedSettingsScreen.licensesKey, words.legalLicenses, () => showLicensePage(context: context)),
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.signOutKey,
-                iconColor: AppColor.refusal.of(context),
                 textColor: AppColor.refusal.of(context),
-                leading: Icon(Icons.logout, key: SharedSettingsScreen.signOutKey.icon),
                 title: Text(words.myAccountSignOut, key: SharedSettingsScreen.signOutKey.title),
                 onTap: _askToSignOut,
               ),

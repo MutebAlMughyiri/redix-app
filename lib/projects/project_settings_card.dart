@@ -72,15 +72,14 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
 
   /// A button opening [path], gray for an empty path, a screen not built yet, and without [mayOpen], a screen the user may not open (redix-api #131: gray, never
   /// hidden).
-  Widget _button(Key key, IconData icon, String label, String path, {bool mayOpen = true}) => _doing(key, icon, label, path.isEmpty || !mayOpen ? null : () => widget.onOpen(path));
+  Widget _button(Key key, String label, String path, {bool mayOpen = true}) => _doing(key, label, path.isEmpty || !mayOpen ? null : () => widget.onOpen(path));
 
   /// The one look of the card's buttons: doing [onPressed], gray when it is null. Its name takes two lines at most.
-  Widget _doing(Key key, IconData icon, String label, VoidCallback? onPressed) => TextButton.icon(
+  Widget _doing(Key key, String label, VoidCallback? onPressed) => TextButton(
     key: key,
     style: TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),
-    icon: Icon(icon, key: key.icon),
-    label: Text(label, key: key.label, maxLines: 2, overflow: TextOverflow.ellipsis),
     onPressed: onPressed,
+    child: Text(label, key: key.label, maxLines: 2, overflow: TextOverflow.ellipsis),
   );
 
   /// [buttons] two to a row, in two rows sharing the page's height.
@@ -109,28 +108,28 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     final project = widget.project;
     final id = project.id;
     final buttons = [
-      _button(HomeScreen.contractsKey(id), Icons.description_outlined, words.contractsTitle, ContractsScreen.pathOf(id)),
-      _button(HomeScreen.reportsKey(id), Icons.summarize_outlined, words.reportsTitle, ReportsScreen.pathOf(id), mayOpen: project.maySeePeriodicReports),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), Icons.trending_down, words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), mayOpen: project.maySeeReports),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), Icons.trending_up, words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), mayOpen: project.maySeeReports),
-      _button(HomeScreen.suppliersKey(id), Icons.storefront_outlined, words.suppliersTitle, SuppliersScreen.pathOf(id)),
-      _button(HomeScreen.accountsKey(id), Icons.account_balance_wallet_outlined, words.accountsTitle, AccountsScreen.pathOf(id)),
-      _button(HomeScreen.partnersKey(id), Icons.handshake_outlined, words.partnersTitle, PartnersScreen.pathOf(id)),
+      _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id)),
+      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), mayOpen: project.maySeePeriodicReports),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), mayOpen: project.maySeeReports),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), mayOpen: project.maySeeReports),
+      _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id)),
+      _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id)),
+      _button(HomeScreen.partnersKey(id), words.partnersTitle, PartnersScreen.pathOf(id)),
       // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.
-      _button(HomeScreen.vatKey(id), Icons.receipt_long_outlined, words.vatTitle, '', mayOpen: project.maySeeReports),
-      if (project.may(Permission.approveEntries)) _button(HomeScreen.approvalsKey(id), Icons.fact_check_outlined, words.approvalsTitle, ApprovalsScreen.pathOf(id)),
-      _button(HomeScreen.documentsKey(id), Icons.folder_outlined, words.documentsTitle, DocumentsScreen.pathOf(id)),
-      _button(HomeScreen.projectInfoKey(id), Icons.info_outline, words.projectInfoTitle, ProjectInfoScreen.pathOf(id)),
-      if (project.may(Permission.seeProjectHistory)) _button(HomeScreen.projectHistoryKey(id), Icons.history, words.historyProjectTitle, ProjectHistoryScreen.pathOf(id)),
-      _button(HomeScreen.myPermissionsKey(id), Icons.verified_user_outlined, words.permissionsMine, MyPermissionsScreen.pathOf(id)),
-      if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), Icons.group_outlined, words.usersTitle, UsersScreen.pathOf(id)),
+      _button(HomeScreen.vatKey(id), words.vatTitle, '', mayOpen: project.maySeeReports),
+      if (project.may(Permission.approveEntries)) _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id)),
+      _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id)),
+      _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id)),
+      if (project.may(Permission.seeProjectHistory)) _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id)),
+      _button(HomeScreen.myPermissionsKey(id), words.permissionsMine, MyPermissionsScreen.pathOf(id)),
+      if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
       if (project.may(Permission.manageUsers))
-        _button(HomeScreen.permissionRequestsKey(id), Icons.how_to_reg_outlined, words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
-      if (project.may(Permission.manageStructure)) _button(HomeScreen.categoriesKey(id), Icons.category_outlined, words.categoriesTitle, CategoriesScreen.pathOf(id)),
-      if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), Icons.credit_card_outlined, words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
-      if (project.mayHandFiles) _doing(HomeScreen.loadFileKey(id), Icons.file_upload_outlined, words.projectsLoadFile, project.mayLoadFile ? widget.onLoadFile : null),
-      if (project.mayHandFiles) _doing(HomeScreen.archiveKey(id), Icons.archive_outlined, words.projectsArchive, widget.onArchive),
-      if (project.mayHandFiles) _doing(HomeScreen.retrieveKey(id), Icons.unarchive_outlined, words.projectsRetrieve, project.mayRetrieve ? widget.onRetrieve : null),
+        _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
+      if (project.may(Permission.manageStructure)) _button(HomeScreen.categoriesKey(id), words.categoriesTitle, CategoriesScreen.pathOf(id)),
+      if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
+      if (project.mayHandFiles) _doing(HomeScreen.loadFileKey(id), words.projectsLoadFile, project.mayLoadFile ? widget.onLoadFile : null),
+      if (project.mayHandFiles) _doing(HomeScreen.archiveKey(id), words.projectsArchive, widget.onArchive),
+      if (project.mayHandFiles) _doing(HomeScreen.retrieveKey(id), words.projectsRetrieve, project.mayRetrieve ? widget.onRetrieve : null),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(
@@ -142,7 +141,6 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
             ListTile(
               key: HomeScreen.finishedKey(id),
               dense: true,
-              leading: Icon(Icons.lock_outline, key: HomeScreen.finishedKey(id).icon),
               title: Text('${words.projectsFinished} · ${words.projectsReadOnly}', key: HomeScreen.finishedKey(id).title),
             ),
             const Divider(height: 1),

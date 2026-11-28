@@ -134,7 +134,7 @@ class _ContractDialogState extends State<ContractDialog> {
         ),
       ),
     const SizedBox(height: 8),
-    if (widget.project.mayAttachFiles) OutlinedButton.icon(key: ContractsScreen.addDocumentKey, icon: Icon(Icons.attach_file, key: ContractsScreen.addDocumentKey.icon), label: Text(words.contractsAddDocument, key: ContractsScreen.addDocumentKey.label), onPressed: _addDocument),
+    if (widget.project.mayAttachFiles) OutlinedButton(key: ContractsScreen.addDocumentKey, onPressed: _addDocument, child: Text(words.contractsAddDocument, key: ContractsScreen.addDocumentKey.label)),
     if (_documentMessage.isNotEmpty) refusalText(context, words.text(_documentMessage), ContractsScreen.documentMessageKey),
   ];
 

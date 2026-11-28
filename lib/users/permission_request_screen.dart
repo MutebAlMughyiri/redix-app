@@ -109,7 +109,6 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
       bottomNavigationBar: BottomButton(
         buttonKey: PermissionRequestScreen.sendKey,
         label: words.permissionRequestsSend,
-        icon: Icons.send_outlined,
         onPressed: _gives.isEmpty && _takes.isEmpty ? null : _send,
       ),
     );

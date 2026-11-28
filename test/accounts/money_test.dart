@@ -144,7 +144,8 @@ void main() {
       expect(tester.widget<Text>(find.byKey(AccountsScreen.balanceKey(bankId))).data, '800.00');
       expect(details(tester, bankId), 'en accounts.typeBank · en accounts.counted');
       expect(tester.widget<Text>(find.byKey(AccountsScreen.balanceKey(cashId))).data, '200.00');
-      expect(tester.widget<Icon>(find.byKey(AccountsScreen.rowKey(cashId).icon)).icon, Icons.payments_outlined);
+      expect(details(tester, cashId), startsWith('en accounts.typeCashCustody'));
+      expect(find.byKey(AccountsScreen.rowKey(cashId).icon), findsNothing, reason: 'redix-app #110: the line under the name says the type, so no icon repeats it');
       expect(tester.widget<Text>(find.byKey(AccountsScreen.groupKey(AccountType.bank))).data, 'en accounts.banks');
       expect(tester.widget<Text>(find.byKey(AccountsScreen.groupKey(AccountType.cashCustody))).data, 'en accounts.custodies');
       expect(tester.getTopLeft(find.byKey(AccountsScreen.groupKey(AccountType.cashCustody))).dy, greaterThan(tester.getTopLeft(find.byKey(AccountsScreen.rowKey(bankId))).dy));

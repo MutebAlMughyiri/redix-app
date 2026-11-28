@@ -40,6 +40,18 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.switchProjectKey), findsOneWidget);
   });
 
+  testWidgets('redix-app #110 R3: no Settings row shows an icon before its title; a row that opens a page keeps its chevron', (tester) async {
+    await openSettings(tester, FakeApi()..permissions = admin);
+
+    final icons = tester.widgetList<Icon>(find.descendant(of: find.byKey(SharedSettingsScreen.bodyKey), matching: find.byType(Icon)));
+    expect(
+      {for (final icon in icons) icon.icon},
+      {Icons.chevron_right, Icons.arrow_drop_down, Icons.check},
+      reason: 'the chevrons, the arrow of Entries shown\'s choice, and the check Flutter draws on the chosen language and appearance',
+    );
+    expect(find.byKey(SharedSettingsScreen.switchProjectKey.icon), findsNothing);
+  });
+
   testWidgets('the admin sees Switch project, the default project and Registered projects', (tester) async {
     await openSettings(tester, FakeApi()..permissions = admin);
 

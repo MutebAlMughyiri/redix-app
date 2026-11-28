@@ -7,12 +7,16 @@ import 'part_keys.dart';
 import 'act_once.dart';
 
 /// A screen's main action: one full-width filled button at its bottom, the same on every screen (the owner, 8 Nov 2026; issue #85). A screen with two main actions, as
-/// Accounts' Transfer and Update (redix-app #89, D21), gives the second as [second]: it sits beside the first, tonal, and the two never run together.
+/// Accounts' Transfer and Update (redix-app #89, D21), gives the second as [second]: it sits beside the first, tonal, and the two never run together. Its word says what
+/// it does, alone; only a button that adds keeps a + before its word, as «إضافة قيد» does (redix-app #110, the owner's D2 of 28 Nov 2026).
 class BottomButton extends StatelessWidget {
-  /// The button keyed [buttonKey], saying [label] beside [icon], and [second] beside it when it has one.
-  const BottomButton({required this.buttonKey, required this.label, required this.onPressed, this.icon = Icons.add, this.second = BottomAction.none, super.key});
+  /// The button keyed [buttonKey], saying [label], and [second] beside it when it has one.
+  const BottomButton({required this.buttonKey, required this.label, required this.onPressed, this.second = BottomAction.none, super.key}) : adds = false;
 
-  /// The button's key; its icon and label take their parts of it.
+  /// The button keyed [buttonKey] that adds what [label] says, with a + before it.
+  const BottomButton.add({required this.buttonKey, required this.label, required this.onPressed, super.key}) : adds = true, second = BottomAction.none;
+
+  /// The button's key; its + and label take their parts of it.
   final Key buttonKey;
 
   /// What the button does, in words.
@@ -21,8 +25,8 @@ class BottomButton extends StatelessWidget {
   /// The action; null grays the button, as Flutter's own buttons do, and so does a tap until the action ends.
   final TapAction? onPressed;
 
-  /// A plus, unless the action says otherwise.
-  final IconData icon;
+  /// True when the action adds, which a + before the word says.
+  final bool adds;
 
   /// The action beside it; [BottomAction.none] for a screen with one.
   final BottomAction second;
@@ -37,7 +41,10 @@ class BottomButton extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: ActOnce(
         builder: (once) {
-          final first = FilledButton.icon(key: buttonKey, icon: Icon(icon, key: buttonKey.icon), label: Text(label, key: buttonKey.label), onPressed: once(onPressed));
+          final word = Text(label, key: buttonKey.label);
+          final first = adds
+              ? FilledButton.icon(key: buttonKey, icon: Icon(Icons.add, key: buttonKey.icon), label: word, onPressed: once(onPressed))
+              : FilledButton(key: buttonKey, onPressed: once(onPressed), child: word);
           if (second.isNone) {
             return first;
           }
@@ -46,7 +53,7 @@ class BottomButton extends StatelessWidget {
             children: [
               Expanded(child: first),
               Expanded(
-                child: FilledButton.tonalIcon(key: second.key, icon: Icon(second.icon, key: second.key.icon), label: Text(second.label, key: second.key.label), onPressed: once(second.onPressed)),
+                child: FilledButton.tonal(key: second.key, onPressed: once(second.onPressed), child: Text(second.label, key: second.key.label)),
               ),
             ],
           );
@@ -58,13 +65,13 @@ class BottomButton extends StatelessWidget {
 
 /// The second action of a screen's bottom bar.
 class BottomAction {
-  /// The action keyed [key], saying [label] beside [icon], doing [onPressed]; null grays it, as the first's does.
-  const BottomAction({required this.key, required this.label, required this.onPressed, this.icon = Icons.add});
+  /// The action keyed [key], saying [label], doing [onPressed]; null grays it, as the first's does.
+  const BottomAction({required this.key, required this.label, required this.onPressed});
 
   /// No second action.
   static const none = BottomAction(key: Key('bottom.none'), label: '', onPressed: null);
 
-  /// The button's key; its icon and label take their parts of it.
+  /// The button's key; its label takes its part of it.
   final Key key;
 
   /// What it does, in words.
@@ -72,9 +79,6 @@ class BottomAction {
 
   /// The action; null grays it.
   final TapAction? onPressed;
-
-  /// Its icon.
-  final IconData icon;
 
   /// True for [none].
   bool get isNone => label.isEmpty;

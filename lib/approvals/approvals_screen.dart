@@ -278,7 +278,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         ),
         bottomNavigationBar: !mayDecide || _selected.isEmpty
             ? null
-            : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, icon: Icons.done_all, label: '${words.approvalsApproveSelected} · ${_selected.length}', onPressed: () => _approve(_selected.toList())),
+            : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: '${words.approvalsApproveSelected} · ${_selected.length}', onPressed: () => _approve(_selected.toList())),
         body: Column(
           children: [
             if (_focus.isNotEmpty)

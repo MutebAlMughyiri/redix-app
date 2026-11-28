@@ -96,7 +96,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.suppliersTitle, subject: project.name), actions: const [SearchIcons()]),
-        bottomNavigationBar: BottomButton(
+        bottomNavigationBar: BottomButton.add(
           buttonKey: SuppliersScreen.addKey,
           label: words.suppliersNew,
           onPressed: project.mayManageSettings ? () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: Supplier.none(), suppliers: suppliers, items: widget.items)) : null,

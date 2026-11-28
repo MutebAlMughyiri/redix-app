@@ -177,12 +177,11 @@ class _SignInScreenState extends State<SignInScreen> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            OutlinedButton.icon(
+                            OutlinedButton(
                               key: SignInScreen.unlockKey,
                               onPressed: _unlock,
                               style: formButtonStyle,
-                              icon: Icon(Icons.fingerprint, key: SignInScreen.unlockKey.icon),
-                              label: Text(words.biometricsSignIn, key: SignInScreen.unlockKey.label),
+                              child: Text(words.biometricsSignIn, key: SignInScreen.unlockKey.label),
                             ),
                           ],
                         ),

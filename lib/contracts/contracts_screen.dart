@@ -179,7 +179,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.contractsTitle, subject: project.name), actions: [SearchIcons.andFilters(filtersInUse: _filter != ContractFilter.all)]),
-        bottomNavigationBar: BottomButton(buttonKey: ContractsScreen.addKey, label: words.contractsNew, onPressed: project.mayManageSettings ? () => _ask(Contract.none()) : null),
+        bottomNavigationBar: BottomButton.add(buttonKey: ContractsScreen.addKey, label: words.contractsNew, onPressed: project.mayManageSettings ? () => _ask(Contract.none()) : null),
         body: ListenableBuilder(
           listenable: contracts,
           builder: (context, _) => ApiListBody<Contract>(

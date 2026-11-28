@@ -55,14 +55,13 @@ class CategoryCard extends StatelessWidget {
       child: OverflowBar(
         alignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextButton.icon(
+          TextButton(
             key: CategoriesScreen.addItemKey(category.id),
-            icon: Icon(Icons.add, key: CategoriesScreen.addItemKey(category.id).icon),
-            label: Text(words.categoriesAddItem, key: CategoriesScreen.addItemKey(category.id).label),
             onPressed: () => showDialog<void>(
               context: context,
               builder: (_) => AddItemDialog(category: category, categories: categories),
             ),
+            child: Text(words.categoriesAddItem, key: CategoriesScreen.addItemKey(category.id).label),
           ),
           rowMenu(CategoriesScreen.categoryMenuKey(category.id), [
             rowMenuItem(CategoriesScreen.renameCategoryKey(category.id), words.categoriesRename, () => _askForName(context)),

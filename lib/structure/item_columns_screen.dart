@@ -162,7 +162,7 @@ class _ItemColumnsScreenState extends State<ItemColumnsScreen> {
     final mayChange = widget.project.mayChangeStructure;
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.columnsTitle, subject: widget.item.name)),
-      bottomNavigationBar: BottomButton(
+      bottomNavigationBar: BottomButton.add(
         buttonKey: ItemColumnsScreen.addKey,
         label: words.columnsNew,
         onPressed: mayChange && !widget.item.type.isRevenue ? () => showDialog<void>(context: context, builder: (_) => AddColumnDialog(columns: _columns, applyToAll: _applyToAll)) : null,

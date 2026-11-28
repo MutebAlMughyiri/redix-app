@@ -196,7 +196,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 decoration: InputDecoration(labelText: words.projectsDescription),
               ),
               const SizedBox(height: 16),
-              PickerField(key: NewProjectScreen.startDateKey, label: words.projectsStartDate, value: formatDate(_startDate), icon: Icons.calendar_today_outlined, onTap: _pickStartDate),
+              PickerField(key: NewProjectScreen.startDateKey, label: words.projectsStartDate, value: formatDate(_startDate), onTap: _pickStartDate),
               const SizedBox(height: 24),
               TypedNames(
                 names: _units,

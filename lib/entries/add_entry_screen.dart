@@ -14,6 +14,7 @@ import 'package:uuid/uuid.dart';
 import '../accounts/offered_accounts.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/attachments.dart';
+import '../attachments/file_kind.dart';
 import '../attachments/invoice_capture.dart';
 import '../attachments/picked_file.dart';
 import '../config/app_config.dart';
@@ -680,7 +681,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     for (final file in _saved.attachments)
       ListTile(
         key: AddEntryScreen.fileKey(file.attachmentId),
-        leading: Icon(Icons.attach_file, key: AddEntryScreen.fileKey(file.attachmentId).icon),
+        leading: Icon(FileKind.of(file.contentType).icon, key: AddEntryScreen.fileKey(file.attachmentId).icon),
         title: Text(partsLine([words.text(file.role.wordKey), formatDate(widget.project.clockOf(file.uploadedAt))]), key: AddEntryScreen.fileKey(file.attachmentId).title),
         onTap: () => context.push(AttachmentScreen.pathOf(widget.project.id, file.attachmentId, fileName: file.fileName), extra: file.contentType),
       ),

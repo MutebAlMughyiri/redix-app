@@ -148,11 +148,10 @@ void main() {
     });
   }
 
-  testWidgets('T11, R8: the three choices read System, Light and Dark, words only, under the heading Appearance with its icon', (tester) async {
+  testWidgets('T11, R8: the three choices read System, Light and Dark, words only, under the heading Appearance', (tester) async {
     await openSettings(tester);
 
     expect(text(tester, SharedSettingsScreen.appearanceKey.title), 'en sharedSettings.appearance');
-    expect(tester.widget<Icon>(find.byKey(SharedSettingsScreen.appearanceKey.icon)).icon, Icons.dark_mode_outlined);
     expect(text(tester, SharedSettingsScreen.themeSystemKey), 'en sharedSettings.themeSystem');
     expect(text(tester, SharedSettingsScreen.themeLightKey), 'en sharedSettings.themeLight');
     expect(text(tester, SharedSettingsScreen.themeDarkKey), 'en sharedSettings.themeDark');

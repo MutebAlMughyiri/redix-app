@@ -133,7 +133,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         listenable: widget.nextReport,
         builder: (context, _) => BottomButton(
           buttonKey: ReportsScreen.issueKey,
-          icon: Icons.post_add,
           label: words.reportsIssue.fill(['${widget.nextReport.value.number}']),
           onPressed: project.mayIssueReports ? () => _askToIssue(widget.nextReport.value) : null,
         ),

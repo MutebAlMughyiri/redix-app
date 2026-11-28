@@ -156,12 +156,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
         listenable: accounts,
         builder: (context, _) => BottomButton(
           buttonKey: AccountsScreen.transferKey,
-          icon: Icons.sync_alt,
           label: words.transfersButton,
           onPressed: project.mayMoveMoney && accounts.bankAndCash.length > 1 ? _transfer : null,
           second: BottomAction(
             key: AccountsScreen.updateKey,
-            icon: Icons.edit_note,
             label: words.accountsReconcile,
             onPressed: project.mayMoveMoney ? () => context.push(ReconcileScreen.pathOf(project.id), extra: project) : null,
           ),

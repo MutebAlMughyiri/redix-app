@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/reports/summary.dart';
+import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
 
@@ -56,6 +57,13 @@ void main() {
     expect(isEnabled(tester, HomeScreen.reportsKey(project)), isTrue);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.expenses)), isTrue);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.revenue)), isTrue);
+  });
+
+  testWidgets('redix-app #110 R3: every Project settings button says its word alone, with no icon beside it', (tester) async {
+    await openHome(tester);
+
+    expect(find.descendant(of: find.byKey(HomeScreen.settingsPagesKey(project)), matching: find.byType(Icon)), findsNothing);
+    expect(find.byKey(HomeScreen.contractsKey(project).label), findsOneWidget);
   });
 
   testWidgets('the card opens on its first page: the four used most, two by two, with a dot per page and the first one wide', (tester) async {

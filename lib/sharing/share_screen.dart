@@ -253,13 +253,13 @@ class _ShareScreenState extends State<ShareScreen> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          leading: IconButton(key: ShareScreen.closeKey, icon: Icon(Icons.close, key: ShareScreen.closeKey.icon), onPressed: widget.onDone),
+          leading: IconButton(key: ShareScreen.closeKey, tooltip: words.commonCancel, icon: Icon(Icons.close, key: ShareScreen.closeKey.icon), onPressed: widget.onDone),
           title: Text(words.shareTitle, key: ScreenTitle.titleKey),
           actions: const [SearchIcons()],
         ),
         bottomNavigationBar: ListenableBuilder(
           listenable: widget.projects,
-          builder: (context, _) => _open.isEmpty ? const SizedBox.shrink() : BottomButton(buttonKey: ShareScreen.newEntryKey, label: words.shareNewExpense, onPressed: _newEntry),
+          builder: (context, _) => _open.isEmpty ? const SizedBox.shrink() : BottomButton.add(buttonKey: ShareScreen.newEntryKey, label: words.shareNewExpense, onPressed: _newEntry),
         ),
         body: ListenableBuilder(
           listenable: widget.projects,

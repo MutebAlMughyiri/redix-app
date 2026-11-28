@@ -85,6 +85,7 @@ void main() {
 
   testWidgets('leaving lets go of the file', (tester) async {
     final (:api, capture: _) = await share(tester, (api) {});
+    expect(tester.widget<IconButton>(find.byKey(ShareScreen.closeKey)).tooltip, 'en common.cancel', reason: 'redix-app #110 R6: an icon alone says its word');
 
     await act(tester, api, () => tester.tap(find.byKey(ShareScreen.closeKey)));
 

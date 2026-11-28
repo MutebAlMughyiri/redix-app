@@ -331,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final project = widget.projects.byId(widget.projectId);
           return project.isNone
               ? const SizedBox.shrink()
-              : BottomButton(buttonKey: HomeScreen.addEntryKey(widget.projectId), label: words.entriesNew, onPressed: project.mayEnterExpenses ? () => _open(AddEntryScreen.pathOf(widget.projectId), project) : null);
+              : BottomButton.add(buttonKey: HomeScreen.addEntryKey(widget.projectId), label: words.entriesNew, onPressed: project.mayEnterExpenses ? () => _open(AddEntryScreen.pathOf(widget.projectId), project) : null);
         },
       ),
       body: ApiListBody(
@@ -352,7 +352,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         key: HomeScreen.waitingKey(project.id).card,
                         child: ListTile(
                           key: HomeScreen.waitingKey(project.id),
-                          leading: Icon(Icons.cloud_upload_outlined, key: HomeScreen.waitingKey(project.id).icon),
                           title: Text('${words.offlineTitle} · $waiting', key: HomeScreen.waitingKey(project.id).title),
                           onTap: () => context.push(WaitingScreen.pathOf(project.id)),
                         ),

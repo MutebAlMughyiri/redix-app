@@ -147,7 +147,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.categoriesTitle, subject: project.name), actions: const [SearchIcons()]),
-        bottomNavigationBar: BottomButton(
+        bottomNavigationBar: BottomButton.add(
           buttonKey: CategoriesScreen.addCategoryKey,
           label: words.categoriesNew,
           onPressed: project.mayChangeStructure

@@ -142,7 +142,7 @@ class _SupplierPickerState extends State<SupplierPicker> {
                 padding: const EdgeInsets.all(16),
                 child: SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(key: SupplierPicker.quickAddKey, icon: Icon(Icons.add, key: SupplierPicker.quickAddKey.icon), label: Text(words.suppliersQuickAdd, key: SupplierPicker.quickAddKey.label), onPressed: _quickAdd),
+                  child: OutlinedButton(key: SupplierPicker.quickAddKey, onPressed: _quickAdd, child: Text(words.suppliersQuickAdd, key: SupplierPicker.quickAddKey.label)),
                 ),
               ),
           ],

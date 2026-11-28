@@ -284,11 +284,10 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 children: [
                   Text(words.projectsUnits, key: ProjectInfoScreen.unitsKey, style: theme.textTheme.titleSmall),
                   if (mayChange)
-                    TextButton.icon(
+                    TextButton(
                       key: ProjectInfoScreen.addUnitKey,
-                      icon: Icon(Icons.add, key: ProjectInfoScreen.addUnitKey.icon),
-                      label: Text(words.projectsAddUnit, key: ProjectInfoScreen.addUnitKey.label),
                       onPressed: () => _askForUnit(project),
+                      child: Text(words.projectsAddUnit, key: ProjectInfoScreen.addUnitKey.label),
                     ),
                 ],
               ),
@@ -301,12 +300,11 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               ..._descriptionParts(words, theme, project, mayChange),
               if (mayChange) ...[
                 const Divider(height: 32),
-                OutlinedButton.icon(
+                OutlinedButton(
                   key: ProjectInfoScreen.closeKey,
                   style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                  icon: Icon(Icons.lock_outline, key: ProjectInfoScreen.closeKey.icon),
-                  label: Text(words.projectsClose, key: ProjectInfoScreen.closeKey.label),
                   onPressed: () => _askToClose(project),
+                  child: Text(words.projectsClose, key: ProjectInfoScreen.closeKey.label),
                 ),
               ],
             ],

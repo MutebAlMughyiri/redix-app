@@ -123,7 +123,7 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
       builder: (context, _) => SearchScope(
         child: Scaffold(
           appBar: AppBar(title: ScreenTitle(words.categoriesTables, subject: widget.categories.itemOf(widget.itemId).name), actions: const [SearchIcons()]),
-          bottomNavigationBar: BottomButton(
+          bottomNavigationBar: BottomButton.add(
             buttonKey: ItemTablesScreen.addKey,
             label: words.subgroupsNew,
             onPressed: widget.project.mayChangeStructure && widget.categories.itemOf(widget.itemId).type.takesPurchases

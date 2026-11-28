@@ -89,10 +89,8 @@ class TypedNames extends StatelessWidget {
           labelText: label,
           suffixIcon: ValueListenableBuilder(
             valueListenable: names.field,
-            builder: (context, typed, _) => TextButton.icon(
+            builder: (context, typed, _) => TextButton(
               key: addKey,
-              icon: Icon(Icons.add, key: addKey.icon),
-              label: Text(addLabel, key: addKey.label),
               onPressed: typed.text.trim().isEmpty
                   ? null
                   : () {
@@ -100,6 +98,7 @@ class TypedNames extends StatelessWidget {
                       names.field.clear();
                       onChanged();
                     },
+              child: Text(addLabel, key: addKey.label),
             ),
           ),
         ),

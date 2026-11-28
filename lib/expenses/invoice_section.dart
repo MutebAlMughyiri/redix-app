@@ -47,8 +47,7 @@ class InvoiceSection extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(file.isNone ? Icons.receipt_long_outlined : Icons.picture_as_pdf_outlined, key: AddEntryScreen.invoiceNameKey.icon),
-          const SizedBox(height: 4),
+          if (!file.isNone) ...[Icon(Icons.picture_as_pdf_outlined, key: AddEntryScreen.invoiceNameKey.icon), const SizedBox(height: 4)],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(file.isNone ? emptyLabel : file.name, key: AddEntryScreen.invoiceNameKey, style: theme.textTheme.bodySmall, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
@@ -85,14 +84,13 @@ class InvoiceSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    OutlinedButton.icon(
+                    OutlinedButton(
                       key: AddEntryScreen.cameraKey,
-                      icon: Icon(Icons.document_scanner_outlined, key: AddEntryScreen.cameraKey.icon),
-                      label: Text(file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, key: AddEntryScreen.cameraKey.label),
                       onPressed: onCamera,
+                      child: Text(file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, key: AddEntryScreen.cameraKey.label),
                     ),
                     const SizedBox(height: 8),
-                    OutlinedButton.icon(key: AddEntryScreen.filesKey, icon: Icon(Icons.folder_open_outlined, key: AddEntryScreen.filesKey.icon), label: Text(words.attachmentsPickFile, key: AddEntryScreen.filesKey.label), onPressed: onFiles),
+                    OutlinedButton(key: AddEntryScreen.filesKey, onPressed: onFiles, child: Text(words.attachmentsPickFile, key: AddEntryScreen.filesKey.label)),
                   ],
                 ),
               ),

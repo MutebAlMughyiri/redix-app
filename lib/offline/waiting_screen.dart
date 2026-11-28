@@ -99,7 +99,7 @@ class WaitingScreen extends StatelessWidget {
         final entries = outbox.of(projectId);
         return Scaffold(
           appBar: AppBar(title: Text(words.offlineTitle, key: ScreenTitle.titleKey)),
-          bottomNavigationBar: BottomButton(buttonKey: sendNowKey, label: words.offlineSendNow, icon: Icons.sync, onPressed: entries.isEmpty ? null : outbox.send),
+          bottomNavigationBar: BottomButton(buttonKey: sendNowKey, label: words.offlineSendNow, onPressed: entries.isEmpty ? null : outbox.send),
           body: entries.isEmpty
               ? Center(child: Text(words.offlineEmpty, key: emptyKey))
               : ListView(
