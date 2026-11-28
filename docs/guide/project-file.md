@@ -5,7 +5,7 @@
 ## English
 
 **What it is for:** bringing a project that lived in Excel into REDIX in one step, from its JSON file: its missing tables, every entry, the actual balances and its last report.
-**Who sees it:** the manager who created the project, from **Load the project file** in the project's settings on its home. Anyone without «إدارة المشروع», a closed project, and a project that already holds an entry see it gray.
+**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from **Load the project file** in the project's settings on its home; without it the button does not show. A closed project, and a project that already holds an entry, show it gray.
 
 | To | Do |
 | --- | --- |
@@ -26,7 +26,7 @@ The entries are recorded and approved in your name, each on its own date; the re
 ## العربية
 
 **الغرض:** إدخال مشروع كان في Excel إلى REDIX دفعة واحدة من ملفه بصيغة JSON: جداوله الناقصة، وكل قيوده، وأرصدته الفعلية، وآخر تقاريره.
-**من يراه:** مدير المشروع الذي أنشأه، من **تحميل ملف المشروع** في إعدادات المشروع على رئيسيته. ويراه رمادياً من ليست له «إدارة المشروع»، وفي المشروع المغلق، وفي المشروع الذي فيه قيود.
+**من يراه:** من له «ملفات المشروع» في المشروع، من **تحميل ملف المشروع** في إعدادات المشروع على رئيسيته؛ ومن ليست له لا يرى الزر. ويظهر رمادياً في المشروع المغلق، وفي المشروع الذي فيه قيود.
 
 | لكي | افعل |
 | --- | --- |

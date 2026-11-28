@@ -22,6 +22,7 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Home](guide/home.md) | Everyone, for the projects they have access to |
 | [Settings](guide/settings.md) | Everyone signed in |
 | [Users](guide/users.md) | Project managers |
+| [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
 | [Register a project](guide/register-a-project.md) | Everyone; the admin approves |
 | [Categories and items](guide/categories.md) | Whoever does a project's finance |
 | [Item columns](guide/item-columns.md) | Whoever does a project's finance |
@@ -39,7 +40,8 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Notifications](guide/notifications.md) | Everyone |
 | [Sharing an invoice](guide/share-invoice.md) | Whoever enters expenses |
 | [Documents](guide/documents.md) | Everyone in the project; whoever manages it keeps them |
-| [Load the project file](guide/project-file.md) | The manager who created the project |
+| [Load the project file](guide/project-file.md) | Whoever holds «ملفات المشروع» |
+| [Archive and retrieve a project](guide/archive-and-retrieve.md) | Whoever holds «ملفات المشروع» |
 | [Reconciliation and capital](guide/money.md) | Everyone reads; finance enters |
 | [Revenue and the VAT statement](guide/revenue-and-vat.md) | Everyone reads; finance records |
 | [The summary and the reports](guide/reports.md) | Everyone reads; finance issues; owner and finance export |
