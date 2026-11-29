@@ -67,6 +67,21 @@ void main() {
     expect(find.byType(MyPermissionsScreen), findsOneWidget);
   });
 
+  testWidgets('redix-api #107 step 6, #112 R10: a held permission ticked again is not asked for, and one never held unticked again is not given up, so no request says alreadyHeld or notHeld', (tester) async {
+    final api = await onMyPermissions(tester);
+    await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
+
+    for (final permission in [Permission.seeReports, Permission.seeReports, Permission.approveEntries, Permission.approveEntries, Permission.moveMoney]) {
+      await tick(tester, permission);
+    }
+    await act(tester, api, () => tester.tap(find.byKey(PermissionRequestScreen.sendKey)));
+    await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'أنقل المال');
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(api.sentPermissionRequests.single['gives'], ['moveMoney']);
+    expect(api.sentPermissionRequests.single['takes'], isEmpty);
+  });
+
   testWidgets("R8, redix-api #107 R2, R8: a reason longer than the API's permissionReasonMaxLength is refused before it is sent, with the API's word", (tester) async {
     config.apply({'permissionReasonMaxLength': '5'});
     addTearDown(() => config.apply({}));
