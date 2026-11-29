@@ -71,8 +71,8 @@ enum Limit {
 /// The configurable values the API keeps (UC-070): how long a request waits for its answer, and how large a picture may be (redix-api #97 D2); and the fixed limits
 /// its checks hold to, so a field is checked against the API's own number before it is sent (redix-api #107 R8). Read at start, before anyone signs in, and kept for
 /// the next start. Until the first answer ever arrives each is zero: a request waits as long as the phone lets it, and a picture or a description is sent as it is,
-/// for the API to refuse.
-class AppConfig {
+/// for the API to refuse. It tells its listeners when the values arrive: the sign-in screen shows Google's button as the instance's answer says (redix-api #188 R7).
+class AppConfig extends ChangeNotifier {
   static const _keptKey = 'config';
 
   var _requestTimeout = Duration.zero;
@@ -83,6 +83,7 @@ class AppConfig {
   var _passwordMinimumLength = 0;
   var _codeDigits = 0;
   var _historyPageSize = 0;
+  var _googleSignIn = 0;
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -112,6 +113,9 @@ class AppConfig {
 
   /// How many lines a page of a history holds, the API's historyPageSize (redix-api #97 row 6); zero until it is first read, when no page counts as full.
   int get historyPageSize => _historyPageSize;
+
+  /// Whether the API's instance offers signing in with Google, its googleSignIn (redix-api #188 R7): the sign-in screen shows Google's button only then.
+  bool get offersGoogleSignIn => _googleSignIn == 1;
 
   /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (AC-02.8, AC-56.1, redix-api #107 R8). Any code has it before
   /// the config was first read.
@@ -149,6 +153,8 @@ class AppConfig {
     _passwordMinimumLength = _wholeOf(values, 'passwordMinimumLength');
     _codeDigits = _wholeOf(values, 'codeDigits');
     _historyPageSize = _wholeOf(values, 'historyPageSize');
+    _googleSignIn = _wholeOf(values, 'googleSignIn');
+    notifyListeners();
   }
 
   /// The whole number [values] holds under [key]; zero for none.

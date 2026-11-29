@@ -9,27 +9,9 @@ import 'package:redix/legal/legal_page.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../app_harness.dart';
-
-/// The phone's browser, which keeps what it was asked to open.
-class FakeBrowser extends UrlLauncherPlatform {
-  final opened = <String>[];
-
-  @override
-  LinkDelegate? get linkDelegate => null;
-
-  @override
-  Future<bool> canLaunch(String url) async => true;
-
-  @override
-  Future<bool> launchUrl(String url, LaunchOptions options) async {
-    opened.add('$url ${options.mode.name}');
-    return true;
-  }
-}
 
 void main() {
   late FakeBrowser browser;

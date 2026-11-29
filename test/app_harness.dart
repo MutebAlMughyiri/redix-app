@@ -35,6 +35,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:redix/config/local_config.dart';
 
 import 'support/ui_checks.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 export 'support/ui_checks.dart';
 
@@ -52,7 +54,7 @@ Map<String, String> wordsIn(String language) => {
     'legal.privacy', 'legal.terms', 'legal.licenses', 'legal.agreement',
     'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.partner', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
-    'biometrics.signIn', 'biometrics.hint', 'biometrics.or', 'biometrics.failed', 'biometrics.usePassword', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
+    'biometrics.signIn', 'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.usePassword', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
     'projects.choose', 'projects.chooseHint', 'projects.defaultProject', 'projects.defaultSet', 'sharedSettings.defaultProject', 'sharedSettings.defaultProjectHint', 'sharedSettings.switchProject',
     'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.entriesShown', 'sharedSettings.entriesShownHint',
     'signIn.username', 'signIn.password', 'signIn.hint', 'signIn.submit',
@@ -61,6 +63,7 @@ Map<String, String> wordsIn(String language) => {
     'auth.forgotPassword', 'auth.loginOrEmail', 'auth.sendCode', 'auth.codeSent', 'auth.code', 'auth.resetWithCode', 'auth.passwordReset', 'auth.codeWrong', 'auth.tooManyRequests',
     'auth.weakPassword', 'auth.noConnection', 'auth.refused', 'users.email', 'users.emailInvalid', 'users.emailTaken', 'settings.myEmail',
     'signIn.invalidCredentials', 'signIn.accountLocked', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',
+    'signIn.google', 'signIn.googleNoAccount', 'signIn.googleFailed',
     'changePassword.title', 'changePassword.hint', 'changePassword.current', 'changePassword.new', 'changePassword.confirm',
     'changePassword.submit', 'changePassword.mismatch', 'changePassword.invalidCredentials', 'changePassword.accountLocked',
     'changePassword.weakPassword', 'changePassword.noConnection', 'changePassword.refused',
@@ -388,6 +391,23 @@ class MemoryStore extends LocalStore {
 }
 
 /// The API as the app's tests see it: words for any language, and the answers of sign-in, refresh and password change each test chooses.
+/// The phone's browser, which keeps what it was asked to open.
+class FakeBrowser extends UrlLauncherPlatform {
+  final opened = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> canLaunch(String url) async => true;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    opened.add('$url ${options.mode.name}');
+    return true;
+  }
+}
+
 class FakeApi {
   /// Whether the network is up; when false every request fails like a phone without signal.
   var online = true;
@@ -397,6 +417,12 @@ class FakeApi {
 
   /// The status and problem code `POST /auth/sign-in` answers; 200 opens a session, and an empty code an empty body.
   var signInAnswer = (status: 200, code: '');
+
+  /// The status and problem code `POST /auth/google/finish` answers; 200 opens a session (redix-api #188 R8).
+  var googleFinishAnswer = (status: 200, code: '');
+
+  /// What the app sent to `POST /auth/google/finish`: whose code, the code and the verifier.
+  final googleFinishes = <Map<String, dynamic>>[];
 
   /// Whether the user's password is temporary: sign-in and refresh report it, and a successful change clears it.
   var mustChangePassword = false;
@@ -899,6 +925,9 @@ class FakeApi {
     if (path == '/auth/sign-in') {
       usesBiometrics = false;
     }
+    if (path == '/auth/google/finish') {
+      googleFinishes.add(jsonDecode(request.body) as Map<String, dynamic>);
+    }
     if (path == '/auth/refresh') {
       refreshes++;
       final refreshToken = (jsonDecode(request.body) as Map<String, dynamic>)['refreshToken'] as String;
@@ -916,6 +945,7 @@ class FakeApi {
     }
     final (status, code) = switch (path) {
       '/auth/sign-in' => (signInAnswer.status, signInAnswer.code),
+      '/auth/google/finish' => (googleFinishAnswer.status, googleFinishAnswer.code),
       '/auth/biometrics' => (biometricsStatus, 'refused'),
       '/auth/refresh' => (refreshStatus, 'sessionExpired'),
       _ => (changePasswordAnswer.status, changePasswordAnswer.code),

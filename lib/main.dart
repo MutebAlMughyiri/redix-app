@@ -22,6 +22,7 @@ import 'attachments/picked_file.dart';
 import 'auth/change_password_screen.dart';
 import 'auth/session.dart';
 import 'auth/forgot_password_screen.dart';
+import 'auth/google_signed_in_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'config/network_inspector.dart';
 import 'contracts/contracts.dart';
@@ -226,6 +227,7 @@ class _RedixAppState extends State<RedixApp> {
         ),
       ),
       GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: widget.session, language: widget.language)),
+      GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(session: widget.session, link: state.uri)),
       GoRoute(path: ForgotPasswordScreen.path, builder: (context, state) => const ForgotPasswordScreen()),
       GoRoute(path: ChangePasswordScreen.path, builder: (context, state) => ChangePasswordScreen(session: widget.session)),
       GoRoute(
@@ -538,7 +540,7 @@ class _RedixAppState extends State<RedixApp> {
   String? _redirect(String location) {
     final session = widget.session;
     if (!session.isOpen) {
-      if (location == SignInScreen.path || location == NewProjectScreen.registerPath || location == ForgotPasswordScreen.path) {
+      if (location == SignInScreen.path || location == NewProjectScreen.registerPath || location == ForgotPasswordScreen.path || location == GoogleSignedInScreen.path) {
         return null;
       }
       _afterSignIn = location;

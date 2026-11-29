@@ -43,6 +43,7 @@ lib/
   auth/
     biometrics.dart         The fingerprint or face check
     change_password_screen.dart The change-password screen: the current password and the new one twice
+    google_signed_in_screen.dart Where REDIX's page after Google sends the phone back, on the build's own link: trades the code it brought for a session, then sign-in (redix-api #188)
     forgot_password_screen.dart «نسيت كلمة المرور؟», open without a session: a code to the account's email, then the code and the new password twice (redix-api #127)
     password_reset.dart     Asks the API for a reset code and resets with it, no session, in the phone's language
     permission.dart         What the API says a user may do, named as the API names it

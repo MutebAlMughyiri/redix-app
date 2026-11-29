@@ -47,7 +47,16 @@ enum AppColor {
   brand(_primary),
 
   /// An entry waiting for a decision: its frame and its status words (redix-app #90).
-  waiting(_orange);
+  waiting(_orange),
+
+  /// The ground of Google's sign-in button: Google's own, white on the light theme and its near-black on the dark (redix-api #188 D6).
+  googleSurface(_googleSurface),
+
+  /// The edge of Google's sign-in button.
+  googleEdge(_googleEdge),
+
+  /// The words of Google's sign-in button.
+  onGoogleSurface(_onGoogleSurface);
 
   const AppColor(this._from);
 
@@ -87,6 +96,12 @@ enum AppColor {
   static Color _tertiaryContainer(ColorScheme colors) => colors.tertiaryContainer;
 
   static Color _primary(ColorScheme colors) => colors.primary;
+
+  static Color _googleSurface(ColorScheme colors) => colors.brightness == Brightness.light ? const Color(0xFFFFFFFF) : const Color(0xFF131314);
+
+  static Color _googleEdge(ColorScheme colors) => colors.brightness == Brightness.light ? const Color(0xFF747775) : const Color(0xFF8E918F);
+
+  static Color _onGoogleSurface(ColorScheme colors) => colors.brightness == Brightness.light ? const Color(0xFF1F1F1F) : const Color(0xFFE3E3E3);
 
   /// Orange 900 on the light ground, where 700 read at 2.6:1, and 700 on the dark one (findings row 191, the owner, 12 Nov 2026).
   static Color _orange(ColorScheme colors) => colors.brightness == Brightness.light ? Colors.orange.shade900 : Colors.orange.shade700;

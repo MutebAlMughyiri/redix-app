@@ -3,11 +3,14 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:io' show FileSystemException, HttpDate;
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../offline/folder_store.dart';
@@ -40,6 +43,8 @@ class Session extends ChangeNotifier {
   final FlutterSecureStorage _storage;
   final Biometrics _biometrics;
   static const _storageKey = 'session';
+  /// Where the phone keeps, while Google's page is open, the verifier only it holds (redix-api #188 R8).
+  static const _googleVerifierKey = 'googleVerifier';
   static const _copies = 'copies';
 
   /// Where each kept copy's moment is kept, by the same path: when the API answered it, as an HTTP date.
@@ -183,6 +188,52 @@ class Session extends ChangeNotifier {
       return '';
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
+      return 'signIn.noConnection';
+    }
+  }
+
+  /// Opens Google's page in the phone's browser, in [language], to sign in with a Google account (redix-api #188 R1, R3): the phone keeps a verifier only it holds and
+  /// sends REDIX its S256 challenge, so a code another app catches from the way back opens nothing (R8).
+  Future<void> beginGoogleSignIn(String language) async {
+    final random = Random.secure();
+    final verifier = base64Url.encode([for (var i = 0; i < 32; i++) random.nextInt(256)]).replaceAll('=', '');
+    await _storage.write(key: _googleVerifierKey, value: verifier);
+    final challenge = base64Url.encode(sha256.convert(utf8.encode(verifier)).bytes).replaceAll('=', '');
+    final start = apiUri('/auth/google/start').replace(queryParameters: {'app': appLinkScheme, 'challenge': challenge, 'language': language});
+    await launchUrl(start, mode: LaunchMode.externalApplication);
+  }
+
+  /// Finishes signing in with Google from [link], the app's own link REDIX's page after Google sent the phone to: the code it brought, traded with the verifier
+  /// [beginGoogleSignIn] kept, which is spent either way (R8). A refusal becomes the sign-in screen's notice: `signIn.googleNoAccount`, `signIn.googleFailed`,
+  /// `signIn.accountLocked` or `signIn.noConnection`.
+  Future<void> finishGoogleSignIn(Uri link) async {
+    final verifier = await _storage.read(key: _googleVerifierKey) ?? '';
+    await _storage.delete(key: _googleVerifierKey);
+    final refusal = await _tradeGoogleCode(link.queryParameters, verifier);
+    if (refusal.isNotEmpty) {
+      _notice = refusal;
+      notifyListeners();
+    }
+  }
+
+  Future<String> _tradeGoogleCode(Map<String, String> brought, String verifier) async {
+    if (brought['refusal'] == 'googleNoAccount') {
+      return 'signIn.googleNoAccount';
+    }
+    if (verifier.isEmpty || !brought.containsKey('code')) {
+      return 'signIn.googleFailed';
+    }
+    try {
+      final body = jsonEncode({'userId': brought['user'], 'code': brought['code'], 'verifier': verifier});
+      final response = await timed(http.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body));
+      if (response.statusCode != 200) {
+        return refusalOf(answerOf(response), 'signIn');
+      }
+      _notice = '';
+      await _keep(response);
+      return '';
+    } on Exception catch (error) {
+      debugPrint('Google sign-in not finished: $error');
       return 'signIn.noConnection';
     }
   }

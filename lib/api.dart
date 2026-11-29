@@ -13,6 +13,10 @@ const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 /// until then, which Android hands to REDIX without looking it up. The Android manifest is given the same value by the build.
 const linkHost = String.fromEnvironment('LINK_HOST', defaultValue: 'redix.test');
 
+/// This build's own link scheme, its application id: `com.techdetails.redix`, then the build's APP_ID_SUFFIX, as the Android build names it. REDIX's page after
+/// Google sends the phone back to it, so the build that began a sign-in finishes it (redix-api #188 D5).
+const appLinkScheme = 'com.techdetails.redix${String.fromEnvironment('APP_ID_SUFFIX')}';
+
 /// The address of an API [path], such as `/auth/sign-in`.
 Uri apiUri(String path) => Uri.parse('$apiBaseUrl$path');
 

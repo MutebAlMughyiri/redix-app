@@ -290,9 +290,6 @@ mixin WordGetters {
   /// The word `biometrics.notChanged`.
   String get biometricsNotChanged => text('biometrics.notChanged');
 
-  /// The word `biometrics.or`.
-  String get biometricsOr => text('biometrics.or');
-
   /// The word `biometrics.promptCancel`.
   String get biometricsPromptCancel => text('biometrics.promptCancel');
 
@@ -2585,6 +2582,21 @@ mixin WordGetters {
   /// The word `signIn.accountLocked`.
   String get signInAccountLocked => text('signIn.accountLocked');
 
+  /// The word `signIn.google`.
+  String get signInGoogle => text('signIn.google');
+
+  /// The word `signIn.googleFailed`.
+  String get signInGoogleFailed => text('signIn.googleFailed');
+
+  /// The word `signIn.googleNoAccount`.
+  String get signInGoogleNoAccount => text('signIn.googleNoAccount');
+
+  /// The word `signIn.googleOpenApp`.
+  String get signInGoogleOpenApp => text('signIn.googleOpenApp');
+
+  /// The word `signIn.googleReturn`.
+  String get signInGoogleReturn => text('signIn.googleReturn');
+
   /// The word `signIn.hint`.
   String get signInHint => text('signIn.hint');
 
@@ -2593,6 +2605,9 @@ mixin WordGetters {
 
   /// The word `signIn.noConnection`.
   String get signInNoConnection => text('signIn.noConnection');
+
+  /// The word `signIn.or`.
+  String get signInOr => text('signIn.or');
 
   /// The word `signIn.password`.
   String get signInPassword => text('signIn.password');

@@ -15,6 +15,8 @@ import 'session.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 import '../ui/app_version.dart';
+import '../config/app_config.dart';
+import '../ui/app_color.dart';
 
 /// The sign-in screen (UC-002, تسجيل الدخول): username and password, or a fingerprint or face on a phone that uses them (UC-011), with the language choice at the top so it can be read before signing in (UC-004). A refusal shows as one line that never says which field was wrong (AC-01.2). «نسيت كلمة المرور؟» opens the reset by a code to the account's email (redix-api #127, AC-02.6).
 class SignInScreen extends StatefulWidget {
@@ -45,8 +47,11 @@ class SignInScreen extends StatefulWidget {
   /// The sign-in button.
   static const submitKey = Key('signIn.submit');
 
-  /// The line between the password and the fingerprint or face.
+  /// The line between the password and the other ways in: the fingerprint or face, and Google.
   static const orKey = Key('signIn.or');
+
+  /// The button that signs in with a Google account, where the instance offers it (redix-api #188 R1, R7).
+  static const googleKey = Key('signIn.google');
 
   /// The button that asks for the fingerprint or face.
   static const unlockKey = Key('signIn.unlock');
@@ -100,6 +105,55 @@ class _SignInScreenState extends State<SignInScreen> {
     if (mounted) {
       setState(() => _message = refusal);
     }
+  }
+
+  /// «أو» and the other ways in under it, when there are any: the fingerprint or face on a phone that uses them, then Google where the instance offers it.
+  Widget _otherWays(Words words, ThemeData theme) {
+    final unlocks = widget.session.canUnlock;
+    final google = config.offersGoogleSignIn;
+    if (!unlocks && !google) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(words.signInOr, key: SignInScreen.orKey, style: theme.textTheme.bodySmall),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          if (unlocks)
+            OutlinedButton(
+              key: SignInScreen.unlockKey,
+              onPressed: _unlock,
+              style: formButtonStyle,
+              child: Text(words.biometricsSignIn, key: SignInScreen.unlockKey.label),
+            ),
+          if (google)
+            OutlinedButton.icon(
+              key: SignInScreen.googleKey,
+              onPressed: () => widget.session.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
+              style: formButtonStyle.merge(
+                OutlinedButton.styleFrom(
+                  backgroundColor: AppColor.googleSurface.of(context),
+                  foregroundColor: AppColor.onGoogleSurface.of(context),
+                  side: BorderSide(color: AppColor.googleEdge.of(context)),
+                ),
+              ),
+              icon: Image.asset('assets/google/g.png', width: 18, height: 18),
+              label: Text(words.signInGoogle, key: SignInScreen.googleKey.label),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -159,34 +213,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Text(words.signInSubmit, key: SignInScreen.submitKey.label),
               ),
               ListenableBuilder(
-                listenable: widget.session,
-                builder: (context, _) => widget.session.canUnlock
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                const Expanded(child: Divider()),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  child: Text(words.biometricsOr, key: SignInScreen.orKey, style: theme.textTheme.bodySmall),
-                                ),
-                                const Expanded(child: Divider()),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            OutlinedButton(
-                              key: SignInScreen.unlockKey,
-                              onPressed: _unlock,
-                              style: formButtonStyle,
-                              child: Text(words.biometricsSignIn, key: SignInScreen.unlockKey.label),
-                            ),
-                          ],
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                listenable: Listenable.merge([widget.session, config]),
+                builder: (context, _) => _otherWays(words, theme),
               ),
               const SizedBox(height: 16),
               TextButton(key: SignInScreen.registerKey, onPressed: () => context.push(NewProjectScreen.registerPath), child: Text(words.signInRegisterProject, key: SignInScreen.registerKey.label)),
