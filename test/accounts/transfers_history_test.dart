@@ -58,6 +58,17 @@ void main() {
       expect(text(tester, TransferDialog.balanceNowKey), 'en transfers.balanceNow');
     });
 
+    testWidgets("redix-api #107 step 6, R3: a transfer's date offers the project's days alone, from its start to its today, as an entry's (invalidDate)", (tester) async {
+      final opened = await openAccounts(tester);
+      await openTransfer(tester, opened.api);
+
+      await act(tester, opened.api, () => tester.tap(find.byKey(TransferDialog.dateKey)));
+
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      expect(picker.firstDate, DateTime(2026, 3, 1), reason: 'the project starts on 1 Mar 2026');
+      expect(picker.lastDate, DateUtils.dateOnly(riyadhToday()));
+    });
+
     testWidgets('R14, AC-23.2: To never offers From, so the same account cannot be chosen twice', (tester) async {
       final opened = await openAccounts(tester);
       await openTransfer(tester, opened.api);

@@ -137,6 +137,16 @@ void main() {
     expect(opened.api.sentEntries.single['date'], apiDate(riyadhToday(behind: const Duration(days: 2))));
   });
 
+  testWidgets("redix-api #107 step 6, BR-12: the date offers the project's days alone, from its start to its today by the server's clock (invalidDate)", (tester) async {
+    final opened = await openExpense(tester, arrange: (api) => api.serverClockBehind = const Duration(days: 2));
+
+    await tapVisible(tester, opened.api, AddEntryScreen.dateKey);
+
+    final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    expect(picker.firstDate, DateTime(2026, 3, 1), reason: 'the project starts on 1 Mar 2026');
+    expect(picker.lastDate, DateUtils.dateOnly(riyadhToday(behind: const Duration(days: 2))));
+  });
+
   testWidgets('saving a draft sends what was typed and chosen, never a figure, with an id made on the phone', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
