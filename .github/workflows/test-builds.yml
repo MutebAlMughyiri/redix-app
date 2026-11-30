@@ -39,15 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: The build's server, which a tester's phone reaches, never a PC's (R7, R13), its links' host, and its app without the PC's ".local"
-        run: |
-          case "$BUILD" in
-            prod) server=$(jq -r .API_BASE_URL config/prod.json) ;;
-            qa) server=https://qa.redix.muteb.net:8444 ;;
-            dev) server=https://dev.redix.muteb.net:8445 ;;
-          esac
-          host=${server#https://}
-          jq --arg server "$server" --arg host "${host%%:*}" '.API_BASE_URL = $server | .LINK_HOST = $host | .APP_ID_SUFFIX |= sub("[.]local$"; "") | .APP_NAME |= sub(" local$"; "")' "config/$BUILD.json" > "$RUNNER_TEMP/build.json"
-          echo "$BUILD talks to $server"
+        run: bash tool/test_build_config.sh "$BUILD" "$RUNNER_TEMP/build.json"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -100,15 +92,22 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
   ios:
-    # The iPhone app is com.techdetails.redix alone, so only the prod build goes to TestFlight.
-    if: inputs.build == 'prod'
+    # The iPhone app of the build chosen, its own app as on Android: com.techdetails.redix, then the build's .qa or .dev, named as its APK is
+    # (findings row 425). Its config reaches Xcode as the settings APP_ID_SUFFIX and APP_NAME, which Flutter passes on from FLUTTER_XCODE_
+    # variables. TestFlight takes each only once App Store Connect holds an app for its id.
     runs-on: macos-latest
     env:
+      BUILD: ${{ inputs.build }}
       SIGNED: ${{ secrets.APP_STORE_CONNECT_KEY_ID != '' && secrets.APP_STORE_CONNECT_ISSUER_ID != '' && secrets.APP_STORE_CONNECT_PRIVATE_KEY != '' && secrets.APPLE_TEAM_ID != '' }}
       KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
       ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v7
+      - name: The build's config, as its APK's, and its app's id and name for Xcode
+        run: |
+          bash tool/test_build_config.sh "$BUILD" "$RUNNER_TEMP/build.json"
+          echo "FLUTTER_XCODE_APP_ID_SUFFIX=$(jq -r .APP_ID_SUFFIX "$RUNNER_TEMP/build.json")" >> "$GITHUB_ENV"
+          echo "FLUTTER_XCODE_APP_NAME=$(jq -r .APP_NAME "$RUNNER_TEMP/build.json")" >> "$GITHUB_ENV"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -116,17 +115,17 @@ jobs:
       - run: flutter pub get
       - name: Unsigned, while the App Store Connect key is not set
         if: env.SIGNED != 'true'
-        run: flutter build ipa --release --no-codesign --dart-define-from-file=config/prod.json --dart-define=COMMIT=${GITHUB_SHA::7} --build-number=$GITHUB_RUN_NUMBER
+        run: flutter build ipa --release --no-codesign --dart-define-from-file=$RUNNER_TEMP/build.json --dart-define=COMMIT=${GITHUB_SHA::7} --build-number=$GITHUB_RUN_NUMBER
       - name: Signed by Xcode's cloud signing, with the App Store Connect key
         if: env.SIGNED == 'true'
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
           /usr/libexec/PlistBuddy -c "Add :teamID string ${{ secrets.APPLE_TEAM_ID }}" ios/ExportOptions.plist
-          flutter build ios --release --no-codesign --dart-define-from-file=config/prod.json --dart-define=COMMIT=${GITHUB_SHA::7} --build-number=$GITHUB_RUN_NUMBER
+          flutter build ios --release --no-codesign --dart-define-from-file=$RUNNER_TEMP/build.json --dart-define=COMMIT=${GITHUB_SHA::7} --build-number=$GITHUB_RUN_NUMBER
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -archivePath build/ios/archive/Runner.xcarchive \
-            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" CODE_SIGN_STYLE=Automatic "${auth[@]}" archive
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" CODE_SIGN_STYLE=Automatic APP_ID_SUFFIX="$FLUTTER_XCODE_APP_ID_SUFFIX" APP_NAME="$FLUTTER_XCODE_APP_NAME" "${auth[@]}" archive
           xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportOptionsPlist ios/ExportOptions.plist -exportPath build/ios/ipa "${auth[@]}"
       - name: To TestFlight
         if: env.SIGNED == 'true'
