@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
 import '../support/pc.dart';
@@ -111,6 +112,22 @@ void main() {
       await Pc.cutNetwork();
       await $.signIn(manager.username, manager.password);
       await $.says(SignInScreen.messageKey, $.words.signInNoConnection);
+    });
+
+    phoneCase('redix-api #91 R1: a person signs in with their email, in capitals, and lands on their project list', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager);
+      await $.startApp();
+      await $.signIn('${member.username}@example.com'.toUpperCase(), member.password);
+      await $.reach($(ProjectsScreen.cardKey(member.projectId)));
+    });
+
+    phoneCase("redix-api #188 R1, R7: on an instance with Google, «أو» and Google's button sit under «دخول»", ($) async {
+      await $.startApp();
+      await $.reach($(SignInScreen.googleKey));
+      await $.says(SignInScreen.orKey, $.words.signInOr);
+      await $.says(SignInScreen.googleKey.label, $.words.signInGoogle);
+      expect($.tester.getTopLeft(find.byKey(SignInScreen.googleKey)).dy, greaterThan($.tester.getTopLeft(find.byKey(SignInScreen.submitKey)).dy));
     });
   });
 }
