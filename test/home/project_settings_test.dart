@@ -110,6 +110,22 @@ void main() {
     expect(isEnabled(tester, HomeScreen.loadFileKey(project)), isFalse);
   });
 
+  const approvingMovingAndReporting = ['readProject', 'manageProjectFiles', 'approveEntries', 'moveMoney', 'generateReports'];
+
+  testWidgets('redix-api findings row 428: loading also records expenses paid from any account, so Load file stays grayed without them', (tester) async {
+    await openHome(tester, permissions: approvingMovingAndReporting);
+    await showProjectSetting(tester, HomeScreen.loadFileKey(project));
+
+    expect(isEnabled(tester, HomeScreen.loadFileKey(project)), isFalse);
+  });
+
+  testWidgets('redix-api findings rows 342, 428: with every permission of what loading does, Load file is live', (tester) async {
+    await openHome(tester, permissions: const [...approvingMovingAndReporting, 'recordEntries', 'chargeAnyAccount']);
+    await showProjectSetting(tester, HomeScreen.loadFileKey(project));
+
+    expect(isEnabled(tester, HomeScreen.loadFileKey(project)), isTrue);
+  });
+
   testWidgets('the pages go round: back from the first shows the last, and on from the last shows the first', (tester) async {
     await openHome(tester);
 
