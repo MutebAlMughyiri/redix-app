@@ -27,11 +27,13 @@ void main() {
 
   late FakeApi apiOfDocuments;
 
-  /// A project with a contract running, one overrun and one of open value, opened as far as its contracts.
-  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance}) async {
+  /// A project with a contract running, one overrun and one of open value, opened as far as its contracts; [arrange] adds to its category first.
+  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions, units: ['الفلة الغربية']);
     final contractor = api.addSupplier('project-0', 'شركة النخيل', vatNumber: '300000000000003');
-    final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط');
+    final category = api.addCategory('project-0', 'التشطيب');
+    final item = api.addItem(category, 'البلاط');
+    arrange(api, category);
     final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments);
     final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000);
     final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000);
@@ -271,6 +273,23 @@ void main() {
       'notes': 'دفعات شهرية',
     });
     expect(find.byKey(ContractsScreen.contractorKey), findsNothing);
+  });
+
+  testWidgets("redix-api #107 step 6: the item picker offers the active items that take contractor payments alone, as the API offers them, so no other item is sent (itemNotOffered)", (tester) async {
+    late String purchasesOnly, disabled, contractorPayments;
+    final opened = await openContracts(tester, arrange: (api, category) {
+      purchasesOnly = api.addItem(category, 'المواد', type: 'purchases')['id'] as String;
+      disabled = api.addItem(category, 'الدهان', type: 'contractorPayments', isActive: false)['id'] as String;
+      contractorPayments = api.addItem(category, 'الكهرباء', type: 'contractorPayments')['id'] as String;
+    });
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
+    await tapVisible(tester, opened.api, ContractsScreen.itemKey);
+
+    expect(find.byKey(ItemPicker.optionKey(opened.item)), findsOneWidget, reason: 'an item of both');
+    expect(find.byKey(ItemPicker.optionKey(contractorPayments)), findsOneWidget);
+    expect(find.byKey(ItemPicker.optionKey(purchasesOnly)), findsNothing, reason: 'purchases only');
+    expect(find.byKey(ItemPicker.optionKey(disabled)), findsNothing, reason: 'disabled');
   });
 
   testWidgets('a contractor missing from the register is added from the picker and goes on', (tester) async {
@@ -516,3 +535,6 @@ void main() {
     expect(opened.api.sentFileReads, isEmpty);
   });
 }
+
+/// Adds nothing to the project before its contracts open.
+void _nothing(FakeApi api, Map<String, Object> category) {}

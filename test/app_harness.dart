@@ -1498,6 +1498,14 @@ class FakeApi {
     return _json({}, 200);
   }
 
+  /// The categories of [list] an entry of [kind] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items of
+  /// that type or of both, and none left with no item.
+  List<Map<String, Object>> _offeredOf(List<Map<String, Object>> list, String kind) => [
+        for (final category in list.where((category) => category['isActive']! as bool))
+          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && (item['type'] == 'both' || item['type'] == kind)) item] case final items when items.isNotEmpty)
+            {...category, 'items': items},
+      ];
+
   /// Adds a category to the project [projectId], as the API holds it.
   Map<String, Object> addCategory(String projectId, String name, {bool isActive = true}) {
     final category = <String, Object>{'id': 'category-${_nextStructureId++}', 'name': name, 'isActive': isActive, 'items': <Map<String, Object>>[]};
@@ -1620,6 +1628,9 @@ class FakeApi {
     final list = categories.putIfAbsent(segments[1], () => []);
     if (request.method == 'GET' && segments.length == 5 && segments[4] == 'tables') {
       return _json(tablesOf(segments[3]), 200);
+    }
+    if (request.method == 'GET' && segments.last == 'offered') {
+      return _json(_offeredOf(list, request.url.queryParameters['itemType']!), 200);
     }
     if (request.method == 'GET') {
       return _json(list, 200);
