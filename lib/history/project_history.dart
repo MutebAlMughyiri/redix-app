@@ -208,6 +208,9 @@ enum HistoryThing {
   /// A person's request to change their permissions (redix-api #112).
   permissionRequest,
 
+  /// A table ticked or unticked for a person (redix-api #106).
+  tableSight,
+
   /// A template of the user's own (redix-api #111).
   template;
 

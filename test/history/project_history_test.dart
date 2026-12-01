@@ -65,6 +65,17 @@ void main() {
       expect(text(tester, ProjectHistoryScreen.lineKey(4000).subtitle), startsWith('A · '));
     });
 
+    testWidgets('redix-api #106: a table ticked or unticked for a person is a line naming the table and the person, and the list still reads', (tester) async {
+      await openProjectHistory(
+        tester,
+        arrange: (api) => api
+          ..addProjectHistoryLine('project-0', 'created', 'tableSight', name: 'التسليح', area: 'people', about: 'سارة')
+          ..addProjectHistoryLine('project-0', 'changed', 'account', name: 'بنك A', area: 'accounts'),
+      );
+      expect(text(tester, ProjectHistoryScreen.lineKey(4000).title), 'en history.action.created en history.thing.tableSight التسليح · سارة');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), startsWith('en history.action.changed en history.thing.account بنك A'));
+    });
+
     testWidgets("UC-073 D9, findings row 418: a project archived and one retrieved, the moment of its archive said as a person reads one, on the project's clock", (tester) async {
       await openProjectHistory(
         tester,

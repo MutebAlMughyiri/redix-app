@@ -113,7 +113,7 @@ Map<String, String> wordsIn(String language) => {
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
     'subgroups.new', 'categories.subgroupName', 'projects.structureSource', 'projects.defaultTemplate', 'projects.unknownSource',
     'templates.title', 'templates.default', 'templates.new', 'templates.saveAs', 'templates.saveAsHint', 'templates.name', 'templates.empty', 'templates.templateNameTaken',
-    'templates.templateInUse', 'templates.mine', 'templates.invalidName', 'templates.rename', 'history.thing.template',
+    'templates.templateInUse', 'templates.mine', 'templates.invalidName', 'templates.rename', 'history.thing.template', 'history.thing.tableSight',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused', 'paymentMethods.projectFinished',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
