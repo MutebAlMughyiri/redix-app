@@ -8,6 +8,8 @@ extend-exclude = [
 ]
 
 [default.extend-words]
+# Unicode's name for the decimal digits, in a pattern's \p{Nd} (lib/users/person_rules.dart).
+Nd = "Nd"
 # The Testin project, named in the skills brought from it.
 Testin = "Testin"
 testin = "testin"
