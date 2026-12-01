@@ -63,6 +63,7 @@ lib/
     documents.dart          A document kept for the project: any file under a name, in a group when one was given
     documents_screen.dart   A project's documents: each group under its name, those in none first
   entries/
+    opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's, a revenue item's or a partner, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
     entry_filter.dart       What the search of a project's entries asks the API to keep: what was typed, whose, which kinds, where they stand and when
@@ -113,6 +114,7 @@ lib/
     notifications_screen.dart What the person was told, newest first
   offline/
     folder_store.dart       Keeps files in the app's private folder on the phone
+    kept_copies.dart        What the phone keeps of the API's answers for when the network is gone: which reads are kept, each with its moment, read back, all forgotten at sign-out (redix-api #148)
     local_store.dart        What this phone keeps outside the app's memory, in named files inside folders
     outbox.dart             The entries waiting on this phone for the network
     pending_entry.dart      An entry waiting on this phone for the network
@@ -158,6 +160,7 @@ lib/
     periodic_reports.dart   A periodic report issued
     quarter_picker.dart     A quarter chosen by its year and its number, each as chips, from the year firstYear to this one
     report_files.dart       What can be done with a report's file on the phone
+    report_file_buttons.dart The buttons that get a report's files: the PDF, the workbook, printing (redix-api #148)
     reports_screen.dart     A project's periodic reports: the next one and those issued before
     item_reports_screen.dart المصروفات or الإيرادات, each its own button in Project settings: one side's categories, each with its total and share, opening on its items, each opening its report
     category_share.dart     A category's name and total over a bar of its share of its side
@@ -234,6 +237,7 @@ lib/
     messages.dart           The key of the SnackBar saying the word wordKey: every message has its own key, made from what it says, so a test finds it by key
     screen_title.dart       A screen's title in the app bar, with what it belongs to on a line beneath, so a long title on a narrow phone never cuts the name to a letter
     search_line.dart        The one search line, shown while its screen's search is open, ready to type, handing what is typed on once typing pauses for a list the API searches, its ✕ closing it and clearing what was typed; the filter line under it while open
+    search_icons.dart       The search icon in a screen's title bar, and the filter icon beside it (redix-app #104, redix-api #148)
     search_scope.dart       One screen's search (redix-app #104, version 3): SearchScope over its Scaffold holds whether the line and the filters show and what is typed; SearchIcons in the title bar opens them, the filter icon filled while a filter is in use
     swipe_to_remove.dart    The one way a row is removed, and the one frame of a row that can be: an outlined card with a red bar inside its end edge where it may be removed, swiped from that edge toward its start past 40% of its width, once confirmed in its row (redix-api #119)
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
@@ -298,7 +302,7 @@ Settings such as projects keep nothing on the phone: the API owns every rule, th
 | Light and dark grow from one function, `appThemeOf`, from `AppColor.seed`; Appearance in Shared settings keeps `themeMode_state`, 0 light, 1 dark and 2 the phone's (the default), in `LocalConfig`, which tells `RedixApp` so every screen redraws at once, and on the phone's Flutter redraws with the phone (redix-app #87, #97) | `lib/ui/app_theme.dart`, `LocalConfig`, `SharedSettingsScreen` |
 | A screen's main action is `BottomButton`: one full-width filled button in the `Scaffold`'s `bottomNavigationBar`, its bar keyed `BottomButton.barKey`, its word alone, or a plus before it when it adds (`BottomButton.add`, redix-app #110 D2); no screen draws a floating button. Adding what is added rarely is `TitleBarAdd`, a plus in the title bar instead (Accounts, Partners, Documents, Payment methods, Users: redix-app #101, #106). Without the permission either shows grayed, never hidden | `lib/ui/bottom_button.dart` |
 | An icon stays only where no word stands beside it, or where it says what no word beside it says: alone with its tooltip (search, filter, the gear, the bell, +, history), a control's sign (an arrow, a chevron, the drag handle, the bin under a swiped row), a file's kind, a history line's kind. Never before a row's title or beside a button's word, but the + of a bottom button that adds (redix-app #110) | Each screen; `test/settings/shared_settings_test.dart`, `test/home/project_settings_test.dart`, `test/ui/bottom_button_test.dart` |
-| One class to a file: a screen's card, row and dialogs are files of their own | Each feature folder |
+| A class serves one purpose, and a file holds one: a screen with its own State; a card, row, dialog or button of its own; or the shapes of one API answer (redix-api #148) | Each feature folder |
 | Every public class and member has a doc comment | The lint `public_member_api_docs` |
 | The environment's config file (`--dart-define-from-file=config/dev.json`, `config/qa.json` or `config/prod.json`, named as the API's environments `Dev`, `QA` and `Prod`) decides the API's address and, through `build.gradle.kts`, the app's id, its name and its link host; the iPhone app takes the same id and name from the Xcode settings `APP_ID_SUFFIX` and `APP_NAME`, which the test builds pass from the same file (findings row 425); none is built in, and without the file the app is `com.techdetails.redix`, REDIX, `redix.test`, the production names (redix-app #95, #118 D2) | `apiBaseUrl`, `config/`, `build.gradle.kts`, `ios/Runner.xcodeproj`, `tool/test_build_config.sh` |
 
