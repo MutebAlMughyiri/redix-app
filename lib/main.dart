@@ -5,6 +5,7 @@ import 'dart:async';
 import 'documents/documents.dart';
 import 'documents/documents_screen.dart';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -121,6 +122,11 @@ Future<void> _start() async {
     throw StateError('No API address: build with --dart-define-from-file=config/<environment>.json, which sets API_BASE_URL.');
   }
   WidgetsFlutterBinding.ensureInitialized();
+  // A release build writes nothing to the device's log, where any app with the log's access could read which call failed and why (MASVS
+  // STORAGE-2, redix-api findings row 431); debug and profile builds keep it for whoever builds the app.
+  if (kReleaseMode) {
+    debugPrint = (message, {wrapWidth}) {};
+  }
   final session = Session();
   final language = AppLanguage();
   final localConfig = LocalConfig();
