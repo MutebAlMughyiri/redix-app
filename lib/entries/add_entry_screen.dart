@@ -52,12 +52,11 @@ import 'saved_entry.dart';
 import '../approvals/approvals.dart';
 import 'entry_share.dart';
 import 'entry_recording.dart';
+import 'opened_entry_actions.dart';
 import '../attachments/entry_file.dart';
 import '../ui/form_error.dart';
 import '../ui/refusal_text.dart';
 import '../ui/act_once.dart';
-import '../ui/app_color.dart';
-import '../ui/swipe_to_remove.dart';
 
 /// إضافة قيد (UC-022, UC-027, redix-app #84, redix-api #110): one form adds an entry to any table, and the table chosen says what it is. Every entry asks the same things in the
 /// same place: its file, its table, its description «الوصف» first, its date, its amount and its account, and is saved as a draft or sent for approval. A table adds only its own: a purchase its
@@ -291,7 +290,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   var _supplier = Supplier.none();
   late var _date = widget.project.todayBy(widget.tables.clock);
   var _isOutside = false;
-  var _askingRemove = false;
   final _payment = PaymentChoice();
   var _message = '';
   var _refusedColumn = '';
@@ -668,7 +666,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             IgnorePointer(ignoring: _reading, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _entryFields(words, ownFields))),
             if (_reading) ..._files(words),
             const SizedBox(height: 16),
-            if (!_reading) _formActions(words) else if (!_row.isNone) _readingActions(words),
+            if (!_reading) _formActions(words) else if (!_row.isNone)
+              OpenedEntryActions(row: _row, project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, onEdit: () => setState(() => _reading = false)),
           ],
         ),
       ),
@@ -694,113 +693,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(words.text(_row.statusWordKey), key: AddEntryScreen.statusKey, style: TextStyle(color: status.isMarked ? status.color.of(context) : null, fontWeight: FontWeight.w600)),
     );
-  }
-
-  /// What an entry read only offers at its bottom (redix-app #90, D3, D4): تعديل, grayed with the reason where it cannot work; اعتماد beside it on a waiting entry, grayed
-  /// for whoever may not approve (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which removes an approved entry softly, for whoever holds that permission (redix-api #119).
-  Widget _readingActions(Words words) {
-    final row = _row;
-    final mayRemove = row.isApproved && widget.project.mayRemoveApprovedEntries;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        ActOnce(builder: (once) => Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              flex: 2,
-              child: FilledButton(
-                key: AddEntryScreen.changeKey,
-                onPressed: once(row.mayChange ? () => setState(() => _reading = false) : null),
-                child: Text(row.isRejected ? words.entriesFix : words.entriesEdit, key: AddEntryScreen.changeKey.label),
-              ),
-            ),
-            if (row.isPending)
-              Expanded(
-                child: FilledButton.tonal(key: AddEntryScreen.approveKey, onPressed: once(widget.project.mayApproveEntries ? () => _approve(row) : null), child: Text(words.approvalsApprove, key: AddEntryScreen.approveKey.label)),
-              ),
-            if (row.isDraft && row.mayChange) Expanded(child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: once(_sendDraft), child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label))),
-            if (mayRemove && !_askingRemove)
-              Expanded(
-                child: OutlinedButton(key: AddEntryScreen.removeKey, onPressed: once(() => setState(() => _askingRemove = true)), child: Text(words.entriesRemove, key: AddEntryScreen.removeKey.label)),
-              ),
-          ],
-        )),
-        if (mayRemove && _askingRemove) _removeQuestion(words),
-        if (!row.mayChange) Text(words.text('expenses.${row.changeRefusal}'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-  }
-
-  /// Approves [row] as Approvals does, then goes back to the list, which reads itself again (findings row 207); what the API could not approve shows why, and the page stays.
-  Future<void> _approve(EntryRow row) async {
-    final refusal = await showRefusalOf(context, widget.approvals.approve([row.id]));
-    if (refusal.isNotEmpty || !mounted) {
-      return;
-    }
-    final failed = widget.approvals.failed[row.id] ?? '';
-    if (failed.isNotEmpty) {
-      showMessage(ScaffoldMessenger.of(context), Words.of(context), failed);
-      return;
-    }
-    context.pop(true);
-  }
-
-  /// حذف asked in place, where its button was, never in a window over the screen (redix-api #119): حذف and إلغاء.
-  Widget _removeQuestion(Words words) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      Text(words.entriesRemoveQuestion, key: AddEntryScreen.removeKey.question),
-      ActOnce(builder: (once) => Row(
-        spacing: 8,
-        children: [
-          Expanded(
-            child: FilledButton(
-              key: AddEntryScreen.removeKey.confirm,
-              style: FilledButton.styleFrom(backgroundColor: AppColor.refusal.of(context)),
-              onPressed: once(_remove),
-              child: Text(words.swipeRemove, key: AddEntryScreen.removeKey.confirm.label),
-            ),
-          ),
-          Expanded(child: OutlinedButton(key: AddEntryScreen.removeKey.cancel, onPressed: once(() => setState(() => _askingRemove = false)), child: Text(words.commonCancel, key: AddEntryScreen.removeKey.cancel.label))),
-        ],
-      )),
-    ],
-  );
-
-  /// Removes the approved entry read only (redix-api #119), goes back to the list, which reads itself again, and offers تراجع in the bar; what the API refused shows why, and the
-  /// page stays.
-  Future<void> _remove() async {
-    final words = Words.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final opened = widget.opened;
-    final readAgain = widget.readAgain;
-    final refusal = await showRefusalOf(context, opened.remove());
-    if (!mounted) {
-      return;
-    }
-    if (refusal.isNotEmpty) {
-      setState(() => _askingRemove = false);
-      return;
-    }
-    context.pop(true);
-    showMessage(messenger, words, 'swipe.removed', actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
-      final undone = await opened.restore();
-      if (undone.isNotEmpty) {
-        showMessage(messenger, words, undone);
-        return;
-      }
-      await readAgain();
-    });
-  }
-
-  Future<void> _sendDraft() async {
-    final refusal = await showRefusalOf(context, widget.opened.send());
-    if (refusal.isEmpty && mounted) {
-      context.pop(true);
-    }
   }
 
   /// Send and Save draft, under the form.
