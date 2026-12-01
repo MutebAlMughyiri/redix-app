@@ -21,7 +21,7 @@ dependencies:
   home_widget: ^0.10.0
   http: ^1.6.0
   image: ^4.13.1
-  netoscope: ^0.2.4
+  netoscope: ^0.3.0
   path_provider: ^2.1.6
   printing: ^5.15.1
   quick_actions: ^1.1.1
