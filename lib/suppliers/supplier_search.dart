@@ -45,7 +45,7 @@ class SupplierSearch extends ApiList<Supplier> {
     if (message.isEmpty || _typed.isEmpty) {
       return;
     }
-    final kept = await _session.copyOf(_pathOf(projectId, ''));
+    final kept = await _session.copies.copyOf(_pathOf(projectId, ''));
     if (kept.isEmpty) {
       return;
     }

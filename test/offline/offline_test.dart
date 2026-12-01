@@ -6,11 +6,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/auth/session.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/offline/folder_store.dart';
+import 'package:redix/offline/kept_copies.dart';
 import 'package:redix/offline/outbox.dart';
 import 'package:redix/offline/pending_entry.dart';
 import 'package:redix/offline/waiting_screen.dart';
@@ -61,7 +61,7 @@ void main() {
       '/projects/project-0/accounts/history?account=&before=0',
       '/projects/project-0/tables',
     ]) {
-      expect(Session.keepsCopyOf(kept), isTrue, reason: kept);
+      expect(KeptCopies.keepsCopyOf(kept), isTrue, reason: kept);
     }
     for (final searched in [
       '/projects/project-0/entries?text=%D8%AD%D8%AF%D9%8A%D8%AF&take=20',
@@ -71,7 +71,7 @@ void main() {
       '/projects/project-0/accounts/history?account=account-0&before=0',
       '/projects/project-0/accounts/history?account=&before=1700000000',
     ]) {
-      expect(Session.keepsCopyOf(searched), isFalse, reason: searched);
+      expect(KeptCopies.keepsCopyOf(searched), isFalse, reason: searched);
     }
   });
 

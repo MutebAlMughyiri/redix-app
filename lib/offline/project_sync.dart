@@ -19,7 +19,7 @@ class ProjectSync {
   Future<void> refresh(String projectId) async {
     final stampKey = '/projects/$projectId/stamp';
     try {
-      final since = await _session.copyOf(stampKey);
+      final since = await _session.copies.copyOf(stampKey);
       final response = await _session.read('/projects/$projectId/sync?since=$since');
       if (response.statusCode != 200) {
         return;
@@ -27,9 +27,9 @@ class ProjectSync {
       final answer = jsonOf(response) as Map<String, dynamic>;
       final lists = answer['lists'] as Map<String, dynamic>;
       for (final MapEntry(key: address, value: list) in lists.entries) {
-        await _session.keepCopy(address, jsonEncode(list));
+        await _session.copies.keepCopy(address, jsonEncode(list));
       }
-      await _session.keepCopy(stampKey, answer['stamp'] as String);
+      await _session.copies.keepCopy(stampKey, answer['stamp'] as String);
     } on Exception catch (error) {
       debugPrint('Project not synced: $error');
     }

@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'dart:io' show FileSystemException, HttpDate;
+import 'dart:io' show HttpDate;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../offline/folder_store.dart';
+import '../offline/kept_copies.dart';
 import '../offline/local_store.dart';
 import 'server_clock.dart';
 import '../words/words.dart';
@@ -34,6 +35,9 @@ class Session extends ChangeNotifier {
   /// The server's clock as the phone knows it, learned from every answer (redix-app #107, D2).
   late final clock = ServerClock(store);
 
+  /// What the phone keeps of the API's answers for when the network is gone (FR-16).
+  late final copies = KeptCopies(store);
+
   /// The tries at the fingerprint or face before only the password works (AC-35.2).
   static const maxUnlockAttempts = 3;
 
@@ -45,10 +49,6 @@ class Session extends ChangeNotifier {
   static const _storageKey = 'session';
   /// Where the phone keeps, while Google's page is open, the verifier only it holds (redix-api #188 R8).
   static const _googleVerifierKey = 'googleVerifier';
-  static const _copies = 'copies';
-
-  /// Where each kept copy's moment is kept, by the same path: when the API answered it, as an HTTP date.
-  static const _copyMoments = 'copyMoments';
 
   var _accessToken = '';
   var _refreshToken = '';
@@ -319,53 +319,32 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept unless it searches ([keepsCopyOf]), and without a
-  /// network the kept copy answers (FR-16),
+  /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept unless it searches
+  /// ([KeptCopies.keepsCopyOf]), and without a network the kept copy answers (FR-16),
   /// dated when it was read, so what shows it can say how old it is.
   Future<http.Response> get(String path) async {
     final http.Response response;
     try {
       response = await read(path);
     } on Exception {
-      final copy = await copyOf(path);
+      final copy = await copies.copyOf(path);
       if (copy.isEmpty) {
         rethrow;
       }
-      final moment = await store.read(_copyMoments, path);
+      final moment = await copies.momentOf(path);
       return http.Response.bytes(utf8.encode(copy), 200, headers: {if (moment.isNotEmpty) 'date': moment});
     }
-    if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json') && keepsCopyOf(path)) {
-      await keepCopy(path, utf8.decode(response.bodyBytes));
+    if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json') && KeptCopies.keepsCopyOf(path)) {
+      await copies.keepCopy(path, utf8.decode(response.bodyBytes));
     }
     return response;
   }
-
-  /// Whether a read of [path] is kept for when the network is gone: a screen's own read, its query asking nothing but how many (`take`) and the first page (`before=0`),
-  /// a value left empty asking nothing. A search - a text, a kind, a status, a person, a period, a chosen thing - is not kept, so the phone keeps the size of the project, not
-  /// every search it made, and a search with no network says it needs one (the owner, 24 Nov 2026, redix-api findings row 403).
-  static bool keepsCopyOf(String path) => Uri.parse(path).queryParametersAll.entries.every(
-    (asked) => asked.key == 'take' || asked.value.every((value) => value.isEmpty || asked.key == 'before' && value == '0'),
-  );
 
   /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, so its answer already holds those changes.
   Future<http.Response> read(String path, {bool file = false}) async {
     await _sending;
     return _send(() => timed(http.get(apiUri(path), headers: _authorized), file: file));
   }
-
-  /// Keeps [text] as what the API [path] answers now, until sign-out: an extra, so a copy the phone cannot keep - an address too long for a
-  /// file name - leaves the answer as it was read (findings row 394).
-  Future<void> keepCopy(String path, String text) async {
-    try {
-      await store.write(_copies, path, text);
-      await store.write(_copyMoments, path, HttpDate.format(DateTime.now()));
-    } on FileSystemException catch (error) {
-      debugPrint('No copy kept of $path: $error');
-    }
-  }
-
-  /// What the API [path] answered when last read; empty when it was not.
-  Future<String> copyOf(String path) => store.read(_copies, path);
 
   /// Sends [body] as JSON to the API [path] as the signed-in user, asking for its words in [language] when one is named (redix-api #127). An expired access token is renewed
   /// once and the request sent again; a session the API refuses to renew ends.
@@ -472,8 +451,7 @@ class Session extends ChangeNotifier {
     _notice = notice;
     _apply({});
     await _storage.delete(key: _storageKey);
-    await store.clear(_copies);
-    await store.clear(_copyMoments);
+    await copies.clear();
     notifyListeners();
   }
 
