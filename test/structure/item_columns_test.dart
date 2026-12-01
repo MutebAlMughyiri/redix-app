@@ -223,6 +223,23 @@ void main() {
     expect(find.byKey(ItemColumnsScreen.nameKey(opened.area)), findsNothing);
   });
 
+  testWidgets('redix-api #111 R6: an item\'s column asks, before it goes, how many entries lose its value; a template\'s asks plainly', (tester) async {
+    final opened = await openColumns(tester);
+    opened.api.columnValueCounts[opened.area] = 12;
+    final row = ItemColumnsScreen.rowKey(opened.area);
+
+    await swipeToAsk(tester, opened.api, row);
+
+    expect(opened.api.sentReads, contains('$itemPath/${opened.area}/values-count'));
+    expect(text(tester, row.question.label), 'en columns.removeQuestion المساحة م² 12');
+    await act(tester, opened.api, () => tester.tap(find.byKey(row.cancel)));
+
+    await showTemplate(tester, opened.api);
+    final templateRow = ItemColumnsScreen.rowKey(columnNamed(opened.api, templatePath, 'وحدة القالب'));
+    await swipeToAsk(tester, opened.api, templateRow);
+    expect(text(tester, templateRow.question.label), 'en swipe.question');
+  });
+
   testWidgets('a refused delete shows why', (tester) async {
     final opened = await openColumns(tester);
     opened.api.structureAnswer = (status: 409, code: 'coreColumn');

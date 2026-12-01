@@ -18,7 +18,7 @@ New project, `NewProjectScreen`, signed in:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Copy categories and items from | `NewProjectScreen.structureSourceKey` | The default template unless changed, or a project on the user's list he may open (`Project.mayOpen`): approved, and not one he was made inactive in (redix-api #126 D2). The sign-in page's form has no such field |
+| Copy categories and items from | `NewProjectScreen.structureSourceKey` | The default template unless changed, or one of the user's own templates, never a project (UC-074, redix-api #111 D1). The sign-in page's form has no such field |
 
 [Categories and items](../guide/categories.md), `CategoriesScreen` at `/projects/:projectId/categories`:
 

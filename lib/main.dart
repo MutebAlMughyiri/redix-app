@@ -90,6 +90,8 @@ import 'structure/item_tables_screen.dart';
 import 'structure/offered_items.dart';
 import 'suppliers/suppliers.dart';
 import 'suppliers/suppliers_screen.dart';
+import 'templates/templates.dart';
+import 'templates/templates_screen.dart';
 import 'users/new_user_screen.dart';
 import 'users/table_ticks.dart';
 import 'users/user_permissions_screen.dart';
@@ -174,6 +176,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _outbox = Outbox(widget.session, widget.session.store);
   late final _sync = ProjectSync(widget.session);
   late final _registered = RegisteredProjects(widget.session);
+  late final _templates = Templates(widget.session);
   late final _notifications = Notifications(widget.session);
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
@@ -246,7 +249,7 @@ class _RedixAppState extends State<RedixApp> {
           localConfig: widget.localConfig,
         ),
       ),
-      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones)),
+      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones, templates: _templates)),
       GoRoute(
         path: MyPermissionsScreen.path,
         builder: (context, state) => MyPermissionsScreen(
@@ -258,7 +261,7 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(path: PermissionRequestScreen.path, builder: (context, state) => PermissionRequestScreen(project: _projectOf(state), mine: _myPermissionRequestOf(state.projectId))),
       GoRoute(path: PermissionRequestsScreen.path, builder: (context, state) => PermissionRequestsScreen(project: _projectOf(state), requests: _permissionRequestsOf(state.projectId))),
-      GoRoute(path: NewProjectScreen.path, builder: (context, state) => NewProjectScreen(projects: _projects)),
+      GoRoute(path: NewProjectScreen.path, builder: (context, state) => NewProjectScreen(projects: _projects, templates: _templates)),
       GoRoute(
         path: HomeScreen.path,
         builder: (context, state) => HomeScreen(
@@ -316,8 +319,9 @@ class _RedixAppState extends State<RedixApp> {
         ),
       ),
       GoRoute(path: WaitingScreen.path, builder: (context, state) => WaitingScreen(projectId: state.projectId, outbox: _outbox)),
-      GoRoute(path: NewProjectScreen.registerPath, builder: (context, state) => NewProjectScreen(projects: _projects, isPublic: true)),
+      GoRoute(path: NewProjectScreen.registerPath, builder: (context, state) => NewProjectScreen(projects: _projects, templates: _templates, isPublic: true)),
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
+      GoRoute(path: TemplatesScreen.path, builder: (context, state) => TemplatesScreen(templates: _templates)),
       GoRoute(
         path: UsersScreen.path,
         builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), project: _projectOf(state)),

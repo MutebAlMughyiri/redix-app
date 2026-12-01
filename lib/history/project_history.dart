@@ -206,7 +206,10 @@ enum HistoryThing {
   partnerSight,
 
   /// A person's request to change their permissions (redix-api #112).
-  permissionRequest;
+  permissionRequest,
+
+  /// A template of the user's own (redix-api #111).
+  template;
 
   /// The key of the word naming it.
   String get wordKey => 'history.thing.$name';

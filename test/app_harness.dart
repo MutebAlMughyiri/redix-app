@@ -112,6 +112,8 @@ Map<String, String> wordsIn(String language) => {
     'categories.addItem', 'categories.itemName', 'categories.itemType', 'categories.typePurchases', 'categories.typeContractorPayments', 'categories.typeBoth', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
     'subgroups.new', 'categories.subgroupName', 'projects.structureSource', 'projects.defaultTemplate', 'projects.unknownSource',
+    'templates.title', 'templates.default', 'templates.new', 'templates.saveAs', 'templates.saveAsHint', 'templates.name', 'templates.empty', 'templates.templateNameTaken',
+    'templates.templateInUse', 'templates.mine', 'templates.invalidName', 'templates.rename', 'history.thing.template',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused', 'paymentMethods.projectFinished',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
@@ -158,6 +160,10 @@ Map<String, String> wordsIn(String language) => {
   'share.attached': '$language share.attached {0}',
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
+  'templates.deleteQuestion': '$language templates.deleteQuestion {0}',
+  'templates.counts': '$language templates.counts {0} {1}',
+  'templates.saved': '$language templates.saved {0}',
+  'columns.removeQuestion': '$language columns.removeQuestion {0} {1}',
   'home.widgetReadAt': '$language home.widgetReadAt {0}',
   'projects.loadFileConfirm': '$language projects.loadFileConfirm {0} {1}',
   'projects.archiveFileName': '$language projects.archiveFileName {0} {1}',
@@ -543,6 +549,49 @@ class FakeApi {
   /// The changes of a project's settings the app sent, as `path` and body.
   final sentSettingsChanges = <(String, Map<String, dynamic>)>[];
 
+  /// The templates the user lists, the default first, as `GET /templates` answers them (redix-api #111).
+  final templates = <Map<String, Object>>[
+    {'id': 'template-default', 'name': 'القالب الافتراضي', 'isDefault': true, 'mayShape': false, 'categories': 8, 'items': 26},
+  ];
+
+  /// The status and problem code the API answers to a change of a template; 2xx makes the change. An empty code sends none.
+  var templateAnswer = (status: 200, code: '');
+
+  /// The changes of templates the app sent, as `path` and body.
+  final sentTemplateChanges = <(String, Map<String, dynamic>)>[];
+
+  /// How many entries hold a value of each item column, by its id, as its values-count answers (redix-api #111 R6).
+  final columnValueCounts = <String, int>{};
+
+  /// Adds one of the user's own templates named [name], holding [categories] categories and [items] items.
+  Map<String, Object> addTemplate(String name, {int categories = 9, int items = 31}) {
+    final template = <String, Object>{'id': 'template-${templates.length}', 'name': name, 'isDefault': false, 'mayShape': true, 'categories': categories, 'items': items};
+    templates.add(template);
+    return template;
+  }
+
+  /// Answers the templates' routes, and Save as template of a project (redix-api #111).
+  http.Response _answerTemplates(http.Request request) {
+    final segments = request.url.pathSegments;
+    if (request.method == 'GET') {
+      return _json(templates, 200);
+    }
+    final body = _bodyOf(request);
+    sentTemplateChanges.add((_written(request), body));
+    if (templateAnswer.status >= 300) {
+      return _json({if (templateAnswer.code.isNotEmpty) 'code': templateAnswer.code}, templateAnswer.status);
+    }
+    switch (segments) {
+      case ['templates', final id] when request.method == 'DELETE':
+        templates.removeWhere((row) => row['id'] == id);
+      case ['templates', final id]:
+        templates.singleWhere((row) => row['id'] == id)['name'] = body['name'] as String;
+      default:
+        return _json(addTemplate(body['name'] as String), 201);
+    }
+    return _json({}, 200);
+  }
+
   var _nextStructureId = 0;
 
   /// How many times the app renewed its session.
@@ -915,6 +964,9 @@ class FakeApi {
       syncs++;
       final since = request.url.queryParameters['since'] ?? '';
       return _json({'stamp': syncStamp, 'lists': since == syncStamp ? const <String, Object>{} : syncLists}, 200);
+    }
+    if (path == '/templates' || path.startsWith('/templates/') || path.endsWith('/save-as-template')) {
+      return _answerTemplates(request);
     }
     if (path.startsWith('/projects')) {
       return _answerProjects(request);
@@ -1725,6 +1777,9 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final columnsEnd = segments[2] == 'default-columns' ? 4 : 5;
     final list = columns.putIfAbsent(segments.take(columnsEnd).map((segment) => '/$segment').join(), () => []);
+    if (segments.last == 'values-count') {
+      return _json({'entries': columnValueCounts[segments[5]] ?? 0}, 200);
+    }
     if (request.method == 'GET') {
       return _json(list, 200);
     }

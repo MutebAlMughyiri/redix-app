@@ -55,6 +55,22 @@ class Project {
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
+  /// The template [id] named [name] as a project, which the structure's screens open (redix-api #111 D2): active, read by whoever lists it, and shaped by whoever
+  /// [mayShape] it, its maker or, for the default, the admin (R5, Q5).
+  Project.template(this.id, this.name, {required bool mayShape})
+    : startDate = DateTime.utc(1970),
+      status = ProjectStatus.active,
+      rejectionReason = '',
+      description = '',
+      roleName = '',
+      isInactive = false,
+      holdsEntries = false,
+      units = const [],
+      timeZone = '',
+      utcOffsetMinutes = 0,
+      _permissions = {Permission.readProject.name, if (mayShape) Permission.manageStructure.name},
+      _unseenTables = const {};
+
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
   Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', roleName = '', isInactive = false, holdsEntries = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
 

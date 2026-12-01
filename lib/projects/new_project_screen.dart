@@ -14,6 +14,8 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'project_registration.dart';
 import 'projects.dart';
+import '../format/parts_line.dart';
+import '../templates/templates.dart';
 import '../ui/typed_names.dart';
 import '../ui/form_error.dart';
 import '../ui/picker_field.dart';
@@ -23,11 +25,14 @@ import '../ui/act_once.dart';
 /// The form that registers a project (UC-006, UC-066): its name, its start date and its units. From the sign-in page it also takes the details of the manager, who has
 /// no login yet. Either way the project waits for the admin.
 class NewProjectScreen extends StatefulWidget {
-  /// The form, adding to [projects]; [isPublic] when the sign-in page opens it.
-  const NewProjectScreen({super.key, required this.projects, this.isPublic = false});
+  /// The form, adding to [projects], its structure from one of [templates]; [isPublic] when the sign-in page opens it.
+  const NewProjectScreen({super.key, required this.projects, required this.templates, this.isPublic = false});
 
   /// The projects the new one joins.
   final Projects projects;
+
+  /// The templates its structure may come from: the default and the user's own (redix-api #111 D1).
+  final Templates templates;
 
   /// True on the sign-in page's form, which also takes the manager's details.
   final bool isPublic;
@@ -62,7 +67,7 @@ class NewProjectScreen extends StatefulWidget {
   /// The project's description, optional (redix-api 93).
   static const descriptionKey = Key('newProject.description');
 
-  /// Where the categories and items are copied from, on the form of someone signed in: the default template, or a project he may open, never one he was made inactive in (AC-05.2, redix-api #126 D2).
+  /// Where the categories and items are copied from, on the form of someone signed in: the default template, or one of the user's own (AC-05.2, redix-api #111 D1).
   static const structureSourceKey = Key('newProject.structureSource');
 
   /// The next unit's name.
@@ -100,7 +105,7 @@ class NewProjectScreen extends StatefulWidget {
   /// The heading over the manager.
   static const managerHeadingKey = Key('newProject.managerHeading');
 
-  /// The choice of the project [id] to copy the structure from; the default template's is empty.
+  /// The choice of the template [id] to copy the structure from; the default's is empty.
   static Key structureSourceOptionKey(String id) => Key('newProject.structureSource.$id');
 
   @override
@@ -119,6 +124,14 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   var _structureSourceId = '';
   var _startDate = DateUtils.dateOnly(DateTime.now());
   var _message = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isPublic) {
+      widget.templates.loadOnOpen();
+    }
+  }
 
   @override
   void dispose() {
@@ -223,16 +236,24 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               ),
               if (!widget.isPublic) ...[
                 const SizedBox(height: 24),
-                DropdownButtonFormField<String>(
-                  key: NewProjectScreen.structureSourceKey,
-                  initialValue: _structureSourceId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: words.projectsStructureSource),
-                  items: [
-                    DropdownMenuItem(key: NewProjectScreen.structureSourceOptionKey(''), value: '', child: Text(words.projectsDefaultTemplate, key: NewProjectScreen.structureSourceOptionKey('').label)),
-                    for (final project in widget.projects.all.where((project) => project.mayOpen)) DropdownMenuItem(key: NewProjectScreen.structureSourceOptionKey(project.id), value: project.id, child: Text(project.name, key: NewProjectScreen.structureSourceOptionKey(project.id).label)),
-                  ],
-                  onChanged: (id) => setState(() => _structureSourceId = id ?? ''),
+                ListenableBuilder(
+                  listenable: widget.templates,
+                  builder: (context, _) => DropdownButtonFormField<String>(
+                    key: NewProjectScreen.structureSourceKey,
+                    initialValue: _structureSourceId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: words.projectsStructureSource),
+                    items: [
+                      DropdownMenuItem(key: NewProjectScreen.structureSourceOptionKey(''), value: '', child: Text(words.projectsDefaultTemplate, key: NewProjectScreen.structureSourceOptionKey('').label)),
+                      for (final template in widget.templates.mine)
+                        DropdownMenuItem(
+                          key: NewProjectScreen.structureSourceOptionKey(template.id),
+                          value: template.id,
+                          child: Text(partsLine([template.name, words.templatesMine]), key: NewProjectScreen.structureSourceOptionKey(template.id).label),
+                        ),
+                    ],
+                    onChanged: (id) => setState(() => _structureSourceId = id ?? ''),
+                  ),
                 ),
               ],
               if (widget.isPublic) ...[

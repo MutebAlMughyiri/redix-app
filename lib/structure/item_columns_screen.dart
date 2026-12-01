@@ -10,6 +10,7 @@ import '../ui/bottom_button.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
 import '../ui/swipe_to_remove.dart';
+import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'add_column_dialog.dart';
 import 'apply_to_all_dialog.dart';
@@ -136,6 +137,12 @@ class _ItemColumnsScreenState extends State<ItemColumnsScreen> {
   Future<bool> _applyToAll() async =>
       _showsTemplate && (await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => const ApplyToAllDialog()) ?? false);
 
+  /// An item's column asks once, naming how many entries lose its value (redix-api #111 R6); a template's, and one the API could not count, asks plainly.
+  Future<String> _deleteQuestion(Columns columns, ItemColumn column, Words words) async {
+    final count = _showsTemplate ? Columns.uncounted : await columns.valuesCount(column);
+    return count == Columns.uncounted ? words.swipeQuestion : words.columnsRemoveQuestion.fill([column.name, '$count']);
+  }
+
   Widget _row(ItemColumn column) {
     final columns = _columns;
     return SwipeToRemove(
@@ -143,6 +150,7 @@ class _ItemColumnsScreenState extends State<ItemColumnsScreen> {
       rowKey: ItemColumnsScreen.rowKey(column.id),
       mayRemove: widget.project.mayChangeStructure && !column.isCore,
       onRemove: () => _applyToAll().then((applyToAll) => columns.delete(column, applyToAll: applyToAll)),
+      question: (words) => _deleteQuestion(columns, column, words),
       child: ColumnRow(
         column: column,
         index: columns.all.indexOf(column),

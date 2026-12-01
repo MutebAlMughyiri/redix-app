@@ -9,7 +9,7 @@
 **What it is for:** shaping what a project's expenses are recorded against, and the order the periodic report prints them in.
 **Who sees it:** whoever does the project's finance, from **Categories and items** on the project's home. It needs a network.
 
-A project starts with the categories and items of the default template, or of the earlier project chosen when it was registered. From then on they are this project's own: changing them touches no other project.
+A project starts with the categories and items of the default template, or of one of your own templates chosen when it was registered (Shared settings, Templates). From then on they are this project's own: changing them touches no other project.
 
 Tap a category to open it.
 

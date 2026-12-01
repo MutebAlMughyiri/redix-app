@@ -31,7 +31,7 @@ On [Categories and items](../guide/categories.md), `CategoriesScreen`:
 | The choices it has, in the Edit dialog | `ItemColumnsScreen.existingChoicesKey` | A list a person added: they stay, because entries hold their ids; a choice that gives the amount a sign shows it, such as مرتجع (سالب (−)) (redix-api #129) |
 | New choices, in the Edit dialog | `ItemColumnsScreen.newChoicesKey` | One a line, added to those it has |
 | Lock | `ItemColumnsScreen.lockKey(id)` | On a core column, in place of Delete |
-| A column's swipe | `ItemColumnsScreen.rowKey(id).swipe` | Any column but a core one: swiped from its end toward its start, it is deleted once confirmed in its row (redix-api #119); on the template it still asks whether every item takes it (redix-api #102) |
+| A column's swipe | `ItemColumnsScreen.rowKey(id).swipe` | Any column but a core one: swiped from its end toward its start, it is deleted with its values once confirmed in its row (redix-api #119, #111 R6); on the template it still asks whether every item takes it (redix-api #102) |
 | The name, in a dialog | `ItemColumnsScreen.columnNameKey` | |
 | The type, in Add column | `ItemColumnsScreen.dataTypeKey` | The five a person chooses among |
 | The choices, in Add column | `ItemColumnsScreen.choicesKey` | One a line; shown for a pick list |
@@ -39,7 +39,7 @@ On [Categories and items](../guide/categories.md), `CategoriesScreen`:
 | Shown in reports, in a dialog | `ItemColumnsScreen.showInReportsKey` | On for a new column; shown as it stands and disabled on a core column |
 | Save, Cancel, in a dialog | `ChangeDialog.saveKey`, `ChangeDialog.cancelKey` | |
 | Why refused, in a dialog | `ChangeDialog.messageKey` | |
-| The delete question, in the row | `ItemColumnsScreen.rowKey(id).question`, `.confirm`, `.cancel` | Asked by `SwipeToRemove` once the row is swiped (redix-api #119) |
+| The delete question, in the row | `ItemColumnsScreen.rowKey(id).question`, `.confirm`, `.cancel` | Asked by `SwipeToRemove` once the row is swiped (redix-api #119): an item's column names how many entries lose its value, read from `Columns.valuesCount` (`columns.removeQuestion`, redix-api #111 R6); a template's asks plainly |
 | The list's state | `ApiListBody.messageKey`, `retryKey` | Could not read, and Try again |
 
 The question after a change to the template, `ApplyToAllDialog`:

@@ -64,8 +64,17 @@ class Columns extends ApiList<ItemColumn> {
   /// Whether [typed] gives a list a choice at least, each one the naming rule takes, as the API's acceptable asks.
   static bool _areChoices(List<String> typed) => _namedChoices(typed).isNotEmpty && _namedChoices(typed).every(isNamed);
 
-  /// Deletes [column]: it leaves entry, and its values stay.
+  /// Deletes [column] at once, its values with it, which History keeps (redix-api #111 R6, R13); with [applyToAll], a template's column goes from every item of its type.
   Future<String> delete(ItemColumn column, {required bool applyToAll}) => deleteAt('$_path/${column.id}?applyToAllItems=$applyToAll');
+
+  /// How many entries hold a value of the item's [column], which the question before deleting it names (redix-api #111 R6); [uncounted] when the API could not say.
+  Future<int> valuesCount(ItemColumn column) async => switch ((await objectAt('$_path/${column.id}/values-count'))['entries']) {
+    final int count => count,
+    _ => uncounted,
+  };
+
+  /// What [valuesCount] answers when the API could not say.
+  static const uncounted = -1;
 
   /// Moves the column at [from] to [to].
   Future<String> move(int from, int to, {required bool applyToAll}) {

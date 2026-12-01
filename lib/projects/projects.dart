@@ -32,7 +32,7 @@ class Projects extends ApiList<Project> {
   Project latest(Project project) => all.firstWhere((each) => each.id == project.id, orElse: () => project);
 
   /// Creates a project with its [units], its [partners], each a table of its رأس المال once approved (redix-api #109), and [description], all or nothing, copying its
-  /// structure when approved from the earlier project [structureSourceId], or from the default template when that is empty. Returns an empty string once created, otherwise the
+  /// structure when approved from the template [structureSourceId], one of the user's own, or from the default template when that is empty (redix-api #111 D1). Returns an empty string once created, otherwise the
   /// word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
   Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description, {String structureSourceId = ''}) async {
     final refusal = refusalOfProject(name, description, units, partners);

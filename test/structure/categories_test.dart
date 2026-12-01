@@ -493,36 +493,24 @@ void main() {
       expect(api.sentProjectChanges.single.$2.containsKey('structureSourceId'), isFalse);
     });
 
-    testWidgets('AC-05.2: can copy from an approved earlier project, and offers no other', (tester) async {
-      final api = FakeApi()
-        ..addProject('مشروع A')
-        ..addProject('مشروع E', status: 'finished')
-        ..addProject('مشروع D', status: 'pendingApproval');
+    testWidgets('redix-api #111 D1, AC-05.2: copies from the default or one of the user\'s templates, and offers no project', (tester) async {
+      final api = FakeApi()..addProject('مشروع A');
+      final template = api.addTemplate('قالب A')['id']! as String;
       await openNewProject(tester, api);
 
       await tester.ensureVisible(find.byKey(NewProjectScreen.structureSourceKey));
       await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceKey)));
       expect(tester.widgetList<Text>(find.byKey(NewProjectScreen.structureSourceOptionKey('').label)).map((label) => label.data).toSet(), {'en projects.defaultTemplate'});
-      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('project-2')), findsNothing);
-      await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceOptionKey('project-1').label).hitTestable()));
+      expect(tester.widgetList<Text>(find.byKey(NewProjectScreen.structureSourceOptionKey(template).label)).map((label) => label.data).toSet(), {'قالب A · en templates.mine'});
+      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('project-0')), findsNothing);
+      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('template-default')), findsNothing);
+      await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceOptionKey(template).label).hitTestable()));
       await submit(tester, api);
 
-      expect(api.sentProjectChanges.single.$2['structureSourceId'], 'project-1');
+      expect(api.sentProjectChanges.single.$2['structureSourceId'], template);
     });
 
-    testWidgets('redix-api #126 D2: offers no project the user was made inactive in, and still offers one he is active in', (tester) async {
-      final api = FakeApi()..addProject('مشروع A');
-      api.makeInactive(api.addProject('مشروع B'));
-      await openNewProject(tester, api);
-
-      await tester.ensureVisible(find.byKey(NewProjectScreen.structureSourceKey));
-      await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceKey)));
-
-      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('project-0')), findsWidgets);
-      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('project-1')), findsNothing);
-    });
-
-    testWidgets('says when the earlier project cannot be copied', (tester) async {
+    testWidgets('says when the template cannot be copied', (tester) async {
       final api = FakeApi()
         ..addProject('مشروع A')
         ..projectAnswer = (status: 400, code: 'unknownSource');

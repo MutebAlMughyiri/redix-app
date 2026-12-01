@@ -584,6 +584,9 @@ mixin WordGetters {
   /// The word `columns.refused`.
   String get columnsRefused => text('columns.refused');
 
+  /// The word `columns.removeQuestion`.
+  String get columnsRemoveQuestion => text('columns.removeQuestion');
+
   /// The word `columns.required`.
   String get columnsRequired => text('columns.required');
 
@@ -1483,6 +1486,9 @@ mixin WordGetters {
 
   /// The word `history.thing.tableSight`.
   String get historyThingTableSight => text('history.thing.tableSight');
+
+  /// The word `history.thing.template`.
+  String get historyThingTemplate => text('history.thing.template');
 
   /// The word `history.thing.timeZone`.
   String get historyThingTimeZone => text('history.thing.timeZone');
@@ -2755,6 +2761,51 @@ mixin WordGetters {
 
   /// The word `swipe.removed`.
   String get swipeRemoved => text('swipe.removed');
+
+  /// The word `templates.counts`.
+  String get templatesCounts => text('templates.counts');
+
+  /// The word `templates.default`.
+  String get templatesDefault => text('templates.default');
+
+  /// The word `templates.deleteQuestion`.
+  String get templatesDeleteQuestion => text('templates.deleteQuestion');
+
+  /// The word `templates.empty`.
+  String get templatesEmpty => text('templates.empty');
+
+  /// The word `templates.invalidName`.
+  String get templatesInvalidName => text('templates.invalidName');
+
+  /// The word `templates.mine`.
+  String get templatesMine => text('templates.mine');
+
+  /// The word `templates.name`.
+  String get templatesName => text('templates.name');
+
+  /// The word `templates.new`.
+  String get templatesNew => text('templates.new');
+
+  /// The word `templates.rename`.
+  String get templatesRename => text('templates.rename');
+
+  /// The word `templates.saveAs`.
+  String get templatesSaveAs => text('templates.saveAs');
+
+  /// The word `templates.saveAsHint`.
+  String get templatesSaveAsHint => text('templates.saveAsHint');
+
+  /// The word `templates.saved`.
+  String get templatesSaved => text('templates.saved');
+
+  /// The word `templates.templateInUse`.
+  String get templatesTemplateInUse => text('templates.templateInUse');
+
+  /// The word `templates.templateNameTaken`.
+  String get templatesTemplateNameTaken => text('templates.templateNameTaken');
+
+  /// The word `templates.title`.
+  String get templatesTitle => text('templates.title');
 
   /// The word `timeZone.amman`.
   String get timeZoneAmman => text('timeZone.amman');
