@@ -115,7 +115,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
         bottomNavigationBar: BottomButton(
           buttonKey: MyPermissionsScreen.askKey,
           label: words.permissionRequestsAsk,
-          onPressed: widget.project.isFinished ? null : () => context.push(PermissionRequestScreen.pathOf(widget.project.id), extra: projects.latest(widget.project)),
+          onPressed: () => context.push(PermissionRequestScreen.pathOf(widget.project.id), extra: projects.latest(widget.project)),
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

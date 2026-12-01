@@ -1784,9 +1784,6 @@ mixin WordGetters {
   /// The word `permissionRequests.nothingAsked`.
   String get permissionRequestsNothingAsked => text('permissionRequests.nothingAsked');
 
-  /// The word `permissionRequests.projectFinished`.
-  String get permissionRequestsProjectFinished => text('permissionRequests.projectFinished');
-
   /// The word `permissionRequests.reason`.
   String get permissionRequestsReason => text('permissionRequests.reason');
 

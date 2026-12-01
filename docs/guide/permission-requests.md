@@ -27,7 +27,6 @@
 | Say why | Write the reason. |
 | The reason is longer than 500 letters | Shorten it. |
 | The last person managing the users cannot lose it | A project keeps someone who manages its users. |
-| The project is finished, so nothing changes | A finished project's permissions stay as they are. |
 
 ## العربية
 
@@ -52,4 +51,3 @@
 | اذكر السبب | اكتب السبب. |
 | السبب أطول من 500 حرف | اختصره. |
 | لا يُزال آخر من يدير المستخدمين في المشروع | يبقى في المشروع من يدير مستخدميه. |
-| المشروع منتهٍ فلا يتغير | صلاحيات المشروع المنتهي تبقى كما هي. |

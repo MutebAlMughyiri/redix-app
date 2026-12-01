@@ -104,6 +104,15 @@ void main() {
     expect(tester.widget<CheckboxListTile>(find.byKey(PermissionRequestScreen.permissionKey(Permission.readProject).body)).onChanged, isNull);
   });
 
+  testWidgets('redix-api findings row 289: in a finished project «طلب تغيير» still opens the ticks, as its users still change', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: sara, status: 'finished');
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.myPermissionsKey(project));
+    await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
+
+    expect(find.byType(PermissionRequestScreen), findsOneWidget);
+  });
+
   testWidgets('R7: a waiting request shows what it asks above the ticks, and withdrawing it sends the withdrawal', (tester) async {
     final api = await onMyPermissions(tester, arrange: (api) => api.myPermissionRequest = [FakeApi.permissionRequestRow(displayName: '')]);
 
