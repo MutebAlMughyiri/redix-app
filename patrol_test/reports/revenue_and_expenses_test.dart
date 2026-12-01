@@ -3,13 +3,14 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/summary.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
 import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';

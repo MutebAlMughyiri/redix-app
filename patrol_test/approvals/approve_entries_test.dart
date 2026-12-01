@@ -9,7 +9,7 @@ import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 
 import '../support/given.dart';
 import '../support/phone_case.dart';

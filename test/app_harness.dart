@@ -23,7 +23,7 @@ import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/search_line.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/ui/arabic_spelling.dart';
 import 'package:redix/projects/projects_screen.dart';

@@ -27,6 +27,7 @@ import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/sharing/share_screen.dart';

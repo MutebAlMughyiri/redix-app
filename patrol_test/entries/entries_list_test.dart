@@ -14,7 +14,7 @@ import 'package:redix/ui/one_field_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/screen_title.dart';
 import 'package:redix/ui/search_line.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';

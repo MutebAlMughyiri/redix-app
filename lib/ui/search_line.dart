@@ -7,6 +7,7 @@ import '../words/words.dart';
 import 'filter_line.dart';
 import 'part_keys.dart';
 import 'search_scope.dart';
+import 'search_icons.dart';
 
 /// The one search line of the app (redix-app #104, version 3): shown while its screen's [ScreenSearch] is open, which the title bar's [SearchIcons] does, ready to type,
 /// its ✕ closing it and clearing what was typed; under it the filter line while the filter icon has it open. A list body draws it over its rows; a screen that is not

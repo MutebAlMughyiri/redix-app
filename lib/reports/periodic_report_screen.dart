@@ -12,6 +12,7 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'periodic_reports.dart';
 import 'report_files.dart';
+import 'report_file_buttons.dart';
 import '../ui/amount_line.dart';
 
 /// One periodic report as it was issued (UC-053): what everyone may read, and its files for whoever may export them (BR-31).

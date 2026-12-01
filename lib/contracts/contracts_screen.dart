@@ -22,6 +22,7 @@ import '../reports/report_files.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 import '../format/number_format.dart';

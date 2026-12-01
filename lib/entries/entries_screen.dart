@@ -11,6 +11,7 @@ import '../ui/arabic_spelling.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';

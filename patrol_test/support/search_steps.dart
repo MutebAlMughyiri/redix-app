@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/search_line.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 
 import 'steps.dart';
 

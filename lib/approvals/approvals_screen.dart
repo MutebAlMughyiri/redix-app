@@ -30,6 +30,7 @@ import '../words/word_fill.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import 'approval_history_screen.dart';
 
 /// Finance's inbox (UC-031, UC-032): what waits, oldest first, to approve one at a time or many at once, or to reject saying why.

@@ -13,7 +13,7 @@ import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/ui/search_line.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 

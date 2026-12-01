@@ -8,7 +8,7 @@ import 'package:redix/history/project_history_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:redix/ui/search_scope.dart';
+import 'package:redix/ui/search_icons.dart';
 
 import '../support/given.dart';
 import '../support/phone_case.dart';

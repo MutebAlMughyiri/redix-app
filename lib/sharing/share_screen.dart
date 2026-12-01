@@ -25,6 +25,7 @@ import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../ui/search_line.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import '../words/words.dart';
 
 /// What opens when a picture or a PDF is shared to the app (UC-038, FR-49): put it on any entry the person may handle, an approved one too, beside the files it has (UC-039,

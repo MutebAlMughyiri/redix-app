@@ -7,6 +7,7 @@ import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/periodic_report_screen.dart';
 import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 

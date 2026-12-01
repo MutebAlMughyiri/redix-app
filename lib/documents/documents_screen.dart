@@ -22,6 +22,7 @@ import 'documents.dart';
 import '../ui/act_once.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 import 'document_dialog.dart';

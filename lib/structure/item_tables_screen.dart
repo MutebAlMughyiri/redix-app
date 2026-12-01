@@ -18,6 +18,7 @@ import '../ui/drag_handle.dart';
 import '../ui/api_list_body.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 
 /// An item's tables (AC-46.8), in the order its sheet prints them: its general table, each subgroup a person named, and each contract's payments, each with how many approved
