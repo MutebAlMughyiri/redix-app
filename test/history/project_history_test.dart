@@ -20,7 +20,7 @@ void main() {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final session = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "userId": "${api.userId}"}';
+    final session = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "userId": "${api.userId}"}';
     await pumpRedix(tester, api, stored: {'session': session});
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
   }
@@ -106,13 +106,13 @@ void main() {
     testWidgets('R9: Shared settings opens «سجلي», whose lines say what happened to one\'s login and who did it, filtered by its own kinds', (tester) async {
       final api = FakeApi()
         ..addProject('مشروع A')
-        ..addMyHistoryLine('passwordReset', area: 'password', by: 'محمد')
+        ..addMyHistoryLine('google', area: 'signIn', by: 'محمد')
         ..addMyHistoryLine('changed', area: 'details', about: 'sara@example.com');
       await openAsTheUser(tester, api);
       await openSettings(tester, api);
       await scrollAndTap(tester, api, SharedSettingsScreen.myHistoryKey);
       expect(find.byType(MyHistoryScreen), findsOneWidget);
-      expect(text(tester, MyHistoryScreen.lineKey(5000).title), 'en history.login.passwordReset');
+      expect(text(tester, MyHistoryScreen.lineKey(5000).title), 'en history.login.google');
       expect(text(tester, MyHistoryScreen.lineKey(5000).subtitle), startsWith('محمد · '));
       expect(text(tester, MyHistoryScreen.lineKey(4999).title), 'en history.login.changed · sara@example.com');
 
@@ -120,8 +120,8 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(MyHistoryScreen.kindChoiceKey)));
       expect(find.byKey(MyHistoryScreen.kindKey('accounts')), findsNothing);
       await act(tester, api, () => tester.tap(find.byKey(MyHistoryScreen.kindChoiceKey)));
-      await choose(tester, api, MyHistoryScreen.kindChoiceKey, MyHistoryScreen.kindKey('password'));
-      expect(api.historyReads.last.queryParameters['area'], 'password');
+      await choose(tester, api, MyHistoryScreen.kindChoiceKey, MyHistoryScreen.kindKey('signIn'));
+      expect(api.historyReads.last.queryParameters['area'], 'signIn');
       expect(find.byKey(MyHistoryScreen.lineKey(4999)), findsNothing);
 
       await tester.ensureVisible(find.byKey(MyHistoryScreen.personChoiceKey));

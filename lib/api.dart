@@ -17,7 +17,7 @@ const linkHost = String.fromEnvironment('LINK_HOST', defaultValue: 'redix.test')
 /// Google sends the phone back to it, so the build that began a sign-in finishes it (redix-api #188 D5).
 const appLinkScheme = 'com.techdetails.redix${String.fromEnvironment('APP_ID_SUFFIX')}';
 
-/// The address of an API [path], such as `/auth/sign-in`.
+/// The address of an API [path], such as `/auth/refresh`.
 Uri apiUri(String path) => Uri.parse('$apiBaseUrl$path');
 
 /// The headers of a request that sends JSON.
@@ -55,7 +55,3 @@ String refusalOf(Map<String, dynamic> answer, String prefix) {
   final code = answer['code'] as String? ?? 'refused';
   return '$prefix.${statusCodes.contains(code) ? 'refused' : code}';
 }
-
-/// The word key of why [response] was refused: asking too often, which a limited route answers with no code of its own, says [tooMany]; any other refusal what [refusalOf] says
-/// under [prefix]. The one place a 429 is told apart.
-String refusalIn(http.Response response, String prefix, {String tooMany = 'auth.tooManyRequests'}) => response.statusCode == 429 ? tooMany : refusalOf(answerOf(response), prefix);

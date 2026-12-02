@@ -9,7 +9,7 @@ import 'user.dart';
 import 'users.dart';
 import 'users_screen.dart';
 
-/// Corrects a user's name, mobile and email (redix-api #127, AC-55.1), and what they are called in this project. A username never changes.
+/// Corrects a user's name, mobile and email (redix-api #127, AC-55.1), and what they are called in this project.
 class EditUserDialog extends StatefulWidget {
   /// The dialog changing [user] through [users].
   const EditUserDialog({super.key, required this.user, required this.users});

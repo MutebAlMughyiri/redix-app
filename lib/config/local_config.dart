@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 /// What this phone keeps of its own choices (redix-app #91), each one key in the phone's key-value storage, which is read once at start. Every later choice is one more key here, and a switch is 1 or 0.
 /// It tells its listeners when the appearance changes, so the whole app redraws at once (redix-app #87, #97).
@@ -18,10 +19,12 @@ class LocalConfig extends ChangeNotifier {
   /// How many entries the home may show at a time (redix-app #105): any number from 5 to 20, the first until one is chosen.
   static const entriesShownChoices = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   static const _entriesShownKey = 'entriesShown_count';
+  static const _installKey = 'install_id';
 
   var _homeDetails = _expanded;
   var _themeMode = ThemeMode.system;
   var _entriesShown = entriesShownChoices.first;
+  var _install = '';
 
   /// Reads what was kept before the first frame, so the home never flashes open and the app never flashes light. A key not found yet is set to its default and kept.
   /// A number no build kept reads as the phone's appearance, or as the fewest entries shown.
@@ -32,7 +35,13 @@ class LocalConfig extends ChangeNotifier {
     _themeMode = _themeModes.asMap()[kept] ?? ThemeMode.system;
     final shown = await preferences.restoreOrDefault(_entriesShownKey, entriesShownChoices.first);
     _entriesShown = entriesShownChoices.contains(shown) ? shown : entriesShownChoices.first;
+    _install = preferences.getString(_installKey) ?? const Uuid().v4();
+    await preferences.setString(_installKey, _install);
   }
+
+  /// What names this install of the app, made at its first start: a code to sign in with is asked for with it, so one device asking for many logins is told from many
+  /// people asking for theirs (redix-api #190 B7, D14).
+  String get install => _install;
 
   /// True while the home shows the conclusion and the project's buttons.
   bool get showsHomeDetails => _homeDetails == _expanded;
@@ -65,7 +74,7 @@ class LocalConfig extends ChangeNotifier {
 }
 
 extension on SharedPreferences {
-  /// The number kept under [key], or [fallback] when none is, as .NET's GetValueOrDefault answers.
+  /// The number kept under [key], or [fallback] when none is.
   int getOrDefault(String key, int fallback) => getInt(key) ?? fallback;
 
   /// The number kept under [key]; when none is, [fallback], kept there from now on.

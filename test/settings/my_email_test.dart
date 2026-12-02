@@ -30,7 +30,7 @@ void main() {
     });
   }
 
-  Future<void> enterCode(WidgetTester tester, FakeApi api, String code) => act(tester, api, () async {
+  Future<void> enterEmailCode(WidgetTester tester, FakeApi api, String code) => act(tester, api, () async {
     await tester.enterText(find.byKey(SharedSettingsScreen.myEmailCodeKey), code);
     await tester.tap(find.byKey(ChangeDialog.saveKey));
   });
@@ -51,10 +51,10 @@ void main() {
     expect(text(tester, SharedSettingsScreen.myEmailSentToKey), 'ar settings.emailConfirm owner@redix.sa');
     expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), 'owner@example.com', reason: 'the old address holds until the code is entered');
 
-    await enterCode(tester, api, ' 482913 ');
+    await enterEmailCode(tester, api, ' 4829 ');
 
     final (confirmPath, confirmed, _) = api.sentCodeRequests.last;
-    expect([confirmPath, confirmed], ['/me/email/confirm', {'code': '482913'}]);
+    expect([confirmPath, confirmed], ['/me/email/confirm', {'email': 'owner@redix.sa', 'code': '4829'}]);
     expect(find.byKey(SharedSettingsScreen.myEmailCodeKey), findsNothing);
     expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), 'owner@redix.sa');
   });
@@ -69,17 +69,17 @@ void main() {
   });
 
   testWidgets("redix-api #107 R2, R8: a code that is not the API's codeDigits digits is refused in the dialog, spending none of its tries; one in Arabic digits is sent in Western digits", (tester) async {
-    config.apply({'codeDigits': '6'});
+    config.apply({'codeDigits': '4'});
     addTearDown(() => config.apply({}));
     final api = await openSettings(tester);
     await askCode(tester, api, 'owner@redix.sa');
 
-    await enterCode(tester, api, '12345');
-    expect(text(tester, ChangeDialog.messageKey), 'en auth.codeWrong');
+    await enterEmailCode(tester, api, '12345');
+    expect(text(tester, ChangeDialog.messageKey), 'en signIn.codeWrong');
     expect(api.sentCodeRequests.map((sent) => sent.$1), ['/me/email']);
 
-    await enterCode(tester, api, '١٢٣٤٥٦');
-    expect(api.sentCodeRequests.last.$2['code'], '123456');
+    await enterEmailCode(tester, api, '١٢٣٤');
+    expect(api.sentCodeRequests.last.$2['code'], '1234');
   });
 
   testWidgets('redix-api #127 AC-56.1: a wrong code stays in the dialog saying so, and the old address stays', (tester) async {
@@ -87,9 +87,9 @@ void main() {
     api.codeAnswers['/me/email/confirm'] = (status: 400, code: 'codeWrong');
     await askCode(tester, api, 'owner@redix.sa');
 
-    await enterCode(tester, api, '000000');
+    await enterEmailCode(tester, api, '0000');
 
-    expect(text(tester, ChangeDialog.messageKey), 'en auth.codeWrong');
+    expect(text(tester, ChangeDialog.messageKey), 'en signIn.codeWrong');
     expect(find.byKey(SharedSettingsScreen.myEmailCodeKey), findsOneWidget);
     await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
     expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), 'owner@example.com');
@@ -104,7 +104,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
     api.unreachable.add('/me/email/confirm');
 
-    await enterCode(tester, api, '482913');
+    await enterEmailCode(tester, api, '4829');
 
     expect([asking, text(tester, ChangeDialog.messageKey)], ['en users.noConnection', 'en users.noConnection']);
   });
@@ -120,25 +120,18 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.myEmailCodeKey), findsNothing);
   });
 
-  testWidgets('redix-api #127 D4: asking too often says so, and an address the confirmation finds taken says that', (tester) async {
+  testWidgets('redix-api #190 B2: asking too often says so, and an address the confirmation finds taken says that', (tester) async {
     final api = await openSettings(tester);
-    api.codeAnswers['/me/email'] = (status: 429, code: '');
+    api.codeAnswers['/me/email'] = (status: 429, code: 'tooManyCodes');
 
     await askCode(tester, api, 'owner@redix.sa');
-    expect(text(tester, ChangeDialog.messageKey), 'en auth.tooManyRequests');
+    expect(text(tester, ChangeDialog.messageKey), 'en signIn.tooManyCodes');
 
     api.codeAnswers['/me/email'] = (status: 202, code: '');
     api.codeAnswers['/me/email/confirm'] = (status: 409, code: 'emailTaken');
     await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
-    await enterCode(tester, api, '482913');
+    await enterEmailCode(tester, api, '4829');
     expect(text(tester, ChangeDialog.messageKey), 'en users.emailTaken');
   });
 
-  testWidgets('redix-api #127: someone with no email yet sees «بريدي» empty, and the field starts empty', (tester) async {
-    final api = await openSettings(tester, email: '');
-
-    expect(text(tester, SharedSettingsScreen.myEmailKey.subtitle), '');
-    await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.myEmailKey)));
-    expect(tester.widget<TextField>(find.byKey(SharedSettingsScreen.myEmailFieldKey)).controller!.text, '');
-  });
 }

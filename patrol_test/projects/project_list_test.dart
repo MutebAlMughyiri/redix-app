@@ -98,7 +98,7 @@ void main() {
       final member = await Given.member(manager);
       await Given.removed(member, by: manager);
       await $.startApp();
-      await $.signIn(member.username, member.password);
+      await $.signIn(member.email);
       await $.reach($(ProjectsScreen.titleKey));
       await $.says(ApiListBody.emptyKey, $.words.projectsEmpty);
     });

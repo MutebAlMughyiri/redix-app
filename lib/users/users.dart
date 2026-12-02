@@ -16,25 +16,20 @@ class Users extends ApiList<User> {
   /// The project these people belong to.
   final String projectId;
 
-  /// Creates a login in this project holding [permissions] and seeing every table but [unseenTableIds], a partner's among them (redix-api #106, #184), called [roleName] there,
-  /// reached at [email], which is required (redix-api #127, AC-55.1), who must change [temporaryPassword] at first sign-in.
-  /// What the API would refuse is refused here first, in its order: the role name, the username, the password and the details, then the email (redix-api #107 R2).
-  Future<String> create(String displayName, String username, String roleName, String mobile, String email, String temporaryPassword, Set<Permission> permissions, Set<String> unseenTableIds) async {
-    final refusal = _firstOf([refusalOfRoleName(roleName), refusalOfNewPerson(displayName, username, mobile, temporaryPassword), refusalOfEmail(email)]);
+  /// Adds the person who reads [email] to this project, made now when no account holds it (redix-api #190 D11), holding [permissions] and seeing every table but
+  /// [unseenTableIds], a partner's among them (redix-api #106, #184), called [roleName] there; [displayName] and [mobile] are kept for a new person, neither required.
+  /// What the API would refuse is refused here first, in its order: the role name, then the details and the email (redix-api #107 R2).
+  Future<String> create(String email, String displayName, String roleName, String mobile, Set<Permission> permissions, Set<String> unseenTableIds) async {
+    final refusal = email.trim().isEmpty ? 'users.emailRequired' : _firstOf([refusalOfRoleName(roleName), refusalOfDetails(displayName, mobile), refusalOfEmail(email)]);
     return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/users', {
+        'email': email,
         'displayName': displayName,
-        'username': username,
         'roleName': roleName,
         'mobile': westernDigits(mobile),
-        'email': email,
-        'temporaryPassword': temporaryPassword,
         'permissions': [for (final permission in permissions) permission.name],
         'unseenTableIds': [...unseenTableIds],
       });
   }
-
-  /// Adds someone who already has a login to this project, by their exact [username].
-  Future<String> addExisting(String username) => change('/projects/$projectId/users/existing', {'username': username});
 
   /// Changes what was changed of [user]: the name, mobile and email (redix-api #127, AC-55.1), which every project they are in shares, then what they are called in this project,
   /// [roleName] (the owner, 9 Nov 2026). A part left as it was is not sent, so a role name is never refused for a name nobody changed. Returns the first refusal.
@@ -51,10 +46,6 @@ class Users extends ApiList<User> {
     }
     return put('/projects/$projectId/users/${user.id}/role-name', {'roleName': roleName});
   }
-
-  /// Sets a new temporary password for [user], who is signed out everywhere; one the password policy refuses is refused here first (redix-api #107 R2).
-  Future<String> resetPassword(User user, String temporaryPassword) async =>
-      keepsPasswordPolicy(temporaryPassword, user.username) ? await change('/users/${user.id}/reset-password', {'temporaryPassword': temporaryPassword}) : 'users.weakPassword';
 
   /// Makes [user] inactive in this project alone, a login shared with another project included: they keep their permissions and entries here, and cannot open it
   /// (redix-api #126 D1).

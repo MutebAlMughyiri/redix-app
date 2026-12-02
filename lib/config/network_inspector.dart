@@ -9,7 +9,7 @@ import 'package:netoscope/netoscope.dart';
 /// `NETWORK_INSPECTOR` in the build's config file, true in qa's and false in dev's and prod's, so any build turns it on or off in its own file.
 const networkInspectorOn = bool.fromEnvironment('NETWORK_INSPECTOR');
 
-/// Netoscope, which keeps the app's calls with passwords, tokens and cookies redacted. It turns itself off in a release build unless told, and
+/// Netoscope, which keeps the app's calls with tokens and cookies redacted. It turns itself off in a release build unless told, and
 /// a qa build is one, so [networkInspectorOn] tells it.
 final netoscope = Netoscope(config: const NetworkLoggerConfig(enabled: networkInspectorOn));
 

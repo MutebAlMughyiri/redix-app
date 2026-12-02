@@ -35,11 +35,8 @@ enum HistoryArea {
   /// The people: their permissions, role names, partners in sight, and who is inactive.
   people,
 
-  /// One's sign-ins and sign-outs, wrong passwords and lockouts.
+  /// One's sign-ins and sign-outs.
   signIn,
-
-  /// One's password changes and resets.
-  password,
 
   /// One's fingerprint or face sign-in.
   biometrics,
@@ -51,7 +48,7 @@ enum HistoryArea {
   static const inAProject = [entries, accounts, partners, suppliers, structure, project, people];
 
   /// The kinds of one's own history, as its kind chip offers them.
-  static const ofALogin = [signIn, password, biometrics, details];
+  static const ofALogin = [signIn, biometrics, details];
 
   /// The key of the word naming it.
   String get wordKey => 'history.area.$name';

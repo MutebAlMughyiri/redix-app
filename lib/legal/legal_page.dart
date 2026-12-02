@@ -33,24 +33,3 @@ enum LegalPage {
   /// Opens it in the phone's browser.
   Future<void> open() => launchUrl(Uri.parse('$apiBaseUrl$path'), mode: LaunchMode.externalApplication);
 }
-
-/// What registering agrees to (redix-api #143 R7): one sentence, then a link to each page, shown before an account is made.
-class LegalAgreement extends StatelessWidget {
-  /// The agreement, shown on registering a project from the sign-in page.
-  const LegalAgreement({super.key});
-
-  /// The sentence.
-  static const sentenceKey = Key('legal.agreement');
-
-  @override
-  Widget build(BuildContext context) {
-    final words = Words.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(words.legalAgreement, key: sentenceKey, style: Theme.of(context).textTheme.bodySmall),
-        Wrap(children: [for (final page in LegalPage.values) TextButton(key: page.key, onPressed: page.open, child: Text(page.nameIn(words)))]),
-      ],
-    );
-  }
-}

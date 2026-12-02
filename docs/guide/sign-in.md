@@ -6,54 +6,64 @@
 
 ## English
 
-**What it is for:** getting into REDIX with the username and password the financial supervisor gave you.
+**What it is for:** getting into REDIX with a code sent to your email. There is no password to remember.
 **Who sees it:** everyone who is not signed in.
 
-1. Type your username or your email, and your password.
-2. Tap **Sign in**. You land on your [projects](projects.md), or directly on your default project if you chose that.
+1. Type your email, or the mobile number on your account.
+2. Tap **Send sign-in code**. A code of four digits goes to your email.
+3. Type the code and tap **Sign in**. You land on your [projects](projects.md), or directly on your default project if you chose that.
 
-You stay signed in on this phone, even without a network, until you are away for 12 hours in a row or your project manager disables your account; then the app asks you to sign in again. With fingerprint or face on, being away does not end it.
+New to REDIX? Type your email the same way: your account is made as you type the code. Your project list opens empty, with **Register new project**.
 
-**Sign in with Google.** Where your REDIX offers it, **Sign in with Google** sits under **or**. Tap it: Google's page opens in the phone's browser, you choose your Google account, and REDIX opens, signed in. It works for the Google account whose email is the one on your REDIX account, which you set in [Settings](settings.md) › **My email**, or your project manager sets for you. The phone needs no Google services for it.
+You stay signed in on this phone, even without a network, until you are away for 12 hours in a row; then the app asks you to sign in again. With fingerprint or face on, being away does not end it.
 
-If you turned on fingerprint or face in [Settings](settings.md), the app asks for it as it opens. Tap **Use password** on the prompt to type your password instead. After 3 failed tries, or when a new fingerprint or face was added to the phone, only your password works; turn it on again afterwards.
+**Sign in with Google.** Where your REDIX offers it, **Sign in with Google** sits under **or**. Tap it: Google's page opens in the phone's browser, you choose your Google account, and REDIX opens, signed in as the account with that email. The phone needs no Google services for it.
+
+If you turned on fingerprint or face in [Settings](settings.md), the app asks for it as it opens, and its icon stays beside the email. Tap **Use a code** on the prompt to sign in with a code instead. After 3 failed tries, or when a new fingerprint or face was added to the phone, only a code works; turn it on again afterwards.
 
 | Message | Meaning |
 | --- | --- |
-| The username, email or password is wrong. | Check both; the app never says which one is wrong. |
-| Too many wrong tries. Try again later. | Five wrong passwords in a row lock the account for 15 minutes. |
+| Enter an email or a mobile number. | What you typed is neither. |
+| The code is wrong or has expired. | A code works once, within 15 minutes and 5 tries. Send another. |
+| You asked for many codes for this email. Try again later. | 5 codes an hour, or 10 in a day, were sent to it. |
+| Sign-in codes are paused until tomorrow. Sign in another way or try tomorrow. | REDIX sent all the codes it may send today. |
+| Too many different addresses from this device. Try again in an hour. | Codes were asked for 6 different logins within an hour. |
 | No connection to the server. Try again. | The phone cannot reach REDIX; check the network. |
-| Your session ended. Sign in again. | You were away too long, or your account changed. |
-| No REDIX account has this Google account's email. Ask your project manager to add it. | The Google account you chose is not the email on your REDIX account. |
+| Your session ended. Sign in again. | You were away too long. |
 | Signing in with Google did not finish. Try again. | You went back on Google's page, or the way back to REDIX broke. |
 
-Forgot your password? Tap **Forgot your password?** under **Sign in**: a code goes to your email, and you choose a new password with it. See [Forgot password](forgot-password.md). Your project manager can still set a temporary one for you.
+Lost your mailbox? Ask your project manager to change your email; the next code goes to the new one.
 
 At the foot of the screen, **Version 1.0.0 (abc1234)** says which version of REDIX this phone runs, and the build it came from. Give both when you report a problem.
 
 ## العربية
 
-**الغرض:** الدخول إلى REDIX باسم المستخدم وكلمة المرور اللذين أعطاك إياهما المشرف المالي.
+**الغرض:** الدخول إلى REDIX برمز يصل إلى بريدك. لا كلمة مرور تُحفظ.
 **من يراها:** كل من لم يسجّل الدخول.
 
-1. اكتب اسم المستخدم أو بريدك، وكلمة المرور.
-2. اضغط **دخول**، فتنتقل إلى [مشاريعك](projects.md)، أو مباشرة إلى مشروعك الافتراضي إن اخترت ذلك.
+1. اكتب بريدك، أو رقم الجوال المسجّل في حسابك.
+2. اضغط **أرسل رمز الدخول**، فيصل رمز من أربعة أرقام إلى بريدك.
+3. اكتب الرمز واضغط **دخول**، فتنتقل إلى [مشاريعك](projects.md)، أو مباشرة إلى مشروعك الافتراضي إن اخترت ذلك.
 
-تبقى مسجّلاً على هذا الجوال حتى دون شبكة، إلا إذا غبت 12 ساعة متصلة أو عطّل مدير مشروعك حسابك، فيطلب التطبيق تسجيل الدخول من جديد. ومع تفعيل البصمة أو الوجه لا ينهيها الغياب.
+جديد في REDIX؟ اكتب بريدك بالطريقة نفسها: يُنشأ حسابك عند كتابة الرمز، وتُفتح قائمة مشاريعك فارغة وفيها **تسجيل مشروع جديد**.
 
-**الدخول بحساب Google.** حيث يتيحه REDIX، يظهر زر **الدخول بحساب Google** تحت **أو**. اضغطه فتفتح صفحة Google في متصفح الجوال، تختار حسابك في Google، فيفتح REDIX وقد سجّلت الدخول. يعمل مع حساب Google الذي بريده هو البريد المسجّل في حسابك في REDIX، وتضعه من [الإعدادات](settings.md) › **بريدي**، أو يضعه لك مدير مشروعك. لا يحتاج الجوال إلى خدمات Google لذلك.
+تبقى مسجّلاً على هذا الجوال حتى دون شبكة، إلا إذا غبت 12 ساعة متصلة، فيطلب التطبيق تسجيل الدخول من جديد. ومع تفعيل البصمة أو الوجه لا ينهيها الغياب.
 
-إذا فعّلت البصمة أو الوجه في [الإعدادات](settings.md)، يطلبها التطبيق عند فتحه. اضغط **كلمة المرور** في نافذة الطلب لكتابة كلمة المرور بدلاً منها. وبعد 3 محاولات فاشلة، أو عند إضافة بصمة أو وجه جديد إلى الجوال، لا تعمل إلا كلمة المرور؛ ثم فعّلها من جديد.
+**الدخول بحساب Google.** حيث يتيحه REDIX، يظهر زر **الدخول بحساب Google** تحت **أو**. اضغطه فتفتح صفحة Google في متصفح الجوال، تختار حسابك في Google، فيفتح REDIX بالحساب الذي بريده هو ذلك البريد. لا يحتاج الجوال إلى خدمات Google لذلك.
+
+إذا فعّلت البصمة أو الوجه في [الإعدادات](settings.md)، يطلبها التطبيق عند فتحه، وتبقى أيقونتها بجانب البريد. اضغط **الدخول برمز** في نافذة الطلب للدخول برمز بدلاً منها. وبعد 3 محاولات فاشلة، أو عند إضافة بصمة أو وجه جديد إلى الجوال، لا يعمل إلا الرمز؛ ثم فعّلها من جديد.
 
 | الرسالة | معناها |
 | --- | --- |
-| اسم المستخدم أو البريد أو كلمة المرور غير صحيح. | تحقق من الاثنين؛ لا يذكر التطبيق أيهما الخطأ. |
-| محاولات خاطئة كثيرة. حاول مرة أخرى لاحقاً. | خمس كلمات مرور خاطئة متتالية تقفل الحساب 15 دقيقة. |
+| أدخل بريدًا إلكترونيًا أو رقم جوال. | ما كتبته ليس أيًا منهما. |
+| الرمز غير صحيح أو انتهت صلاحيته. | يعمل الرمز مرة واحدة خلال 15 دقيقة و5 محاولات. اطلب غيره. |
+| طلبت رموزًا كثيرة لهذا البريد. حاول لاحقًا. | أُرسل إليه 5 رموز في ساعة، أو 10 في يوم. |
+| توقف إرسال رموز الدخول حتى الغد. ادخل بطريقة أخرى أو حاول غدًا. | أرسل REDIX كل ما يُسمح له من رموز اليوم. |
+| جرّبت عناوين كثيرة من هذا الجهاز. حاول بعد ساعة. | طُلبت رموز لستة عناوين مختلفة خلال ساعة. |
 | لا يوجد اتصال بالخادم. حاول مرة أخرى. | لا يصل الجوال إلى REDIX؛ تحقق من الشبكة. |
-| انتهت الجلسة. سجّل الدخول مرة أخرى. | غبت طويلاً، أو تغيّر حسابك. |
-| لا يوجد حساب في REDIX بهذا البريد. اطلب من مدير مشروعك إضافته. | حساب Google الذي اخترته ليس البريد المسجّل في حسابك في REDIX. |
+| انتهت الجلسة. سجّل الدخول مرة أخرى. | غبت طويلاً. |
 | تعذّر الدخول بحساب Google. حاول مرة أخرى. | رجعت من صفحة Google، أو انقطع طريق العودة إلى REDIX. |
 
-نسيت كلمة المرور؟ اضغط **نسيت كلمة المرور؟** تحت **دخول**: يصل رمز إلى بريدك، وتختار به كلمة مرور جديدة. انظر [نسيت كلمة المرور](forgot-password.md). ويبقى بوسع مدير مشروعك أن يضع لك كلمة مؤقتة.
+فقدت بريدك؟ اطلب من مدير مشروعك تغييره، فيصل الرمز التالي إلى البريد الجديد.
 
 في أسفل الشاشة يبيّن **الإصدار 1.0.0 (abc1234)** إصدار REDIX على هذا الجوال والبناء الذي جاء منه. اذكرهما عند الإبلاغ عن مشكلة.

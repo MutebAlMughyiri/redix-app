@@ -124,9 +124,9 @@ void main() {
       await Pc.cutNetwork();
       await keepOnPhone($, made);
       await $.signOutFromTheHome(made.manager.projectId);
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       await Pc.restoreNetwork();
-      await $.signIn(made.manager.username, made.manager.password);
+      await $.signIn(made.manager.email);
       await $.openProject(made.manager.projectId);
       await $.until(() => find.byKey(HomeScreen.waitingKey(made.manager.projectId)).evaluate().isEmpty);
       await $.pullDown();
@@ -138,9 +138,9 @@ void main() {
       final made = await project();
       await readyOnTheHome($, made);
       await $.signOutFromTheHome(made.manager.projectId);
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       final other = await Given.manager();
-      await $.signIn(other.username, other.password);
+      await $.signIn(other.email);
       await $.reach($(ProjectsScreen.cardKey(other.projectId)));
       expect($(ProjectsScreen.cardKey(made.manager.projectId)), findsNothing);
     });
@@ -152,9 +152,9 @@ void main() {
       await Pc.cutNetwork();
       await keepOnPhone($, made);
       await $.signOutFromTheHome(made.manager.projectId);
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       await Pc.restoreNetwork();
-      await $.signIn(other.username, other.password);
+      await $.signIn(other.email);
       await $.openProject(other.projectId);
       await $.pumpAndSettle();
       expect($(HomeScreen.waitingKey(other.projectId)), findsNothing);

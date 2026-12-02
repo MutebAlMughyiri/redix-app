@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -16,7 +17,7 @@ void main() {
   phoneClass('Sign in (UC-002)', () {
     phoneCase('without a session the app opens on sign-in, headed by the logo', ($) async {
       await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       final logo = find.byKey(SignInScreen.logoKey);
       await precacheImage($.tester.widget<Image>(logo).image, $.tester.element(logo));
       await $.pumpAndSettle();
@@ -24,7 +25,7 @@ void main() {
       await $.picture('sign-in');
     });
 
-    phoneCase('FR-01: the right username and password open the app', ($) async {
+    phoneCase('redix-api #190 R1: the code mailed to the email opens the app', ($) async {
       final manager = await Given.manager();
       await $.onTheList(manager);
     });
@@ -34,7 +35,7 @@ void main() {
       await $.onTheList(manager);
       await $.restartApp();
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
-      expect($(SignInScreen.usernameKey), findsNothing);
+      expect($(SignInScreen.loginKey), findsNothing);
     });
 
     phoneCase('FR-16: without a network a kept session stays open, and work goes on', ($) async {
@@ -43,29 +44,45 @@ void main() {
       await Pc.cutNetwork();
       await $.restartApp();
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
-      expect($(SignInScreen.usernameKey), findsNothing);
+      expect($(SignInScreen.loginKey), findsNothing);
     });
 
-    phoneCase('AC-01.2: a wrong password shows one line that does not say which field was wrong', ($) async {
+    phoneCase('redix-api #190 R6: the code screen names the email the code went to, and another code waits a minute', ($) async {
       final manager = await Given.manager();
       await $.startApp();
-      await $.signIn(manager.username, 'not-the-password');
-      await $.says(SignInScreen.messageKey, $.words.signInInvalidCredentials);
+      await $.askForCode(manager.email);
+      await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
+      expect($.isEnabled(EmailCodeScreen.anotherKey), isFalse);
+      await $.picture('sign-in-code');
     });
 
-    phoneCase('redix-app #98: a refused sign-in says why in one line above the user name, on the screen', ($) async {
+    phoneCase('redix-api #190 R6: a wrong code is refused in one line above the code, and the right one still opens the app', ($) async {
       final manager = await Given.manager();
       await $.startApp();
-      await $.signIn(manager.username, 'not-the-password');
-      await $.says(SignInScreen.messageKey, $.words.signInInvalidCredentials);
-      expect(find.byKey(SignInScreen.messageKey).hitTestable(), findsOneWidget);
-      expect($.tester.getTopLeft(find.byKey(SignInScreen.messageKey)).dy, lessThan($.tester.getTopLeft(find.byKey(SignInScreen.usernameKey)).dy));
+      await $.askForCode(manager.email);
+      final code = await Pc.codeFor(manager.email);
+      await $.enterCode(code == '0000' ? '1111' : '0000');
+      await $.says(EmailCodeScreen.messageKey, $.words.signInCodeWrong);
+      expect(find.byKey(EmailCodeScreen.messageKey).hitTestable(), findsOneWidget);
+      expect($.tester.getTopLeft(find.byKey(EmailCodeScreen.messageKey)).dy, lessThan($.tester.getTopLeft(find.byKey(EmailCodeScreen.codeKey)).dy));
+      await $.enterCode(code);
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
 
-    phoneCase('AC-01.2: an unknown username shows that same line', ($) async {
+    phoneCase('redix-api #190 R19: an email no account holds gets its account as its code is typed, and a list to start a project from', ($) async {
       await $.startApp();
-      await $.signIn('nobody-${Given.unique()}', 'not-the-password');
-      await $.says(SignInScreen.messageKey, $.words.signInInvalidCredentials);
+      await $.signIn('newcomer-${Given.unique()}@example.com');
+      await $.reach($(ProjectsScreen.newProjectKey));
+    });
+
+    phoneCase('redix-api #190 R17: a person signs in with their mobile, its code sent to their email', ($) async {
+      final manager = await Given.manager();
+      final mobile = Given.mobile();
+      final member = await Given.member(manager, mobile: mobile);
+      await $.startApp();
+      await $.askForCode(mobile);
+      await $.enterCode(await Pc.codeFor(member.email));
+      await $.reach($(ProjectsScreen.cardKey(member.projectId)));
     });
 
     phoneCase('redix-api #126 R2: a person made inactive in his project still signs in, and his list shows it gray, saying so', ($) async {
@@ -76,23 +93,14 @@ void main() {
       await $.says(ProjectsScreen.detailsKey(member.projectId), $.words.projectsInactive);
     });
 
-    phoneCase('nothing typed is refused, and the app stays on sign-in', ($) async {
+    phoneCase('redix-api #190 R16: what is neither an email nor a mobile is refused in one line above the field, and no code is asked for', ($) async {
       await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
-      await $.goTo($(SignInScreen.submitKey));
-      await $(SignInScreen.submitKey).tap();
-      await $.says(SignInScreen.messageKey, $.words.signInInvalidCredentials);
-      expect($(SignInScreen.usernameKey), findsOneWidget);
-    });
-
-    phoneCase('AC-01.2: repeated wrong passwords lock the account, and the screen says to try again later', ($) async {
-      final manager = await Given.manager();
-      await $.startApp();
-      for (var tries = 0; tries < 5; tries++) {
-        await $.signIn(manager.username, 'not-the-password');
+      for (final login in ['', 'nobody']) {
+        await $.askForCode(login);
+        await $.says(SignInScreen.messageKey, $.words.signInInvalidLogin);
+        expect($(SignInScreen.loginKey), findsOneWidget);
       }
-      await $.signIn(manager.username, manager.password);
-      await $.says(SignInScreen.messageKey, $.words.signInAccountLocked);
+      expect($.tester.getTopLeft(find.byKey(SignInScreen.messageKey)).dy, lessThan($.tester.getTopLeft(find.byKey(SignInScreen.loginKey)).dy));
     });
 
     phoneCase('redix-api #126 R4: made inactive while inside his project, the project list replaces it when the app comes back to the screen', ($) async {
@@ -108,9 +116,9 @@ void main() {
     phoneCase('without a network sign-in says there is no connection', ($) async {
       final manager = await Given.manager();
       await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       await Pc.cutNetwork();
-      await $.signIn(manager.username, manager.password);
+      await $.askForCode(manager.email);
       await $.says(SignInScreen.messageKey, $.words.signInNoConnection);
     });
 
@@ -118,16 +126,17 @@ void main() {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await $.startApp();
-      await $.signIn('${member.username}@example.com'.toUpperCase(), member.password);
+      await $.askForCode(member.email.toUpperCase());
+      await $.enterCode(await Pc.codeFor(member.email));
       await $.reach($(ProjectsScreen.cardKey(member.projectId)));
     });
 
-    phoneCase("redix-api #188 R1, R7: on an instance with Google, «أو» and Google's button sit under «دخول»", ($) async {
+    phoneCase("redix-api #188 R1, R7: on an instance with Google, «أو» and Google's button sit under the code's", ($) async {
       await $.startApp();
       await $.reach($(SignInScreen.googleKey));
       await $.says(SignInScreen.orKey, $.words.signInOr);
       await $.says(SignInScreen.googleKey.label, $.words.signInGoogle);
-      expect($.tester.getTopLeft(find.byKey(SignInScreen.googleKey)).dy, greaterThan($.tester.getTopLeft(find.byKey(SignInScreen.submitKey)).dy));
+      expect($.tester.getTopLeft(find.byKey(SignInScreen.googleKey)).dy, greaterThan($.tester.getTopLeft(find.byKey(SignInScreen.sendCodeKey)).dy));
     });
   });
 }

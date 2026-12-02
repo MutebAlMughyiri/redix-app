@@ -68,22 +68,22 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.registeredKey), findsNothing);
   });
 
-  testWidgets('the owner, 9 Nov 2026: opened from a project, Settings shows the role name typed there beside the username; from the project list, the username alone', (tester) async {
+  testWidgets('the owner, 9 Nov 2026: opened from a project, Settings shows the role name typed there beside the email; from the project list, the email alone', (tester) async {
     final api = FakeApi()..addProject('مشروع A', roleName: 'مدير المشروع');
     await openProject(tester, api);
     await harness.openSettings(tester, api);
 
-    expect(tester.widget<Text>(find.byKey(SharedSettingsScreen.whoKey.subtitle)).data, 'owner · مدير المشروع');
+    expect(tester.widget<Text>(find.byKey(SharedSettingsScreen.whoKey.subtitle)).data, 'owner@example.com · مدير المشروع');
 
     await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.switchProjectKey)));
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
-    expect(tester.widget<Text>(find.byKey(SharedSettingsScreen.whoKey.subtitle)).data, 'owner');
+    expect(tester.widget<Text>(find.byKey(SharedSettingsScreen.whoKey.subtitle)).data, 'owner@example.com');
   });
 
   testWidgets('the owner, 9 Nov 2026: Settings shows the account itself, with no My account or language row to open first', (tester) async {
     await openSettings(tester, FakeApi());
 
-    for (final key in [SharedSettingsScreen.whoKey, SharedSettingsScreen.languageKey, LanguageSwitch.choiceKey, SharedSettingsScreen.biometricsKey, SharedSettingsScreen.changePasswordKey, SharedSettingsScreen.signOutKey]) {
+    for (final key in [SharedSettingsScreen.whoKey, SharedSettingsScreen.languageKey, LanguageSwitch.choiceKey, SharedSettingsScreen.biometricsKey, SharedSettingsScreen.myDetailsKey, SharedSettingsScreen.signOutKey]) {
       expect(find.byKey(key), findsOneWidget, reason: '$key');
     }
     expect(find.text('en myAccount.title'), findsNothing);

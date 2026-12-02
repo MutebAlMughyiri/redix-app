@@ -85,7 +85,7 @@ void main() {
       await $.tapOn(SharedSettingsScreen.themeDarkKey);
       await $.until(() => $.isDark);
       await $.signOutFromSettings();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(ProjectsScreen.titleKey));
       expect($.isDark, isTrue);
     });

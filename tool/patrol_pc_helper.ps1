@@ -2,8 +2,8 @@
 # Use of this file is governed by the LICENSE file at the root of this repository.
 
 # What a Patrol case on the phone cannot do for itself. The Patrol run starts this on the PC, and a case asks it over port 5011 (patrol_test/support/pc.dart).
-# The run names the phone and the file each case's line is kept in, so no path on a PC sits in the repo (redix-api #118).
-param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results)
+# The run names the phone, the file each case's line is kept in and the folder the API keeps its emails in, so no path on a PC sits in the repo (redix-api #118).
+param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Emails)
 # The app Patrol runs: always dev (redix-app #95). Its activity keeps the code's own package, redix.
 $App = 'com.techdetails.redix.dev.local'
 # The phone's own dark mode as it was before a case first changed it, so /phone/restore puts back whatever the owner chose (redix-app #97); empty while nothing changed it.
@@ -25,6 +25,7 @@ while ($true) {
   $path, $query = ($reader.ReadLine() -split ' ')[1] -split '\?', 2
   while ($reader.ReadLine()) { }
   $answer = '200 OK'
+  $body = ''
   switch ($path) {
     '/network/off' { adb -s $Device reverse --remove tcp:5010 2>&1 | Out-Null }
     '/network/on' { adb -s $Device reverse tcp:5010 tcp:5010 2>&1 | Out-Null }
@@ -58,10 +59,18 @@ while ($true) {
         "content delete --uri content://media/external/file --where `"_display_name='$(Split-Path $file -Leaf)' AND relative_path='Download/'`"" | adb -s $Device shell 2>&1 | Out-Null
       }
     }
+    # The code in the last email to an address, its emails taken away once read; 404 while none has come. Only the last two minutes' are read, since other runs leave theirs.
+    '/code' {
+      $to = "To: $([uri]::UnescapeDataString($query))"
+      $mails = @(Get-ChildItem $Emails -Filter *.txt -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-2) } | Sort-Object Name -Descending |
+        Where-Object { (Get-Content $_.FullName -TotalCount 1) -eq $to })
+      if ($mails.Count -gt 0) { $body = [regex]::Match(((Get-Content $mails[0].FullName | Select-Object -Skip 3) -join "`n"), '\b\d{4}\b').Value }
+      if ($body) { $mails | Remove-Item } else { $answer = '404 Not Found' }
+    }
     '/note' { Add-Content -Path $Results -Value ([uri]::UnescapeDataString($query)) -Encoding UTF8 }
     default { $answer = '404 Not Found' }
   }
-  $bytes = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 $answer`r`nContent-Length: 0`r`nConnection: close`r`n`r`n")
+  $bytes = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 $answer`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n$body")
   $stream.Write($bytes, 0, $bytes.Length)
   $client.Close()
 }

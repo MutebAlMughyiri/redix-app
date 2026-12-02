@@ -1,12 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/auth/change_password_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/users/new_user_screen.dart';
 import 'package:redix/users/users_screen.dart';
 
@@ -24,14 +23,15 @@ Future<Person> onTheForm(PatrolIntegrationTester $) async {
   return manager;
 }
 
-/// Fills in the form, with an email of the username's (redix-api #127).
-Future<void> fillForm(PatrolIntegrationTester $, String username, {String name = 'B', String password = 'Temporary-2', String email = ''}) async {
-  await $.fill(NewUserScreen.nameKey, name);
-  await $.fill(NewUserScreen.usernameKey, username);
-  await $.fill(NewUserScreen.mobileKey, '0533333333');
-  await $.fill(NewUserScreen.emailKey, email.isEmpty ? '$username@example.com' : email);
-  await $.fill(NewUserScreen.passwordKey, password);
+/// Fills in the form for the person of [email].
+Future<void> fillForm(PatrolIntegrationTester $, String email, {String mobile = ''}) async {
+  await $.fill(NewUserScreen.emailKey, email);
+  await $.fill(NewUserScreen.nameKey, 'B');
+  await $.fill(NewUserScreen.mobileKey, mobile.isEmpty ? Given.mobile() : mobile);
 }
+
+/// An email no account holds.
+String newEmail() => 'b-${Given.unique()}@example.com';
 
 /// Sends the form, returning once the API has answered.
 Future<void> send(PatrolIntegrationTester $) async {
@@ -41,81 +41,87 @@ Future<void> send(PatrolIntegrationTester $) async {
 
 void main() {
   phoneClass('New user (UC-007 and UC-008)', () {
-    phoneCase('a new user is created with a temporary password', ($) async {
+    phoneCase('redix-api #190 R5: a new user is created by their email', ($) async {
       final manager = await onTheForm($);
-      await fillForm($, 'patrol-b-${Given.unique()}');
+      await fillForm($, newEmail(), mobile: '0555555555');
       await $.picture('new-user');
       await send($);
       await $.idOf('users.name.', () => Given.userNamed(manager, 'B'));
     });
 
-    phoneCase('AC-02.1: they sign in and must change it', ($) async {
+    phoneCase('redix-api #190 R5: they sign in with a code to that email, and the project is on their list', ($) async {
       final manager = await onTheForm($);
-      final username = 'b-${Given.unique()}';
-      await fillForm($, username);
+      final email = newEmail();
+      await fillForm($, email);
       await send($);
       await $.idOf('users.name.', () => Given.userNamed(manager, 'B'));
       await $.back();
       await $.signOutFromTheHome(manager.projectId);
-      await $.signIn(username, 'Temporary-2');
-      await $.reach($(ChangePasswordScreen.currentKey));
+      await $.signIn(email);
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+    });
+
+    phoneCase('redix-api #190 D11: an email an account holds adds that person to the project, under their own name', ($) async {
+      final other = await Given.member(await Given.manager());
+      final manager = await onTheForm($);
+      await $.fill(NewUserScreen.emailKey, other.email);
+      await send($);
+      await $.reach($(UsersScreen.nameKey(other.id)));
+      await $.says(UsersScreen.nameKey(other.id), other.displayName);
+      expect(manager.projectId, isNot(other.projectId));
     });
 
     phoneCase('redix-api #127 AC-55.1: an email that is not one address is refused, and the form stays with what was typed', ($) async {
       await onTheForm($);
-      await fillForm($, 'b-${Given.unique()}', email: 'b');
+      await fillForm($, 'b');
       await send($);
       await $.says(NewUserScreen.messageKey, $.words.usersEmailInvalid);
       await $.goTo($(NewUserScreen.emailKey));
       expect($.typed(NewUserScreen.emailKey), 'b');
     });
 
-    phoneCase('redix-api #127 R9: an email another account holds is refused', ($) async {
+    phoneCase('redix-api #190 D11: the email of someone already in the project is refused', ($) async {
       final manager = await onTheForm($);
       final member = await Given.member(manager);
-      await fillForm($, 'b-${Given.unique()}', email: '${member.username}@example.com');
+      await fillForm($, member.email);
       await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersEmailTaken);
+      await $.says(NewUserScreen.messageKey, $.words.usersAlreadyInProject);
+      await $.goUpTo($(NewUserScreen.emailKey));
+      expect($.typed(NewUserScreen.emailKey), member.email);
     });
 
-    phoneCase('the temporary password shows as typed, so the manager can pass it on', ($) async {
-      await onTheForm($);
-      await $.goTo($(NewUserScreen.passwordKey));
-      expect($.tester.widget<TextField>(find.byKey(NewUserScreen.passwordKey)).obscureText, isFalse);
+    phoneCase('redix-api #190 R17: a mobile another account holds is refused', ($) async {
+      final manager = await onTheForm($);
+      final mobile = Given.mobile();
+      await Given.member(manager, mobile: mobile);
+      await fillForm($, newEmail(), mobile: mobile);
+      await send($);
+      await $.says(NewUserScreen.messageKey, $.words.usersMobileTaken);
     });
 
     phoneCase('what is ticked goes with the new user, See the project always ticked', ($) async {
       final manager = await onTheForm($);
-      final username = 'b-${Given.unique()}';
-      await fillForm($, username);
+      final email = newEmail();
+      await fillForm($, email);
       await $.goTo($(NewUserScreen.permissionKey(Permission.readProject)));
       expect($.isTicked(NewUserScreen.permissionKey(Permission.readProject)), isTrue);
       expect($.canTick(NewUserScreen.permissionKey(Permission.readProject)), isFalse);
       await $.tapOn(NewUserScreen.permissionKey(Permission.approveEntries));
       await send($);
       await $.idOf('users.name.', () => Given.userNamed(manager, 'B'));
-      expect(await Given.permissionsOf(manager, username), containsAll(['readProject', 'approveEntries']));
-    });
-
-    phoneCase('a username already taken is refused, and nothing typed is lost', ($) async {
-      final manager = await onTheForm($);
-      await fillForm($, manager.username);
-      await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersUsernameTaken);
-      await $.goUpTo($(NewUserScreen.usernameKey));
-      expect($.typed(NewUserScreen.usernameKey), manager.username);
+      expect(await Given.permissionsOf(manager, email), containsAll(['readProject', 'approveEntries']));
     });
 
     phoneCase('empty required fields are refused, and the form stays', ($) async {
       await onTheForm($);
       await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersInvalidUsername);
+      await $.says(NewUserScreen.messageKey, $.words.usersEmailInvalid);
       expect($(NewUserScreen.submitKey), findsOneWidget);
     });
 
     phoneCase('without a network the form says so', ($) async {
       await onTheForm($);
-      await fillForm($, 'b-${Given.unique()}');
+      await fillForm($, newEmail());
       await Pc.cutNetwork();
       await send($);
       await $.says(NewUserScreen.messageKey, $.words.usersNoConnection);

@@ -11,7 +11,7 @@ import 'package:redix/ui/search_icons.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/accounts/account.dart';
 import 'package:redix/accounts/accounts_screen.dart';
-import 'package:redix/auth/change_password_screen.dart';
+import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_screen.dart';
@@ -59,13 +59,13 @@ void main() {
 
   SwitchListTile biometricsSwitch(WidgetTester tester) => tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.biometricsKey));
 
-  testWidgets('the owner, 9 Nov 2026: Settings shows who is signed in at its top, their name over the name they sign in with', (tester) async {
+  testWidgets('the owner, 9 Nov 2026: Settings shows who is signed in at its top, their name over their email', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api, stored: {'session': keptSession});
     await openSettingsFromList(tester, api);
 
     expect(text(tester, SharedSettingsScreen.whoKey.title), 'A Z');
-    expect(text(tester, SharedSettingsScreen.whoKey.subtitle), 'owner');
+    expect(text(tester, SharedSettingsScreen.whoKey.subtitle), 'owner@example.com');
   });
 
   testWidgets('turning on fingerprint or face asks first, then tells the server', (tester) async {
@@ -202,18 +202,6 @@ void main() {
     expect((await SharedPreferences.getInstance()).containsKey('language'), isFalse);
   });
 
-  testWidgets('the password change opens from Settings and goes back to it', (tester) async {
-    final api = FakeApi();
-    await pumpRedix(tester, api, stored: {'session': keptSession});
-    await openSettingsFromList(tester, api);
-
-    await scrollAndTap(tester, api, SharedSettingsScreen.changePasswordKey);
-    expect(find.byKey(ChangePasswordScreen.currentKey), findsOneWidget);
-
-    await act(tester, api, tester.pageBack);
-    expect(find.byKey(SharedSettingsScreen.changePasswordKey), findsOneWidget);
-  });
-
   Future<void> signOut(WidgetTester tester, FakeApi api) async {
     await scrollAndTap(tester, api, SharedSettingsScreen.signOutKey);
     await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.confirmKey)));
@@ -244,7 +232,7 @@ void main() {
     expect(api.signOuts, 1);
     expect(session.isOpen, isFalse);
     expect(await const FlutterSecureStorage().read(key: 'session'), isNull);
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
     expect(find.byKey(SignInScreen.messageKey), findsNothing);
   });
 
@@ -257,7 +245,7 @@ void main() {
     await signOut(tester, api);
 
     expect(session.isOpen, isFalse);
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
   });
 
   testWidgets('the chosen language stays after signing out', (tester) async {
@@ -279,10 +267,10 @@ void main() {
     await signOut(tester, api);
     api.projects.clear();
 
+    await askForCode(tester, api);
     await act(tester, api, () async {
-      await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-      await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-      await tester.tap(find.byKey(SignInScreen.submitKey));
+      await tester.enterText(find.byKey(EmailCodeScreen.codeKey), '4829');
+      await tester.tap(find.byKey(EmailCodeScreen.submitKey));
       for (var frame = 0; frame < 20; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         expect(find.byKey(ProjectsScreen.cardKey('project-0')), findsNothing);
@@ -297,15 +285,11 @@ void main() {
     await signOut(tester, api);
 
     api.permissions = [];
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-      await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-      await tester.tap(find.byKey(SignInScreen.submitKey));
-    });
+    await signIn(tester, api);
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
 
     expect(find.byKey(SharedSettingsScreen.registeredKey), findsNothing);
-    expect(text(tester, SharedSettingsScreen.whoKey.subtitle), 'owner');
+    expect(text(tester, SharedSettingsScreen.whoKey.subtitle), 'owner@example.com');
   });
 
   for (final (language, textDirection) in [('ar', TextDirection.rtl), ('en', TextDirection.ltr)]) {
@@ -320,36 +304,22 @@ void main() {
         expect(rect.right, lessThanOrEqualTo(360), reason: '$key ends off the screen');
       }
 
-      final api = FakeApi()
-        ..mustChangePassword = true
-        ..permissions = admin;
+      final api = FakeApi()..permissions = admin;
       final running = api.addProject('مشروع A', units: ['الفلة الغربية', 'الفلة الجنوبية']);
       final finished = api.addProject('مشروع E', status: 'finished', units: ['الفلة الشرقية']);
-      final manager = api.addUser('A', username: 'owner');
-      final field_ = api.addUser('B', username: 'b', mobile: '0500000000');
-      final disabled = api.addUser('سالم', username: 'salem');
+      final manager = api.addUser('A', email: 'owner@example.com');
+      final field_ = api.addUser('B', email: 'b@example.com', mobile: '0500000000');
+      final disabled = api.addUser('سالم', email: 'salem@example.com');
       for (final (user, permissions) in [(manager, managerAndFinance), (field_, field), (disabled, reader)]) {
         api.give(user, running['id'] as String, permissions);
       }
       api.makeUserInactive(disabled, running['id'] as String);
       final session = await pumpRedix(tester, api, locale: Locale(language));
-      [SignInScreen.logoKey, SignInScreen.titleKey, SignInScreen.usernameKey, SignInScreen.passwordKey, SignInScreen.submitKey, SignInScreen.registerKey].forEach(expectFits);
+      [SignInScreen.logoKey, SignInScreen.titleKey, SignInScreen.loginKey, SignInScreen.sendCodeKey].forEach(expectFits);
 
-      await act(tester, api, () async {
-        await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-        await tester.enterText(find.byKey(SignInScreen.passwordKey), 'temporary');
-        await tester.tap(find.byKey(SignInScreen.submitKey));
-      });
-      [ChangePasswordScreen.currentKey, ChangePasswordScreen.newKey, ChangePasswordScreen.confirmKey].forEach(expectFits);
-      await tester.ensureVisible(find.byKey(ChangePasswordScreen.submitKey));
-      expectFits(ChangePasswordScreen.submitKey);
-
-      await act(tester, api, () async {
-        await tester.enterText(find.byKey(ChangePasswordScreen.currentKey), 'temporary');
-        await tester.enterText(find.byKey(ChangePasswordScreen.newKey), 'Chosen-pass-1');
-        await tester.enterText(find.byKey(ChangePasswordScreen.confirmKey), 'Chosen-pass-1');
-        await tester.tap(find.byKey(ChangePasswordScreen.submitKey));
-      });
+      await askForCode(tester, api);
+      [ScreenTitle.titleKey, EmailCodeScreen.sentKey, EmailCodeScreen.codeKey, EmailCodeScreen.submitKey, EmailCodeScreen.anotherKey].forEach(expectFits);
+      await enterCode(tester, api);
       final runningId = running['id'] as String;
       final finishedId = finished['id'] as String;
       [
@@ -663,7 +633,6 @@ void main() {
       await scrollAndTap(tester, api, HomeScreen.usersKey(runningId));
       [
         UsersScreen.newUserKey,
-        UsersScreen.addExistingKey,
         UsersScreen.nameKey('user-0'),
         UsersScreen.menuKey('user-0'),
         UsersScreen.detailsKey('user-1'),
@@ -673,22 +642,13 @@ void main() {
       ].forEach(expectFits);
 
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.menuKey('user-1'))));
-      [UsersScreen.editKey, UsersScreen.permissionsKey, UsersScreen.resetPasswordKey, UsersScreen.disableKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(UsersScreen.resetPasswordKey)));
-      [UsersScreen.resetExplainKey, UsersScreen.resetPasswordFieldKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-
-      await act(tester, api, () => tester.tap(find.byKey(UsersScreen.menuKey('user-1'))));
+      [UsersScreen.editKey, UsersScreen.permissionsKey, UsersScreen.disableKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.permissionsKey)));
       [UserPermissionsScreen.nameKey, UserPermissionsScreen.hintKey, UserPermissionsScreen.permissionKey(Permission.readProject), UserPermissionsScreen.permissionKey(Permission.manageUsers)].forEach(expectFits);
       await pressBack(tester, api);
 
-      await act(tester, api, () => tester.tap(find.byKey(UsersScreen.addExistingKey)));
-      [UsersScreen.existingUsernameKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.newUserKey)));
-      [NewUserScreen.nameKey, NewUserScreen.usernameKey, NewUserScreen.mobileKey, NewUserScreen.passwordKey].forEach(expectFits);
+      [NewUserScreen.emailKey, NewUserScreen.nameKey, NewUserScreen.roleNameKey, NewUserScreen.mobileKey].forEach(expectFits);
       await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
       await tester.pumpAndSettle();
       expectFits(NewUserScreen.submitKey);
@@ -712,8 +672,13 @@ void main() {
       await pressBack(tester, api);
 
       [SharedSettingsScreen.languageKey, LanguageSwitch.arabicKey, LanguageSwitch.englishKey].forEach(expectFits);
-      await tester.dragUntilVisible(find.byKey(SharedSettingsScreen.signOutKey), find.byKey(SharedSettingsScreen.bodyKey), const Offset(0, -200));
-      [SharedSettingsScreen.biometricsKey, SharedSettingsScreen.changePasswordKey, SharedSettingsScreen.signOutKey].forEach(expectFits);
+      for (final key in [SharedSettingsScreen.biometricsKey, SharedSettingsScreen.myDetailsKey, SharedSettingsScreen.signOutKey]) {
+        await tester.dragUntilVisible(find.byKey(key), find.byKey(SharedSettingsScreen.bodyKey), const Offset(0, -200));
+        expectFits(key);
+      }
+      await tester.dragUntilVisible(find.byKey(SharedSettingsScreen.myDetailsKey), find.byKey(SharedSettingsScreen.bodyKey), const Offset(0, 200));
+      await scrollAndTap(tester, api, SharedSettingsScreen.myDetailsKey);
+      [SharedSettingsScreen.myNameKey, SharedSettingsScreen.myMobileKey, ChangeDialog.saveKey].forEach(expectFits);
     });
   }
 }

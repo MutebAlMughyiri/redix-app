@@ -30,7 +30,7 @@ Future<void> shareInto(PatrolIntegrationTester $, Person person) async {
   await $.startApp();
   await $.restartApp();
   if (!person.isNone) {
-    await $.signIn(person.username, person.password);
+    await $.signIn(person.email);
     await $.reach($(ProjectsScreen.titleKey));
   }
   await shareTheInvoice($);
@@ -50,8 +50,8 @@ void main() {
     phoneCase('AC-49.1: not signed in, sign-in comes first and continues with the file', ($) async {
       final manager = await Given.manager();
       await shareInto($, Person.none);
-      await $.reach($(SignInScreen.usernameKey));
-      await $.signIn(manager.username, manager.password);
+      await $.reach($(SignInScreen.loginKey));
+      await $.signIn(manager.email);
       await $.reach($(ShareScreen.pictureKey));
     });
 

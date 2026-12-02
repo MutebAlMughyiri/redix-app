@@ -23,9 +23,6 @@ enum Limit {
   /// The longest name a person may have (UC-007).
   personName('personNameMaxLength'),
 
-  /// The longest username (UC-007).
-  username('usernameMaxLength'),
-
   /// The longest mobile (UC-007).
   mobile('mobileMaxLength'),
 
@@ -80,7 +77,6 @@ class AppConfig extends ChangeNotifier {
   var _pictureLimitBytes = 0;
   var _fileLimitBytes = 0;
   var _limits = const <Limit, int>{};
-  var _passwordMinimumLength = 0;
   var _codeDigits = 0;
   var _historyPageSize = 0;
   var _googleSignIn = 0;
@@ -107,17 +103,13 @@ class AppConfig extends ChangeNotifier {
   /// Whether a file of [bytes] is larger than a document's may be, the API's fileLimitBytes (NFR-06, redix-api #97 D2, #107 R2). Never before it is first read.
   bool isTooLargeAFile(int bytes) => _fileLimitBytes > 0 && bytes > _fileLimitBytes;
 
-  /// Whether [password] is shorter than the API's passwordMinimumLength, the instance's config file's (redix-api #97 D1), counted in characters as the API counts it.
-  /// Never before it is first read.
-  bool isTooShortForAPassword(String password) => password.runes.length < _passwordMinimumLength;
-
   /// How many lines a page of a history holds, the API's historyPageSize (redix-api #97 row 6); zero until it is first read, when no page counts as full.
   int get historyPageSize => _historyPageSize;
 
   /// Whether the API's instance offers signing in with Google, its googleSignIn (redix-api #188 R7): the sign-in screen shows Google's button only then.
   bool get offersGoogleSignIn => _googleSignIn == 1;
 
-  /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (AC-02.8, AC-56.1, redix-api #107 R8). Any code has it before
+  /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (redix-api #190 R18, #107 R8). Any code has it before
   /// the config was first read.
   bool isCodeShaped(String code) => _codeDigits == 0 || RegExp('^[0-9]{$_codeDigits}\$').hasMatch(code);
 
@@ -150,7 +142,6 @@ class AppConfig extends ChangeNotifier {
     _pictureLimitBytes = _wholeOf(values, 'pictureLimitBytes');
     _fileLimitBytes = _wholeOf(values, 'fileLimitBytes');
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
-    _passwordMinimumLength = _wholeOf(values, 'passwordMinimumLength');
     _codeDigits = _wholeOf(values, 'codeDigits');
     _historyPageSize = _wholeOf(values, 'historyPageSize');
     _googleSignIn = _wholeOf(values, 'googleSignIn');

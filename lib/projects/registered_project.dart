@@ -10,7 +10,7 @@ class RegisteredProject {
       startDate = DateTime.parse(json['startDate'] as String),
       units = (json['units'] as List<dynamic>).cast<String>(),
       managerName = json['managerName'] as String,
-      managerUsername = json['managerUsername'] as String,
+      managerEmail = json['managerEmail'] as String,
       managerMobile = json['managerMobile'] as String,
       description = json['description'] as String;
 
@@ -29,8 +29,8 @@ class RegisteredProject {
   /// The name of whoever registered it.
   final String managerName;
 
-  /// Their username.
-  final String managerUsername;
+  /// Their email.
+  final String managerEmail;
 
   /// Their mobile; empty when none.
   final String managerMobile;

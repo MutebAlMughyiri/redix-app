@@ -7,22 +7,21 @@ import 'package:http/http.dart' as http;
 import 'package:redix/auth/permission.dart';
 import 'package:uuid/uuid.dart';
 
+import 'pc.dart';
+
 /// Someone a case signs in as, and the project they are in.
 class Person {
-  /// [username] signs in with [password], and [id] is in the project [projectId] called [projectName].
-  const Person({required this.id, required this.username, required this.password, required this.displayName, required this.projectId, required this.projectName});
+  /// [email] signs in, and [id] is in the project [projectId] called [projectName].
+  const Person({required this.id, required this.email, required this.displayName, required this.projectId, required this.projectName});
 
   /// Nobody: what a case passes when no one else is meant.
-  static const none = Person(id: '', username: '', password: '', displayName: '', projectId: '', projectName: '');
+  static const none = Person(id: '', email: '', displayName: '', projectId: '', projectName: '');
 
   /// Their user id, known for whoever a manager added.
   final String id;
 
-  /// What they sign in with.
-  final String username;
-
-  /// Their password as it stands.
-  final String password;
+  /// What they sign in with, where their codes go.
+  final String email;
 
   /// What they are called.
   final String displayName;
@@ -37,7 +36,7 @@ class Person {
   String get project => '/projects/$projectId';
 
   /// Whether this is nobody.
-  bool get isNone => username.isEmpty;
+  bool get isNone => email.isEmpty;
 }
 
 /// A contract a case made.
@@ -48,13 +47,23 @@ class Given {
   Given._();
 
   static const _base = String.fromEnvironment('API_BASE_URL');
-  static const _adminUsername = String.fromEnvironment('TEST_USERNAME');
-  static const _adminTemporaryPassword = String.fromEnvironment('TEST_PASSWORD');
-  static const _adminPassword = String.fromEnvironment('TEST_NEW_PASSWORD');
+  static const _adminEmail = String.fromEnvironment('TEST_ADMIN_EMAIL');
+
+  /// The install this side of a case signs in on, beside the phone's own.
+  static const _install = 'patrol';
+
+  /// How long a token is used before another code is asked for, within the fifteen minutes it works (NFR-09).
+  static const _tokenAge = Duration(minutes: 10);
+
+  /// The token each email last signed in with, and when, so a case asks a code once and not at each of its steps.
+  static final _tokens = <String, ({String token, DateTime at})>{};
   static var _made = 0;
 
-  /// A short text no other case of this run has, since usernames must not repeat.
+  /// A short text no other case of this run has, since emails must not repeat.
   static String unique() => '${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}${_made++}';
+
+  /// A mobile no other case of this run has, since no two accounts share one (redix-api #190 R17).
+  static String mobile() => '05${'${(DateTime.now().millisecondsSinceEpoch + _made++) % 100000000}'.padLeft(8, '0')}';
 
   /// A VAT number no other case of this run has: fifteen digits, starting and ending with 3.
   static String vatNumber() {
@@ -65,38 +74,27 @@ class Given {
   static String get _today => DateTime.now().toIso8601String().substring(0, 10);
 
   /// The admin, who approves projects.
-  static Future<Person> admin() async {
-    await _adminToken();
-    return const Person(id: '', username: _adminUsername, password: _adminPassword, displayName: '', projectId: '', projectName: '');
-  }
+  static Future<Person> admin() async => Person(id: (await _signedIn(_adminEmail))['userId'] as String, email: _adminEmail, displayName: '', projectId: '', projectName: '');
 
-  /// The manager of a new project still waiting for the admin, signing in with a password of their own. Whatever is left empty is made up.
+  /// The manager of a new project still waiting for the admin: someone whose first code made their account, who then started it (redix-api #190 R15, R19). Whatever is left
+  /// empty is made up.
   static Future<Person> registered({String project = '', String manager = '', String mobile = '', String description = '', List<String> units = const [], List<String> partners = const [], String startDate = ''}) async {
     final mark = unique();
-    final username = 'manager-$mark';
-    final password = 'Chosen-$mark-2';
+    final email = 'manager-$mark@example.com';
     final projectName = project.isEmpty ? 'Project $mark' : project;
     final displayName = manager.isEmpty ? 'Manager $mark' : manager;
-    final made = await _post('/projects/register', {
-      'name': projectName,
-      'startDate': startDate.isEmpty ? _today : startDate,
-      'units': units,
-      'displayName': displayName,
-      'username': username,
-      'mobile': mobile,
-      'password': password,
-      'description': description,
-      'partners': partners,
-    });
-    final session = await _signedIn(username, password);
-    return Person(id: session['userId'] as String, username: username, password: password, displayName: displayName, projectId: made['id'] as String, projectName: projectName);
+    final session = await _signedIn(email);
+    final token = session['accessToken'] as String;
+    await _put('/me', {'displayName': displayName, 'mobile': mobile}, token);
+    final made = await _post('/projects', {'name': projectName, 'startDate': startDate.isEmpty ? _today : startDate, 'units': units, 'description': description, 'partners': partners}, token);
+    return Person(id: session['userId'] as String, email: email, displayName: displayName, projectId: made['id'] as String, projectName: projectName);
   }
 
   /// The payment methods every new manager's project is given after its approval, which its entries pay with: the default template holds none, so a project starts with
   /// none (redix-api #111 R10).
   static const givenPaymentMethods = ['شبكة', 'تحويل', 'كاش'];
 
-  /// The manager of a new approved project holding [givenPaymentMethods], signing in with a password of their own.
+  /// The manager of a new approved project holding [givenPaymentMethods].
   static Future<Person> manager({String project = '', String manager = '', String description = '', List<String> units = const [], List<String> partners = const [], String startDate = ''}) async {
     final person = await registered(project: project, manager: manager, description: description, units: units, partners: partners, startDate: startDate);
     await approved(person.projectId);
@@ -113,31 +111,20 @@ class Given {
   /// The templates [person] is offered: the default, then their own by name (redix-api #111 R2, R8).
   static Future<List<Map<String, dynamic>>> templates(Person person) async => (await _getList('/templates', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
-  /// A new person in the project of [manager], holding [permissions] beside seeing it, reached at an email of their username's (redix-api #127). With [temporary] they still
-  /// hold the password they must change.
-  static Future<Person> member(Person manager, {bool temporary = false, List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const []}) async {
+  /// A new person in the project of [manager], holding [permissions] beside seeing it.
+  static Future<Person> member(Person manager, {List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const []}) async {
     final mark = unique();
-    final username = 'member-$mark';
+    final email = 'member-$mark@example.com';
     final displayName = name.isEmpty ? 'Member $mark' : name;
-    final temporaryPassword = 'Temporary-$mark-1';
     final user = await _post('${manager.project}/users', {
+      'email': email,
       'displayName': displayName,
-      'username': username,
       'mobile': mobile,
-      'email': '$username@example.com',
-      'temporaryPassword': temporaryPassword,
       'permissions': [for (final permission in permissions) permission.name],
       'roleName': roleName,
       'unseenTableIds': unseenTables,
     }, await _tokenOf(manager));
-    final id = user['id'] as String;
-    if (temporary) {
-      return Person(id: id, username: username, password: temporaryPassword, displayName: displayName, projectId: manager.projectId, projectName: manager.projectName);
-    }
-    final password = 'Chosen-$mark-2';
-    final session = await _signedIn(username, temporaryPassword);
-    await _post('/auth/change-password', {'currentPassword': temporaryPassword, 'newPassword': password}, session['accessToken'] as String);
-    return Person(id: id, username: username, password: password, displayName: displayName, projectId: manager.projectId, projectName: manager.projectName);
+    return Person(id: user['id'] as String, email: email, displayName: displayName, projectId: manager.projectId, projectName: manager.projectName);
   }
 
   /// [by] makes [person] inactive in [by]'s project, as «تعطيل» in Users does (redix-api #126 D1).
@@ -145,10 +132,10 @@ class Given {
     await _post('${by.project}/users/${person.id}/disable', {}, await _tokenOf(by));
   }
 
-  /// What [person] may do in the project of [by], as the API lists it.
-  static Future<List<String>> permissionsOf(Person by, String username) async {
+  /// What the person of [email] may do in the project of [by], as the API lists it.
+  static Future<List<String>> permissionsOf(Person by, String email) async {
     final users = await _getList('${by.project}/users', await _tokenOf(by));
-    final user = users.cast<Map<String, dynamic>>().singleWhere((user) => user['username'] == username);
+    final user = users.cast<Map<String, dynamic>>().singleWhere((user) => user['email'] == email);
     final project = (user['projects'] as List<dynamic>).cast<Map<String, dynamic>>().singleWhere((project) => project['projectId'] == by.projectId);
     return (project['permissions'] as List<dynamic>).cast<String>();
   }
@@ -199,7 +186,7 @@ class Given {
   /// [by] adds [person] to the project of [by].
   static Future<void> joined(Person person, {required Person by, List<Permission> permissions = const []}) async {
     final token = await _tokenOf(by);
-    await _post('${by.project}/users/existing', {'username': person.username}, token);
+    await _post('${by.project}/users', {'email': person.email}, token);
     await ticked(person, permissions, by: by);
   }
 
@@ -582,9 +569,6 @@ class Given {
   /// The id of the person called [displayName] in [person]'s project.
   static Future<String> userNamed(Person person, String displayName) => idNamed(person, '${person.project}/users', displayName, field: 'displayName');
 
-  /// Whether the API lets [username] sign in with [password] now.
-  static Future<bool> canSignIn(String username, String password) async => (await _signIn(username, password)).statusCode == 200;
-
   static Future<String> _record(Person by, String token, Map<String, Object> body) async {
     final id = const Uuid().v7();
     await _post('${by.project}/entries', {'id': id, 'date': _today, ...body}, token);
@@ -593,21 +577,23 @@ class Given {
 
   static Future<String> _firstIdOf(String path, String token) async => ((await _getList(path, token)).first as Map<String, dynamic>)['id'] as String;
 
-  static Future<String> _tokenOf(Person person) async => (await _signedIn(person.username, person.password))['accessToken'] as String;
+  static Future<String> _tokenOf(Person person) => _tokenFor(person.email);
 
-  /// The admin's token. The API seeds the admin with a temporary password, so the first case of a run changes it.
-  static Future<String> _adminToken() async {
-    if (!await canSignIn(_adminUsername, _adminPassword)) {
-      final first = await _signedIn(_adminUsername, _adminTemporaryPassword);
-      await _post('/auth/change-password', {'currentPassword': _adminTemporaryPassword, 'newPassword': _adminPassword}, first['accessToken'] as String);
-    }
-    return (await _signedIn(_adminUsername, _adminPassword))['accessToken'] as String;
+  /// The token of [email], the last one while it works.
+  static Future<String> _tokenFor(String email) async {
+    final kept = _tokens[email];
+    return kept != null && DateTime.now().difference(kept.at) < _tokenAge ? kept.token : (await _signedIn(email))['accessToken'] as String;
   }
 
-  static Future<http.Response> _signIn(String username, String password) =>
-      http.post(Uri.parse('$_base/auth/sign-in'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'username': username, 'password': password}));
+  static Future<String> _adminToken() => _tokenFor(_adminEmail);
 
-  static Future<Map<String, dynamic>> _signedIn(String username, String password) async => _bodyOf('sign-in of $username', await _signIn(username, password));
+  /// Signs [email] in with the code mailed to it, as the app does, making its account if none holds it (redix-api #190 R19).
+  static Future<Map<String, dynamic>> _signedIn(String email) async {
+    await _post('/auth/email-code', {'login': email, 'install': _install});
+    final session = await _post('/auth/email-code/finish', {'login': email, 'install': _install, 'code': await Pc.codeFor(email)});
+    _tokens[email] = (token: session['accessToken'] as String, at: DateTime.now());
+    return session;
+  }
 
   static Future<Map<String, dynamic>> _post(String path, Map<String, Object> body, [String token = '']) async {
     final answer = await http.post(Uri.parse('$_base$path'), headers: {'Content-Type': 'application/json', if (token.isNotEmpty) 'Authorization': 'Bearer $token'}, body: jsonEncode(body));

@@ -20,7 +20,7 @@ import '../support/steps.dart';
 Future<void> onSettingsAsAdmin(PatrolIntegrationTester $) async {
   final admin = await Given.admin();
   await $.startApp();
-  await $.signIn(admin.username, admin.password);
+  await $.signIn(admin.email);
   await $.reach($(ProjectsScreen.sharedSettingsKey));
   await $(ProjectsScreen.sharedSettingsKey).tap();
 }
@@ -48,7 +48,7 @@ void main() {
       await $.gone($(RegisteredProjectsScreen.cardKey(manager.projectId)));
       await $.back();
       await $.signOutFromSettings();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.openProject(manager.projectId);
       await $.says(HomeScreen.titleKey, manager.projectName);
     });
@@ -57,7 +57,7 @@ void main() {
       final manager = await Given.registered(mobile: '0522222222');
       await onRegisteredProjects($);
       await $.goTo($(RegisteredProjectsScreen.managerKey(manager.projectId)));
-      await $.says(RegisteredProjectsScreen.managerKey(manager.projectId), '${manager.displayName} · ${manager.username} · 0522222222');
+      await $.says(RegisteredProjectsScreen.managerKey(manager.projectId), '${manager.displayName} · ${manager.email} · 0522222222');
     });
 
     phoneCase('R11: a project registered with no description shows no description line', ($) async {

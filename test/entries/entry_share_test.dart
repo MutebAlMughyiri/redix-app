@@ -14,7 +14,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 
 import '../app_harness.dart';
-import 'package:redix/auth/change_password_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 
 /// Sharing an entry as text, with a link that opens it for approval (redix-app #83).
@@ -98,7 +97,7 @@ void main() {
       final api = FakeApi()..addProject('مشروع A', permissions: permissions);
       arrange(api);
       await pumpRedix(tester, api, stored: isSignedIn ? {'session': keptSession} : const {});
-      await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(isSignedIn ? ProjectsScreen.sharedSettingsKey : SignInScreen.usernameKey))).go(EntryLinkScreen.pathOf(projectId, entryId)));
+      await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(isSignedIn ? ProjectsScreen.sharedSettingsKey : SignInScreen.loginKey))).go(EntryLinkScreen.pathOf(projectId, entryId)));
       return api;
     }
 
@@ -149,14 +148,10 @@ void main() {
           ..addPending();
       }, isSignedIn: false);
 
-      expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+      expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
 
-      await act(tester, api, () async {
-        await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-        await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-        await tester.tap(find.byKey(SignInScreen.submitKey));
-      });
+      await signIn(tester, api);
 
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
     });
@@ -175,29 +170,6 @@ void main() {
       expect(find.byKey(ApiListBody.retryKey), findsOneWidget);
       api.online = true;
       await act(tester, api, () => tester.tap(find.byKey(ApiListBody.retryKey)));
-      expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
-    });
-
-    testWidgets('R8: signed out with a temporary password, the link opens once the password is changed', (tester) async {
-      final api = await follow(tester, (api) {
-        api
-          ..mustChangePassword = true
-          ..addEntry()
-          ..addPending();
-      }, isSignedIn: false);
-
-      await act(tester, api, () async {
-        await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-        await tester.enterText(find.byKey(SignInScreen.passwordKey), 'temporary');
-        await tester.tap(find.byKey(SignInScreen.submitKey));
-      });
-      await act(tester, api, () async {
-        await tester.enterText(find.byKey(ChangePasswordScreen.currentKey), 'temporary');
-        await tester.enterText(find.byKey(ChangePasswordScreen.newKey), 'Chosen-pass-1');
-        await tester.enterText(find.byKey(ChangePasswordScreen.confirmKey), 'Chosen-pass-1');
-        await tester.tap(find.byKey(ChangePasswordScreen.submitKey));
-      });
-
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
     });
 

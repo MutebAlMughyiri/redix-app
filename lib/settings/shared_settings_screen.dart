@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../auth/change_password_screen.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
 import '../config/local_config.dart';
@@ -24,16 +23,18 @@ import '../legal/legal_page.dart';
 import '../words/words.dart';
 import 'default_project_sheet.dart';
 import 'my_email_code_dialog.dart';
+import 'my_details_dialog.dart';
 import 'my_email_dialog.dart';
 import '../format/parts_line.dart';
+import '../users/person_rules.dart';
 import '../ui/refusal_text.dart';
 import '../ui/app_version.dart';
 import '../templates/templates_screen.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
-/// admin, the language (UC-004), the appearance (redix-app #87, #97), how many entries the home shows at a time (redix-app #105), signing in with fingerprint or face (UC-011), «بريدي», the
-/// user's own email changed with a code to the new address (redix-api #127, AC-56.1), the way to change the password (UC-003), and signing out
-/// (UC-062), each in its own border (the owner, 10 Nov 2026: "i like borders for each component"). A project's own screens open from its home.
+/// admin, the language (UC-004), the appearance (redix-app #87, #97), how many entries the home shows at a time (redix-app #105), signing in with fingerprint or face (UC-011),
+/// «اسمي وجوالي», the user's own name and mobile (redix-api #190 R2, D12), «بريدي», their own email changed with a code to the new address (redix-api #127, AC-56.1), and signing
+/// out (UC-062), each in its own border (the owner, 10 Nov 2026: "i like borders for each component"). A project's own screens open from its home.
 class SharedSettingsScreen extends StatefulWidget {
   /// The screen for the user signed in through [session], opened from [project], whose [projects] the default is chosen among, switching [language] and the mode kept in
   /// [localConfig].
@@ -57,7 +58,7 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The screen's route.
   static const path = '/shared-settings';
 
-  /// Who is signed in: their name over the name they sign in with and, opened from a project, what they are called there.
+  /// Who is signed in: their name over their email and, opened from a project, what they are called there.
   static const whoKey = Key('sharedSettings.who');
 
   /// What Settings shows under its title, which scrolls.
@@ -108,6 +109,15 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The line that says why fingerprint or face did not change.
   static const biometricsMessageKey = Key('sharedSettings.biometricsMessage');
 
+  /// «اسمي وجوالي»: the user's name and mobile, and the way to change them (redix-api #190 R2, D12).
+  static const myDetailsKey = Key('sharedSettings.myDetails');
+
+  /// The name, in «اسمي وجوالي».
+  static const myNameKey = Key('sharedSettings.myName');
+
+  /// The mobile, in «اسمي وجوالي».
+  static const myMobileKey = Key('sharedSettings.myMobile');
+
   /// «بريدي»: the user's email, and the way to change it (redix-api #127, AC-56.1).
   static const myEmailKey = Key('sharedSettings.myEmail');
 
@@ -119,9 +129,6 @@ class SharedSettingsScreen extends StatefulWidget {
 
   /// The code, in «بريدي»'s second step.
   static const myEmailCodeKey = Key('sharedSettings.myEmailCode');
-
-  /// The way into the password change.
-  static const changePasswordKey = Key('sharedSettings.changePassword');
 
   /// The way into «سجلي», one's own login's history (redix-api #86).
   static const myHistoryKey = Key('sharedSettings.myHistory');
@@ -195,7 +202,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               ListTile(
                 key: SharedSettingsScreen.whoKey,
                 title: Text(session.displayName, key: SharedSettingsScreen.whoKey.title),
-                subtitle: Text(partsLine([session.username, widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
+                subtitle: Text(partsLine([emailBeside(session.displayName, session.email), widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
               ),
             ]),
             _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
@@ -249,7 +256,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               SwitchListTile(
                 key: SharedSettingsScreen.biometricsKey,
-                title: Text(words.biometricsSignIn, key: SharedSettingsScreen.biometricsKey.title),
+                title: Text(words.signInFingerprint, key: SharedSettingsScreen.biometricsKey.title),
                 subtitle: Text(words.biometricsHint, key: SharedSettingsScreen.biometricsKey.subtitle),
                 value: session.usesBiometrics,
                 onChanged: _setBiometrics,
@@ -262,6 +269,15 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             ]),
             _bordered([
               ListTile(
+                key: SharedSettingsScreen.myDetailsKey,
+                title: Text(words.settingsMyDetails, key: SharedSettingsScreen.myDetailsKey.title),
+                subtitle: Text(partsLine([session.displayName, session.mobile]), key: SharedSettingsScreen.myDetailsKey.subtitle),
+                trailing: Icon(Icons.chevron_right, key: SharedSettingsScreen.myDetailsKey.trailing),
+                onTap: () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
+              ),
+            ]),
+            _bordered([
+              ListTile(
                 key: SharedSettingsScreen.myEmailKey,
                 title: Text(words.settingsMyEmail, key: SharedSettingsScreen.myEmailKey.title),
                 subtitle: Text(session.email, key: SharedSettingsScreen.myEmailKey.subtitle),
@@ -269,7 +285,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
                 onTap: _changeMyEmail,
               ),
             ]),
-            _row(SharedSettingsScreen.changePasswordKey, words.myAccountChangePassword, () => context.push(ChangePasswordScreen.path)),
             _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
             _row(LegalPage.privacy.key, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
             _row(LegalPage.terms.key, LegalPage.terms.nameIn(words), LegalPage.terms.open),

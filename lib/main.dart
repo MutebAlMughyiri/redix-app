@@ -20,9 +20,8 @@ import 'api.dart';
 import 'attachments/attachments.dart';
 import 'attachments/invoice_capture.dart';
 import 'attachments/picked_file.dart';
-import 'auth/change_password_screen.dart';
 import 'auth/session.dart';
-import 'auth/forgot_password_screen.dart';
+import 'auth/email_code_screen.dart';
 import 'auth/google_signed_in_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'config/network_inspector.dart';
@@ -140,7 +139,7 @@ Future<void> _start() async {
   runApp(RedixApp(session: session, language: language, localConfig: localConfig));
 }
 
-/// The app: its theme, its languages, and its screens. Without a session every screen leads to sign-in; with a temporary password, to the password change.
+/// The app: its theme, its languages, and its screens. Without a session every screen leads to sign-in.
 class RedixApp extends StatefulWidget {
   /// The app, signed in through [session], shown in [language], keeping this phone's choices in [localConfig], and reaching the phone's camera and files through [capture].
   const RedixApp({super.key, required this.session, required this.language, required this.localConfig, this.capture = const InvoiceCapture()});
@@ -235,10 +234,13 @@ class _RedixAppState extends State<RedixApp> {
           onDone: _letGoOfShared,
         ),
       ),
-      GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: widget.session, language: widget.language)),
-      GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(session: widget.session, link: state.uri)),
-      GoRoute(path: ForgotPasswordScreen.path, builder: (context, state) => const ForgotPasswordScreen()),
-      GoRoute(path: ChangePasswordScreen.path, builder: (context, state) => ChangePasswordScreen(session: widget.session)),
+      GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: widget.session, language: widget.language, localConfig: widget.localConfig)),
+      GoRoute(
+        path: EmailCodeScreen.path,
+        redirect: (context, state) => state.extra is String ? null : SignInScreen.path,
+        builder: (context, state) => EmailCodeScreen(session: widget.session, login: state.extra! as String, localConfig: widget.localConfig),
+      ),
+      GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(session: widget.session, link: state.uri, localConfig: widget.localConfig)),
       GoRoute(
         path: SharedSettingsScreen.path,
         builder: (context, state) => SharedSettingsScreen(
@@ -319,7 +321,6 @@ class _RedixAppState extends State<RedixApp> {
         ),
       ),
       GoRoute(path: WaitingScreen.path, builder: (context, state) => WaitingScreen(projectId: state.projectId, outbox: _outbox)),
-      GoRoute(path: NewProjectScreen.registerPath, builder: (context, state) => NewProjectScreen(projects: _projects, templates: _templates, isPublic: true)),
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
       GoRoute(path: TemplatesScreen.path, builder: (context, state) => TemplatesScreen(templates: _templates)),
       GoRoute(
@@ -550,16 +551,13 @@ class _RedixAppState extends State<RedixApp> {
   String? _redirect(String location) {
     final session = widget.session;
     if (!session.isOpen) {
-      if (location == SignInScreen.path || location == NewProjectScreen.registerPath || location == ForgotPasswordScreen.path || location == GoogleSignedInScreen.path) {
+      if (location == SignInScreen.path || location == EmailCodeScreen.path || location == GoogleSignedInScreen.path) {
         return null;
       }
       _afterSignIn = location;
       return SignInScreen.path;
     }
-    if (session.mustChangePassword) {
-      return location == ChangePasswordScreen.path ? null : ChangePasswordScreen.path;
-    }
-    if (location != SignInScreen.path) {
+    if (location != SignInScreen.path && location != EmailCodeScreen.path) {
       return null;
     }
     final asked = _afterSignIn;

@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/payment_choices.dart';
@@ -519,17 +518,6 @@ void main() {
       await submit(tester, api);
 
       expect(text(tester, NewProjectScreen.messageKey), 'en projects.unknownSource');
-    });
-
-    testWidgets('the sign-in page offers no earlier project', (tester) async {
-      await pumpRedix(tester, FakeApi());
-      final api = FakeApi();
-      await act(tester, api, () async {
-        await tester.ensureVisible(find.byKey(SignInScreen.registerKey));
-        await tester.tap(find.byKey(SignInScreen.registerKey));
-      });
-
-      expect(find.byKey(NewProjectScreen.structureSourceKey), findsNothing);
     });
   });
 }

@@ -17,12 +17,12 @@ import 'package:redix/ui/screen_title.dart';
 void main() {
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
-  Future<FakeApi> openProjectUsers(WidgetTester tester, {String personBEmail = '', String personBLastSeenAt = '1900-01-01T00:00:00Z', int utcOffsetMinutes = 180}) async {
+  Future<FakeApi> openProjectUsers(WidgetTester tester, {String personBLastSeenAt = '1900-01-01T00:00:00Z', int utcOffsetMinutes = 180}) async {
     final api = FakeApi();
     api.addProject('مشروع A')['utcOffsetMinutes'] = utcOffsetMinutes;
-    final manager = api.addUser('A', username: 'owner');
-    final personB = api.addUser('B', username: 'b', mobile: '0500000000', email: personBEmail, lastSeenAt: personBLastSeenAt);
-    final disabled = api.addUser('سالم', username: 'salem');
+    final manager = api.addUser('A', email: 'owner@example.com');
+    final personB = api.addUser('B', email: 'b@example.com', mobile: '0500000000', lastSeenAt: personBLastSeenAt);
+    final disabled = api.addUser('سالم', email: 'salem@example.com');
     api
       ..give(manager, 'project-0', managerAndFinance)
       ..give(personB, 'project-0', field)
@@ -38,12 +38,24 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(item)));
   }
 
-  testWidgets('a row shows the name, username and mobile; the username alone when there is no mobile', (tester) async {
+  testWidgets('a row shows the name, email and mobile; the email alone when there is no mobile', (tester) async {
     await openProjectUsers(tester);
 
     expect(text(tester, UsersScreen.nameKey('user-1')), 'B');
-    expect(text(tester, UsersScreen.detailsKey('user-1')), 'b · 0500000000');
-    expect(text(tester, UsersScreen.detailsKey('user-0')), 'owner');
+    expect(text(tester, UsersScreen.detailsKey('user-1')), 'b@example.com · 0500000000');
+    expect(text(tester, UsersScreen.detailsKey('user-0')), 'owner@example.com');
+  });
+
+  testWidgets('redix-api #190 D12: a person who typed no name shows as their email, once', (tester) async {
+    final api = FakeApi()..addProject('مشروع A');
+    api
+      ..give(api.addUser('A', email: 'owner@example.com'), 'project-0', managerAndFinance)
+      ..give(api.addUser('b@example.com', email: 'b@example.com', mobile: '0500000000'), 'project-0', field);
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
+
+    expect(text(tester, UsersScreen.nameKey('user-1')), 'b@example.com');
+    expect(text(tester, UsersScreen.detailsKey('user-1')), '0500000000');
   });
 
   testWidgets("redix-api #182, findings row 418: a row says when the person last signed in, on the project's clock, or that they have not signed in yet", (tester) async {
@@ -75,7 +87,6 @@ void main() {
 
     expect(find.byKey(UsersScreen.editKey), findsOneWidget);
     expect(find.byKey(UsersScreen.permissionsKey), findsOneWidget);
-    expect(find.byKey(UsersScreen.resetPasswordKey), findsOneWidget);
     expect(find.byKey(UsersScreen.disableKey), findsOneWidget);
     expect(find.byKey(UsersScreen.enableKey), findsNothing);
   });
@@ -121,8 +132,8 @@ void main() {
     final api = FakeApi()
       ..addProject('مشروع A')
       ..addProject('مشروع B');
-    final manager = api.addUser('A', username: 'owner');
-    final personB = api.addUser('B', username: 'b');
+    final manager = api.addUser('A', email: 'owner@example.com');
+    final personB = api.addUser('B', email: 'b@example.com');
     api
       ..give(manager, 'project-0', managerAndFinance)
       ..give(personB, 'project-0', field)
@@ -149,7 +160,7 @@ void main() {
   });
 
   testWidgets('Edit sends a mobile typed in Arabic digits in Western digits', (tester) async {
-    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
+    final api = await openProjectUsers(tester);
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     await act(tester, api, () async {
@@ -161,7 +172,7 @@ void main() {
   });
 
   testWidgets('Edit starts from the current name and mobile, and the row shows the change', (tester) async {
-    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
+    final api = await openProjectUsers(tester);
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editNameKey)).controller!.text, 'B');
@@ -177,7 +188,7 @@ void main() {
     expect(text(tester, UsersScreen.nameKey('user-1')), 'B الأول');
   });
 
-  testWidgets('the owner, 9 Nov 2026: Edit holds the role name in this project, starting from it, sends it alone to the project when the name and mobile stay as they were, so someone also in another project can still be named, and the row shows it beside the username', (tester) async {
+  testWidgets('the owner, 9 Nov 2026: Edit holds the role name in this project, starting from it, sends it alone to the project when the name and mobile stay as they were, so someone also in another project can still be named, and the row shows it beside the email', (tester) async {
     final api = await openProjectUsers(tester);
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
@@ -189,14 +200,14 @@ void main() {
 
     final (path, body) = api.sentUserChanges.single;
     expect((path, body['roleName']), ('PUT /projects/project-0/users/user-1/role-name', 'مشرف مالي'));
-    expect(text(tester, UsersScreen.detailsKey('user-1')), 'b · مشرف مالي · 0500000000');
+    expect(text(tester, UsersScreen.detailsKey('user-1')), 'b@example.com · مشرف مالي · 0500000000');
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editRoleNameKey)).controller!.text, 'مشرف مالي');
   });
 
   testWidgets('redix-api #127 AC-55.1: Edit starts from the email and sends a changed one with the name and mobile', (tester) async {
-    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
+    final api = await openProjectUsers(tester);
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editEmailKey)).controller!.text, 'b@example.com');
@@ -224,6 +235,19 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(UsersScreen.editEmailKey)).controller!.text, 'taken@example.com');
   });
 
+  testWidgets('redix-api #190 D3: a mobile another account holds stays in the dialog saying so', (tester) async {
+    final api = await openProjectUsers(tester);
+    await choose(tester, api, 'user-1', UsersScreen.editKey);
+
+    api.userAnswer = (status: 409, code: 'mobileTaken');
+    await act(tester, api, () async {
+      await tester.enterText(find.byKey(UsersScreen.editMobileKey), '0500000009');
+      await tester.tap(find.byKey(ChangeDialog.saveKey));
+    });
+
+    expect(text(tester, ChangeDialog.messageKey), 'en users.mobileTaken');
+  });
+
   testWidgets('a refused edit stays in the dialog with what was typed', (tester) async {
     final api = await openProjectUsers(tester);
     await choose(tester, api, 'user-1', UsersScreen.editKey);
@@ -239,7 +263,7 @@ void main() {
   });
 
   testWidgets("redix-api #107 R2: Edit refuses an email the API would refuse in the dialog, with the API's word, and sends nothing", (tester) async {
-    final api = await openProjectUsers(tester, personBEmail: 'b@example.com');
+    final api = await openProjectUsers(tester);
 
     await choose(tester, api, 'user-1', UsersScreen.editKey);
     await act(tester, api, () async {
@@ -251,71 +275,9 @@ void main() {
     expect(api.sentUserChanges, isEmpty);
   });
 
-  testWidgets("redix-api #107 R2: Reset password refuses a temporary password the policy refuses in the dialog, with the API's word, and sends nothing", (tester) async {
-    final api = await openProjectUsers(tester);
-
-    await choose(tester, api, 'user-1', UsersScreen.resetPasswordKey);
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(UsersScreen.resetPasswordFieldKey), 'no-digits');
-      await tester.tap(find.byKey(ChangeDialog.saveKey));
-    });
-
-    expect(text(tester, ChangeDialog.messageKey), 'en users.weakPassword');
-    expect(api.sentUserChanges, isEmpty);
-  });
-
-  testWidgets('Reset password names the user, says what it means, and sends the temporary password', (tester) async {
-    final api = await openProjectUsers(tester);
-
-    await choose(tester, api, 'user-1', UsersScreen.resetPasswordKey);
-    expect(text(tester, UsersScreen.resetNameKey), 'B');
-    expect(text(tester, UsersScreen.resetExplainKey), 'en users.resetExplain');
-    expect(tester.widget<TextField>(find.byKey(UsersScreen.resetPasswordFieldKey)).decoration!.helperText, 'en common.passwordRules', reason: 'redix-api #113');
-
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(UsersScreen.resetPasswordFieldKey), 'Temporary-2');
-      await tester.tap(find.byKey(ChangeDialog.saveKey));
-    });
-
-    expect(find.byKey(ChangeDialog.saveKey), findsNothing);
-    final (path, body) = api.sentUserChanges.single;
-    expect(path, '/users/user-1/reset-password');
-    expect(body, {'temporaryPassword': 'Temporary-2'});
-  });
-
-  testWidgets('an existing user is added by their username', (tester) async {
-    final api = await openProjectUsers(tester);
-    api.addUser('ريم', username: 'reem');
-
-    await act(tester, api, () => tester.tap(find.byKey(UsersScreen.addExistingKey)));
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(UsersScreen.existingUsernameKey), 'reem');
-      await tester.tap(find.byKey(ChangeDialog.saveKey));
-    });
-
-    expect(api.sentUserChanges.single.$1, '/projects/project-0/users/existing');
-    expect(api.sentUserChanges.single.$2, {'username': 'reem'});
-    expect(find.byKey(ChangeDialog.saveKey), findsNothing);
-    expect(text(tester, UsersScreen.permissionsLineKey('user-3')), 'en permissions.count');
-    expect(api.users.last['projects'], [{'projectId': 'project-0', 'name': 'مشروع A', 'isInactive': false, 'permissions': ['readProject'], 'unseenTables': <String>[]}]);
-  });
-
-  testWidgets('an unknown username stays in the dialog and says so', (tester) async {
-    final api = await openProjectUsers(tester);
-    await act(tester, api, () => tester.tap(find.byKey(UsersScreen.addExistingKey)));
-
-    api.userAnswer = (status: 404, code: 'unknownUser');
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(UsersScreen.existingUsernameKey), 'nobody');
-      await tester.tap(find.byKey(ChangeDialog.saveKey));
-    });
-
-    expect(text(tester, ChangeDialog.messageKey), 'en users.unknownUser');
-  });
-
   testWidgets('without a network the list says so, and Try again reads it', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
-    api.give(api.addUser('A', username: 'owner'), 'project-0', const ['manageUsers', 'readProject', 'seeAllCapital']);
+    api.give(api.addUser('A', email: 'owner@example.com'), 'project-0', const ['manageUsers', 'readProject', 'seeAllCapital']);
     await openProject(tester, api);
     api.online = false;
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));

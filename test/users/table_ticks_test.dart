@@ -23,8 +23,8 @@ void main() {
     general = subgroups.first['id']! as String;
     columns = subgroups.last['id']! as String;
     finishing = (api.addItem(api.addCategory('project-0', 'التشطيب'), 'الدهان', type: 'purchases')['subgroups']! as List<Map<String, Object>>).single['id']! as String;
-    final manager = api.addUser('A', username: 'owner');
-    final user = api.addUser('B', username: 'b');
+    final manager = api.addUser('A', email: 'owner@example.com');
+    final user = api.addUser('B', email: 'b@example.com');
     api
       ..give(manager, 'project-0', managerAndFinance)
       ..give(user, 'project-0', reader);
@@ -96,9 +96,7 @@ void main() {
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
     await act(tester, api, () => tester.tap(find.byKey(UsersScreen.newUserKey)));
     await tester.enterText(find.byKey(NewUserScreen.nameKey), 'سارة');
-    await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'sara');
     await tester.enterText(find.byKey(NewUserScreen.emailKey), 'sara@example.com');
-    await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'Temporary-1');
     await unfold(tester, api, api.categories['project-0']!.last['id']! as String);
 
     await tap(tester, api, TableTicks.tableKey(finishing));

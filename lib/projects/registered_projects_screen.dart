@@ -8,6 +8,7 @@ import '../ui/api_list_body.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
+import '../users/person_rules.dart';
 import '../words/words.dart';
 import 'registered_project.dart';
 import 'registered_projects.dart';
@@ -61,7 +62,7 @@ class _RegisteredProjectsScreenState extends State<RegisteredProjectsScreen> {
 
   Widget _card(Words words, ThemeData theme, RegisteredProject project) {
     final details = partsLine([formatDate(project.startDate), ...project.units]);
-    final manager = partsLine([project.managerName, project.managerUsername, project.managerMobile]);
+    final manager = partsLine([project.managerName, emailBeside(project.managerName, project.managerEmail), project.managerMobile]);
     return Card.outlined(
       key: RegisteredProjectsScreen.cardKey(project.id),
       margin: const EdgeInsets.only(bottom: 12),

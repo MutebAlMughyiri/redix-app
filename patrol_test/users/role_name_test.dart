@@ -28,7 +28,7 @@ void main() {
       await $.switchPersonTo(member, projectId: manager.projectId);
       await $.says(HomeScreen.roleNameKey, 'مهندس موقع');
       await $(HomeScreen.sharedSettingsKey(member.projectId)).tap();
-      await $.says(SharedSettingsScreen.whoKey.subtitle, '${member.username} · مهندس موقع');
+      await $.says(SharedSettingsScreen.whoKey.subtitle, '${member.email} · مهندس موقع');
     });
 
     phoneCase('another project keeps its own role name', ($) async {
@@ -46,7 +46,8 @@ void main() {
 
     phoneCase('changing only the role name leaves the name and mobile as they were', ($) async {
       final manager = await Given.manager();
-      final member = await Given.member(manager, name: 'B', mobile: '0533333333');
+      final mobile = Given.mobile();
+      final member = await Given.member(manager, name: 'B', mobile: mobile);
       await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
       await $.reach($(UsersScreen.nameKey(member.id)));
       await $.menuChoice(UsersScreen.menuKey(member.id), UsersScreen.editKey);
@@ -54,7 +55,7 @@ void main() {
       await $(ChangeDialog.saveKey).tap();
       await $.gone($(UsersScreen.editRoleNameKey));
       await $.says(UsersScreen.nameKey(member.id), 'B');
-      await $.says(UsersScreen.detailsKey(member.id), '${member.username} · مشرف · 0533333333');
+      await $.says(UsersScreen.detailsKey(member.id), '${member.email} · مشرف · $mobile');
     });
 
     phoneCase('an empty role name shows nothing', ($) async {
@@ -63,7 +64,7 @@ void main() {
       await $.onTheHome(member);
       expect($(HomeScreen.roleNameKey), findsNothing);
       await $(HomeScreen.sharedSettingsKey(member.projectId)).tap();
-      await $.says(SharedSettingsScreen.whoKey.subtitle, member.username);
+      await $.says(SharedSettingsScreen.whoKey.subtitle, member.email);
       expect($(ProjectsScreen.titleKey), findsNothing);
     });
   });

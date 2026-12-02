@@ -12,23 +12,17 @@ import '../projects/project.dart';
 
 /// What a line of «سجلي» says happened to one's login, each knowing its word and its icon (redix-api #86, R9).
 enum LoginHistoryKind {
-  /// Signed in.
+  /// Signed in with a code.
   signIn(Icons.login),
+
+  /// Signed in with the fingerprint or face.
+  fingerprint(Icons.fingerprint),
+
+  /// Signed in with Google.
+  google(Icons.login),
 
   /// Signed out.
   signOut(Icons.logout),
-
-  /// A wrong password was typed.
-  signInFailed(Icons.error_outline),
-
-  /// Too many wrong passwords locked the login.
-  locked(Icons.lock_clock_outlined),
-
-  /// The password was changed.
-  passwordChanged(Icons.password),
-
-  /// The password was reset, by a manager or by a code.
-  passwordReset(Icons.lock_reset),
 
   /// Fingerprint or face sign-in was turned on.
   biometricsOn(Icons.fingerprint),
@@ -39,7 +33,7 @@ enum LoginHistoryKind {
   /// The login was made.
   created(Icons.person_add_alt_outlined),
 
-  /// The name, username, mobile or email changed.
+  /// The name, mobile or email changed.
   changed(Icons.manage_accounts_outlined);
 
   const LoginHistoryKind(this.icon);
@@ -75,7 +69,7 @@ class MyHistoryLine implements HistoryLine {
   /// What happened.
   final LoginHistoryKind kind;
 
-  /// The name, username, mobile and email a change gave; empty for none.
+  /// The name, mobile and email a change gave; empty for none.
   final String about;
 
   @override

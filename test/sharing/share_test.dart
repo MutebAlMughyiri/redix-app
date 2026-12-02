@@ -59,11 +59,9 @@ void main() {
   testWidgets('AC-49.1: not signed in, sign in comes first and the share screen continues with the file', (tester) async {
     final (:api, :capture) = await share(tester, (api) {}, signedIn: false);
     expect(capture.cameraOpened, 0);
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
 
-    await tester.enterText(find.byKey(SignInScreen.usernameKey), 'ahmed');
-    await tester.enterText(find.byKey(SignInScreen.passwordKey), 'correct-password');
-    await act(tester, api, () => tester.tap(find.byKey(SignInScreen.submitKey)));
+    await signIn(tester, api);
 
     expect(find.byKey(ShareScreen.pictureKey), findsOneWidget);
   });

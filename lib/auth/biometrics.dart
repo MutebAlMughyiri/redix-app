@@ -23,11 +23,11 @@ class Biometrics {
     biometricType: AndroidBiometricType.strongBiometricOnly,
     storageNamespace: _key,
     biometricPromptTitle: words.biometricsPromptTitle,
-    biometricPromptSubtitle: words.biometricsSignIn,
+    biometricPromptSubtitle: words.signInFingerprint,
     biometricPromptNegativeButton: words.biometricsPromptCancel,
   );
 
-  /// Whether the person holding the phone passes. Any other answer, a new fingerprint on the phone included, means the password.
+  /// Whether the person holding the phone passes. Any other answer, a new fingerprint on the phone included, means a code.
   Future<bool> passes(Words words) async {
     try {
       return await _storage.read(key: _key, aOptions: _android(words), iOptions: _apple) == _word;

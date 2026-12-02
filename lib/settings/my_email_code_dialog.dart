@@ -39,7 +39,7 @@ class _MyEmailCodeDialogState extends State<MyEmailCodeDialog> {
     return ChangeDialog(
       title: words.settingsMyEmail,
       saveLabel: words.usersSave,
-      onSave: () => widget.session.confirmEmail(_code.text.trim()),
+      onSave: () => widget.session.confirmEmail(widget.email, _code.text),
       children: [
         Text(words.settingsEmailConfirm.fill([widget.email]), key: SharedSettingsScreen.myEmailSentToKey),
         const SizedBox(height: 16),

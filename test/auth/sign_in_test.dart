@@ -4,25 +4,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/ui/part_keys.dart';
+import 'package:redix/ui/screen_title.dart';
 import 'package:redix/words/language_switch.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_harness.dart';
 
 void main() {
   String message(WidgetTester tester) => tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data!;
 
-  Future<void> signIn(WidgetTester tester, FakeApi api) => act(tester, api, () async {
-    await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-    await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-    await tester.tap(find.byKey(SignInScreen.submitKey));
-  });
+  String codeMessage(WidgetTester tester) => tester.widget<Text>(find.byKey(EmailCodeScreen.messageKey)).data!;
 
   testWidgets('without a session the app opens on sign-in', (tester) async {
     await pumpRedix(tester, FakeApi());
 
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
@@ -62,48 +64,158 @@ void main() {
     expect(tester.widget<Text>(find.byKey(SignInScreen.titleKey)).data, 'ar app.title');
   });
 
-  testWidgets("redix-api #107 R2: an empty username or password is refused here with the API's word, and nothing is sent", (tester) async {
+  testWidgets('redix-api #190 R1, R16: one field takes an email or a mobile; what is neither is refused here with the API\'s word, and nothing is sent', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).decoration!.labelText, 'en signIn.emailOrMobile');
+
+    for (final login in ['', 'owner', '05-00']) {
+      await askForCode(tester, api, login: login);
+      expect(message(tester), 'en signIn.invalidLogin', reason: login);
+    }
+
+    expect(api.sentCodeRequests, isEmpty);
+    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+  });
+
+  testWidgets("redix-api #190 R1, R14, D14: Send code asks for a code in the phone's language with this install, and opens the screen that says where it went", (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api, locale: const Locale('ar'));
+
+    await askForCode(tester, api, login: ' b@example.com ');
+
+    final (path, body, language) = api.sentCodeRequests.single;
+    expect([path, language], ['/auth/email-code', 'ar']);
+    expect(body, {'login': 'b@example.com', 'install': (await SharedPreferences.getInstance()).getString('install_id')});
+    expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'ar signIn.codeTitle');
+    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'ar signIn.codeSent b@example.com');
+  });
+
+  testWidgets('redix-api #190 R16: a mobile typed in Arabic digits is sent in Western digits, and the next screen names no email', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api);
 
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(SignInScreen.usernameKey), 'owner');
-      await tester.tap(find.byKey(SignInScreen.submitKey));
-    });
+    await askForCode(tester, api, login: '٠٥٠٠٠٠٠٠٠٠');
 
-    expect(tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data, 'en signIn.invalidCredentials');
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget, reason: 'the API, answering 200, would have opened home');
+    expect(api.sentCodeRequests.single.$2['login'], '0500000000');
+    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'en signIn.codeSentForMobile');
   });
 
-  testWidgets('FR-01, NFR-09: the right password opens home and keeps the session in secure storage', (tester) async {
+  testWidgets('redix-api #190 B1, B3, B4, B5, B7: a code that is not sent says why on the sign-in screen, and no code screen opens', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    for (final code in ['tooManyCodes', 'codesPaused', 'deviceBlocked']) {
+      api.codeAnswers['/auth/email-code'] = (status: 429, code: code);
+      await askForCode(tester, api);
+      expect(message(tester), 'en signIn.$code');
+      expectErrorAbove(tester, SignInScreen.messageKey, SignInScreen.loginKey);
+    }
+    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+  });
+
+  testWidgets('FR-01, NFR-09: the right code opens home and keeps the session in secure storage', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api);
 
     await signIn(tester, api);
 
+    expect(api.signIns, [
+      {'login': 'b@example.com', 'install': (await SharedPreferences.getInstance()).getString('install_id'), 'code': '4829'},
+    ]);
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('new-access'));
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('new-refresh'));
   });
 
-  testWidgets('AC-01.2: a wrong password shows one line that does not say which field was wrong', (tester) async {
-    final api = FakeApi()..signInAnswer = (status: 401, code: 'invalidCredentials');
+  testWidgets('redix-api #190 R6, R18: a wrong code says so above the code, which stays to be typed again', (tester) async {
+    final api = FakeApi()..signInAnswer = (status: 400, code: 'codeWrong');
     await pumpRedix(tester, api);
 
     await signIn(tester, api);
 
-    expect(message(tester), 'en signIn.invalidCredentials');
-    expectErrorAbove(tester, SignInScreen.messageKey, SignInScreen.usernameKey);
+    expect(codeMessage(tester), 'en signIn.codeWrong');
+    expectErrorAbove(tester, EmailCodeScreen.messageKey, EmailCodeScreen.codeKey);
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
-  testWidgets('AC-01.2: a locked account says to try again later', (tester) async {
-    final api = FakeApi()..signInAnswer = (status: 401, code: 'accountLocked');
+  testWidgets("redix-api #107 R2, #190 R18: a code that is not the API's codeDigits digits is refused here, spending none of its tries; Arabic digits are sent in Western digits", (tester) async {
+    config.apply({'codeDigits': '4'});
+    addTearDown(() => config.apply({}));
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    await askForCode(tester, api);
+
+    await enterCode(tester, api, code: '48291');
+    expect(codeMessage(tester), 'en signIn.codeWrong');
+    expect(api.signIns, isEmpty);
+
+    await enterCode(tester, api, code: ' ٤٨٢٩ ');
+    expect(api.signIns.single['code'], '4829');
+  });
+
+  testWidgets('redix-api #190 R14: the code field opens the number keyboard, offers the code the phone read, and is ready to type in', (tester) async {
+    final api = FakeApi();
     await pumpRedix(tester, api);
 
-    await signIn(tester, api);
+    await askForCode(tester, api);
 
-    expect(message(tester), 'en signIn.accountLocked');
+    final code = tester.widget<TextField>(find.byKey(EmailCodeScreen.codeKey));
+    expect((code.keyboardType, code.autofocus, code.decoration!.labelText), (TextInputType.number, true, 'en auth.code'));
+    expect(code.autofillHints, [AutofillHints.oneTimeCode]);
+  });
+
+  testWidgets('redix-api #190 R14: the arrow goes back to the email as it was typed', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    await askForCode(tester, api);
+
+    await act(tester, api, tester.pageBack);
+
+    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+    expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).controller!.text, 'b@example.com');
+  });
+
+  testWidgets('redix-api #190 B1: another code waits a minute, its button counting down; then it asks again and counts again', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    await askForCode(tester, api);
+    TextButton another() => tester.widget<TextButton>(find.byKey(EmailCodeScreen.anotherKey));
+    String anotherLabel() => tester.widget<Text>(find.byKey(EmailCodeScreen.anotherKey.label)).data!;
+
+    await tester.pump(const Duration(seconds: 15));
+    expect(anotherLabel(), 'en signIn.anotherCodeIn 0:45');
+    expect(another().onPressed, isNull);
+
+    await tester.pump(const Duration(seconds: 45));
+    expect(anotherLabel(), 'en signIn.anotherCode');
+    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
+
+    expect(api.sentCodeRequests, hasLength(2));
+    expect(another().onPressed, isNull);
+    expect(anotherLabel(), startsWith('en signIn.anotherCodeIn 0:'));
+  });
+
+  testWidgets('redix-api #190 B2: another code that is not sent says why, and the button stays to be tapped again', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+    await askForCode(tester, api);
+    await tester.pump(const Duration(seconds: 60));
+
+    api.codeAnswers['/auth/email-code'] = (status: 429, code: 'tooManyCodes');
+    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
+
+    expect(codeMessage(tester), 'en signIn.tooManyCodes');
+    expect(tester.widget<TextButton>(find.byKey(EmailCodeScreen.anotherKey)).onPressed, isNotNull);
+  });
+
+  testWidgets('redix-api #190 R1: the code screen opened with no email to sign in as leads to sign-in', (tester) async {
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+
+    await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(SignInScreen.loginKey))).go(EmailCodeScreen.path));
+
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
+    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
   });
 
   testWidgets('a server answer that names no refusal says the server could not sign in, never that there is no connection', (tester) async {
@@ -112,7 +224,7 @@ void main() {
 
     await signIn(tester, api);
 
-    expect(message(tester), 'en signIn.refused');
+    expect(codeMessage(tester), 'en signIn.refused');
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
@@ -121,9 +233,14 @@ void main() {
     await pumpRedix(tester, api);
 
     api.online = false;
-    await signIn(tester, api);
-
+    await askForCode(tester, api);
     expect(message(tester), 'en signIn.noConnection');
+
+    api.online = true;
+    await askForCode(tester, api);
+    api.online = false;
+    await enterCode(tester, api);
+    expect(codeMessage(tester), 'en signIn.noConnection');
   });
 
   testWidgets('a kept session opens home directly', (tester) async {
@@ -142,7 +259,7 @@ void main() {
   testWidgets('AC-01.3, NFR-09: a kept session the API refuses ends on sign-in, saying the session ended', (tester) async {
     await pumpRedix(tester, FakeApi()..refreshStatus = 401, stored: {'session': keptSession});
 
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
     expect(message(tester), 'en signIn.sessionExpired');
     expect(await const FlutterSecureStorage().read(key: 'session'), isNull);
   });

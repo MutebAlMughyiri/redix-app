@@ -3,7 +3,6 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/auth/change_password_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/confirm_dialog.dart';
@@ -17,7 +16,7 @@ import '../support/steps.dart';
 /// A manager and a person in their project, the manager standing on the list of people.
 Future<({Person manager, Person member})> onThePeople(PatrolIntegrationTester $) async {
   final manager = await Given.manager();
-  final member = await Given.member(manager, mobile: '0533333333');
+  final member = await Given.member(manager, mobile: Given.mobile());
   await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
   await $.reach($(UsersScreen.nameKey(member.id)));
   return (manager: manager, member: member);
@@ -30,7 +29,7 @@ Future<void> askToDisable(PatrolIntegrationTester $, Person member) async {
 }
 
 void main() {
-  phoneClass('Edit, reset, disable (UC-007)', () {
+  phoneClass('Edit, disable (UC-007)', () {
     phoneCase('editing a name updates the row', ($) async {
       final people = await onThePeople($);
       await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.editKey);
@@ -46,26 +45,13 @@ void main() {
       final email = 'changed-${Given.unique()}@example.com';
       await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.editKey);
       await $.reach($(UsersScreen.editEmailKey));
-      expect($.typed(UsersScreen.editEmailKey), '${people.member.username}@example.com');
+      expect($.typed(UsersScreen.editEmailKey), people.member.email);
       await $.fill(UsersScreen.editEmailKey, email);
       await $(ChangeDialog.saveKey).tap();
       await $.gone($(UsersScreen.editEmailKey));
       await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.editKey);
       await $.reach($(UsersScreen.editEmailKey));
       expect($.typed(UsersScreen.editEmailKey), email);
-    });
-
-    phoneCase('reset password names the user, and they must change it at the next sign-in', ($) async {
-      final people = await onThePeople($);
-      await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.resetPasswordKey);
-      await $.says(UsersScreen.resetNameKey, people.member.displayName);
-      await $.fill(UsersScreen.resetPasswordFieldKey, 'Temporary-9');
-      await $(ChangeDialog.saveKey).tap();
-      await $.gone($(UsersScreen.resetPasswordFieldKey));
-      await $.back();
-      await $.signOutFromTheHome(people.manager.projectId);
-      await $.signIn(people.member.username, 'Temporary-9');
-      await $.reach($(ChangePasswordScreen.currentKey));
     });
 
     phoneCase('disabling asks first and says what it means, and Enable brings them back', ($) async {

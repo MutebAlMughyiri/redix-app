@@ -3,8 +3,8 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'dart:io' show HttpDate;
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -21,6 +21,7 @@ import '../words/words.dart';
 import 'biometrics.dart';
 import 'permission.dart';
 import '../config/app_config.dart';
+import '../format/number_format.dart';
 import '../users/person_rules.dart';
 import 'email_code.dart';
 
@@ -38,7 +39,7 @@ class Session extends ChangeNotifier {
   /// What the phone keeps of the API's answers for when the network is gone (FR-16).
   late final copies = KeptCopies(store);
 
-  /// The tries at the fingerprint or face before only the password works (AC-35.2).
+  /// The tries at the fingerprint or face before only a code works (AC-35.2).
   static const maxUnlockAttempts = 3;
 
   /// How long before its access token runs out the session renews on its own (redix-api #126 R6).
@@ -47,18 +48,18 @@ class Session extends ChangeNotifier {
   final FlutterSecureStorage _storage;
   final Biometrics _biometrics;
   static const _storageKey = 'session';
+
   /// Where the phone keeps, while Google's page is open, the verifier only it holds (redix-api #188 R8).
   static const _googleVerifierKey = 'googleVerifier';
 
   var _accessToken = '';
   var _refreshToken = '';
   var _userId = '';
-  var _username = '';
   var _displayName = '';
   var _email = '';
+  var _mobile = '';
   var _renewal = Future<void>.value();
   var _sending = Future<void>.value();
-  var _mustChangePassword = false;
   var _permissions = <String>{};
   var _defaultProjectId = '';
   var _usesBiometrics = false;
@@ -70,13 +71,10 @@ class Session extends ChangeNotifier {
 
   final _renewals = ValueNotifier(0);
 
-  final _access = ValueNotifier((isOpen: false, mustChangePassword: false));
+  final _access = ValueNotifier(false);
 
   /// True from sign-in until the session ends.
   bool get isOpen => _refreshToken.isNotEmpty;
-
-  /// True while the password is a temporary one that must be changed before anything else (UC-003).
-  bool get mustChangePassword => _mustChangePassword;
 
   /// Whether the user holds [permission] everywhere; what they hold in a project comes with the project.
   bool may(Permission permission) => _permissions.contains(permission.name);
@@ -87,7 +85,7 @@ class Session extends ChangeNotifier {
   /// True when opening the app on this phone asks for a fingerprint or face (UC-011).
   bool get usesBiometrics => _usesBiometrics;
 
-  /// True while the kept session waits for the fingerprint or face: 3 tries, then only the password works (AC-35.2).
+  /// True while the kept session waits for the fingerprint or face: 3 tries, then only a code works (AC-35.2).
   bool get canUnlock => _usesBiometrics && !isOpen && _unlockAttempts < maxUnlockAttempts;
 
   /// Makes [projectId] the default project, which sign-in opens directly. Returns an empty string once made, otherwise the word key of the refusal.
@@ -110,8 +108,8 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// What the session lets the screens reach, for the router to follow: whether it is open, and whether its password must change first. It tells its listeners only
-  /// when one of them changes, so a renewal rebuilds no screen, whose route may hold what it was opened with (redix-api #126 R6).
+  /// Whether the session is open, for the router to follow. It tells its listeners only when that changes, so a renewal rebuilds no screen, whose route may hold what
+  /// it was opened with (redix-api #126 R6).
   Listenable get access => _access;
 
   /// Tells its listeners after each renewal [renew] makes, so what a renewal may have changed is read again: a project the user was made inactive in (redix-api #126 R6).
@@ -171,29 +169,54 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Signs in with [username] and [password] (FR-01). Returns an empty string once the session is open, otherwise the word key of the
-  /// refusal: `signIn.invalidCredentials`, `signIn.accountLocked` or `signIn.noConnection`. An empty username or password is refused here first, as the API refuses it
+  /// Asks for a code to sign in with, sent to the email [login] is or to the email of the account whose mobile it is (redix-api #190 R1, R16), typed on this phone's
+  /// [install] (D14), in [language], the phone's (AC-02.10). Returns an empty string once asked, otherwise the word key of the refusal: `signIn.invalidLogin`,
+  /// `signIn.tooManyCodes`, `signIn.codesPaused`, `signIn.deviceBlocked` or `signIn.noConnection`. What is neither is refused here first, as the API refuses it
   /// (redix-api #107 R2).
-  Future<String> signIn(String username, String password) async {
-    if (username.trim().isEmpty || password.isEmpty) {
-      return 'signIn.invalidCredentials';
+  Future<String> askForCode(String login, String install, String language) async {
+    if (!isLogin(login)) {
+      return 'signIn.invalidLogin';
     }
     try {
-      final response = await timed(http.post(apiUri('/auth/sign-in'), headers: jsonHeaders, body: jsonEncode({'username': username, 'password': password})));
-      if (response.statusCode != 200) {
-        return refusalOf(answerOf(response), 'signIn');
-      }
-      _notice = '';
-      await _keep(response);
-      return '';
+      final body = jsonEncode({'login': loginAsSent(login), 'install': install});
+      final response = await timed(http.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
+    } on Exception catch (error) {
+      debugPrint('Code not asked: $error');
+      return 'signIn.noConnection';
+    }
+  }
+
+  /// Signs in with the code the last [askForCode] for [login] sent (FR-01), as [typedCode] was typed. Returns an empty string once the session is open, otherwise the
+  /// word key of the refusal: `signIn.codeWrong` or `signIn.noConnection`. A code that cannot be right is refused here first, spending none of the API's tries
+  /// (redix-api #107 R2).
+  Future<String> signIn(String login, String install, String typedCode) async {
+    final code = codeAsSent(typedCode);
+    if (refusalOfCode(code).isNotEmpty) {
+      return refusalOfCode(code);
+    }
+    try {
+      final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
+      final response = await timed(http.post(apiUri('/auth/email-code/finish'), headers: jsonHeaders, body: body));
+      return await _opened(response);
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
       return 'signIn.noConnection';
     }
   }
 
-  /// Opens Google's page in the phone's browser, in [language], to sign in with a Google account (redix-api #188 R1, R3): the phone keeps a verifier only it holds and
-  /// sends REDIX its S256 challenge, so a code another app catches from the way back opens nothing (R8).
+  /// Opens the session [response] answers a sign-in with, or says why it was refused.
+  Future<String> _opened(http.Response response) async {
+    if (response.statusCode != 200) {
+      return refusalOf(answerOf(response), 'signIn');
+    }
+    _notice = '';
+    await _keep(response);
+    return '';
+  }
+
+  /// Opens Google's page in the phone's browser, in [language], to sign in with a Google account, the second way in (redix-api #188 R1, R3, #190 R20): the phone keeps a
+  /// verifier only it holds and sends its challenge, so the code REDIX's page hands back opens nothing in another app's hands (R8).
   Future<void> beginGoogleSignIn(String language) async {
     final random = Random.secure();
     final verifier = base64Url.encode([for (var i = 0; i < 32; i++) random.nextInt(256)]).replaceAll('=', '');
@@ -203,35 +226,26 @@ class Session extends ChangeNotifier {
     await launchUrl(start, mode: LaunchMode.externalApplication);
   }
 
-  /// Finishes signing in with Google from [link], the app's own link REDIX's page after Google sent the phone to: the code it brought, traded with the verifier
-  /// [beginGoogleSignIn] kept, which is spent either way (R8). A refusal becomes the sign-in screen's notice: `signIn.googleNoAccount`, `signIn.googleFailed`,
-  /// `signIn.accountLocked` or `signIn.noConnection`.
-  Future<void> finishGoogleSignIn(Uri link) async {
+  /// Finishes signing in with Google from [link], the app's own link REDIX's page after Google sent the phone to: the code it brought, traded on this phone's [install]
+  /// with the verifier [beginGoogleSignIn] kept, which is spent either way (R8). A refusal becomes the sign-in screen's notice: `signIn.googleFailed` or
+  /// `signIn.noConnection`.
+  Future<void> finishGoogleSignIn(Uri link, String install) async {
     final verifier = await _storage.read(key: _googleVerifierKey) ?? '';
     await _storage.delete(key: _googleVerifierKey);
-    final refusal = await _tradeGoogleCode(link.queryParameters, verifier);
+    final refusal = await _tradeGoogleCode(link.queryParameters['code'] ?? '', verifier, install);
     if (refusal.isNotEmpty) {
       _notice = refusal;
       notifyListeners();
     }
   }
 
-  Future<String> _tradeGoogleCode(Map<String, String> brought, String verifier) async {
-    if (brought['refusal'] == 'googleNoAccount') {
-      return 'signIn.googleNoAccount';
-    }
-    if (verifier.isEmpty || !brought.containsKey('code')) {
+  Future<String> _tradeGoogleCode(String code, String verifier, String install) async {
+    if (verifier.isEmpty || code.isEmpty) {
       return 'signIn.googleFailed';
     }
     try {
-      final body = jsonEncode({'userId': brought['user'], 'code': brought['code'], 'verifier': verifier});
-      final response = await timed(http.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body));
-      if (response.statusCode != 200) {
-        return refusalOf(answerOf(response), 'signIn');
-      }
-      _notice = '';
-      await _keep(response);
-      return '';
+      final body = jsonEncode({'code': code, 'verifier': verifier, 'install': install});
+      return await _opened(await timed(http.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body)));
     } on Exception catch (error) {
       debugPrint('Google sign-in not finished: $error');
       return 'signIn.noConnection';
@@ -249,41 +263,21 @@ class Session extends ChangeNotifier {
     await _end('');
   }
 
-  /// Replaces the password (UC-003): ends the forced change of a temporary one and signs out the user's other phones. Returns an empty string
-  /// once changed, otherwise the word key of the refusal: `changePassword.invalidCredentials`, `changePassword.accountLocked`,
-  /// `changePassword.weakPassword` or `changePassword.noConnection`. A new password the policy refuses, or the current one again, is refused here first (redix-api #107 R2);
-  /// a wrong current one only the API knows.
-  Future<String> changePassword(String currentPassword, String newPassword) async {
-    if (!keepsPasswordPolicy(newPassword, _username) || newPassword == currentPassword) {
-      return 'changePassword.weakPassword';
-    }
-    try {
-      final response = await post('/auth/change-password', {'currentPassword': currentPassword, 'newPassword': newPassword});
-      if (response.statusCode != 200) {
-        return refusalOf(answerOf(response), 'changePassword');
-      }
-      await _keep(response);
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Password not changed: $error');
-      return 'changePassword.noConnection';
-    }
-  }
-
   /// Who is signed in; empty when nobody is.
   String get userId => _userId;
 
-  /// The name they sign in with; empty when nobody is.
-  String get username => _username;
-
-  /// Their name as it shows on entries; empty when nobody is.
+  /// Their name as it shows on entries, their email until they type one (redix-api #190 D12); empty when nobody is.
   String get displayName => _displayName;
 
-  /// Their email, which Settings shows under «بريدي» (redix-api #127, AC-56.1); empty while none is set.
+  /// Their email, which Settings shows under «بريدي» (redix-api #127, AC-56.1); empty when nobody is.
   String get email => _email;
 
+  /// Their mobile, which signs in too (redix-api #190 R16); empty when none.
+  String get mobile => _mobile;
+
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
-  /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken`, `auth.tooManyRequests` or `users.noConnection`.
+  /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken`,
+  /// `signIn.tooManyCodes`, `signIn.codesPaused` or `users.noConnection`.
   /// An email that cannot be an address is refused here first (redix-api #107 R2).
   Future<String> askEmailCode(String email, String language) async {
     if (refusalOfEmail(email).isNotEmpty) {
@@ -291,30 +285,51 @@ class Session extends ChangeNotifier {
     }
     try {
       final response = await post('/me/email', {'email': email}, language: language);
-      return response.statusCode < 300 ? '' : refusalIn(response, 'users');
+      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), response.statusCode == 429 ? 'signIn' : 'users');
     } on Exception catch (error) {
       debugPrint('Email code not asked: $error');
       return 'users.noConnection';
     }
   }
 
-  /// Makes the address the last code went to the user's email once [code] is entered (redix-api #127, AC-56.1), then renews the session, which says it. Returns an empty string once
-  /// made, otherwise the word key of the refusal: `auth.codeWrong`, `users.emailTaken` or `users.noConnection`, the word the first step says too.
+  /// Makes [email], the address the last code went to, the user's once [typedCode] is right (redix-api #127, AC-56.1), then renews the session, which says it. Returns an
+  /// empty string once made, otherwise the word key of the refusal: `signIn.codeWrong`, `users.emailTaken` or `users.noConnection`, the word the first step says too.
   /// A code that cannot be right is refused here first, spending none of the API's tries; one typed in Arabic digits is sent in Western digits (redix-api #107 R2).
-  Future<String> confirmEmail(String typedCode) async {
+  Future<String> confirmEmail(String email, String typedCode) async {
     final code = codeAsSent(typedCode);
     if (refusalOfCode(code).isNotEmpty) {
       return refusalOfCode(code);
     }
     try {
-      final response = await post('/me/email/confirm', {'code': code});
+      final response = await post('/me/email/confirm', {'email': email, 'code': code});
       if (response.statusCode >= 300) {
-        return response.statusCode == 409 ? 'users.emailTaken' : refusalOf(answerOf(response), 'auth');
+        return refusalOf(answerOf(response), response.statusCode == 409 ? 'users' : 'signIn');
       }
       await renew();
       return '';
     } on Exception catch (error) {
       debugPrint('Email not confirmed: $error');
+      return 'users.noConnection';
+    }
+  }
+
+  /// Keeps the user's own name and mobile, which Settings shows under «اسمي وجوالي» (redix-api #190 R2, D12), then renews the session, which says them; a name left empty
+  /// becomes their email. Returns an empty string once kept, otherwise the word key of the refusal: `users.invalidName`, `users.invalidMobile`, `users.mobileTaken` or
+  /// `users.noConnection`. What the API would refuse of its own is refused here first (redix-api #107 R2).
+  Future<String> keepDetails(String displayName, String mobile) async {
+    final wrong = refusalOfDetails(displayName, mobile);
+    if (wrong.isNotEmpty) {
+      return 'users.$wrong';
+    }
+    try {
+      final response = await put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)});
+      if (response.statusCode >= 300) {
+        return refusalOf(answerOf(response), 'users');
+      }
+      await renew();
+      return '';
+    } on Exception catch (error) {
+      debugPrint('Details not kept: $error');
       return 'users.noConnection';
     }
   }
@@ -459,14 +474,13 @@ class Session extends ChangeNotifier {
     _accessToken = session['accessToken'] as String? ?? '';
     _refreshToken = session['refreshToken'] as String? ?? '';
     _userId = session['userId'] as String? ?? '';
-    _username = session['username'] as String? ?? '';
     _displayName = session['displayName'] as String? ?? '';
     _email = session['email'] as String? ?? '';
-    _mustChangePassword = session['mustChangePassword'] as bool? ?? false;
+    _mobile = session['mobile'] as String? ?? '';
     _permissions = {...(session['permissions'] as List<dynamic>? ?? []).cast<String>()};
     _defaultProjectId = session['defaultProjectId'] as String? ?? '';
     _usesBiometrics = session['usesBiometrics'] as bool? ?? false;
-    _access.value = (isOpen: isOpen, mustChangePassword: _mustChangePassword);
+    _access.value = isOpen;
   }
 
   @override

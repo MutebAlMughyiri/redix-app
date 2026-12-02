@@ -14,7 +14,7 @@ import '../app_harness.dart';
 
 /// Where «إضافة قيد» from the icon's menu or the home-screen widget lands: the one link `/add-entry`, resolved by the session (redix-app #86, the rule).
 void main() {
-  const keptWithDefault = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "defaultProjectId": "project-0"}';
+  const keptWithDefault = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "defaultProjectId": "project-0"}';
 
   /// The API holding مشروع A, where the signed-in user holds [permissions], their default project unless [hasDefault] is false.
   FakeApi apiWith({List<String> permissions = field, bool hasDefault = true}) => FakeApi()
@@ -82,15 +82,11 @@ void main() {
     final api = apiWith();
     await pumpRedix(tester, api);
 
-    await follow(tester, api, SignInScreen.usernameKey);
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
+    await follow(tester, api, SignInScreen.loginKey);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
     expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
 
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-      await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-      await tester.tap(find.byKey(SignInScreen.submitKey));
-    });
+    await signIn(tester, api);
     expect(tester.widget<Text>(find.byKey(HomeScreen.titleKey)).data, 'مشروع A');
     expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
   });

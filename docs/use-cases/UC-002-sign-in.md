@@ -1,12 +1,12 @@
 [Documentation](../README.md) › UC-002
 
-# UC-002: Sign in with username and password
+# UC-002: Sign in with a code sent to the email
 
-**What it is for:** getting into the app; once signed in, staying in, including offline; and, with «نسيت كلمة المرور؟», resetting a forgotten password with a code sent by email (redix-api #127).
-**Who uses it:** every user with an account.
-**Issue:** redix-app #23; the API side is redix-api #21.
+**What it is for:** getting into the app with a code sent to the person's email, or, the second way, with the Google account that holds it (redix-api #190 R1, R20); and once signed in, staying in, offline too.
+**Who uses it:** everyone. An email no account holds gets its account as its code is typed, or as Google proves it (R19).
+**Issue:** redix-app #23; the API side is redix-api #21, and redix-api #190 "Sign in by a code sent to the email, Google the second way: every account gets an email and a mobile first, then the password goes". The password, the username and the forgotten password (redix-api #127) went with #190 (R3).
 
-## Screen
+## Screens
 
 [Sign in](../guide/sign-in.md), `SignInScreen` at `/sign-in`:
 
@@ -14,32 +14,31 @@
 | --- | --- | --- |
 | Logo | `SignInScreen.logoKey` | The app icon, at the top of the screen |
 | App name | `SignInScreen.titleKey` | Under the logo: REDIX |
-| Username | `SignInScreen.usernameKey` | The name the user signs in with |
-| Password | `SignInScreen.passwordKey` | Hidden as typed; Enter signs in |
-| Sign in | `SignInScreen.submitKey` | Sends both; disabled while waiting |
-| Message | `SignInScreen.messageKey` | One line: why sign-in was refused, or why the last session ended |
-| «نسيت كلمة المرور؟» | `SignInScreen.forgotKey`, `.label` | Opens the forgotten password (redix-api #127) |
+| Hint | `SignInScreen.hintKey` | What to do |
+| Email or mobile number | `SignInScreen.loginKey` | The email, or the mobile an account keeps |
+| Fingerprint | `SignInScreen.unlockKey` | An icon beside the field, on a phone that keeps a session (UC-011) |
+| Send sign-in code | `SignInScreen.sendCodeKey`, `.label` | Asks for the code, in the phone's language; opens the code screen |
+| «أو» and Google | `SignInScreen.orKey`, `SignInScreen.googleKey` | Where the instance offers Google (redix-api #188 R7) |
+| Message | `SignInScreen.messageKey` | One line: why no code was sent, or why the last session ended |
 
-[Forgot password](../guide/forgot-password.md), `ForgotPasswordScreen` at `/forgot-password`, which the router lets anyone reach without a session:
+`EmailCodeScreen`, which the router lets anyone reach without a session:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Title | `ScreenTitle.titleKey` | «نسيت كلمة المرور؟» |
-| Username or email | `ForgotPasswordScreen.loginKey` | The account whose password was forgotten, by its username or its email (D5) |
-| Send the code | `ForgotPasswordScreen.sendKey`, `.label` | Asks for a code, in the phone's language; again sends a new one, which ends the earlier |
-| The sentence | `ForgotPasswordScreen.sentKey` | «إن كان للحساب بريد، أرسلنا إليه رمزًا صالحًا 15 دقيقة.», the same for any account (R5); the next fields show under it |
-| Code | `ForgotPasswordScreen.codeKey` | The six digits the email carried |
-| New password, again | `ForgotPasswordScreen.newKey`, `confirmKey` | The new password twice, with what the password policy asks under it |
-| Change the password | `ForgotPasswordScreen.resetKey`, `.label` | Sends the code and the new password; once changed, back on sign-in, saying «تغيّرت كلمة المرور. سجّل الدخول.» (`messageKeyOf('auth.passwordReset')`) |
-| Message | `ForgotPasswordScreen.messageKey` | One line above the first field: why a step was refused |
+| Where the code went | `EmailCodeScreen.sentKey` | Names the email typed; for a mobile it names none |
+| Code | `EmailCodeScreen.codeKey` | The four digits, on a number keyboard, offered by the phone that read them |
+| Sign in | `EmailCodeScreen.submitKey` | Sends the code |
+| Send another code | `EmailCodeScreen.anotherKey` | Counts down its minute, then asks again |
+| Message | `EmailCodeScreen.messageKey` | Why a code was refused, or not sent again |
+| Back | The bar's arrow | The email, as it was typed |
 
 ## API calls
 
 | Call | When |
 | --- | --- |
-| `POST /auth/sign-in` | The user taps Sign in |
-| `POST /auth/forgot-password` | Send the code, with `Accept-Language` the phone's language (redix-api #127) |
-| `POST /auth/reset-with-code` | Change the password |
+| `POST /auth/email-code`, with `Accept-Language` the phone's language | Send sign-in code; Send another code |
+| `POST /auth/email-code/finish` | Sign in |
+| `GET /auth/google/start`, in the phone's browser; `POST /auth/google/finish` | Google (redix-api #188) |
 | `POST /auth/refresh` | At start, when the phone keeps a session; when the app comes back to the screen; 30 seconds before the access token runs out, at the `accessTokenExpiresAt` of the last session answer; after a refused request (redix-api #126 R6) |
 
 ## Rules and where they live
@@ -47,23 +46,25 @@
 | Rule | Code | Test |
 | --- | --- | --- |
 | Without a session every screen leads to sign-in | `RedixApp` router redirect | `sign_in_test.dart`: without a session |
-| The right password opens home (FR-01) | `Session.signIn`, router redirect | `sign_in_test.dart`: the right password; `patrol_test/auth/sign_in_test.dart` against the real API |
-| The session is kept only in the Keychain or Keystore (NFR-09) | `Session`, `flutter_secure_storage` | `sign_in_test.dart`: the right password |
-| A refusal shows one line that never says which field was wrong (AC-01.2) | `SignInScreen`, the API's `code` | `sign_in_test.dart`: a wrong password, a locked account |
-| Without a network, sign-in says so | `Session.signIn` | `sign_in_test.dart`: without a network |
-| redix-api #107 R2: an empty username or password is refused before anything is sent, with the API's word | `Session.signIn` | `sign_in_test.dart`: redix-api #107 R2 |
+| The right code opens home (FR-01, R1) | `Session.signIn`, router redirect | `sign_in_test.dart`: FR-01, NFR-09; `patrol_test/auth/sign_in_test.dart` against the real API |
+| The session is kept only in the Keychain or Keystore (NFR-09) | `Session`, `flutter_secure_storage` | `sign_in_test.dart`: FR-01, NFR-09 |
+| One field takes an email or a mobile; what is neither is refused here before anything is sent, with the API's word (R16, redix-api #107 R2) | `Session.askForCode`, `person_rules.dart` | `sign_in_test.dart`: redix-api #190 R1, R16; `person_rules_test.dart`: redix-api #190 R16 |
+| A mobile typed in Arabic digits is sent in Western digits, and the next screen names no email (R16) | `Session.askForCode`, `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 R16; `patrol_test/auth/sign_in_test.dart`: redix-api #190 R17 |
+| A code that is not sent says why on the sign-in screen, and no code screen opens (B1, B3, B4, B5, B7) | `SignInScreen`, the API's `code` | `sign_in_test.dart`: redix-api #190 B1, B3, B4, B5, B7 |
+| A wrong code says so above the code, which stays to be typed again; one that cannot be right is refused here, spending none of the API's tries (R6, R18) | `EmailCodeScreen`, `Session.signIn`, `email_code.dart` | `sign_in_test.dart`: redix-api #190 R6, R18; `patrol_test/auth/sign_in_test.dart`: redix-api #190 R6 |
+| The code field opens the number keyboard, offers the code the phone read, and is ready to type in; the arrow goes back to the email as it was typed (R14) | `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 R14, two tests |
+| Another code waits a minute, counting down, then asks again; one that is not sent says why (B1, B2) | `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 B1, B2 |
+| The code is asked in the phone's language (AC-02.10) | `Session.askForCode`, `Accept-Language` | `my_email_test.dart`: redix-api #127 AC-56.1, AC-02.10 |
+| The code screen opened with no email to sign in as leads to sign-in | The route's redirect | `sign_in_test.dart`: redix-api #190 R1 |
+| An email no account holds gets its account as its code is typed, and a list to start a project from (R19) | The API; `ProjectsScreen` | `patrol_test/auth/sign_in_test.dart`: redix-api #190 R19 |
+| The Google button stands under the code's, under «أو», only where the instance offers it; its link trades the code once, with the verifier this phone kept (R20, redix-api #188 R7, R8) | `SignInScreen`, `Session.finishGoogleSignIn` | `google_sign_in_test.dart`, five tests |
+| Without a network, sign-in says so | `Session.askForCode`, `Session.signIn` | `sign_in_test.dart`: without a network sign-in says there is no connection |
 | A server answer that names no refusal says the server could not sign in, never that there is no connection | `refusalOf`, `answerOf` in `lib/api.dart` | `sign_in_test.dart`: a server answer that names no refusal |
 | A kept session opens home directly and is renewed in the background | `Session.restore` | `sign_in_test.dart`: a kept session |
-| redix-api #127 AC-02.6: «نسيت كلمة المرور؟» opens the reset without a session; the code is asked for the username or email typed; the code and the new password twice change it, back on sign-in saying so | `SignInScreen`, `ForgotPasswordScreen`, `askResetCode`, `resetWithCode`, the router's redirect | `forgot_password_test.dart`; `patrol_test/auth/forgot_password_test.dart` |
-| redix-api #127 AC-02.7: once asked, one sentence says a code went to the email if the account has one, the same for any account, and only then the code is asked | `ForgotPasswordScreen` | `forgot_password_test.dart`: once asked, one sentence; `patrol_test/auth/forgot_password_test.dart`: an unknown username |
-| redix-api #127 AC-02.10: the code is asked in the phone's language | `askResetCode`, `Accept-Language` | `forgot_password_test.dart`: in the language the phone is in |
-| redix-api #127 AC-02.8: a wrong or spent code, a weak password, and asking too often are each refused with their word, and the screen stays; new passwords that differ send nothing | `ForgotPasswordScreen`, `askResetCode`, `resetWithCode` | `forgot_password_test.dart`; `patrol_test/auth/forgot_password_test.dart` |
-| redix-api #127: without a network asking says so | `askResetCode` | `forgot_password_test.dart`: without a network |
-| redix-api #107 R2, R8: a code is sent in Western digits, however it was typed, and one that is not the API's `codeDigits` digits is refused here, spending none of the tries the API counts; then a new password the policy refuses, in the API's order | `resetWithCode`, `email_code.dart`, `keepsPasswordPolicy` | `forgot_password_test.dart`: redix-api #107 R2 |
-| Without a network a kept session stays open, so work goes on offline (FR-16) | `Session.restore` | `sign_in_test.dart`: without a network a kept session |
+| Without a network a kept session stays open, so work goes on offline (FR-16) | `Session.restore` | `sign_in_test.dart`: without a network a kept session; `patrol_test/auth/sign_in_test.dart`: FR-16 |
 | A session the API refuses ends on sign-in with a notice (AC-01.3, NFR-09) | `Session.restore` | `sign_in_test.dart`: a kept session the API refuses |
 | redix-api #126 R6: the session renews on its own when the app opens, when it comes back to the screen and 30 seconds before its access token runs out, one renewal waiting at a time and none after sign-out; each of these renewals reads the project list again. A renewal after a refused request reads nothing again, so an API that refuses even a renewed token is renewed and read once more, never in a loop | `Session.renew`, `Session._renewAfterRefusal`, `Projects` | `session_renewal_test.dart`; `projects_test.dart`: an expired access token is renewed once for each list |
 
 ## Left to later use cases
 
-The forced change of a temporary password (UC-003), and the user's projects after sign-in (UC-010).
+The user's projects after sign-in (UC-010).

@@ -32,8 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REDIX_Environment: Dev
-      REDIX_Admin__Username: ci-admin
-      REDIX_Admin__Password: Ci-admin-passw0rd
+      REDIX_Admin__Email: ci-admin@example.com
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,6 +52,7 @@ jobs:
           export REDIX_Typst__Path="$RUNNER_TEMP/typst-x86_64-unknown-linux-musl/typst"
           export REDIX_Jwt__SigningKey="$(openssl rand -base64 64 | tr -d '\n')"
           export REDIX_Database__Path="$RUNNER_TEMP/RedixDev.db"
+          export REDIX_Email__Folder="$RUNNER_TEMP/emails"
           # A made-up Google client, so this instance offers Google sign-in as qa and prod do and the cases of redix-api #188 R1 and R7 run; no case
           # goes on to Google's own page, which would refuse it.
           export REDIX_Google__ClientId=ci-made-up.apps.googleusercontent.com REDIX_Google__ClientSecret=ci-made-up-secret
@@ -104,8 +104,8 @@ jobs:
             adb shell wm density ${{ matrix.phone.density }}
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
-            nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
-            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_USERNAME=${{ env.REDIX_Admin__Username }} --dart-define=TEST_PASSWORD=${{ env.REDIX_Admin__Password }} --dart-define=TEST_NEW_PASSWORD=Ci-chosen-passw0rd
+            nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Emails "$RUNNER_TEMP/emails" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
+            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_Admin__Email }}
       - name: What a failed group leaves to read
         if: failure()
         uses: actions/upload-artifact@v7

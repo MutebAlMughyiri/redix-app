@@ -13,7 +13,7 @@
 | Element | `Key` | Does |
 | --- | --- | --- |
 | What Settings shows | `SharedSettingsScreen.bodyKey` | Every part below, scrolled up and down |
-| Who is signed in | `SharedSettingsScreen.whoKey` | Their name over their username |
+| Who is signed in | `SharedSettingsScreen.whoKey` | Their name over their email |
 | Switch project | `SharedSettingsScreen.switchProjectKey` | Goes to the list (UC-010) |
 | Default project | `SharedSettingsScreen.defaultProjectKey` | Chooses the project sign-in opens |
 
@@ -104,13 +104,13 @@ All go through `Session`, which renews an expired access token once and sends ag
 | A finished project's home says in one line that it is finished and read-only (R13) | `ProjectSettingsCard` | `home_test.dart`: R13; `project_info_test.dart`: closing makes it finished |
 | Everyone in the project reads More info and its description; only `manageProject` changes it, and only while it is open (R8, AC-04.1) | `Project.mayManageProject`, `ProjectInfoScreen` | `project_info_test.dart`: R8; a finished project shows read-only; whoever manages an open project has Rename, Add unit…; `permission_gates_test.dart`: More info's five gates |
 | The description is kept, empty clears it, and saving says "Description saved." (R3, R12) | `Projects.describe`, `ProjectInfoScreen` | `project_info_test.dart`: R3, R12; the description kept starts the field |
-| A description has at most 2,000 characters, counted, on More info, New project and Register a project (R10) | `Project.descriptionMaxLength` | `project_info_test.dart`: R10; `new_project_test.dart`: R10; `register_project_test.dart`: R10 |
+| A description has at most 2,000 characters, counted, on More info and New project (R10) | `Project.descriptionMaxLength` | `project_info_test.dart`: R10; `new_project_test.dart`: R10 |
 | A refused or unsent description says why and keeps what was typed; reading the project again never replaces it (R14) | `ProjectInfoScreen` | `project_info_test.dart`: R14, three tests |
-| A description can be written when the project is made or registered, and none is needed (R5) | `Projects.create`, `registerProject` | `new_project_test.dart`: R5, two tests; `register_project_test.dart`: R5 |
+| A description can be written when the project is made, and none is needed (R5) | `Projects.create` | `new_project_test.dart`: R5, two tests |
 | The admin reads the description before deciding; a project with none shows no line (R11) | `RegisteredProjectsScreen` | `registered_projects_test.dart`: R11, two tests |
 | A project is created with its units, at once | `Projects.create`; `ProjectsEndpoints.Create` in the API | `new_project_test.dart`: a project is created with its units; Patrol |
 | A unit typed but not yet added goes with the project | `NewProjectScreen` | `new_project_test.dart`: a unit typed but not yet added |
-| redix-api #109: the partners declared in the form, the one still typed last, go with the project, from the list and from the sign-in page; a swipe takes one off. The units and the partners are one list, `TypedNames` | `NewProjectScreen`, `TypedNames`, `Projects.create`, `registerProject` | `new_project_test.dart`: redix-api #109; `register_project_test.dart`: sending returns to sign-in |
+| redix-api #109: the partners declared in the form, the one still typed last, go with the project; a swipe takes one off. The units and the partners are one list, `TypedNames` | `NewProjectScreen`, `TypedNames`, `Projects.create` | `new_project_test.dart`: redix-api #109 |
 | A project needs no units | `NewProjectScreen` | `new_project_test.dart`: a project needs no units |
 | Add unit waits for a name | `NewProjectScreen` | `new_project_test.dart`: Add unit waits for a name |
 | A refused name shows its own line, and nothing typed is lost | `ApiList.change`, `NewProjectScreen` | `new_project_test.dart`: a refused name; `project_info_test.dart`: a refused name stays in the dialog |

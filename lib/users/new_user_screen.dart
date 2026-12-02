@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../format/parts_line.dart';
 import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
@@ -16,8 +15,8 @@ import '../ui/form_error.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 
-/// The new user form (UC-007): their name, username, mobile, email, which is required (redix-api #127, AC-55.1), and a temporary password they change at first sign-in (AC-02.1).
-/// A new login is born in a project.
+/// The new user form (UC-007, redix-api #190 D11): their email, which adds the person it names or makes them, their name, what they are called in this project and their
+/// mobile, none of these three required.
 class NewUserScreen extends StatefulWidget {
   /// The form, adding to the project's [users], choosing among its [partners] whose capital the new one sees and ticking which of its [tables] they see
   /// (redix-api #106).
@@ -38,20 +37,14 @@ class NewUserScreen extends StatefulWidget {
   /// The user's name.
   static const nameKey = Key('newUser.name');
 
-  /// The user's username.
-  static const usernameKey = Key('newUser.username');
-
   /// The user's mobile.
   static const mobileKey = Key('newUser.mobile');
 
-  /// The user's email, where a code reaches them (redix-api #127).
+  /// The user's email, where a code to sign in reaches them (redix-api #190 R1).
   static const emailKey = Key('newUser.email');
 
-  /// What they are called in this project, beside their username (the owner, 9 Nov 2026).
+  /// What they are called in this project (the owner, 9 Nov 2026).
   static const roleNameKey = Key('newUser.roleName');
-
-  /// The temporary password, shown as typed so the project manager can pass it on.
-  static const passwordKey = Key('newUser.password');
 
   /// The button that adds the user.
   static const submitKey = Key('newUser.submit');
@@ -71,11 +64,9 @@ class NewUserScreen extends StatefulWidget {
 
 class _NewUserScreenState extends State<NewUserScreen> {
   final _name = TextEditingController();
-  final _username = TextEditingController();
   final _mobile = TextEditingController();
   final _email = TextEditingController();
   final _roleName = TextEditingController();
-  final _password = TextEditingController();
   var _message = '';
   final _ticked = {Permission.readProject};
   final _unseen = <String>{};
@@ -92,17 +83,15 @@ class _NewUserScreenState extends State<NewUserScreen> {
   @override
   void dispose() {
     _name.dispose();
-    _username.dispose();
     _mobile.dispose();
     _email.dispose();
     _roleName.dispose();
-    _password.dispose();
     super.dispose();
   }
 
   Future<void> _add() async {
     setState(() => _message = '');
-    final refusal = await widget.users.create(_name.text, _username.text, _roleName.text, _mobile.text, _email.text, _password.text, _ticked, _unseen);
+    final refusal = await widget.users.create(_email.text, _name.text, _roleName.text, _mobile.text, _ticked, _unseen);
     if (!mounted) {
       return;
     }
@@ -127,26 +116,17 @@ class _NewUserScreenState extends State<NewUserScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: NewUserScreen.messageKey),
+              TextField(key: NewUserScreen.emailKey, controller: _email, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: field(words.usersEmail)),
+              const SizedBox(height: 16),
               TextField(
                 key: NewUserScreen.nameKey,
                 controller: _name,
                 decoration: field(words.usersName, helper: words.usersNameHint),
               ),
               const SizedBox(height: 16),
-              TextField(key: NewUserScreen.usernameKey, controller: _username, autocorrect: false, decoration: field(words.usersUsername)),
-              const SizedBox(height: 16),
               TextField(key: NewUserScreen.roleNameKey, controller: _roleName, decoration: field(words.usersRoleName)),
               const SizedBox(height: 16),
               TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
-              const SizedBox(height: 16),
-              TextField(key: NewUserScreen.emailKey, controller: _email, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: field(words.usersEmail)),
-              const SizedBox(height: 16),
-              TextField(
-                key: NewUserScreen.passwordKey,
-                controller: _password,
-                autocorrect: false,
-                decoration: field(words.usersTemporaryPassword, helper: partsLine([words.usersTemporaryPasswordHint, words.commonPasswordRules])),
-              ),
               const SizedBox(height: 16),
               Text(words.permissionsTitle, key: NewUserScreen.permissionsHeadingKey, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -40,7 +41,6 @@ void main() {
 
     phoneCase('a signed-in person starts a project, with its units, under their own login', ($) async {
       final person = await onTheForm($);
-      expect($(NewProjectScreen.managerNameKey), findsNothing);
       final project = 'Project ${Given.unique()}';
       await $.fill(NewProjectScreen.nameKey, project);
       await $.fill(NewProjectScreen.unitNameKey, 'الفلة الغربية');
@@ -111,6 +111,80 @@ void main() {
       await send($);
       await $.says(NewProjectScreen.messageKey, $.words.projectsUnitNameTaken);
       await $.reach($(NewProjectScreen.unitKey(0)));
+    });
+
+    phoneCase('R5: a project with no description and no units is accepted', ($) async {
+      final person = await onTheForm($);
+      final project = 'Project ${Given.unique()}';
+      await $.fill(NewProjectScreen.nameKey, project);
+      await send($);
+      final id = await $.idOf('projects.card.', () => Given.projectNamed(person, project));
+      await $.says(ProjectsScreen.detailsKey(id), $.words.projectsNoUnits);
+    });
+
+    phoneCase('a project sent with its description, units and the last unit still typed waits for approval', ($) async {
+      final person = await onTheForm($);
+      await $.fill(NewProjectScreen.nameKey, 'مشروع B');
+      await $.fill(NewProjectScreen.descriptionKey, 'ثلاث فلل في حي الياسمين.');
+      await $.fill(NewProjectScreen.unitNameKey, 'الفلة الشرقية');
+      await $.tapOn(NewProjectScreen.addUnitKey);
+      await $.fill(NewProjectScreen.unitNameKey, 'الفلة الشمالية');
+      await $.picture('register-project');
+      await send($);
+      final id = await $.idOf('projects.card.', () => Given.projectNamed(person, 'مشروع B'));
+      await $.saysContaining(ProjectsScreen.detailsKey(id), 'الفلة الشمالية');
+      await $.says(ProjectsScreen.statusKey(id).label, $.words.projectsPending);
+    });
+
+    phoneCase('redix-api #109: partners declared in the form, the last one still typed, go with the project', ($) async {
+      final person = await onTheForm($);
+      final project = 'Project ${Given.unique()}';
+      await $.fill(NewProjectScreen.nameKey, project);
+      await $.fill(NewProjectScreen.partnerNameKey, 'A');
+      await $.tapOn(NewProjectScreen.addPartnerKey);
+      await $.fill(NewProjectScreen.partnerNameKey, 'B');
+      await send($);
+      final id = await $.idOf('projects.card.', () => Given.projectNamed(person, project));
+      await Given.approved(id);
+      final starter = Person(id: person.id, email: person.email, displayName: person.displayName, projectId: id, projectName: project);
+      await $.restartApp();
+      await $.openProject(id);
+      await $.tapOn(HomeScreen.partnersKey(id));
+      await $.idOf('partners.name.', () => Given.partnerNamed(starter, 'A'));
+      await $.idOf('partners.name.', () => Given.partnerNamed(starter, 'B'));
+      expect($(PartnersScreen.addKey), findsOneWidget);
+    });
+
+    phoneCase('redix-api #102: a unit is swiped off the list before sending', ($) async {
+      final person = await onTheForm($);
+      final project = 'Project ${Given.unique()}';
+      await $.fill(NewProjectScreen.nameKey, project);
+      for (final unit in ['الفلة الشرقية', 'الفلة الشمالية']) {
+        await $.fill(NewProjectScreen.unitNameKey, unit);
+        await $.tapOn(NewProjectScreen.addUnitKey);
+      }
+      await $.swipeAway(NewProjectScreen.unitKey(0));
+      await $.gone($(NewProjectScreen.unitKey(0)));
+      await send($);
+      final id = await $.idOf('projects.card.', () => Given.projectNamed(person, project));
+      await $.says(ProjectsScreen.detailsKey(id), 'الفلة الشمالية');
+    });
+
+    phoneCase('a waiting project offers its manager nothing: no star, no opening', ($) async {
+      final manager = await Given.registered(project: 'مشروع B', manager: 'ريم');
+      await $.onTheList(manager);
+      await $.reach($(ProjectsScreen.statusKey(manager.projectId)));
+      expect($(ProjectsScreen.starKey(manager.projectId)), findsNothing);
+      await $.picture('project-waiting');
+      await $(ProjectsScreen.cardKey(manager.projectId)).tap();
+      await $.pumpAndSettle();
+      expect($(ProjectsScreen.titleKey), findsOneWidget);
+    });
+
+    phoneCase('R10: a description stops at 2,000 characters, and what was typed stays on the form', ($) async {
+      await onTheForm($);
+      await $.fill(NewProjectScreen.descriptionKey, 'و' * 2001);
+      expect($.typed(NewProjectScreen.descriptionKey).length, 2000);
     });
 
     phoneCase('without a network the form says so, and nothing changes', ($) async {

@@ -16,14 +16,12 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | Screen | Who sees it |
 | --- | --- |
 | [Sign in](guide/sign-in.md) | Everyone not signed in |
-| [Forgot password](guide/forgot-password.md) | Everyone not signed in |
-| [Change password](guide/change-password.md) | Everyone with a temporary password |
 | [Projects](guide/projects.md) | Everyone, by their role in each project |
 | [Home](guide/home.md) | Everyone, for the projects they have access to |
 | [Settings](guide/settings.md) | Everyone signed in |
 | [Users](guide/users.md) | Project managers |
 | [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
-| [Register a project](guide/register-a-project.md) | Everyone; the admin approves |
+| [Register a project](guide/register-a-project.md) | Everyone signed in; the admin approves |
 | [Categories and items](guide/categories.md) | Whoever does a project's finance |
 | [Item columns](guide/item-columns.md) | Whoever does a project's finance |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
@@ -53,15 +51,15 @@ Numbered in build order; the same number in the API's documentation is the same 
 | Use case | What it does | Who |
 | --- | --- | --- |
 | [UC-001](use-cases/UC-001-setup.md) | The base: Arabic and English from the database, the theme, the first screen, the no-network screen | Everyone |
-| [UC-002](use-cases/UC-002-sign-in.md) | Sign in with a username and password, and stay signed in | Every user |
-| [UC-003](use-cases/UC-003-change-password.md) | Change the password, forced while it is temporary | Every signed-in user |
+| [UC-002](use-cases/UC-002-sign-in.md) | Sign in with a code sent to the email, or with Google, and stay signed in | Every user |
+| [UC-003](use-cases/UC-003-change-password.md) | Retired: no account has a password | |
 | [UC-004](use-cases/UC-004-language.md) | Switch the app between Arabic and English in Settings | Every signed-in user |
 | [UC-006](use-cases/UC-006-projects.md) | A project and its units: rename them, delete a unit nothing uses, and close the project when finished | Whoever does the project's finance |
-| [UC-007](use-cases/UC-007-users.md) | Correct logins, disable them, and reset a forgotten password | Project managers |
+| [UC-007](use-cases/UC-007-users.md) | Add people by their email, correct them and disable them | Project managers |
 | [UC-008](use-cases/UC-008-project-roles.md) | Add people to a project and tick what each may do | Project managers |
 | [UC-009](use-cases/UC-009-follow-permissions.md) | Show each person the controls their role allows in each project | Everyone |
 | [UC-010](use-cases/UC-010-projects-and-default.md) | Choose a project after sign-in, see it by your role in it, and set a default | Everyone |
-| [UC-011](use-cases/UC-011-biometrics.md) | Sign in with a fingerprint or face instead of the password | Everyone, for this phone |
+| [UC-011](use-cases/UC-011-biometrics.md) | Sign in with a fingerprint or face instead of a code | Everyone, for this phone |
 | [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's categories, items and subgroups, and choose what a new project copies | Whoever does a project's finance |
 | [UC-013](use-cases/UC-013-item-columns.md) | Change the fields an item asks for, on one item or on the default template | Whoever does a project's finance |
 | [UC-014](use-cases/UC-014-payment-methods-and-vat.md) | Keep a project's payment methods | Whoever does a project's finance |
@@ -86,7 +84,7 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-053, UC-059](use-cases/UC-053-reports.md) | Issue and read the periodic report; print or share any report | Everyone reads; finance issues |
 | [UC-047, UC-056](use-cases/UC-047-revenue-and-vat.md) | Take the VAT statement's workbook; revenue is entered from Add entry | Everyone reads; finance records |
 | [UC-040 to UC-044](use-cases/UC-040-money.md) | See balances, reconcile, record capital, see shares | Everyone reads; finance enters |
-| [UC-066](use-cases/UC-066-register-a-project.md) | Register a project from the sign-in page, and approve it | Anyone registers; only the admin approves |
+| [UC-066](use-cases/UC-066-register-a-project.md) | Register a project from the project list, and approve it | Anyone signed in registers; only the admin approves |
 | [UC-062](use-cases/UC-062-sign-out.md) | Sign out of this phone | Every signed-in user |
 | [UC-064](use-cases/UC-064-documents.md) | Keep a project's documents, any file, in optional groups | Everyone reads; whoever manages the project keeps and removes |
 | [UC-070](use-cases/UC-070-timeouts.md) | Give up on a request with no answer after the time the API decides | Nobody chooses it |

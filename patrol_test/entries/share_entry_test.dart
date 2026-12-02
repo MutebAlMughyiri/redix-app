@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/api.dart';
 import 'package:redix/approvals/approvals_screen.dart';
-import 'package:redix/auth/change_password_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
@@ -90,28 +89,10 @@ void main() {
       final entry = await Given.entry(manager);
       final member = await Given.member(manager);
       await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       await Pc.openLink(linkOf(member, entry));
       await $.pumpAndSettle();
-      await $.signIn(member.username, member.password);
-      await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
-    });
-
-    phoneCase('redix-app #83 R8: signed out with a temporary password, the link opens once it is changed', ($) async {
-      final manager = await Given.manager();
-      final entry = await Given.entry(manager);
-      final member = await Given.member(manager, temporary: true);
-      await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
-      await Pc.openLink(linkOf(member, entry));
-      await $.pumpAndSettle();
-      await $.signIn(member.username, member.password);
-      await $.reach($(ChangePasswordScreen.currentKey));
-      final chosen = 'Chosen-${Given.unique()}-1';
-      await $(ChangePasswordScreen.currentKey).enterText(member.password);
-      await $(ChangePasswordScreen.newKey).enterText(chosen);
-      await $(ChangePasswordScreen.confirmKey).enterText(chosen);
-      await $.tapOn(ChangePasswordScreen.submitKey);
+      await $.signIn(member.email);
       await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
     });
 

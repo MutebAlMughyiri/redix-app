@@ -245,38 +245,8 @@ mixin WordGetters {
   /// The word `auth.code`.
   String get authCode => text('auth.code');
 
-  /// The word `auth.codeSent`.
-  String get authCodeSent => text('auth.codeSent');
-
-  /// The word `auth.codeWrong`.
-  String get authCodeWrong => text('auth.codeWrong');
-
-  /// The word `auth.forgotPassword`.
-  String get authForgotPassword => text('auth.forgotPassword');
-
-  /// The word `auth.loginOrEmail`.
-  String get authLoginOrEmail => text('auth.loginOrEmail');
-
-  /// The word `auth.noConnection`.
-  String get authNoConnection => text('auth.noConnection');
-
-  /// The word `auth.passwordReset`.
-  String get authPasswordReset => text('auth.passwordReset');
-
-  /// The word `auth.refused`.
-  String get authRefused => text('auth.refused');
-
-  /// The word `auth.resetWithCode`.
-  String get authResetWithCode => text('auth.resetWithCode');
-
   /// The word `auth.sendCode`.
   String get authSendCode => text('auth.sendCode');
-
-  /// The word `auth.tooManyRequests`.
-  String get authTooManyRequests => text('auth.tooManyRequests');
-
-  /// The word `auth.weakPassword`.
-  String get authWeakPassword => text('auth.weakPassword');
 
   /// The word `biometrics.failed`.
   String get biometricsFailed => text('biometrics.failed');
@@ -296,11 +266,8 @@ mixin WordGetters {
   /// The word `biometrics.promptTitle`.
   String get biometricsPromptTitle => text('biometrics.promptTitle');
 
-  /// The word `biometrics.signIn`.
-  String get biometricsSignIn => text('biometrics.signIn');
-
-  /// The word `biometrics.usePassword`.
-  String get biometricsUsePassword => text('biometrics.usePassword');
+  /// The word `biometrics.useCode`.
+  String get biometricsUseCode => text('biometrics.useCode');
 
   /// The word `capital.contribution`.
   String get capitalContribution => text('capital.contribution');
@@ -479,42 +446,6 @@ mixin WordGetters {
   /// The word `categories.typeVatRefund`.
   String get categoriesTypeVatRefund => text('categories.typeVatRefund');
 
-  /// The word `changePassword.accountLocked`.
-  String get changePasswordAccountLocked => text('changePassword.accountLocked');
-
-  /// The word `changePassword.confirm`.
-  String get changePasswordConfirm => text('changePassword.confirm');
-
-  /// The word `changePassword.current`.
-  String get changePasswordCurrent => text('changePassword.current');
-
-  /// The word `changePassword.hint`.
-  String get changePasswordHint => text('changePassword.hint');
-
-  /// The word `changePassword.invalidCredentials`.
-  String get changePasswordInvalidCredentials => text('changePassword.invalidCredentials');
-
-  /// The word `changePassword.mismatch`.
-  String get changePasswordMismatch => text('changePassword.mismatch');
-
-  /// The word `changePassword.new`.
-  String get changePasswordNew => text('changePassword.new');
-
-  /// The word `changePassword.noConnection`.
-  String get changePasswordNoConnection => text('changePassword.noConnection');
-
-  /// The word `changePassword.refused`.
-  String get changePasswordRefused => text('changePassword.refused');
-
-  /// The word `changePassword.submit`.
-  String get changePasswordSubmit => text('changePassword.submit');
-
-  /// The word `changePassword.title`.
-  String get changePasswordTitle => text('changePassword.title');
-
-  /// The word `changePassword.weakPassword`.
-  String get changePasswordWeakPassword => text('changePassword.weakPassword');
-
   /// The word `columns.applyExplain`.
   String get columnsApplyExplain => text('columns.applyExplain');
 
@@ -644,14 +575,14 @@ mixin WordGetters {
   /// The word `columns.typeText`.
   String get columnsTypeText => text('columns.typeText');
 
+  /// The word `common.back`.
+  String get commonBack => text('common.back');
+
   /// The word `common.cancel`.
   String get commonCancel => text('common.cancel');
 
   /// The word `common.filter`.
   String get commonFilter => text('common.filter');
-
-  /// The word `common.passwordRules`.
-  String get commonPasswordRules => text('common.passwordRules');
 
   /// The word `common.retry`.
   String get commonRetry => text('common.retry');
@@ -875,11 +806,11 @@ mixin WordGetters {
   /// The word `email.confirmSubject`.
   String get emailConfirmSubject => text('email.confirmSubject');
 
-  /// The word `email.resetBody`.
-  String get emailResetBody => text('email.resetBody');
+  /// The word `email.signInBody`.
+  String get emailSignInBody => text('email.signInBody');
 
-  /// The word `email.resetSubject`.
-  String get emailResetSubject => text('email.resetSubject');
+  /// The word `email.signInSubject`.
+  String get emailSignInSubject => text('email.signInSubject');
 
   /// The word `entries.approved`.
   String get entriesApproved => text('entries.approved');
@@ -1292,9 +1223,6 @@ mixin WordGetters {
   /// The word `history.area.partners`.
   String get historyAreaPartners => text('history.area.partners');
 
-  /// The word `history.area.password`.
-  String get historyAreaPassword => text('history.area.password');
-
   /// The word `history.area.people`.
   String get historyAreaPeople => text('history.area.people');
 
@@ -1358,20 +1286,14 @@ mixin WordGetters {
   /// The word `history.login.created`.
   String get historyLoginCreated => text('history.login.created');
 
-  /// The word `history.login.locked`.
-  String get historyLoginLocked => text('history.login.locked');
+  /// The word `history.login.fingerprint`.
+  String get historyLoginFingerprint => text('history.login.fingerprint');
 
-  /// The word `history.login.passwordChanged`.
-  String get historyLoginPasswordChanged => text('history.login.passwordChanged');
-
-  /// The word `history.login.passwordReset`.
-  String get historyLoginPasswordReset => text('history.login.passwordReset');
+  /// The word `history.login.google`.
+  String get historyLoginGoogle => text('history.login.google');
 
   /// The word `history.login.signIn`.
   String get historyLoginSignIn => text('history.login.signIn');
-
-  /// The word `history.login.signInFailed`.
-  String get historyLoginSignInFailed => text('history.login.signInFailed');
 
   /// The word `history.login.signOut`.
   String get historyLoginSignOut => text('history.login.signOut');
@@ -1517,9 +1439,6 @@ mixin WordGetters {
   /// The word `home.widgetReadAt`.
   String get homeWidgetReadAt => text('home.widgetReadAt');
 
-  /// The word `legal.agreement`.
-  String get legalAgreement => text('legal.agreement');
-
   /// The word `legal.licenses`.
   String get legalLicenses => text('legal.licenses');
 
@@ -1531,9 +1450,6 @@ mixin WordGetters {
 
   /// The word `myAccount.arabic`.
   String get myAccountArabic => text('myAccount.arabic');
-
-  /// The word `myAccount.changePassword`.
-  String get myAccountChangePassword => text('myAccount.changePassword');
 
   /// The word `myAccount.english`.
   String get myAccountEnglish => text('myAccount.english');
@@ -2105,9 +2021,6 @@ mixin WordGetters {
   /// The word `projects.loadFileWhat`.
   String get projectsLoadFileWhat => text('projects.loadFileWhat');
 
-  /// The word `projects.manager`.
-  String get projectsManager => text('projects.manager');
-
   /// The word `projects.name`.
   String get projectsName => text('projects.name');
 
@@ -2281,42 +2194,6 @@ mixin WordGetters {
 
   /// The word `reconciliations.unknownAccount`.
   String get reconciliationsUnknownAccount => text('reconciliations.unknownAccount');
-
-  /// The word `register.hint`.
-  String get registerHint => text('register.hint');
-
-  /// The word `register.invalidDescription`.
-  String get registerInvalidDescription => text('register.invalidDescription');
-
-  /// The word `register.invalidMobile`.
-  String get registerInvalidMobile => text('register.invalidMobile');
-
-  /// The word `register.invalidName`.
-  String get registerInvalidName => text('register.invalidName');
-
-  /// The word `register.invalidUsername`.
-  String get registerInvalidUsername => text('register.invalidUsername');
-
-  /// The word `register.noConnection`.
-  String get registerNoConnection => text('register.noConnection');
-
-  /// The word `register.refused`.
-  String get registerRefused => text('register.refused');
-
-  /// The word `register.sent`.
-  String get registerSent => text('register.sent');
-
-  /// The word `register.tooManyTries`.
-  String get registerTooManyTries => text('register.tooManyTries');
-
-  /// The word `register.unitNameTaken`.
-  String get registerUnitNameTaken => text('register.unitNameTaken');
-
-  /// The word `register.usernameTaken`.
-  String get registerUsernameTaken => text('register.usernameTaken');
-
-  /// The word `register.weakPassword`.
-  String get registerWeakPassword => text('register.weakPassword');
 
   /// The word `registered.approve`.
   String get registeredApprove => text('registered.approve');
@@ -2507,6 +2384,9 @@ mixin WordGetters {
   /// The word `settings.emailConfirm`.
   String get settingsEmailConfirm => text('settings.emailConfirm');
 
+  /// The word `settings.myDetails`.
+  String get settingsMyDetails => text('settings.myDetails');
+
   /// The word `settings.myEmail`.
   String get settingsMyEmail => text('settings.myEmail');
 
@@ -2582,17 +2462,41 @@ mixin WordGetters {
   /// The word `sharedSettings.title`.
   String get sharedSettingsTitle => text('sharedSettings.title');
 
-  /// The word `signIn.accountLocked`.
-  String get signInAccountLocked => text('signIn.accountLocked');
+  /// The word `signIn.anotherCode`.
+  String get signInAnotherCode => text('signIn.anotherCode');
+
+  /// The word `signIn.anotherCodeIn`.
+  String get signInAnotherCodeIn => text('signIn.anotherCodeIn');
+
+  /// The word `signIn.codeSent`.
+  String get signInCodeSent => text('signIn.codeSent');
+
+  /// The word `signIn.codeSentForMobile`.
+  String get signInCodeSentForMobile => text('signIn.codeSentForMobile');
+
+  /// The word `signIn.codeTitle`.
+  String get signInCodeTitle => text('signIn.codeTitle');
+
+  /// The word `signIn.codeWrong`.
+  String get signInCodeWrong => text('signIn.codeWrong');
+
+  /// The word `signIn.codesPaused`.
+  String get signInCodesPaused => text('signIn.codesPaused');
+
+  /// The word `signIn.deviceBlocked`.
+  String get signInDeviceBlocked => text('signIn.deviceBlocked');
+
+  /// The word `signIn.emailOrMobile`.
+  String get signInEmailOrMobile => text('signIn.emailOrMobile');
+
+  /// The word `signIn.fingerprint`.
+  String get signInFingerprint => text('signIn.fingerprint');
 
   /// The word `signIn.google`.
   String get signInGoogle => text('signIn.google');
 
   /// The word `signIn.googleFailed`.
   String get signInGoogleFailed => text('signIn.googleFailed');
-
-  /// The word `signIn.googleNoAccount`.
-  String get signInGoogleNoAccount => text('signIn.googleNoAccount');
 
   /// The word `signIn.googleOpenApp`.
   String get signInGoogleOpenApp => text('signIn.googleOpenApp');
@@ -2603,8 +2507,8 @@ mixin WordGetters {
   /// The word `signIn.hint`.
   String get signInHint => text('signIn.hint');
 
-  /// The word `signIn.invalidCredentials`.
-  String get signInInvalidCredentials => text('signIn.invalidCredentials');
+  /// The word `signIn.invalidLogin`.
+  String get signInInvalidLogin => text('signIn.invalidLogin');
 
   /// The word `signIn.noConnection`.
   String get signInNoConnection => text('signIn.noConnection');
@@ -2612,14 +2516,11 @@ mixin WordGetters {
   /// The word `signIn.or`.
   String get signInOr => text('signIn.or');
 
-  /// The word `signIn.password`.
-  String get signInPassword => text('signIn.password');
-
   /// The word `signIn.refused`.
   String get signInRefused => text('signIn.refused');
 
-  /// The word `signIn.registerProject`.
-  String get signInRegisterProject => text('signIn.registerProject');
+  /// The word `signIn.sendCode`.
+  String get signInSendCode => text('signIn.sendCode');
 
   /// The word `signIn.sessionExpired`.
   String get signInSessionExpired => text('signIn.sessionExpired');
@@ -2627,8 +2528,8 @@ mixin WordGetters {
   /// The word `signIn.submit`.
   String get signInSubmit => text('signIn.submit');
 
-  /// The word `signIn.username`.
-  String get signInUsername => text('signIn.username');
+  /// The word `signIn.tooManyCodes`.
+  String get signInTooManyCodes => text('signIn.tooManyCodes');
 
   /// The word `subgroups.new`.
   String get subgroupsNew => text('subgroups.new');
@@ -2921,8 +2822,11 @@ mixin WordGetters {
   /// The word `users.add`.
   String get usersAdd => text('users.add');
 
-  /// The word `users.addExisting`.
-  String get usersAddExisting => text('users.addExisting');
+  /// The word `users.adminNotAdded`.
+  String get usersAdminNotAdded => text('users.adminNotAdded');
+
+  /// The word `users.alreadyInProject`.
+  String get usersAlreadyInProject => text('users.alreadyInProject');
 
   /// The word `users.disable`.
   String get usersDisable => text('users.disable');
@@ -2945,6 +2849,9 @@ mixin WordGetters {
   /// The word `users.emailInvalid`.
   String get usersEmailInvalid => text('users.emailInvalid');
 
+  /// The word `users.emailRequired`.
+  String get usersEmailRequired => text('users.emailRequired');
+
   /// The word `users.emailTaken`.
   String get usersEmailTaken => text('users.emailTaken');
 
@@ -2963,9 +2870,6 @@ mixin WordGetters {
   /// The word `users.invalidRoleName`.
   String get usersInvalidRoleName => text('users.invalidRoleName');
 
-  /// The word `users.invalidUsername`.
-  String get usersInvalidUsername => text('users.invalidUsername');
-
   /// The word `users.lastManager`.
   String get usersLastManager => text('users.lastManager');
 
@@ -2977,6 +2881,9 @@ mixin WordGetters {
 
   /// The word `users.mobile`.
   String get usersMobile => text('users.mobile');
+
+  /// The word `users.mobileTaken`.
+  String get usersMobileTaken => text('users.mobileTaken');
 
   /// The word `users.name`.
   String get usersName => text('users.name');
@@ -3002,12 +2909,6 @@ mixin WordGetters {
   /// The word `users.refused`.
   String get usersRefused => text('users.refused');
 
-  /// The word `users.resetExplain`.
-  String get usersResetExplain => text('users.resetExplain');
-
-  /// The word `users.resetPassword`.
-  String get usersResetPassword => text('users.resetPassword');
-
   /// The word `users.roleName`.
   String get usersRoleName => text('users.roleName');
 
@@ -3020,12 +2921,6 @@ mixin WordGetters {
   /// The word `users.tablesHint`.
   String get usersTablesHint => text('users.tablesHint');
 
-  /// The word `users.temporaryPassword`.
-  String get usersTemporaryPassword => text('users.temporaryPassword');
-
-  /// The word `users.temporaryPasswordHint`.
-  String get usersTemporaryPasswordHint => text('users.temporaryPasswordHint');
-
   /// The word `users.title`.
   String get usersTitle => text('users.title');
 
@@ -3034,18 +2929,6 @@ mixin WordGetters {
 
   /// The word `users.unknownTable`.
   String get usersUnknownTable => text('users.unknownTable');
-
-  /// The word `users.unknownUser`.
-  String get usersUnknownUser => text('users.unknownUser');
-
-  /// The word `users.username`.
-  String get usersUsername => text('users.username');
-
-  /// The word `users.usernameTaken`.
-  String get usersUsernameTaken => text('users.usernameTaken');
-
-  /// The word `users.weakPassword`.
-  String get usersWeakPassword => text('users.weakPassword');
 
   /// The word `vat.custom`.
   String get vatCustom => text('vat.custom');

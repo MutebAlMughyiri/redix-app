@@ -40,7 +40,6 @@ A new person starts at the last project role the API lists. The app names no rol
 | A project shows under its name what the signed-in user may do in it | `projects_test.dart` |
 | Settings shows Registered projects only with `approveProjects` | `shared_settings_test.dart` |
 | A project's Users lists only its people | `users_test.dart` |
-| An existing user is added by username, and an unknown one says so | `users_test.dart` |
 | Every permission a project can give is ticked one by one, at once (redix-api #89) | `user_permissions_test.dart` |
 | A refusal shows its word, and nothing changes | `user_permissions_test.dart` |
 | redix-api #131: a report's button without its permission shows gray, never hidden, and works once it is held | `permission_gates_test.dart`, `project_settings_test.dart`, `report_files_test.dart`, `patrol_test/home/buttons_test.dart`, `patrol_test/reports/periodic_report_test.dart` |

@@ -17,7 +17,7 @@ void main() {
   Future<FakeApi> openForm(WidgetTester tester, {void Function(FakeApi api)? arrange}) async {
     final api = FakeApi()..addProject('مشروع A');
     arrange?.call(api);
-    api.give(api.addUser('A', username: 'owner'), 'project-0', managerAndFinance);
+    api.give(api.addUser('A', email: 'owner@example.com'), 'project-0', managerAndFinance);
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
     await act(tester, api, () => tester.tap(find.byKey(UsersScreen.newUserKey)));
@@ -26,10 +26,8 @@ void main() {
 
   Future<void> fillAndSubmit(WidgetTester tester, FakeApi api) => act(tester, api, () async {
     await tester.enterText(find.byKey(NewUserScreen.nameKey), 'B');
-    await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'b');
     await tester.enterText(find.byKey(NewUserScreen.mobileKey), '0500000000');
     await tester.enterText(find.byKey(NewUserScreen.emailKey), 'b@example.com');
-    await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'Temporary-1');
     await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
     await tester.tap(find.byKey(NewUserScreen.submitKey));
   });
@@ -43,7 +41,7 @@ void main() {
 
     final (path, body) = api.sentUserChanges.single;
     expect(path, '/projects/project-0/users');
-    expect(body, {'displayName': 'B', 'username': 'b', 'roleName': '', 'mobile': '0500000000', 'email': 'b@example.com', 'temporaryPassword': 'Temporary-1', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
+    expect(body, {'email': 'b@example.com', 'displayName': 'B', 'roleName': '', 'mobile': '0500000000', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
     expect(find.byKey(NewUserScreen.submitKey), findsNothing);
     expect(tester.widget<Text>(find.byKey(UsersScreen.nameKey('user-1'))).data, 'B');
   });
@@ -57,6 +55,25 @@ void main() {
     expect(api.sentUserChanges.single.$2['email'], 'b@example.com');
   });
 
+  testWidgets('redix-api #190 D11, D12: an email is all a new person needs; with none, or one that cannot be an address, the form says so and nothing is sent', (tester) async {
+    final api = await openForm(tester);
+    Future<void> submit(String email) => act(tester, api, () async {
+      await tester.enterText(find.byKey(NewUserScreen.emailKey), email);
+      await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
+      await tester.tap(find.byKey(NewUserScreen.submitKey));
+    });
+    expect(tester.widget<TextField>(find.byKey(NewUserScreen.nameKey)).decoration!.helperText, 'en users.nameHint');
+
+    for (final (email, said) in [(' ', 'en users.emailRequired'), ('b at example', 'en users.emailInvalid')]) {
+      await submit(email);
+      expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, said);
+    }
+    expect(api.sentUserChanges, isEmpty);
+
+    await submit('b@example.com');
+    expect(api.sentUserChanges.single.$2, {'email': 'b@example.com', 'displayName': '', 'roleName': '', 'mobile': '', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
+  });
+
   testWidgets('redix-api #127 AC-55.1, R9: an email the API refuses keeps the form open saying why, with what was typed', (tester) async {
     final api = await openForm(tester);
     api.userAnswer = (status: 409, code: 'emailTaken');
@@ -68,14 +85,14 @@ void main() {
     expect(find.byKey(NewUserScreen.submitKey), findsOneWidget);
   });
 
-  testWidgets('the owner, 9 Nov 2026: a role name typed beside the username is sent with the new user, and the list shows it beside the username', (tester) async {
+  testWidgets('the owner, 9 Nov 2026: a role name typed is sent with the new user, and the list shows it beside the email', (tester) async {
     final api = await openForm(tester);
 
     await tester.enterText(find.byKey(NewUserScreen.roleNameKey), 'مشرف ميداني');
     await fillAndSubmit(tester, api);
 
     expect(api.sentUserChanges.single.$2['roleName'], 'مشرف ميداني');
-    expect(tester.widget<Text>(find.byKey(UsersScreen.detailsKey('user-1'))).data, 'b · مشرف ميداني · 0500000000');
+    expect(tester.widget<Text>(find.byKey(UsersScreen.detailsKey('user-1'))).data, 'b@example.com · مشرف ميداني · 0500000000');
   });
 
   testWidgets('what is ticked is sent with the new user, and See the project is always ticked', (tester) async {
@@ -154,48 +171,18 @@ void main() {
     expect(api.sentUserChanges, isEmpty);
   });
 
-  testWidgets("redix-api #107 R2: a temporary password that is the username is refused on the form with the API's word, and nothing is sent", (tester) async {
-    final api = await openForm(tester);
-
-    await act(tester, api, () async {
-      await tester.enterText(find.byKey(NewUserScreen.nameKey), 'B');
-      await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'Builder-1');
-      await tester.enterText(find.byKey(NewUserScreen.emailKey), 'b@example.com');
-      await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'builder-1');
-      await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
-      await tester.tap(find.byKey(NewUserScreen.submitKey));
-    });
-
-    expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.weakPassword');
-    expect(api.sentUserChanges, isEmpty);
-  });
-
   testWidgets('a mobile typed in Arabic digits is sent in Western digits', (tester) async {
     final api = await openForm(tester);
 
     await act(tester, api, () async {
       await tester.enterText(find.byKey(NewUserScreen.nameKey), 'B');
-      await tester.enterText(find.byKey(NewUserScreen.usernameKey), 'b');
       await tester.enterText(find.byKey(NewUserScreen.mobileKey), '٠٥٠٠٠٠٠٠٠٠');
       await tester.enterText(find.byKey(NewUserScreen.emailKey), 'b@example.com');
-      await tester.enterText(find.byKey(NewUserScreen.passwordKey), 'Temporary-1');
       await tester.ensureVisible(find.byKey(NewUserScreen.submitKey));
       await tester.tap(find.byKey(NewUserScreen.submitKey));
     });
 
     expect(api.sentUserChanges.single.$2['mobile'], '0500000000');
-  });
-
-  testWidgets('the temporary password shows as typed, so the project manager can pass it on', (tester) async {
-    await openForm(tester);
-
-    expect(tester.widget<TextField>(find.byKey(NewUserScreen.passwordKey)).obscureText, isFalse);
-  });
-
-  testWidgets('redix-api #113: the temporary password says it changes at first sign-in, and what the password policy asks', (tester) async {
-    await openForm(tester);
-
-    expect(tester.widget<TextField>(find.byKey(NewUserScreen.passwordKey)).decoration!.helperText, 'en users.temporaryPasswordHint · en common.passwordRules');
   });
 
   testWidgets('redix-app #98: refused from the bottom of a long form on a small screen, its line above the first field is built and brought into view', (tester) async {
@@ -204,23 +191,22 @@ void main() {
     addTearDown(tester.view.reset);
     final api = await openForm(tester);
 
-    api.userAnswer = (status: 409, code: 'usernameTaken');
+    api.userAnswer = (status: 409, code: 'alreadyInProject');
     await fillAndSubmit(tester, api);
 
-    expectErrorAbove(tester, NewUserScreen.messageKey, NewUserScreen.nameKey);
+    expectErrorAbove(tester, NewUserScreen.messageKey, NewUserScreen.emailKey);
   });
 
-  testWidgets('a taken username shows its own line, and nothing typed is lost', (tester) async {
+  testWidgets('redix-api #190 D11: someone already in the project shows its own line, and nothing typed is lost', (tester) async {
     final api = await openForm(tester);
 
-    api.userAnswer = (status: 409, code: 'usernameTaken');
+    api.userAnswer = (status: 409, code: 'alreadyInProject');
     await fillAndSubmit(tester, api);
 
-    expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.usernameTaken');
-    expectErrorAbove(tester, NewUserScreen.messageKey, NewUserScreen.nameKey);
+    expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.alreadyInProject');
+    expectErrorAbove(tester, NewUserScreen.messageKey, NewUserScreen.emailKey);
     expect(typed(tester, NewUserScreen.nameKey), 'B');
-    expect(typed(tester, NewUserScreen.usernameKey), 'b');
-    expect(typed(tester, NewUserScreen.passwordKey), 'Temporary-1');
+    expect(typed(tester, NewUserScreen.emailKey), 'b@example.com');
   });
 
   testWidgets('without a network the form says so, and nothing typed is lost', (tester) async {
@@ -230,6 +216,6 @@ void main() {
     await fillAndSubmit(tester, api);
 
     expect(tester.widget<Text>(find.byKey(NewUserScreen.messageKey)).data, 'en users.noConnection');
-    expect(typed(tester, NewUserScreen.usernameKey), 'b');
+    expect(typed(tester, NewUserScreen.emailKey), 'b@example.com');
   });
 }

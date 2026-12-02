@@ -24,8 +24,8 @@ void main() {
     api
       ..addPartner('project-0', 'خالد', userId: partnerOfB ? 'user-1' : '')
       ..addPartner('project-0', 'سعد');
-    final manager = api.addUser('A', username: 'owner');
-    final user = api.addUser('B', username: 'b');
+    final manager = api.addUser('A', email: 'owner@example.com');
+    final user = api.addUser('B', email: 'b@example.com');
     api
       ..give(manager, 'project-0', managerAndFinance)
       ..give(user, 'project-0', permissions);

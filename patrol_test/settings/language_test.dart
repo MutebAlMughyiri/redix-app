@@ -37,7 +37,7 @@ void main() {
   phoneClass('Language (UC-001 and UC-004)', () {
     phoneCase('the real app opens with words from the real API', ($) async {
       await $.startApp();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       expect($.words.signInSubmit, isNot('signIn.submit'));
       expect($.words.isEmpty, isFalse);
     });
@@ -78,7 +78,7 @@ void main() {
       await $.reach($(LanguageSwitch.arabicKey));
       await $(LanguageSwitch.arabicKey).tap();
       await reads($, SignInScreen.titleKey, TextDirection.rtl);
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
       await reads($, ProjectsScreen.titleKey, TextDirection.rtl);
     });
@@ -111,7 +111,7 @@ void main() {
       await $.reach($(NoWordsScreen.retryKey));
       await Pc.restoreNetwork();
       await $(NoWordsScreen.retryKey).tap();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
     });
   });
 }

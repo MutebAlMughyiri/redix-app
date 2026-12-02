@@ -178,7 +178,7 @@ void main() {
       SharedSettingsScreen.languageKey,
       SharedSettingsScreen.appearanceKey,
       SharedSettingsScreen.biometricsKey,
-      SharedSettingsScreen.changePasswordKey,
+      SharedSettingsScreen.myDetailsKey,
       SharedSettingsScreen.signOutKey,
     ];
     Finder cardOf(Finder finder) => find.ancestor(of: finder, matching: find.byType(Card));
@@ -207,7 +207,7 @@ void main() {
   testWidgets('#87 R9: sign-in follows the choice', (tester) async {
     await pumpRedix(tester, FakeApi(), preferences: {stateKey: 1});
 
-    expect(brightnessAt(tester, find.byKey(SignInScreen.usernameKey)), Brightness.dark);
+    expect(brightnessAt(tester, find.byKey(SignInScreen.loginKey)), Brightness.dark);
   });
 
   testWidgets('#87 R9: the no-words screen follows the choice', (tester) async {

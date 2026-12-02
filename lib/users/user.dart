@@ -3,16 +3,17 @@
 
 import '../auth/permission.dart';
 import '../format/date_format.dart';
+import '../format/parts_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import '../projects/project.dart';
+import 'person_rules.dart';
 
 /// A person in a project, as the API answers them. The rules live in the API; the app only draws what it is told.
 class User {
   /// The user the API describes in [json].
   User.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
-      username = json['username'] as String,
       displayName = json['displayName'] as String,
       mobile = json['mobile'] as String,
       email = json['email'] as String,
@@ -29,17 +30,17 @@ class User {
   /// The user's id.
   final String id;
 
-  /// The name the user signs in with.
-  final String username;
-
-  /// The name as it shows on entries.
+  /// The name as it shows on entries, their email until a name is typed (redix-api #190 D12).
   final String displayName;
 
-  /// The user's mobile; empty when none.
+  /// The user's mobile, which signs in too (redix-api #190 R16); empty when none.
   final String mobile;
 
-  /// Where a code reaches the user, which their manager typed and may change (redix-api #127, AC-55.1); empty while none is set.
+  /// Where a code reaches the user to sign in with (redix-api #190 R1), which whoever manages the users may change (redix-api #127, AC-55.1).
   final String email;
+
+  /// What the lists show of them beside their name: their email unless it stands for the name, what they are called in this project, and their mobile.
+  String get details => partsLine([emailBeside(displayName, email), roleName, mobile]);
 
   /// When they last signed in, on a phone or the web: their latest device's last sight; the API's "never" until they first do (redix-api #182).
   final DateTime lastSeenAt;

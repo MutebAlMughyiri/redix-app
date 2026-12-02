@@ -2,8 +2,8 @@
 
 # UC-011: Sign in with fingerprint or face
 
-**What it is for:** opening the app without typing the password (FR-35).
-**Who uses it:** anyone who signed in with the password on this phone, and turned it on in Settings.
+**What it is for:** opening the app without a new code (FR-35).
+**Who uses it:** anyone who signed in with a code or with Google on this phone, and turned it on in Settings.
 **Issue:** redix-app #30; the API side is redix-api #29.
 
 ## How it works
@@ -18,8 +18,8 @@ The app learns whether the phone has it on from the session the server answered,
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Sign in with fingerprint or face | `SignInScreen.unlockKey` | Shows while `Session.canUnlock`; the screen asks once by itself as it opens |
-| The message | `SignInScreen.messageKey` | `biometrics.failed`, or `biometrics.usePassword` after the third try |
+| The fingerprint icon | `SignInScreen.unlockKey` | Beside the email, while `Session.canUnlock` (redix-api #190 R10); the screen asks once by itself as it opens |
+| The message | `SignInScreen.messageKey` | `biometrics.failed`, or `biometrics.useCode` after the third try |
 
 [Settings](../guide/settings.md), `SharedSettingsScreen`:
 
@@ -33,7 +33,7 @@ The app learns whether the phone has it on from the session the server answered,
 | Rule | Code | Test |
 | --- | --- | --- |
 | With it on, the app asks first, and a pass opens the kept session (AC-35.1) | `Session.restore`, `Session.unlock` | `biometrics_test.dart` |
-| After 3 failures only the password remains (AC-35.2) | `Session.canUnlock` | `biometrics_test.dart` |
+| After 3 failures only a code remains (AC-35.2) | `Session.canUnlock` | `biometrics_test.dart` |
 | A new fingerprint or face can never pass (AC-35.2) | `Biometrics.passes` | `biometrics_test.dart`; the emulator run |
 | A prompt with no answer leaves the form working | `SignInScreen` | `biometrics_test.dart` |
 | Renewals never ask | `Session._keep` | `biometrics_test.dart` |
@@ -52,7 +52,7 @@ Widget tests fake the prompt. The plugin and the Keystore were run for real on a
 | --- | --- |
 | Turning it on | The prompt showed; a pass turned it on |
 | A cold start | The prompt showed; a pass opened the kept session |
-| Use password on the prompt | The plugin never answers; the form stayed usable, and the button asked again |
+| The prompt's own cancel button, then «Use password», now «Use a code» | The plugin never answers; the form stayed usable, and the button asked again |
 | A second fingerprint added to the phone | The new finger passed the prompt, but the read answered nothing: "Could not confirm it is you", and only the password worked |
 
 Not run: a real finger on a real phone, and an iPhone.

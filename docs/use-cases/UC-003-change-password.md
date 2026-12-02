@@ -2,13 +2,15 @@
 
 # UC-003: Change password
 
+**Retired: the owner, 2 Dec 2026, redix-api #190 "Sign in by a code sent to the email, Google the second way: every account gets an email and a mobile first, then the password goes": no account has a password, so there is none to change. Read [UC-002](UC-002-sign-in.md).**
+
 **What it is for:** replacing the password; above all the temporary one a new user receives, which must be changed before anything else (AC-02.1).
 **Who uses it:** every signed-in user, from Settings; a user with a temporary password is sent here and cannot reach any other screen.
 **Issue:** redix-app #24; the API side is redix-api #22.
 
 ## Screen
 
-[Change password](../guide/change-password.md), `ChangePasswordScreen` at `/change-password`:
+Change password, `ChangePasswordScreen` at `/change-password`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |

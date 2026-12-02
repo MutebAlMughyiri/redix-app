@@ -17,7 +17,9 @@ import 'package:redix/offline/local_store.dart';
 import 'package:redix/attachments/invoice_capture.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/biometrics.dart';
+import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/session.dart';
+import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
@@ -51,25 +53,21 @@ DateTime riyadhToday({Duration behind = Duration.zero}) {
 Map<String, String> wordsIn(String language) => {
   for (final key in [
     'app.title', 'app.version',
-    'legal.privacy', 'legal.terms', 'legal.licenses', 'legal.agreement',
+    'legal.privacy', 'legal.terms', 'legal.licenses',
     'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.partner', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
-    'biometrics.signIn', 'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.usePassword', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
+    'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.useCode', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
     'projects.choose', 'projects.chooseHint', 'projects.defaultProject', 'projects.defaultSet', 'sharedSettings.defaultProject', 'sharedSettings.defaultProjectHint', 'sharedSettings.switchProject',
     'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.entriesShown', 'sharedSettings.entriesShownHint',
-    'signIn.username', 'signIn.password', 'signIn.hint', 'signIn.submit',
+    'signIn.emailOrMobile', 'signIn.sendCode', 'signIn.fingerprint', 'signIn.hint', 'signIn.codeTitle', 'signIn.codeSentForMobile', 'signIn.submit', 'signIn.anotherCode',
     'projects.timeZone', 'timeZone.riyadh', 'timeZone.beijing', 'timeZone.newYork',
     'expenses.paidFrom', 'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
-    'auth.forgotPassword', 'auth.loginOrEmail', 'auth.sendCode', 'auth.codeSent', 'auth.code', 'auth.resetWithCode', 'auth.passwordReset', 'auth.codeWrong', 'auth.tooManyRequests',
-    'auth.weakPassword', 'auth.noConnection', 'auth.refused', 'users.email', 'users.emailInvalid', 'users.emailTaken', 'settings.myEmail',
-    'signIn.invalidCredentials', 'signIn.accountLocked', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',
-    'signIn.google', 'signIn.googleNoAccount', 'signIn.googleFailed',
-    'changePassword.title', 'changePassword.hint', 'changePassword.current', 'changePassword.new', 'changePassword.confirm',
-    'changePassword.submit', 'changePassword.mismatch', 'changePassword.invalidCredentials', 'changePassword.accountLocked',
-    'changePassword.weakPassword', 'changePassword.noConnection', 'changePassword.refused',
+    'auth.sendCode', 'auth.code', 'users.email', 'users.emailInvalid', 'users.emailRequired', 'users.emailTaken', 'users.mobileTaken', 'users.alreadyInProject', 'users.adminNotAdded', 'settings.myEmail', 'settings.myDetails',
+    'signIn.invalidLogin', 'signIn.codeWrong', 'signIn.tooManyCodes', 'signIn.codesPaused', 'signIn.deviceBlocked', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',
+    'signIn.google', 'signIn.googleFailed',
     'myAccount.language', 'myAccount.arabic', 'myAccount.english', 'myAccount.languageNeedsNetwork',
     'permissions.title', 'permissions.hint', 'permissions.count', 'permissions.mine', 'permissions.mineHint', 'projects.loadFile', 'projects.loadFileWhat', 'projects.loadFile.rowsRefused',
-    'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectHasEntries', 'projects.loadFile.attachmentNotInFile', 'common.passwordRules',
+    'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectHasEntries', 'projects.loadFile.attachmentNotInFile',
     'projects.archive', 'projects.retrieve', 'projects.retrieveNow', 'projects.retrieveAfter', 'projects.retrieveWhat', 'projects.retrieve.part.entries',
     'projects.retrieve.part.contracts', 'projects.retrieve.part.accounts', 'projects.retrieve.part.suppliers', 'projects.retrieve.part.partners', 'projects.retrieve.part.items',
     'projects.retrieve.part.attachments', 'projects.retrieve.notAnArchive', 'projects.retrieve.newerArchive',
@@ -82,22 +80,19 @@ Map<String, String> wordsIn(String language) => {
     'permissionRequests.refused', 'notifications.permissionRequested', 'notifications.permissionRequestApproved',
     'notifications.permissionRequestRejected', 'history.thing.permissionRequest',
     'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.seeAllCapital', 'permissions.seeChosenCapital', 'permissions.reportsGroup', 'permissions.managerSeesEveryTable', 'permissions.partnerSeesOwnTable', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
-    'users.addExisting', 'users.unknownUser', 'users.invalidPermission', 'users.lastManager', 'users.unknownPartner', 'users.otherProject',
-    'signIn.registerProject', 'register.hint', 'register.sent', 'register.tooManyTries', 'register.invalidName', 'register.invalidUsername',
-    'register.invalidMobile', 'register.unitNameTaken', 'projects.unitNameTaken', 'register.weakPassword', 'register.usernameTaken', 'register.noConnection', 'register.refused',
+    'users.invalidPermission', 'users.lastManager', 'users.unknownPartner', 'users.otherProject',
+    'projects.unitNameTaken',
     'projects.pending', 'projects.rejected', 'registered.title', 'registered.empty', 'registered.loadFailed', 'registered.approve', 'registered.reject',
     'registered.reason', 'registered.invalidReason', 'registered.notPending', 'registered.noConnection', 'registered.refused',
-    'myAccount.changePassword', 'myAccount.signOut', 'myAccount.signOutQuestion', 'myAccount.signOutExplain',
-    'sharedSettings.title', 'projects.new', 'projects.manager', 'projects.empty', 'projects.loadFailed', 'common.retry', 'projects.active',
+    'myAccount.signOut', 'myAccount.signOutQuestion', 'myAccount.signOutExplain',
+    'sharedSettings.title', 'projects.new', 'projects.empty', 'projects.loadFailed', 'common.retry', 'projects.active',
     'projects.finished', 'projects.readOnly', 'projects.inactive', 'projects.startDate', 'projects.name', 'projects.units', 'projects.noUnits',
     'projects.unitName', 'projects.addUnit', 'projects.create', 'common.cancel', 'projects.close',
     'projects.closeQuestion', 'projects.closeExplain', 'projects.pendingEntries', 'projects.rename', 'projects.renameUnit', 'projects.save', 'projects.invalidName', 'projects.projectFinished', 'projects.noConnection',
-    'projects.refused', 'projects.description', 'projects.invalidDescription', 'register.invalidDescription', 'projectInfo.title', 'projectInfo.description',
+    'projects.refused', 'projects.description', 'projects.invalidDescription', 'projectInfo.title', 'projectInfo.description',
     'projectInfo.descriptionHint', 'projectInfo.noDescription', 'projectInfo.save', 'projectInfo.saved',
-    'users.title', 'users.noMatch', 'users.new', 'users.loadFailed', 'users.disabled', 'users.edit', 'users.resetPassword', 'users.disable',
-    'users.enable', 'users.name', 'users.nameHint', 'users.username', 'users.mobile', 'users.temporaryPassword',
-    'users.temporaryPasswordHint', 'users.add', 'users.save', 'users.disableQuestion', 'users.disableExplain', 'users.resetExplain',
-    'users.invalidName', 'users.invalidUsername', 'users.invalidMobile', 'users.usernameTaken', 'users.weakPassword',
+    'users.title', 'users.noMatch', 'users.new', 'users.loadFailed', 'users.disabled', 'users.edit', 'users.disable',
+    'users.enable', 'users.name', 'users.nameHint', 'users.mobile', 'users.add', 'users.save', 'users.disableQuestion', 'users.disableExplain', 'users.invalidName', 'users.invalidMobile',
     'users.noConnection', 'users.refused',
     'columns.title', 'columns.template', 'columns.thisItem', 'columns.hint', 'columns.empty', 'columns.loadFailed', 'columns.noConnection', 'columns.refused', 'columns.projectFinished',
     'columns.invalidName', 'columns.invalidOrder', 'columns.invalidDataType', 'columns.invalidOptions', 'columns.coreColumn', 'columns.new', 'columns.name', 'columns.type', 'columns.typeText',
@@ -145,7 +140,7 @@ Map<String, String> wordsIn(String language) => {
                 'capital.pendingEntries',     'reports.save', 'reports.downloaded',
     'reports.surplus',
     'expenses.loadFailed',
-    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.password', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.defaultColumn', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.signInFailed', 'history.login.locked', 'history.login.passwordChanged', 'history.login.passwordReset', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
+    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.defaultColumn', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
   ])
     key: '$language $key',
   'partners.draftsBy': '$language partners.draftsBy {0}',
@@ -160,6 +155,8 @@ Map<String, String> wordsIn(String language) => {
   'share.attached': '$language share.attached {0}',
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
+  'signIn.codeSent': '$language signIn.codeSent {0}',
+  'signIn.anotherCodeIn': '$language signIn.anotherCodeIn {0}',
   'templates.deleteQuestion': '$language templates.deleteQuestion {0}',
   'templates.counts': '$language templates.counts {0} {1}',
   'templates.saved': '$language templates.saved {0}',
@@ -185,13 +182,10 @@ Map<String, String> wordsIn(String language) => {
 };
 
 /// A kept session, as the secure storage holds it after a sign-in.
-const keptSession = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false}';
+const keptSession = '{"accessToken": "kept-access", "refreshToken": "kept-refresh"}';
 
 /// A kept session on a phone that uses a fingerprint or face.
-const keptBiometricSession = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "usesBiometrics": true}';
-
-/// A kept session whose password is temporary.
-const keptTemporarySession = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": true}';
+const keptBiometricSession = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "usesBiometrics": true}';
 
 /// What the admin holds everywhere.
 const admin = ['approveProjects'];
@@ -396,7 +390,7 @@ class MemoryStore extends LocalStore {
   Future<void> clear(String folder) async => kept.remove(folder);
 }
 
-/// The API as the app's tests see it: words for any language, and the answers of sign-in, refresh and password change each test chooses.
+/// The API as the app's tests see it: words for any language, and the answers of sign-in and refresh each test chooses.
 /// The phone's browser, which keeps what it was asked to open.
 class FakeBrowser extends UrlLauncherPlatform {
   final opened = <String>[];
@@ -421,17 +415,17 @@ class FakeApi {
   /// The paths whose every request fails as the network does, like a read that takes longer than the app waits.
   final unreachable = <String>{};
 
-  /// The status and problem code `POST /auth/sign-in` answers; 200 opens a session, and an empty code an empty body.
+  /// The status and problem code `POST /auth/email-code/finish` answers; 200 opens a session, and an empty code an empty body.
   var signInAnswer = (status: 200, code: '');
 
   /// The status and problem code `POST /auth/google/finish` answers; 200 opens a session (redix-api #188 R8).
   var googleFinishAnswer = (status: 200, code: '');
 
-  /// What the app sent to `POST /auth/google/finish`: whose code, the code and the verifier.
-  final googleFinishes = <Map<String, dynamic>>[];
+  /// What the app sent to `POST /auth/email-code/finish`: the login, the install and the code.
+  final signIns = <Map<String, dynamic>>[];
 
-  /// Whether the user's password is temporary: sign-in and refresh report it, and a successful change clears it.
-  var mustChangePassword = false;
+  /// What the app sent to `POST /auth/google/finish`: the code, the verifier and the install.
+  final googleFinishes = <Map<String, dynamic>>[];
 
   /// The status `POST /auth/refresh` answers; 200 renews the session.
   var refreshStatus = 200;
@@ -442,9 +436,6 @@ class FakeApi {
 
   /// How far the API's clock runs behind the phone's, which its Date header says: a phone whose clock is fast still renews on time.
   var serverClockBehind = Duration.zero;
-
-  /// The status and problem code `POST /auth/change-password` answers; 200 changes the password, and an empty code an empty body.
-  var changePasswordAnswer = (status: 200, code: '');
 
   /// What the signed-in user holds everywhere: every session says so.
   var permissions = <String>[];
@@ -601,9 +592,19 @@ class FakeApi {
   var signOuts = 0;
 
   /// The signed-in user's email, as every session says it (redix-api #127); a confirmed new address replaces it.
-  var email = '';
+  var email = 'owner@example.com';
 
-  /// The status and problem code `POST /auth/forgot-password`, `POST /auth/reset-with-code`, `POST /me/email` and `POST /me/email/confirm` answer, by path; a path not named
+  /// The signed-in user's name and mobile, as every session says them; what «اسمي وجوالي» keeps replaces them (redix-api #190 D12).
+  var displayName = 'A Z';
+  var mobile = '';
+
+  /// The status and problem code `PUT /me` answers; below 300 it keeps what was sent.
+  var detailsAnswer = (status: 204, code: '');
+
+  /// What the app sent to `PUT /me`.
+  final sentDetails = <Map<String, dynamic>>[];
+
+  /// The status and problem code `POST /auth/email-code`, `POST /me/email` and `POST /me/email/confirm` answer, by path; a path not named
   /// answers as the API does when it takes the request (redix-api #127). An empty code sends none.
   final codeAnswers = <String, ({int status, String code})>{};
 
@@ -937,7 +938,7 @@ class FakeApi {
       return http.Response.bytes(utf8.encode(jsonEncode(wordsIn(request.url.pathSegments.last))), 200, headers: {'etag': '"1"'});
     }
     final accessToken = (request.headers['Authorization'] ?? '').replaceFirst('Bearer ', '');
-    if (path == '/auth/change-password' || path.startsWith('/projects') || path.startsWith('/users')) {
+    if (path.startsWith('/projects') || path.startsWith('/users')) {
       sentAccessTokens.add(accessToken);
       if (expiredAccessTokens.contains(accessToken)) {
         return http.Response('', 401);
@@ -954,8 +955,11 @@ class FakeApi {
       signOuts++;
       return http.Response('', 204);
     }
-    if (path == '/auth/forgot-password' || path == '/auth/reset-with-code' || path.startsWith('/me/email')) {
+    if (path == '/auth/email-code' || path.startsWith('/me/email')) {
       return _answerCode(request);
+    }
+    if (path == '/me') {
+      return _keepDetails(request);
     }
     if (path == '/me/history') {
       return _answerMyHistory(request);
@@ -974,7 +978,8 @@ class FakeApi {
     if (path.startsWith('/users')) {
       return _answerUsers(request);
     }
-    if (path == '/auth/sign-in') {
+    if (path == '/auth/email-code/finish') {
+      signIns.add(_bodyOf(request));
       usesBiometrics = false;
     }
     if (path == '/auth/google/finish') {
@@ -996,18 +1001,14 @@ class FakeApi {
       usesBiometrics = biometricsStatus == 200 ? on : usesBiometrics;
     }
     final (status, code) = switch (path) {
-      '/auth/sign-in' => (signInAnswer.status, signInAnswer.code),
+      '/auth/email-code/finish' => (signInAnswer.status, signInAnswer.code),
       '/auth/google/finish' => (googleFinishAnswer.status, googleFinishAnswer.code),
       '/auth/biometrics' => (biometricsStatus, 'refused'),
-      '/auth/refresh' => (refreshStatus, 'sessionExpired'),
-      _ => (changePasswordAnswer.status, changePasswordAnswer.code),
+      _ => (refreshStatus, 'sessionExpired'),
     };
-    if (path == '/auth/change-password' && status == 200) {
-      mustChangePassword = false;
-    }
     final expiresAt = accessTokenLifetime == Duration.zero ? '' : ', "accessTokenExpiresAt": "${serverNow.add(accessTokenLifetime).toIso8601String()}"';
     final body = status == 200
-        ? '{"accessToken": "new-access", "refreshToken": "new-refresh-${_issued++}"$expiresAt, "mustChangePassword": $mustChangePassword, "permissions": ${jsonEncode(permissions)}, "defaultProjectId": "$defaultProjectId", "usesBiometrics": $usesBiometrics, "userId": "$userId", "username": "owner", "displayName": "A Z", "email": "$email"}'
+        ? '{"accessToken": "new-access", "refreshToken": "new-refresh-${_issued++}"$expiresAt, "permissions": ${jsonEncode(permissions)}, "defaultProjectId": "$defaultProjectId", "usesBiometrics": $usesBiometrics, "userId": "$userId", "displayName": "$displayName", "email": "$email", "mobile": "$mobile"}'
         : code.isEmpty
         ? ''
         : '{"code": "$code"}';
@@ -1821,11 +1822,23 @@ class FakeApi {
     final path = request.url.path;
     final body = _bodyOf(request);
     sentCodeRequests.add((path, body, request.headers['Accept-Language'] ?? ''));
-    final answer = codeAnswers[path] ?? (status: path.endsWith('confirm') || path.endsWith('reset-with-code') ? 204 : 202, code: '');
+    final answer = codeAnswers[path] ?? (status: path.endsWith('confirm') ? 204 : 202, code: '');
     if (path == '/me/email/confirm' && answer.status == 204) {
-      email = sentCodeRequests.lastWhere((sent) => sent.$1 == '/me/email').$2['email'] as String;
+      email = body['email'] as String;
     }
     return answer.code.isEmpty ? http.Response('', answer.status) : _json({'code': answer.code}, answer.status);
+  }
+
+  /// Keeps the signed-in user's own name and mobile, unless [detailsAnswer] refuses them; a name left empty becomes their email (redix-api #190 D12).
+  http.Response _keepDetails(http.Request request) {
+    final body = _bodyOf(request);
+    sentDetails.add(body);
+    if (detailsAnswer.status >= 300) {
+      return _json({'code': detailsAnswer.code}, detailsAnswer.status);
+    }
+    displayName = (body['displayName'] as String).isEmpty ? email : body['displayName'] as String;
+    mobile = body['mobile'] as String;
+    return http.Response('', detailsAnswer.status);
   }
 
   /// The media type the API gives a file named [fileName], by its extension, as it types a kept file.
@@ -1837,15 +1850,13 @@ class FakeApi {
   };
 
   /// Adds a user to what the API holds.
-  Map<String, Object> addUser(String displayName, {required String username, String mobile = '', String email = '', String lastSeenAt = '1900-01-01T00:00:00Z'}) {
+  Map<String, Object> addUser(String displayName, {required String email, String mobile = '', String lastSeenAt = '1900-01-01T00:00:00Z'}) {
     final user = <String, Object>{
       'id': 'user-${users.length}',
-      'username': username,
       'displayName': displayName,
       'mobile': mobile,
       'email': email,
       'lastSeenAt': lastSeenAt,
-      'mustChangePassword': false,
       'projects': <Map<String, Object>>[],
     };
     users.add(user);
@@ -1888,17 +1899,12 @@ class FakeApi {
       return _json({if (userAnswer.code.isNotEmpty) 'code': userAnswer.code}, userAnswer.status);
     }
     if (segments.length == 3) {
-      final user = addUser(body['displayName'] as String, username: body['username'] as String, mobile: body['mobile'] as String, email: body['email'] as String);
+      final user = addUser(body['displayName'] as String, email: body['email'] as String, mobile: body['mobile'] as String);
       give(user, projectId, ['readProject', ...(body['permissions'] as List<dynamic>).cast<String>()]);
       (user['projects'] as List<Map<String, Object>>).singleWhere((line) => line['projectId'] == projectId)
         ..['roleName'] = body['roleName'] as String
         ..['unseenTables'] = (body['unseenTableIds'] as List<dynamic>).cast<String>().toList();
       return _json(_inProject(user, projectId), 201);
-    }
-    if (segments[3] == 'existing') {
-      final user = users.singleWhere((user) => user['username'] == body['username']);
-      give(user, projectId, ['readProject']);
-      return _json(_inProject(user, projectId), 200);
     }
     final user = users.singleWhere((user) => user['id'] == segments[3]);
     final lines = user['projects'] as List<Map<String, Object>>;
@@ -1930,18 +1936,15 @@ class FakeApi {
       return _json(users, 200);
     }
     final body = _bodyOf(request);
-    final path = request.url.path;
     sentUserChanges.add((_written(request), body));
     if (userAnswer.status >= 300) {
       return _json({if (userAnswer.code.isNotEmpty) 'code': userAnswer.code}, userAnswer.status);
     }
     final segments = request.url.pathSegments;
-    final user = users.singleWhere((user) => user['id'] == segments[1]);
-    if (!path.endsWith('/reset-password')) {
-      user['displayName'] = body['displayName'] as String;
-      user['mobile'] = body['mobile'] as String;
-      user['email'] = body['email'] as String;
-    }
+    final user = users.singleWhere((user) => user['id'] == segments[1])
+      ..['displayName'] = body['displayName'] as String
+      ..['mobile'] = body['mobile'] as String
+      ..['email'] = body['email'] as String;
     return _json(user, 200);
   }
 
@@ -1976,14 +1979,14 @@ class FakeApi {
   ];
 
   /// Adds a project waiting for the admin.
-  void addRegistered(String name, {String managerName = 'ريم', String managerUsername = 'reem', String managerMobile = '0500000000', List<String> units = const ['الفلة الغربية'], String description = ''}) {
+  void addRegistered(String name, {String managerName = 'ريم', String managerEmail = 'reem@example.com', String managerMobile = '0500000000', List<String> units = const ['الفلة الغربية'], String description = ''}) {
     registered.add({
       'id': 'registered-${registered.length}',
       'name': name,
       'startDate': '2026-11-05',
       'units': units,
       'managerName': managerName,
-      'managerUsername': managerUsername,
+      'managerEmail': managerEmail,
       'managerMobile': managerMobile,
       'description': description,
     });
@@ -1999,10 +2002,8 @@ class FakeApi {
     if (registrationAnswer.status >= 300) {
       return _json({if (registrationAnswer.code.isNotEmpty) 'code': registrationAnswer.code}, registrationAnswer.status);
     }
-    if (path != '/projects/register') {
-      registered.removeWhere((project) => project['id'] == request.url.pathSegments[1]);
-    }
-    return _json({}, path == '/projects/register' ? 201 : 200);
+    registered.removeWhere((project) => project['id'] == request.url.pathSegments[1]);
+    return _json({}, 200);
   }
 
   http.Response _answerDefault(http.Request request) {
@@ -2049,7 +2050,7 @@ class FakeApi {
     if (segments.last == 'default') {
       return _answerDefault(request);
     }
-    if (segments.length == 2 && (segments[1] == 'register' || segments[1] == 'registered') || segments.length == 3 && (segments[2] == 'approve' || segments[2] == 'reject')) {
+    if (segments.length == 2 && segments[1] == 'registered' || segments.length == 3 && (segments[2] == 'approve' || segments[2] == 'reject')) {
       return _answerRegistration(request);
     }
     if (segments.length >= 3 && segments[2] == 'users') {
@@ -2493,6 +2494,24 @@ Future<void> act(WidgetTester tester, FakeApi api, Future<void> Function() actio
   await action();
   await tester.pumpAndSettle();
 }, () => api.client);
+
+/// Asks for a code to sign in as [login], on the sign-in screen (redix-api #190 R1).
+Future<void> askForCode(WidgetTester tester, FakeApi api, {String login = 'b@example.com'}) => act(tester, api, () async {
+  await tester.enterText(find.byKey(SignInScreen.loginKey), login);
+  await tester.tap(find.byKey(SignInScreen.sendCodeKey));
+});
+
+/// Types [code] on the screen the code is typed on, and signs in.
+Future<void> enterCode(WidgetTester tester, FakeApi api, {String code = '4829'}) => act(tester, api, () async {
+  await tester.enterText(find.byKey(EmailCodeScreen.codeKey), code);
+  await tester.tap(find.byKey(EmailCodeScreen.submitKey));
+});
+
+/// Signs in as [login] with the code its email brought, as a person does.
+Future<void> signIn(WidgetTester tester, FakeApi api, {String login = 'b@example.com'}) async {
+  await askForCode(tester, api, login: login);
+  await enterCode(tester, api);
+}
 
 /// Opens the ⋮ keyed [menuKey] and chooses [itemKey] in it.
 Future<void> chooseFromMenu(WidgetTester tester, FakeApi api, Key menuKey, Key itemKey) async {

@@ -7,7 +7,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
-import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/users/users_screen.dart';
 import 'package:redix/words/language_switch.dart';
 
@@ -25,14 +24,14 @@ void main() {
       await $.says(UsersScreen.nameKey(member.id), 'B');
       await $.picture('users');
       await $.tapOn(UsersScreen.menuKey(member.id));
-      for (final key in [UsersScreen.editKey, UsersScreen.permissionsKey, UsersScreen.resetPasswordKey, UsersScreen.disableKey]) {
+      for (final key in [UsersScreen.editKey, UsersScreen.permissionsKey, UsersScreen.disableKey]) {
         await $.reach($(key));
       }
     });
 
     phoneCase('the people show in Arabic too', ($) async {
       final manager = await Given.manager(project: 'مشروع B', manager: 'ريم');
-      await Given.member(manager, name: 'B', mobile: '0533333333');
+      await Given.member(manager, name: 'B', mobile: '0544444444');
       await $.onTheList(manager);
       await $(ProjectsScreen.sharedSettingsKey).tap();
       await $.goTo($(LanguageSwitch.arabicKey));
@@ -53,30 +52,11 @@ void main() {
       expect($(UsersScreen.nameKey(other.id)), findsNothing);
     });
 
-    phoneCase('a row shows the username alone when there is no mobile', ($) async {
+    phoneCase('a row shows the email alone when there is no mobile', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
-      await $.says(UsersScreen.detailsKey(member.id), member.username);
-    });
-
-    phoneCase('an existing user is added by username', ($) async {
-      final manager = await Given.manager();
-      final other = await Given.member(await Given.manager());
-      await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
-      await $.tapOn(UsersScreen.addExistingKey);
-      await $.fill(UsersScreen.existingUsernameKey, other.username);
-      await $(ChangeDialog.saveKey).tap();
-      await $.reach($(UsersScreen.nameKey(other.id)));
-    });
-
-    phoneCase('an unknown username says so', ($) async {
-      final manager = await Given.manager();
-      await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
-      await $.tapOn(UsersScreen.addExistingKey);
-      await $.fill(UsersScreen.existingUsernameKey, 'nobody-${Given.unique()}');
-      await $(ChangeDialog.saveKey).tap();
-      await $.says(ChangeDialog.messageKey, $.words.usersUnknownUser);
+      await $.says(UsersScreen.detailsKey(member.id), member.email);
     });
 
     phoneCase('without a network the list says so', ($) async {

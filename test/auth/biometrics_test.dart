@@ -18,19 +18,13 @@ void main() {
 
   FakeApi apiWithBiometrics() => FakeApi()..usesBiometrics = true;
 
-  Future<void> signInWithPassword(WidgetTester tester, FakeApi api) => act(tester, api, () async {
-    await tester.enterText(find.byKey(SignInScreen.usernameKey), 'b');
-    await tester.enterText(find.byKey(SignInScreen.passwordKey), 'secret');
-    await tester.tap(find.byKey(SignInScreen.submitKey));
-  });
-
-  testWidgets('AC-35.1: with it on, opening the app asks, and a pass opens the kept session with no password', (tester) async {
+  testWidgets('AC-35.1: with it on, opening the app asks, and a pass opens the kept session with no code', (tester) async {
     final prompt = FakePrompt();
     await pumpRedix(tester, apiWithBiometrics(), stored: {'session': keptBiometricSession}, prompt: prompt);
 
     expect(prompt.shown, 1);
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
-    expect(find.byKey(SignInScreen.usernameKey), findsNothing);
+    expect(find.byKey(SignInScreen.loginKey), findsNothing);
   });
 
   testWidgets('the prompt speaks the app\'s words, and only a strong biometric passes', (tester) async {
@@ -38,7 +32,7 @@ void main() {
     await pumpRedix(tester, apiWithBiometrics(), locale: const Locale('ar'), stored: {'session': keptBiometricSession}, prompt: prompt);
 
     expect(prompt.options['biometricPromptTitle'], 'ar biometrics.promptTitle');
-    expect(prompt.options['biometricPromptSubtitle'], 'ar biometrics.signIn');
+    expect(prompt.options['biometricPromptSubtitle'], 'ar signIn.fingerprint');
     expect(prompt.options['biometricPromptNegativeButton'], 'ar biometrics.promptCancel');
     expect(prompt.options['biometricType'], 'strongBiometricOnly');
     expect(prompt.options['enforceBiometrics'], 'true');
@@ -49,9 +43,10 @@ void main() {
     final session = await pumpRedix(tester, api, stored: {'session': keptBiometricSession}, prompt: FakePrompt()..neverAnswers = true);
 
     expect(session.isOpen, isFalse);
-    expect(find.byKey(SignInScreen.usernameKey), findsOneWidget);
-    expect(find.byKey(SignInScreen.unlockKey), findsOneWidget);
-    expect(find.byKey(SignInScreen.orKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
+    expect(tester.widget<IconButton>(find.byKey(SignInScreen.unlockKey)).tooltip, 'en signIn.fingerprint');
+    final field = tester.getRect(find.byKey(SignInScreen.loginKey));
+    expect(field.contains(Offset(field.center.dx, tester.getCenter(find.byKey(SignInScreen.unlockKey)).dy)), isTrue, reason: 'redix-api #190 R10: an icon beside the email');
     expect(api.sentAccessTokens, isEmpty);
   });
 
@@ -69,14 +64,13 @@ void main() {
 
     expect(prompt.shown, 0);
     expect(find.byKey(SignInScreen.unlockKey), findsNothing);
-    expect(find.byKey(SignInScreen.orKey), findsNothing);
   });
 
   testWidgets('a pass lands where the person chose to land', (tester) async {
     final api = apiWithBiometrics()
       ..defaultProjectId = 'project-0'
       ..addProject('مشروع A');
-    const kept = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "usesBiometrics": true, "defaultProjectId": "project-0"}';
+    const kept = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "usesBiometrics": true, "defaultProjectId": "project-0"}';
 
     await pumpRedix(tester, api, stored: {'session': kept}, prompt: FakePrompt());
 
@@ -96,7 +90,7 @@ void main() {
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
   });
 
-  testWidgets('AC-35.2: after ${Session.maxUnlockAttempts} failed tries only the password remains', (tester) async {
+  testWidgets('AC-35.2: after ${Session.maxUnlockAttempts} failed tries only a code remains', (tester) async {
     final api = apiWithBiometrics();
     final prompt = FakePrompt()..fails = true;
     await pumpRedix(tester, api, stored: {'session': keptBiometricSession}, prompt: prompt);
@@ -106,10 +100,9 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(SignInScreen.unlockKey)));
 
     expect(prompt.shown, Session.maxUnlockAttempts);
-    expect(message(tester), 'en biometrics.usePassword');
+    expect(message(tester), 'en biometrics.useCode');
     expect(find.byKey(SignInScreen.unlockKey), findsNothing);
-    expect(find.byKey(SignInScreen.orKey), findsNothing);
-    expect(find.byKey(SignInScreen.passwordKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
   });
 
   testWidgets('AC-35.2: with a new fingerprint on the phone the check can never pass, even with the new finger', (tester) async {
@@ -118,14 +111,14 @@ void main() {
 
     expect(session.isOpen, isFalse);
     expect(message(tester), 'en biometrics.failed');
-    expect(find.byKey(SignInScreen.passwordKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
   });
 
-  testWidgets('a prompt with no answer leaves the password form working', (tester) async {
+  testWidgets('a prompt with no answer leaves the code working', (tester) async {
     final api = apiWithBiometrics();
     await pumpRedix(tester, api, stored: {'session': keptBiometricSession}, prompt: FakePrompt()..neverAnswers = true);
 
-    await signInWithPassword(tester, api);
+    await signIn(tester, api);
 
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
   });
@@ -140,12 +133,12 @@ void main() {
     expect(find.byKey(SignInScreen.unlockKey), findsNothing);
   });
 
-  testWidgets('signing in with the password starts with it off, so the next person does not inherit it', (tester) async {
+  testWidgets('signing in with a code starts with it off, so the next person does not inherit it', (tester) async {
     final api = apiWithBiometrics();
     final prompt = FakePrompt()..fails = true;
     final session = await pumpRedix(tester, api, stored: {'session': keptBiometricSession}, prompt: prompt);
 
-    await signInWithPassword(tester, api);
+    await signIn(tester, api);
 
     expect(session.usesBiometrics, isFalse);
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('"usesBiometrics": false'));

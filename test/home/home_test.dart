@@ -24,7 +24,7 @@ void main() {
     await openProject(tester, api);
   }
 
-  const keptDirect = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "defaultProjectId": "project-0"}';
+  const keptDirect = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "defaultProjectId": "project-0"}';
 
   testWidgets('a card opens its home, whose title names it, and back returns to the list', (tester) async {
     final api = FakeApi()..addProject('مشروع A');

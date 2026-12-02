@@ -66,7 +66,7 @@ void main() {
       await $.back();
       await $.back();
       await $.signOutFromTheList();
-      await $.signIn(member.username, member.password);
+      await $.signIn(member.email);
       await $.openProject(member.projectId);
       await $.tapOn(HomeScreen.projectInfoKey(member.projectId));
       await $.says(ProjectInfoScreen.descriptionTextKey, $.words.projectInfoNoDescription);

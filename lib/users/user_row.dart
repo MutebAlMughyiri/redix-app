@@ -9,11 +9,10 @@ import '../words/words.dart';
 import 'user.dart';
 import 'users_screen.dart';
 import '../ui/app_color.dart';
-import '../format/parts_line.dart';
 import '../ui/row_menu.dart';
 import '../projects/project.dart';
 
-/// One user on the list: their name, username, mobile and how many permissions they hold, a badge when inactive in this project (redix-api #126 D1), and a menu of
+/// One user on the list: their name, email, role name, mobile and how many permissions they hold, a badge when inactive in this project (redix-api #126 D1), and a menu of
 /// what can be done to them.
 class UserRow extends StatelessWidget {
   /// The row of [user], calling the given callback when its menu item is chosen.
@@ -23,7 +22,6 @@ class UserRow extends StatelessWidget {
     required this.project,
     required this.onEdit,
     required this.onPermissions,
-    required this.onResetPassword,
     required this.onDisable,
     required this.onEnable,
   });
@@ -39,9 +37,6 @@ class UserRow extends StatelessWidget {
 
   /// Called when Permissions is chosen.
   final VoidCallback onPermissions;
-
-  /// Called when Reset password is chosen.
-  final VoidCallback onResetPassword;
 
   /// Called when Disable is chosen.
   final VoidCallback onDisable;
@@ -80,7 +75,7 @@ class UserRow extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(partsLine([user.username, user.roleName, user.mobile]), key: UsersScreen.detailsKey(user.id)),
+            Text(user.details, key: UsersScreen.detailsKey(user.id)),
             Text(words.permissionsCount.fill(['${user.permissionCount}']), key: UsersScreen.permissionsLineKey(user.id)),
             Text(user.lastSeenIn(words, project), key: UsersScreen.lastSeenKey(user.id)),
           ],
@@ -88,7 +83,6 @@ class UserRow extends StatelessWidget {
         trailing: rowMenu(UsersScreen.menuKey(user.id), [
             rowMenuItem(UsersScreen.editKey, words.usersEdit, onEdit),
             rowMenuItem(UsersScreen.permissionsKey, words.permissionsTitle, onPermissions),
-            rowMenuItem(UsersScreen.resetPasswordKey, words.usersResetPassword, onResetPassword),
             if (user.isInactive)
               rowMenuItem(UsersScreen.enableKey, words.usersEnable, onEnable)
             else

@@ -60,7 +60,7 @@ void main() {
       final manager = await Given.manager();
       await Given.defaultProject(manager);
       await $.startApp();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(HomeScreen.titleKey));
       await $.says(HomeScreen.titleKey, manager.projectName);
       expect($.canGoBack, isFalse);
@@ -70,7 +70,7 @@ void main() {
       final manager = await Given.manager();
       await Given.defaultProject(manager);
       await $.startApp();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(HomeScreen.titleKey));
       await $.restartApp();
       await $.reach($(HomeScreen.titleKey));
@@ -107,7 +107,7 @@ void main() {
       final manager = await Given.manager();
       await Given.defaultProject(manager);
       await $.startApp();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(HomeScreen.titleKey));
       await $(HomeScreen.sharedSettingsKey(manager.projectId)).tap();
       await $.tapOn(SharedSettingsScreen.defaultProjectKey);
@@ -115,7 +115,7 @@ void main() {
       await tick($, manager.projectId, ticked: false);
       await $.back();
       await $.signOutFromSettings();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
       expect($(HomeScreen.titleKey), findsNothing);
     });
@@ -124,7 +124,7 @@ void main() {
       final manager = await Given.manager();
       await Given.defaultProject(manager);
       await $.startApp();
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.reach($(HomeScreen.titleKey));
       await $(HomeScreen.sharedSettingsKey(manager.projectId)).tap();
       await $.tapOn(SharedSettingsScreen.switchProjectKey);
@@ -151,7 +151,7 @@ void main() {
       await Given.defaultProject(member);
       await Given.removed(member, by: manager);
       await $.startApp();
-      await $.signIn(member.username, member.password);
+      await $.signIn(member.email);
       await $.reach($(ProjectsScreen.titleKey));
       expect($(HomeScreen.titleKey), findsNothing);
     });

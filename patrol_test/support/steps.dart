@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
-import 'package:redix/auth/change_password_screen.dart';
+import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/session.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
@@ -31,6 +31,7 @@ import 'package:redix/words/words.dart';
 
 import 'given.dart';
 import 'made_up_invoice.dart';
+import 'pc.dart';
 import 'package:redix/config/local_config.dart';
 import '../../test/support/ui_checks.dart' as checks;
 import '../../test/support/ui_checks.dart' show keyedBy;
@@ -104,16 +105,12 @@ extension Steps on PatrolIntegrationTester {
     await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
     GoRouter.of(context).go(SharedSettingsScreen.path);
     await pumpAndSettle();
-    final signIn = find.byKey(SignInScreen.usernameKey);
+    final signIn = find.byKey(SignInScreen.loginKey);
     final signOut = find.byKey(SharedSettingsScreen.signOutKey);
-    final changePassword = find.byKey(ChangePasswordScreen.currentKey);
-    await until(() => signIn.evaluate().isNotEmpty || changePassword.evaluate().isNotEmpty || find.byKey(SharedSettingsScreen.whoKey).evaluate().isNotEmpty);
-    if (signIn.evaluate().isEmpty && changePassword.evaluate().isEmpty) {
+    await until(() => signIn.evaluate().isNotEmpty || find.byKey(SharedSettingsScreen.whoKey).evaluate().isNotEmpty);
+    if (signIn.evaluate().isEmpty) {
       await goTo(this(signOut));
       await signOutFromSettings();
-    }
-    if (changePassword.evaluate().isNotEmpty) {
-      await _session.signOut();
     }
     await reach(this(signIn));
     if (Directionality.of(tester.element(signIn)) == TextDirection.rtl) {
@@ -122,20 +119,33 @@ extension Steps on PatrolIntegrationTester {
     }
   }
 
-  /// Types [username] and [password] on the sign-in screen and sends them, returning once the API has answered.
-  Future<void> signIn(String username, String password) async {
-    await reach(this(SignInScreen.usernameKey));
-    await this(SignInScreen.usernameKey).enterText(username);
-    await this(SignInScreen.passwordKey).enterText(password);
-    await goTo(this(SignInScreen.submitKey));
-    await this(SignInScreen.submitKey).tap();
-    await answered(SignInScreen.submitKey);
+  /// Types [login] on the sign-in screen and asks for its code, returning once the API has answered.
+  Future<void> askForCode(String login) async {
+    await reach(this(SignInScreen.loginKey));
+    await this(SignInScreen.loginKey).enterText(login);
+    await goTo(this(SignInScreen.sendCodeKey));
+    await this(SignInScreen.sendCodeKey).tap();
+    await answered(SignInScreen.sendCodeKey);
+  }
+
+  /// Types [code] on the screen it is asked on and sends it, returning once the API has answered.
+  Future<void> enterCode(String code) async {
+    await reach(this(EmailCodeScreen.codeKey));
+    await this(EmailCodeScreen.codeKey).enterText(code);
+    await tapOn(EmailCodeScreen.submitKey);
+    await answered(EmailCodeScreen.submitKey);
+  }
+
+  /// Signs in from the sign-in screen with the code mailed to [email].
+  Future<void> signIn(String email) async {
+    await askForCode(email);
+    await enterCode(await Pc.codeFor(email));
   }
 
   /// Starts the app and signs [person] in, standing on the project list.
   Future<void> onTheList(Person person) async {
     await startApp();
-    await signIn(person.username, person.password);
+    await signIn(person.email);
     await reach(this(ProjectsScreen.cardKey(person.projectId)));
   }
 
@@ -204,7 +214,7 @@ extension Steps on PatrolIntegrationTester {
   /// Signs out from the home and signs [person] in, standing on the home of their project.
   Future<void> switchPersonTo(Person person, {required String projectId}) async {
     await signOutFromTheHome(projectId);
-    await signIn(person.username, person.password);
+    await signIn(person.email);
     await openProject(person.projectId);
   }
 

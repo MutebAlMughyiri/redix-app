@@ -37,10 +37,9 @@ void main() {
       await addsFromTheTitleBar($, manager, HomeScreen.paymentMethodsKey(manager.projectId), PaymentMethodsScreen.addKey);
     });
 
-    phoneCase('R1: Users adds from a + in the title bar, beside adding someone who has an account', ($) async {
+    phoneCase('R1: Users adds from a + in the title bar', ($) async {
       final manager = await Given.manager();
       await addsFromTheTitleBar($, manager, HomeScreen.usersKey(manager.projectId), UsersScreen.newUserKey);
-      expect($.isInTitleBar(UsersScreen.addExistingKey), isTrue);
     });
   });
 }

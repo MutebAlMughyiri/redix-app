@@ -1,16 +1,18 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import '../ui/form_error.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../projects/new_project_screen.dart';
+import '../config/local_config.dart';
 import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../words/words.dart';
-import 'forgot_password_screen.dart';
+import 'email_code_screen.dart';
 import 'session.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
@@ -18,16 +20,19 @@ import '../ui/app_version.dart';
 import '../config/app_config.dart';
 import '../ui/app_color.dart';
 
-/// The sign-in screen (UC-002, تسجيل الدخول): username and password, or a fingerprint or face on a phone that uses them (UC-011), with the language choice at the top so it can be read before signing in (UC-004). A refusal shows as one line that never says which field was wrong (AC-01.2). «نسيت كلمة المرور؟» opens the reset by a code to the account's email (redix-api #127, AC-02.6).
+/// The sign-in screen (UC-002, تسجيل الدخول): an email or a mobile, to which a code is sent (redix-api #190 R1, R16), with a fingerprint or face beside it on a phone that uses them (UC-011, R10), and Google's smaller button under it, the second way in, where the instance offers it (R20). The language choice is at the top, so it can be read before signing in (UC-004). A refusal shows as one line.
 class SignInScreen extends StatefulWidget {
-  /// The screen, signing in to [session], in the language [language] holds.
-  const SignInScreen({super.key, required this.session, required this.language});
+  /// The screen, signing in to [session], in the language [language] holds, on the install [localConfig] names.
+  const SignInScreen({super.key, required this.session, required this.language, required this.localConfig});
 
   /// The session this screen opens.
   final Session session;
 
   /// The language choice; once signed in, the language is chosen in Settings.
   final AppLanguage language;
+
+  /// What this phone keeps of its own choices, its install among them.
+  final LocalConfig localConfig;
 
   /// The screen's route.
   static const path = '/sign-in';
@@ -38,26 +43,20 @@ class SignInScreen extends StatefulWidget {
   /// The app's name, under the logo.
   static const titleKey = Key('signIn.title');
 
-  /// The username field.
-  static const usernameKey = Key('signIn.username');
+  /// The email or mobile.
+  static const loginKey = Key('signIn.login');
 
-  /// The password field.
-  static const passwordKey = Key('signIn.password');
+  /// The button that sends the code.
+  static const sendCodeKey = Key('signIn.sendCode');
 
-  /// The sign-in button.
-  static const submitKey = Key('signIn.submit');
-
-  /// The line between the password and the other ways in: the fingerprint or face, and Google.
+  /// The line between the code's button and Google's.
   static const orKey = Key('signIn.or');
 
   /// The button that signs in with a Google account, where the instance offers it (redix-api #188 R1, R7).
   static const googleKey = Key('signIn.google');
 
-  /// The button that asks for the fingerprint or face.
+  /// The icon beside the email or mobile that asks for the fingerprint or face (redix-api #190 R10).
   static const unlockKey = Key('signIn.unlock');
-
-  /// The link to register a new project.
-  static const registerKey = Key('signIn.register');
 
   /// The line that says why sign-in was refused, or why the last session ended.
   static const messageKey = Key('signIn.message');
@@ -65,16 +64,12 @@ class SignInScreen extends StatefulWidget {
   /// What to do.
   static const hintKey = Key('signIn.hint');
 
-  /// The link «نسيت كلمة المرور؟», which resets a forgotten password with a code by email (redix-api #127).
-  static const forgotKey = Key('signIn.forgot');
-
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  final _username = TextEditingController();
-  final _password = TextEditingController();
+  final _login = TextEditingController();
   var _message = '';
 
   @override
@@ -87,74 +82,56 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
-    _username.dispose();
-    _password.dispose();
+    _login.dispose();
     super.dispose();
   }
 
-  /// Nothing waits on the prompt, so the password form works whatever it does.
+  /// Nothing waits on the prompt, so the code works whatever it does.
   Future<void> _unlock() async {
     final passed = await widget.session.unlock(Words.of(context));
     if (!passed && mounted) {
-      setState(() => _message = widget.session.canUnlock ? 'biometrics.failed' : 'biometrics.usePassword');
+      setState(() => _message = widget.session.canUnlock ? 'biometrics.failed' : 'biometrics.useCode');
     }
   }
 
-  Future<void> _signIn() async {
-    final refusal = await widget.session.signIn(_username.text.trim(), _password.text);
-    if (mounted) {
-      setState(() => _message = refusal);
+  /// Asks for the code, and opens the screen it is typed on once asked.
+  Future<void> _sendCode() async {
+    final refusal = await widget.session.askForCode(_login.text, widget.localConfig.install, Localizations.localeOf(context).languageCode);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _message = refusal);
+    if (refusal.isEmpty) {
+      unawaited(context.push(EmailCodeScreen.path, extra: _login.text));
     }
   }
 
-  /// «أو» and the other ways in under it, when there are any: the fingerprint or face on a phone that uses them, then Google where the instance offers it.
-  Widget _otherWays(Words words, ThemeData theme) {
-    final unlocks = widget.session.canUnlock;
-    final google = config.offersGoogleSignIn;
-    if (!unlocks && !google) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          Row(
-            children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(words.signInOr, key: SignInScreen.orKey, style: theme.textTheme.bodySmall),
-              ),
-              const Expanded(child: Divider()),
-            ],
-          ),
-          if (unlocks)
-            OutlinedButton(
-              key: SignInScreen.unlockKey,
-              onPressed: _unlock,
-              style: formButtonStyle,
-              child: Text(words.biometricsSignIn, key: SignInScreen.unlockKey.label),
-            ),
-          if (google)
-            OutlinedButton.icon(
-              key: SignInScreen.googleKey,
-              onPressed: () => widget.session.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
-              style: formButtonStyle.merge(
-                OutlinedButton.styleFrom(
-                  backgroundColor: AppColor.googleSurface.of(context),
-                  foregroundColor: AppColor.onGoogleSurface.of(context),
-                  side: BorderSide(color: AppColor.googleEdge.of(context)),
-                ),
-              ),
-              icon: Image.asset('assets/google/g.png', width: 18, height: 18),
-              label: Text(words.signInGoogle, key: SignInScreen.googleKey.label),
-            ),
-        ],
+  /// «أو» and Google's button, where the instance offers it.
+  List<Widget> _google(Words words, ThemeData theme) => [
+    const SizedBox(height: 16),
+    Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(words.signInOr, key: SignInScreen.orKey, style: theme.textTheme.bodySmall),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    ),
+    const SizedBox(height: 16),
+    OutlinedButton.icon(
+      key: SignInScreen.googleKey,
+      onPressed: () => widget.session.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColor.googleSurface.of(context),
+        foregroundColor: AppColor.onGoogleSurface.of(context),
+        side: BorderSide(color: AppColor.googleEdge.of(context)),
       ),
-    );
-  }
+      icon: Image.asset('assets/google/g.png', width: 18, height: 18),
+      label: Text(words.signInGoogle, key: SignInScreen.googleKey.label),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -189,36 +166,38 @@ class _SignInScreenState extends State<SignInScreen> {
                   return message.isEmpty ? const SizedBox.shrink() : FormError(text: words.text(message), textKey: SignInScreen.messageKey);
                 },
               ),
-              TextField(
-                key: SignInScreen.usernameKey,
-                controller: _username,
-                decoration: InputDecoration(labelText: words.signInUsername),
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                key: SignInScreen.passwordKey,
-                controller: _password,
-                decoration: InputDecoration(labelText: words.signInPassword),
-                autofillHints: const [AutofillHints.password],
-                obscureText: true,
-                onSubmitted: (_) => once(_signIn)?.call(),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: SignInScreen.loginKey,
+                      controller: _login,
+                      autocorrect: false,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.username],
+                      decoration: InputDecoration(labelText: words.signInEmailOrMobile),
+                      onSubmitted: (_) => once(_sendCode)?.call(),
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: widget.session,
+                    builder: (context, _) => widget.session.canUnlock
+                        ? IconButton(key: SignInScreen.unlockKey, icon: Icon(Icons.fingerprint, key: SignInScreen.unlockKey.icon), tooltip: words.signInFingerprint, onPressed: _unlock)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
               FilledButton(
-                key: SignInScreen.submitKey,
-                onPressed: once(_signIn),
+                key: SignInScreen.sendCodeKey,
+                onPressed: once(_sendCode),
                 style: formButtonStyle,
-                child: Text(words.signInSubmit, key: SignInScreen.submitKey.label),
+                child: Text(words.signInSendCode, key: SignInScreen.sendCodeKey.label),
               ),
               ListenableBuilder(
-                listenable: Listenable.merge([widget.session, config]),
-                builder: (context, _) => _otherWays(words, theme),
+                listenable: config,
+                builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (config.offersGoogleSignIn) ..._google(words, theme)]),
               ),
-              const SizedBox(height: 16),
-              TextButton(key: SignInScreen.registerKey, onPressed: () => context.push(NewProjectScreen.registerPath), child: Text(words.signInRegisterProject, key: SignInScreen.registerKey.label)),
-              TextButton(key: SignInScreen.forgotKey, onPressed: () => context.push(ForgotPasswordScreen.path), child: Text(words.authForgotPassword, key: SignInScreen.forgotKey.label)),
             ],
           ),
         ),

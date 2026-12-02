@@ -24,7 +24,7 @@ import 'fake_launcher.dart';
 
 /// «إضافة قيد» on the icon's menu and the home-screen widget (redix-app #86).
 void main() {
-  const keptWithDefault = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "mustChangePassword": false, "defaultProjectId": "project-0"}';
+  const keptWithDefault = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "defaultProjectId": "project-0"}';
 
   FakeApi apiWithDefault() => FakeApi()
     ..defaultProjectId = 'project-0'

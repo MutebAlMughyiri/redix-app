@@ -42,13 +42,12 @@ lib/
     picture_compression.dart A picture must be smaller than this many bytes to be kept: 1 MB, as the API counts it
   auth/
     biometrics.dart         The fingerprint or face check
-    change_password_screen.dart The change-password screen: the current password and the new one twice
+    email_code.dart         Whether what was typed can be a code REDIX mails, and it in Western digits
+    email_code_screen.dart  The sign-in code: where it went, its four digits, another code after a minute
     google_signed_in_screen.dart Where REDIX's page after Google sends the phone back, on the build's own link: trades the code it brought for a session, then sign-in (redix-api #188)
-    forgot_password_screen.dart «نسيت كلمة المرور؟», open without a session: a code to the account's email, then the code and the new password twice (redix-api #127)
-    password_reset.dart     Asks the API for a reset code and resets with it, no session, in the phone's language
     permission.dart         What the API says a user may do, named as the API names it
     session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
-    sign_in_screen.dart     The sign-in screen: username and password, or a fingerprint or face on a phone that uses them, with the language choice at the top so it can be read before signing in, and «نسيت كلمة المرور؟»
+    sign_in_screen.dart     The sign-in screen: an email or a mobile, the code asked for, the fingerprint beside it, Google under it, with the language choice at the top so it can be read before signing in
   config/
     app_config.dart         The configurable values the API keeps: how long a request waits for its answer, and later anything else made configurable
   contractor_payments/
@@ -97,7 +96,7 @@ lib/
     project_history.dart    «سجل المشروع»'s lines (what was done, to what, its name and what else it names) and their kinds, as the HistoryList every history is
     project_history_screen.dart  «سجل المشروع» from Project settings, for whoever holds seeProjectHistory: every action in the project, filtered by kind and person
     my_history.dart         «سجلي»'s lines: what happened to one's own login, and who did it
-    my_history_screen.dart  «سجلي» from Settings: one's sign-ins, passwords, fingerprint and details, filtered by kind
+    my_history_screen.dart  «سجلي» from Settings: one's sign-ins, fingerprint and details, filtered by kind
   format/
     date_format.dart        A date as the app shows it, in both languages: Gregorian dd.MM.yyyy; a moment the API sends, kept in UTC (momentOf) and shown on its project's clock (Project.clockOf), as the web shows it (findings row 418)
     number_format.dart      A number as a person types it: no separators, and as few decimals as it needs, at most two, so 15 is 15 and 7.5 is 7.5
@@ -175,7 +174,7 @@ lib/
     payment_method_row.dart One payment method: its name, whether it is disabled and, for whoever keeps the settings, a menu of what can be done to it
     payment_methods.dart    A project's payment methods, and the one way to change them
     payment_methods_screen.dart A project's payment methods: whoever keeps its settings adds, renames, disables and deletes them; one an expense was paid with is only disabled
-    shared_settings_screen.dart    Settings (الإعدادات), one screen: who is signed in, Switch project, the default project, the registered projects for the admin, the language, fingerprint or face, «بريدي», the password change, «سجلي» and signing out
+    shared_settings_screen.dart    Settings (الإعدادات), one screen: who is signed in, Switch project, the default project, the registered projects for the admin, the language, fingerprint or face, «اسمي وجوالي», «بريدي», «سجلي» and signing out
   sharing/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it
   structure/
@@ -242,18 +241,16 @@ lib/
     swipe_to_remove.dart    The one way a row is removed, and the one frame of a row that can be: an outlined card with a red bar inside its end edge where it may be removed, swiped from that edge toward its start past 40% of its width, once confirmed in its row (redix-api #119)
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
   users/
-    add_existing_user_dialog.dart Adds someone who already has a login to this project, by their exact username, so a manager never sees another project's people
     edit_user_dialog.dart   Corrects a user's name, mobile and email
-    new_user_screen.dart    The new user form: their name, username, mobile, email and a temporary password they change at first sign-in
+    new_user_screen.dart    The new user form: their email, and their name, role name and mobile if known
     permission_tick.dart    One permission as a tick: its name and what it allows
     permission_ticks.dart   Every permission of a project as a tick, the capital ones under their headings with the partners to choose: the one list Permissions, صلاحياتي and the new-person form draw
     my_permissions_screen.dart صلاحياتي, from the home: what the signed-in user may do in the project, ticked, read only
-    reset_password_dialog.dart Sets a new temporary password for a user, typed by whoever manages them, who passes it on
     user.dart               A person in a project, as the API answers them
     user_permissions_screen.dart What one person may do in one project: a tick for each permission, saved at once
-    user_row.dart           One user on the list: their name, username, mobile and how many permissions they hold, a badge when inactive in this project, and a menu of what can be done to them
+    user_row.dart           One user on the list: their name, email, mobile and how many permissions they hold, a badge when inactive in this project, and a menu of what can be done to them
     users.dart              The people of one project, and the one way to change them
-    users_screen.dart       The people of one project, for its manager: one row per user, with a menu to edit, tick permissions, reset the password, and make them inactive in this project or active again
+    users_screen.dart       The people of one project, for its manager: one row per user, with a menu to edit, tick permissions, and make them inactive in this project or active again
   words/
     app_language.dart       The language the user chose, on the sign-in screen or in Settings, kept on the phone; empty while the app follows the phone's language
     language_switch.dart    The choice between Arabic and English, the same on the sign-in screen and in Settings, with the line that says why it could not switch
@@ -282,7 +279,7 @@ The code holds a word's key, never its value. `Words.of(context).appTitle` reads
 ## Session and screens
 
 1. `main` reads the kept session (`Session.restore`) before the first frame, then renews it in the background with `POST /auth/refresh`. It renews again on its own when the app comes back to the screen (`RedixApp`'s `AppLifecycleListener`) and 30 seconds before the access token runs out (one `Timer`), and after each renewal `Projects` reads the list again, so a project the user was made inactive in leaves the screen (redix-api #126).
-2. `go_router` sends every route to `/sign-in` while the session is closed, to `/change-password` while the password is temporary, and away from sign-in once open; it listens to `Session.access`, so a sign-in, a password change or an ended session moves the screen at once, and nothing else does: a refresh of `go_router` rebuilds the open screens without the `extra` they were opened with (redix-api #126).
+2. `go_router` sends every route to `/sign-in` while the session is closed, and away from sign-in once open; it listens to `Session.access`, so a sign-in or an ended session moves the screen at once, and nothing else does: a refresh of `go_router` rebuilds the open screens without the `extra` they were opened with (redix-api #126).
 3. Every request made as the user goes through `Session.post`: it sends the access token, and on a `401` renews the session once and sends again. Renewals run one after another, because each replaces the refresh token the next one needs. A read waits for what was sent before it, so leaving a screen while a change is on its way cannot show the old value. `Session.get` keeps each list it reads, and answers from that copy when the network fails; `ProjectSync` fills the copies on opening a project; `Outbox` holds entries waiting for the network (UC-029).
 4. Each screen declares its `path` and its element `Key`s.
 5. «إضافة قيد» from the icon's menu or the home-screen widget is one link, `/add-entry`; its route reads the projects, then lands as `HomeScreen.addEntryLandingOf` says: Add entry in the default project, its home, or the project list (redix-app #86). Add entry sits under its project's home, so a link that opens it has the home behind it.

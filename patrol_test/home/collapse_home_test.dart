@@ -103,7 +103,7 @@ void main() {
       await tapCollapse($);
       await $.gone($(SummaryCard.cardKey));
       await $.signOutFromTheHome(manager.projectId);
-      await $.signIn(manager.username, manager.password);
+      await $.signIn(manager.email);
       await $.openProject(manager.projectId);
       await isCollapsed($, manager.projectId);
     });

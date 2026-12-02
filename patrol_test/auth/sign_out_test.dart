@@ -31,7 +31,7 @@ void main() {
       await $(SharedSettingsScreen.signOutKey).tap();
       await $.reach($(ConfirmDialog.confirmKey));
       await $(ConfirmDialog.confirmKey).tap();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       expect($(SignInScreen.messageKey), findsNothing);
     });
 
@@ -39,7 +39,7 @@ void main() {
       final first = await onTheProjectList($);
       final second = await Given.manager();
       await $.signOutFromTheList();
-      await $.signIn(second.username, second.password);
+      await $.signIn(second.email);
       await $.reach($(ProjectsScreen.cardKey(second.projectId)));
       expect($(ProjectsScreen.cardKey(first.projectId)), findsNothing);
     });
@@ -53,7 +53,7 @@ void main() {
       await $.goTo($(SharedSettingsScreen.signOutKey));
       await $(SharedSettingsScreen.signOutKey).tap();
       await $(ConfirmDialog.confirmKey).tap();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       expect(Directionality.of($.tester.element(find.byKey(SignInScreen.titleKey))), TextDirection.rtl);
     });
 
@@ -64,13 +64,13 @@ void main() {
       await $(SharedSettingsScreen.signOutKey).tap();
       await $(ConfirmDialog.cancelKey).tap();
       await $.goTo($(SharedSettingsScreen.signOutKey));
-      expect($(SignInScreen.usernameKey), findsNothing);
+      expect($(SignInScreen.loginKey), findsNothing);
     });
 
     phoneCase('back after signing out does not return to the app', ($) async {
       await onTheProjectList($);
       await $.signOutFromTheList();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       expect($.canGoBack, isFalse);
     });
 
@@ -78,7 +78,7 @@ void main() {
       await onTheProjectList($);
       await Pc.cutNetwork();
       await $.signOutFromTheList();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
     });
   });
 }

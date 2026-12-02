@@ -22,7 +22,7 @@ const addEntryLink = 'https://$linkHost${LauncherAddEntry.path}';
 /// Starts the app and signs [person] in, standing on the home of their default project, where sign-in lands.
 Future<void> onTheDefaultHome(PatrolIntegrationTester $, Person person) async {
   await $.startApp();
-  await $.signIn(person.username, person.password);
+  await $.signIn(person.email);
   await $.reach($(HomeScreen.titleKey));
 }
 
@@ -60,7 +60,7 @@ void main() {
       await $.startApp();
       await Pc.tapTheWidget(addEntryLink);
       await $.pumpAndSettle();
-      await $.reach($(SignInScreen.usernameKey));
+      await $.reach($(SignInScreen.loginKey));
       expect($(AddEntryScreen.tableKey), findsNothing);
     });
 

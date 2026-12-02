@@ -31,7 +31,18 @@ void main() {
 
     expect(text(tester, RegisteredProjectsScreen.nameKey('registered-0')), 'مشروع C');
     expect(text(tester, RegisteredProjectsScreen.detailsKey('registered-0')), '05.11.2026 · الفلة الغربية');
-    expect(text(tester, RegisteredProjectsScreen.managerKey('registered-0')), 'ريم · reem · 0500000000');
+    expect(text(tester, RegisteredProjectsScreen.managerKey('registered-0')), 'ريم · reem@example.com · 0500000000');
+  });
+
+  testWidgets('redix-api #190 D12: a manager who typed no name shows as their email, once', (tester) async {
+    final api = FakeApi()
+      ..permissions = admin
+      ..addRegistered('مشروع C', managerName: 'reem@example.com');
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
+    await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.registeredKey)));
+
+    expect(text(tester, RegisteredProjectsScreen.managerKey('registered-0')), 'reem@example.com · 0500000000');
   });
 
   testWidgets('R11: the admin reads the description before deciding', (tester) async {
