@@ -92,12 +92,26 @@ class Given {
     return Person(id: session['userId'] as String, username: username, password: password, displayName: displayName, projectId: made['id'] as String, projectName: projectName);
   }
 
-  /// The manager of a new approved project, signing in with a password of their own.
+  /// The payment methods every new manager's project is given after its approval, which its entries pay with: the default template holds none, so a project starts with
+  /// none (redix-api #111 R10).
+  static const givenPaymentMethods = ['شبكة', 'تحويل', 'كاش'];
+
+  /// The manager of a new approved project holding [givenPaymentMethods], signing in with a password of their own.
   static Future<Person> manager({String project = '', String manager = '', String description = '', List<String> units = const [], List<String> partners = const [], String startDate = ''}) async {
     final person = await registered(project: project, manager: manager, description: description, units: units, partners: partners, startDate: startDate);
     await approved(person.projectId);
+    final token = await _tokenOf(person);
+    for (final name in givenPaymentMethods) {
+      await _post('${person.project}/payment-methods', {'name': name}, token);
+    }
     return person;
   }
+
+  /// A template named [name], made by [person] from the default (redix-api #111 R5): its id.
+  static Future<String> template(Person person, String name) async => (await _post('/templates', {'name': name}, await _tokenOf(person)))['id'] as String;
+
+  /// The templates [person] is offered: the default, then their own by name (redix-api #111 R2, R8).
+  static Future<List<Map<String, dynamic>>> templates(Person person) async => (await _getList('/templates', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
   /// A new person in the project of [manager], holding [permissions] beside seeing it, reached at an email of their username's (redix-api #127). With [temporary] they still
   /// hold the password they must change.
