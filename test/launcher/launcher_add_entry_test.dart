@@ -132,7 +132,7 @@ void main() {
         'amount': '106.00',
         'link': 'https://redix.test/projects/project-0/entries/$newest/open',
       });
-      expect(launcher.saved[LauncherAddEntry.widgetReadAt], startsWith('en home.widgetReadAt ${formatDate(DateTime.now())} '));
+      expect(launcher.saved[LauncherAddEntry.widgetReadAt], startsWith('en home.widgetReadAt ${formatDate(riyadhToday())} '));
     });
 
     testWidgets('findings row 241: entries the home reads without a network say when their kept copy was read, the time the widget shows, not now', (tester) async {
