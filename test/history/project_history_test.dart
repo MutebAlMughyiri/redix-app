@@ -76,6 +76,23 @@ void main() {
       expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), startsWith('en history.action.changed en history.thing.account بنك A'));
     });
 
+    testWidgets('redix-api #193: a set, a column of it, a list, a choice of it and a table are lines naming them, and the list still reads', (tester) async {
+      await openProjectHistory(
+        tester,
+        arrange: (api) => api
+          ..addProjectHistoryLine('project-0', 'created', 'columnSet', name: 'أعمدة المشتريات', area: 'structure')
+          ..addProjectHistoryLine('project-0', 'created', 'column', name: 'الكمية', area: 'structure', about: 'أعمدة المشتريات')
+          ..addProjectHistoryLine('project-0', 'created', 'list', name: 'الوحدات', area: 'structure')
+          ..addProjectHistoryLine('project-0', 'created', 'listChoice', name: 'طن', area: 'structure', about: 'الوحدات')
+          ..addProjectHistoryLine('project-0', 'created', 'table', name: 'الشريك أ', area: 'structure'),
+      );
+      expect(text(tester, ProjectHistoryScreen.lineKey(4000).title), 'en history.action.created en history.thing.columnSet أعمدة المشتريات');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), 'en history.action.created en history.thing.column الكمية · أعمدة المشتريات');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3998).title), 'en history.action.created en history.thing.list الوحدات');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3997).title), 'en history.action.created en history.thing.listChoice طن · الوحدات');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3996).title), 'en history.action.created en history.thing.table الشريك أ');
+    });
+
     testWidgets("UC-073 D9, findings row 418: a project archived and one retrieved, the moment of its archive said as a person reads one, on the project's clock", (tester) async {
       await openProjectHistory(
         tester,

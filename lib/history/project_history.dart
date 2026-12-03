@@ -160,11 +160,17 @@ enum HistoryThing {
   /// A table of an item.
   table,
 
-  /// A column of an item.
+  /// A column of a set.
   column,
 
-  /// A column every item of a type takes.
-  defaultColumn,
+  /// A set of columns the tables use (redix-api #193).
+  columnSet,
+
+  /// A list a column's choices come from (redix-api #193).
+  list,
+
+  /// A choice of a list (redix-api #193).
+  listChoice,
 
   /// The project.
   project,
@@ -194,10 +200,7 @@ enum HistoryThing {
   permissionRequest,
 
   /// A table ticked or unticked for a person (redix-api #106).
-  tableSight,
-
-  /// A template of the user's own (redix-api #111).
-  template;
+  tableSight;
 
   /// The key of the word naming it.
   String get wordKey => 'history.thing.$name';
