@@ -109,6 +109,7 @@ void main() {
       final supplier = await Given.supplier(made.manager, name: 'أحمد للمقاولات');
       await readyOnTheHome($, made);
       await $.tapOn(HomeScreen.addEntryKey(made.manager.projectId));
+      await $.pickTable(made.tableId);
       await $.tapOn(AddEntryScreen.supplierKey);
       await $.reach($(SupplierPicker.rowKey(supplier)));
       await $.tapOn(SupplierPicker.closeKey);

@@ -311,6 +311,10 @@ extension Steps on PatrolIntegrationTester {
   /// The pages of the home's Project settings, four buttons each, swiped sideways and going round (the owner, 11 Nov 2026).
   Finder get projectSettingPages => keyedBy(HomeScreen.settingsPagesKey);
 
+  /// How many pages the home's Project settings have, as many as their dots; none where they are not on screen.
+  int get projectSettingPageCount =>
+      find.byWidgetPredicate((widget) => widget.key is ValueKey<String> && (widget.key! as ValueKey<String>).value.startsWith('home.settingsDot.')).evaluate().length;
+
   /// What brings [finder] into view: the Project settings' card for one of their buttons, since scrolling the button would also turn the pages; else [finder] itself.
   Finder _scrolledFor(Finder finder) => find.descendant(of: projectSettingPages, matching: finder).evaluate().isNotEmpty ? projectSettingPages : finder;
 
@@ -326,17 +330,14 @@ extension Steps on PatrolIntegrationTester {
 
   /// Swipes the home's Project settings round until [finder] shows; nothing when it shows already or no Project settings are on screen.
   Future<void> _swipeTo(Finder finder) async {
-    for (var turn = 0; turn < 4 && finder.evaluate().isEmpty && projectSettingPages.evaluate().isNotEmpty; turn++) {
+    for (var page = 1; page < projectSettingPageCount && finder.evaluate().isEmpty; page++) {
       await swipeProjectSettings();
     }
   }
 
   /// Whether any page of the home's Project settings holds the button keyed [key]: looks at every page, as many as their dots, and stands where it stops.
   Future<bool> anyProjectSettingPage(Key key) async {
-    final pages = find.byWidgetPredicate((widget) => widget.key is ValueKey<String> && (widget.key! as ValueKey<String>).value.startsWith('home.settingsDot.')).evaluate().length;
-    for (var page = 1; page < pages && find.byKey(key).evaluate().isEmpty; page++) {
-      await swipeProjectSettings();
-    }
+    await _swipeTo(find.byKey(key));
     return find.byKey(key).evaluate().isNotEmpty;
   }
 

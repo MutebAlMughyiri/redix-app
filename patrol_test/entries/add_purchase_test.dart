@@ -55,8 +55,11 @@ void main() {
     });
 
     phoneCase('FR-44: Field reaches the supplier sheet and its quick add from the entry', ($) async {
-      final field = await Given.member(await Given.manager(), permissions: [Permission.recordEntries, Permission.addSupplier]);
+      final manager = await Given.manager();
+      final field = await Given.member(manager, permissions: [Permission.recordEntries, Permission.addSupplier]);
+      final table = await Given.firstPurchaseTable(manager);
       await $.onAddEntry(field);
+      await $.pickTable(table.tableId);
       await $.tapOn(AddEntryScreen.supplierKey);
       await $.reach($(SupplierPicker.searchKey));
       await $(SupplierPicker.searchKey).enterText('مورد جديد');
@@ -80,16 +83,6 @@ void main() {
       await $.tapOn(AddEntryScreen.tableKey);
       await $(TablePicker.searchKey).enterText('اعمال');
       await $.idOf('tablePicker.option.', () => Given.entryTableNamed(manager, 'أعمال الحفر'));
-    });
-
-    phoneCase('choosing a supplier fills its usual item\'s first table while none is chosen', ($) async {
-      final manager = await Given.manager();
-      final table = await Given.firstPurchaseTable(manager);
-      final supplier = await Given.supplier(manager, defaultItemId: table.itemId);
-      await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.supplierKey);
-      await $.tapOn(SupplierPicker.rowKey(supplier));
-      await $.says(AddEntryScreen.tableKey.field.label, table.itemName);
     });
 
     phoneCase('D3: an entry with no file is sent, with no reason asked', ($) async {
@@ -174,7 +167,9 @@ void main() {
       final manager = await Given.manager();
       final supplier = await Given.supplier(manager);
       await Given.entry(manager, supplierId: supplier);
+      final table = await Given.firstPurchaseTable(manager);
       await $.onAddEntry(manager);
+      await $.pickTable(table.tableId);
       await $.tapOn(AddEntryScreen.supplierKey);
       await $.says(SupplierPicker.mostUsedKey, $.words.suppliersMostUsed);
       await $.reach($(SupplierPicker.rowKey(supplier)));

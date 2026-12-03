@@ -31,7 +31,7 @@ void main() {
       expect($.tester.widget<TextButton>(find.byKey(HomeScreen.vatKey(id))).onPressed, isNull, reason: 'the owner, 12 Nov 2026: grayed until the next release');
       expect($(HomeScreen.contractsKey(id)), findsNothing);
 
-      for (var page = 2; page <= 5; page++) {
+      for (var page = 2; page <= $.projectSettingPageCount; page++) {
         await $.swipeProjectSettings();
       }
       expect($(HomeScreen.contractsKey(id)), findsOneWidget);
