@@ -353,6 +353,9 @@ mixin WordGetters {
   /// The word `categories.save`.
   String get categoriesSave => text('categories.save');
 
+  /// The word `categories.setNeeded`.
+  String get categoriesSetNeeded => text('categories.setNeeded');
+
   /// The word `categories.side`.
   String get categoriesSide => text('categories.side');
 
@@ -700,6 +703,9 @@ mixin WordGetters {
 
   /// The word `contracts.save`.
   String get contractsSave => text('contracts.save');
+
+  /// The word `contracts.setNeeded`.
+  String get contractsSetNeeded => text('contracts.setNeeded');
 
   /// The word `contracts.title`.
   String get contractsTitle => text('contracts.title');

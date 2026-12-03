@@ -12,9 +12,9 @@
 
 **Update** asks what each account really holds, and shows the difference as you type.
 
-**Partners.** «رأس المال» is a sheet like any other, on the revenue's side: **Add item** in [Categories and items](categories.md), with one table for each partner, named after them. A new project has no such sheet, and has its columns ready, the set **أعمدة رأس المال**. Tick **Calculate a percentage for each table** in the sheet's menu, and its report shows each partner's share of the total.
+**Partners.** «رأس المال» is a sheet like any other, on the revenue's side: **Add item** in [Categories and items](categories.md), with one table for each partner, named after them. A new project has neither this sheet nor its columns: add a set in [Columns](columns.md) first, with a list of two choices, one marked (+) for money put in and one marked (−) for money taken out. Tick **Calculate a percentage for each table** in the sheet's menu, and its report shows each partner's share of the total.
 
-**A partner's money in or out** is entered from **Add entry**: pick the partner's table, under **رأس المال**. Choose **إضافة مبلغ** in **نوع الحركة** for money the partner put in, and **سحب مبلغ** for money they took out. Any list of a revenue sheet's columns may have a choice that takes money out, the one marked (−). Attach the bank receipt when there is one, as for any entry. It waits for approval like an expense, and counts once approved.
+**A partner's money in or out** is entered from **Add entry**: pick the partner's table, under **رأس المال**. Choose the choice marked (+) in its list for money the partner put in, and the one marked (−) for money they took out. Any list of a revenue sheet's columns may have a choice that takes money out. Attach the bank receipt when there is one, as for any entry. It waits for approval like an expense, and counts once approved.
 
 <img src="images/add-entry-capital.png" alt="Money into رأس المال in Add entry" width="300">
 
@@ -32,9 +32,9 @@ To correct one once approved, whoever holds **Remove approved entries** removes 
 
 **تحديث** يسأل عما يحويه كل حساب فعلاً، ويعرض الفرق أثناء الكتابة.
 
-**الشركاء.** «رأس المال» ورقة كغيرها من أوراق الإيرادات: **إضافة بند** من [التصنيفات والبنود](categories.md)، بجدول لكل شريك يحمل اسمه. لا يبدأ المشروع الجديد بهذه الورقة، وأعمدتها جاهزة فيه باسم **أعمدة رأس المال**. فعّل **حساب النسبة لكل جدول** من قائمة الورقة، فيعرض تقريرها نسبة كل شريك من الإجمالي.
+**الشركاء.** «رأس المال» ورقة كغيرها من أوراق الإيرادات: **إضافة بند** من [التصنيفات والبنود](categories.md)، بجدول لكل شريك يحمل اسمه. لا يبدأ المشروع الجديد بهذه الورقة ولا بأعمدتها: أضف مجموعة لها من [الأعمدة](columns.md) أولًا، وفيها قائمة بخيارين: خيار بإشارة (+) لما يدخل، وخيار بإشارة (−) لما يخرج. فعّل **حساب النسبة لكل جدول** من قائمة الورقة، فيعرض تقريرها نسبة كل شريك من الإجمالي.
 
-**مال الشريك الداخل أو الخارج** يُدخل من **إضافة قيد**: اختر جدول الشريك تحت **رأس المال**. واختر **إضافة مبلغ** في **نوع الحركة** لمال أضافه الشريك، و**سحب مبلغ** لمال سحبه. ولأي قائمة في أعمدة ورقة إيرادات خيار يُخرج المال، وهو المعلَّم بعلامة (−). وأرفق الإيصال البنكي إن وُجد، كأي قيد. وينتظر الاعتماد كالمصروف، ولا يُحسب إلا بعد اعتماده.
+**مال الشريك الداخل أو الخارج** يُدخل من **إضافة قيد**: اختر جدول الشريك تحت **رأس المال**. واختر من قائمتها الخيار المعلَّم بعلامة (+) لمال أضافه الشريك، والمعلَّم بعلامة (−) لمال سحبه. ولأي قائمة في أعمدة ورقة إيرادات خيار يُخرج المال. وأرفق الإيصال البنكي إن وُجد، كأي قيد. وينتظر الاعتماد كالمصروف، ولا يُحسب إلا بعد اعتماده.
 
 **شريك يدفع من ماله.** أدخل ذلك من **إضافة قيد** في جدوله، ثم ادفع المصروف من الحساب الذي دخله المال. لا يُدفع المصروف إلا من حساب أُضيف في **الحسابات**.
 

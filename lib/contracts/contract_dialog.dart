@@ -107,6 +107,9 @@ class _ContractDialogState extends State<ContractDialog> {
     if (!_isOptionalMoney(_quantity.text)) {
       return 'contracts.invalidQuantity';
     }
+    if (_setId.isEmpty) {
+      return 'contracts.setNeeded';
+    }
     final terms = (setId: _setId, value: value, isOpenValue: _isOpenValue, unitPrice: unitPrice, quantity: quantity, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);
     return _isNew ? widget.contracts.add(_contractorId, _itemId, terms) : widget.contracts.amend(widget.contract, terms, _contractorId, _itemId);
   }

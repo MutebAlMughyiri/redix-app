@@ -357,6 +357,19 @@ void main() {
     expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
+  testWidgets('redix-api #193 R44: a contract is refused before anything is sent while the project has no column set', (tester) async {
+    final opened = await openContracts(tester, arrange: (api, _) => api.columnSets['project-0']!.clear());
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
+    await pickContractor(tester, opened.api, opened.contractor);
+    await pickItem(tester, opened.api, opened.item);
+    await tester.enterText(find.byKey(ContractsScreen.valueKey), '1000');
+    await save(tester, opened.api);
+
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.setNeeded');
+    expect(opened.api.sentSettingsChanges, isEmpty);
+  });
+
   testWidgets('figures that are not numbers are refused before anything is sent', (tester) async {
     final opened = await openContracts(tester);
 

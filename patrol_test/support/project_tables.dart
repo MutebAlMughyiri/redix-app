@@ -1,15 +1,24 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-/// The project file every project a case makes imports (redix-api #193 R13), as the API's own tests do: three column sets, one list, and main categories of both sides with
+/// The project file every project a case makes imports (redix-api #193 R13), as the API's own tests do: four column sets, two lists, and main categories of both sides with
 /// items of both, each with a table named as it.
 const projectTables = '''
 {
   "format": "redix.project", "version": 3, "project": "مشروع A",
   "lists": [
+    {"name": "نوع الحركة", "choices": [{"name": "إضافة مبلغ", "sign": "plus"}, {"name": "سحب مبلغ", "sign": "minus"}]},
     {"name": "نوع القيد", "choices": [{"name": "شراء", "sign": "plus"}, {"name": "مرتجع", "sign": "minus"}]}
   ],
   "columnSets": [
+    {"name": "أعمدة رأس المال", "columns": [
+      {"name": "نوع الحركة", "holds": "list", "list": "نوع الحركة", "isRequired": false, "showInReports": true},
+      {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
+      {"name": "التاريخ", "holds": "entryDate", "isRequired": true, "showInReports": true},
+      {"name": "الحساب", "holds": "account", "isRequired": true, "showInReports": true},
+      {"name": "المرفق", "holds": "file", "isRequired": false, "showInReports": true},
+      {"name": "المبلغ", "holds": "entryAmount", "isRequired": true, "showInReports": true}
+    ]},
     {"name": "أعمدة المشتريات", "columns": [
       {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
       {"name": "المورد", "holds": "supplier", "isRequired": false, "showInReports": true},
@@ -96,7 +105,7 @@ const projectTables = '''
 }
 ''';
 
-/// The column sets of [projectTables]: of purchases, of a contract's payments and of revenue; and of رأس المال, which every new project has (redix-api #193, D31).
+/// The column sets of [projectTables]: of purchases, of a contract's payments, of revenue and of رأس المال.
 const purchasesSet = 'أعمدة المشتريات';
 const paymentsSet = 'أعمدة العقود';
 const revenueSet = 'أعمدة الإيرادات';

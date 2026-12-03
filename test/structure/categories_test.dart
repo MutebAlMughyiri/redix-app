@@ -38,6 +38,7 @@ void main() {
     WidgetTester tester, {
     String status = 'active',
     List<String> permissions = managerAndFinance,
+    bool hasSets = true,
   }) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);
     final other = api.addColumnSet('project-0', 'أعمدة أخرى')['id']! as String;
@@ -49,6 +50,9 @@ void main() {
     final sales = api.addCategory('project-0', 'المبيعات', isRevenue: true);
     final digging = api.addItem(bone, 'الحفر', tables: ['دفان'], setId: tables);
     final steel = api.addItem(bone, 'الحديد', setId: tables);
+    if (!hasSets) {
+      api.columnSets['project-0']!.clear();
+    }
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
     return (
@@ -276,6 +280,26 @@ void main() {
     await tapVisible(tester, opened.api, ChangeDialog.saveKey);
     final sent = (opened.api.sentStructureChanges.single.$2['tables'] as List<dynamic>).single as Map<String, dynamic>;
     expect((sent['isOpenValue'], sent.containsKey('value')), (true, false));
+  });
+
+  testWidgets('redix-api #193 R44: a table, named or a contract, is refused in the dialog while the project has no column set, and an item without tables is added', (tester) async {
+    final opened = await openCategories(tester, hasSets: false);
+    await open(tester, opened.api, opened.bone);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.bone))));
+    await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'بند الدرج');
+    await tapVisible(tester, opened.api, ChangeDialog.saveKey);
+    expect(text(tester, ChangeDialog.messageKey), 'en categories.setNeeded');
+
+    await tapVisible(tester, opened.api, TableFields.contractKey(0));
+    await tapVisible(tester, opened.api, TableFields.openValueKey(0));
+    await tapVisible(tester, opened.api, ChangeDialog.saveKey);
+    expect(text(tester, ChangeDialog.messageKey), 'en categories.setNeeded');
+    expect(opened.api.sentStructureChanges, isEmpty);
+
+    await tapVisible(tester, opened.api, CategoriesScreen.removeTableKey(0));
+    await tapVisible(tester, opened.api, ChangeDialog.saveKey);
+    expect(opened.api.sentStructureChanges.single.$2['name'], 'بند الدرج');
   });
 
   testWidgets('redix-api #193 D29: whoever does not keep the settings finds the «عقد» tick gray', (tester) async {

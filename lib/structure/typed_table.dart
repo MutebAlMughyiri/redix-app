@@ -42,7 +42,7 @@ class TypedTable {
   /// The name of a contract's contractor.
   String contractorName = '';
 
-  /// Its column set.
+  /// Its column set; empty while the project has none (R44).
   String setId;
 
   /// Ticks it a contract of an item of [type], or not, on the set of [sets] such a table is offered first.
@@ -53,10 +53,13 @@ class TypedTable {
 
   /// The word key of what stops it as it stands, as the API's refusal answers it (redix-api #107 R2); empty when nothing does.
   String get refusal {
-    if (isContract) {
-      return isOpenValue || (isMoney(value.text) && parseNumber(value.text) > 0) ? '' : 'categories.invalidValue';
+    if (isContract && !isOpenValue && (!isMoney(value.text) || parseNumber(value.text) <= 0)) {
+      return 'categories.invalidValue';
     }
-    return name.text.trim().isEmpty || isNamed(name.text) ? '' : 'categories.invalidName';
+    if (!isContract && name.text.trim().isNotEmpty && !isNamed(name.text)) {
+      return 'categories.invalidName';
+    }
+    return setId.isEmpty ? 'categories.setNeeded' : '';
   }
 
   /// It as the API takes it.
