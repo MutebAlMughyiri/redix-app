@@ -48,31 +48,14 @@ class Project {
       description = json['description'] as String,
       roleName = json['roleName'] as String,
       isInactive = json['isInactive'] as bool,
-      holdsEntries = json['holdsEntries'] as bool,
       units = [for (final unit in json['units'] as List<dynamic>) Unit.fromJson(unit as Map<String, dynamic>)],
       timeZone = json['timeZone'] as String,
       utcOffsetMinutes = json['utcOffsetMinutes'] as int,
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
-  /// The template [id] named [name] as a project, which the structure's screens open (redix-api #111 D2): active, read by whoever lists it, and shaped by whoever
-  /// [mayShape] it, its maker or, for the default, the admin (R5, Q5).
-  Project.template(this.id, this.name, {required bool mayShape})
-    : startDate = DateTime.utc(1970),
-      status = ProjectStatus.active,
-      rejectionReason = '',
-      description = '',
-      roleName = '',
-      isInactive = false,
-      holdsEntries = false,
-      units = const [],
-      timeZone = '',
-      utcOffsetMinutes = 0,
-      _permissions = {Permission.readProject.name, if (mayShape) Permission.manageStructure.name},
-      _unseenTables = const {};
-
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
-  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', roleName = '', isInactive = false, holdsEntries = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
+  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
 
   /// The time zone the project is in, its IANA name: its entries' today is counted there.
   final String timeZone;
@@ -117,9 +100,6 @@ class Project {
   /// True once a manager made the signed-in user inactive in this project: he keeps his place, permissions and entries there, and cannot open it (redix-api #126 D1).
   final bool isInactive;
 
-  /// True once the project holds an entry, as the API says from the same fact its load refuses with, so no project file may be loaded into it (redix-api #132 D4, D15).
-  final bool holdsEntries;
-
   /// The project's units, in order.
   final List<Unit> units;
 
@@ -152,15 +132,9 @@ class Project {
   /// Whether the signed-in user holds «ملفات المشروع», which shows the project's file buttons (UC-073 D10).
   bool get mayHandFiles => may(Permission.manageProjectFiles);
 
-  /// Whether the signed-in user may load a project file into it now: whoever holds «ملفات المشروع» (D1, UC-073 D2) and what loading does in their name - recording
-  /// expenses paid from any account, approving entries, moving money and generating reports, over every table (the owner, 24 Nov and 1 Dec 2026, redix-api findings
-  /// rows 342 and 428) -, into one open that holds no entry yet (D4, redix-api #132), as the API's Access.LoadsProjectFiles decides it.
-  bool get mayLoadFile =>
-      !isFinished && mayHandFiles && !holdsEntries && seesEveryTable && may(Permission.recordEntries) && may(Permission.chargeAnyAccount) &&
-      may(Permission.approveEntries) && may(Permission.moveMoney) && may(Permission.generateReports);
-
-  /// Whether the signed-in user may retrieve an archive over it now: whoever holds «ملفات المشروع», into one not finished (UC-073 R17).
-  bool get mayRetrieve => !isFinished && mayHandFiles;
+  /// Whether the signed-in user may import a project file or retrieve an archive over it now: whoever holds «ملفات المشروع», into one not finished (UC-071, UC-073 R17). A
+  /// file with entries needs more, which the API decides once it reads the file (redix-api #193, R13).
+  bool get mayBringIn => !isFinished && mayHandFiles;
 
   /// Whether the signed-in user may change the project's structure now.
   bool get mayChangeStructure => !isFinished && may(Permission.manageStructure);

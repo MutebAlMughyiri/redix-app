@@ -31,12 +31,14 @@ Future<String> aNote(({Person manager, String account, String supplier, String b
 /// Stands on Add entry with a credit note of [amount] from the supplier of [made], all filled in and not yet sent.
 Future<void> fillNote(PatrolIntegrationTester $, ({Person manager, String account, String supplier, String bill}) made, String amount) async {
   await $.onAddEntry(made.manager);
-  await $.pickTable((await Given.firstPurchaseTable(made.manager)).tableId);
+  final table = await Given.firstPurchaseTable(made.manager);
+  await $.pickTable(table.tableId);
   await $.tapOn(AddEntryScreen.supplierKey);
   await $.tapOn(SupplierPicker.rowKey(made.supplier));
   await $.pumpAndSettle();
-  await $.tapOn(AddEntryScreen.columnKey('entryType'));
-  await $.tapOn(AddEntryScreen.columnOptionKey('entryType', Given.creditNoteChoiceId).label);
+  final note = await Given.creditNote(made.manager, table.itemId);
+  await $.tapOn(AddEntryScreen.columnKey(note.key));
+  await $.tapOn(AddEntryScreen.columnOptionKey(note.key, note.id).label);
   await $.pumpAndSettle();
   await $.fill(AddEntryScreen.amountKey, amount);
   await $.choosePayment(made.manager, made.account);

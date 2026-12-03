@@ -14,10 +14,11 @@ class EntryTable {
     : id = json['id'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
+      setId = json['setId'] as String? ?? '',
       columnKeys = (json['columnKeys'] as List<dynamic>).cast<String>();
 
-  /// No table chosen yet, which asks what a purchase asks.
-  EntryTable.none() : id = '', kind = ItemTableKind.general, name = '', itemId = '', itemName = '', isRevenue = false, columnKeys = const [];
+  /// No table chosen yet.
+  EntryTable.none() : id = '', kind = ItemTableKind.general, name = '', itemId = '', itemName = '', isRevenue = false, setId = '', columnKeys = const [];
 
   /// The subgroup, contract or partner it prints.
   final String id;
@@ -37,39 +38,27 @@ class EntryTable {
   /// True for a revenue item's table, whose entries are revenue.
   final bool isRevenue;
 
-  /// The keys of its item's columns an entry in it is asked, in their order, as the API says (FR-41, redix-api #129, R3).
+  /// The column set it asks of an entry: its item's for its tables, or for its contracts (redix-api #193, R11).
+  final String setId;
+
+  /// The keys of the columns of that set an entry in it is asked, in their order, as the API says (FR-41, redix-api #129, R3).
   final List<String> columnKeys;
 
-  /// Whether an entry in it is asked the column [key]; with no table chosen yet, everything a purchase asks.
-  bool asks(String key) => isNone || columnKeys.contains(key);
+  /// Whether an entry in it is asked the column [key].
+  bool asks(String key) => columnKeys.contains(key);
 
   /// True while none is chosen.
   bool get isNone => id.isEmpty;
 
-  /// True on the expense side: its entry says how it was paid, answers its item's columns, and may be a deduction, from an account the signed-in user may pay from. Revenue and
-  /// a partner's money do none of these, and use any of the project's accounts (redix-api #110, D7).
+  /// True on the expense side: its entry may be a deduction, and is paid from an account the signed-in user may pay from. Revenue and a partner's money use any of the
+  /// project's accounts (redix-api #110, D7).
   bool get isExpense => !isRevenue;
 
-  /// True for a purchase's table, which asks the supplier.
-  bool get asksSupplier => isExpense && !asksContract;
-
-  /// True for a contract's payments, which show the contract's figures and ask whether the payment is inside it.
+  /// True for a contract's payments, which show the contract's figures.
   bool get asksContract => kind == ItemTableKind.contract;
-
-  /// True for a partner, whose entry is their capital's money in, or out as «نوع الحركة» says (redix-api #129).
-  bool get isPartner => kind == ItemTableKind.partner;
 
   /// The word key saying what its entries are, under its name in the list.
   String get kindWordKey => kind.wordKeyOf(isRevenue: isRevenue);
-
-  /// The column its entries' amount is in: a purchase's total, any other entry's amount (redix-api #129).
-  String get amountColumn => asksSupplier ? 'total' : 'amount';
-
-  /// The word key naming its entries' amount.
-  String get amountWordKey => asksSupplier ? 'expenses.total' : 'expenses.amount';
-
-  /// The word key naming its entries' file.
-  String get fileWordKey => isPartner ? 'capital.receiptHint' : isRevenue ? 'revenue.file' : asksContract ? 'contractorPayments.receipt' : 'attachments.invoicePhoto';
 
   /// What a field shows of it: the table, then its sheet, the item, in brackets, as الجلاي (دفعات العظم) (the owner, 7 Nov 2026); the item's own table is its name alone.
   String get label => isNamedAfterItem ? itemName : '$name ($itemName)';
@@ -98,19 +87,23 @@ class TableItem {
 
 /// A category of the items an expense may go into.
 class TableCategory {
-  /// The category the API describes in [json].
+  /// The line the API describes in [json].
   TableCategory.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       name = json['name'] as String,
+      standsAlone = json['standsAlone'] as bool,
       items = [for (final item in json['items'] as List<dynamic>) TableItem.fromJson(item as Map<String, dynamic>)];
 
-  /// The category's id.
+  /// The category's id, or that of the item standing alone.
   final String id;
 
-  /// The category's name.
+  /// Its name.
   final String name;
 
-  /// Its items that take expenses.
+  /// True for an item in no category, its one item, which shows with no heading over it (redix-api #193, R19).
+  final bool standsAlone;
+
+  /// Its items an entry may go into.
   final List<TableItem> items;
 }
 
@@ -121,9 +114,4 @@ class EntryTables extends ApiList<TableCategory> {
 
   /// The table [id], a group's, a contract's or a partner's; none when it is not on offer.
   EntryTable tableOf(String id) => all.expand((category) => category.items).expand((item) => item.tables).where((table) => table.id == id).firstOrNull ?? EntryTable.none();
-
-  /// The general table of the item [itemId]; none when it takes no purchase.
-  EntryTable generalTableOf(String itemId) => _tablesOf(itemId).where((table) => table.kind == ItemTableKind.general).firstOrNull ?? EntryTable.none();
-
-  Iterable<EntryTable> _tablesOf(String itemId) => all.expand((category) => category.items).where((item) => item.id == itemId).expand((item) => item.tables);
 }

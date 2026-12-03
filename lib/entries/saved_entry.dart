@@ -11,8 +11,6 @@ class SavedEntry {
   /// The entry as `GET /projects/{id}/entries/{entryId}` answers it.
   factory SavedEntry.fromJson(Map<String, dynamic> json) {
     final entry = json['entry'] as Map<String, dynamic>;
-    final expense = json['expense'] as Map<String, dynamic>;
-    final purchase = json['purchase'] as Map<String, dynamic>;
     final payment = json['contractorPayment'] as Map<String, dynamic>;
     final files = (json['attachments'] as List<dynamic>).cast<Map<String, dynamic>>();
     return SavedEntry._(
@@ -21,9 +19,9 @@ class SavedEntry {
       amount: (entry['amount'] as num).toDouble(),
       date: DateTime.parse(entry['entryDate'] as String),
       description: entry['description'] as String,
-      accountId: entry['accountId'] as String,
-      paymentMethodId: expense['paymentMethodId'] as String,
-      supplierId: purchase['supplierId'] as String,
+      accountId: entry['accountId'] as String? ?? '',
+      paymentMethodId: entry['paymentMethodId'] as String? ?? '',
+      supplierId: entry['supplierId'] as String? ?? '',
       isOutsideContract: payment['isOutsideContract'] as bool,
       attachments: [for (final file in files) EntryAttachment.fromJson(file)],
       columnValues: (jsonDecode(entry['columnValues'] as String) as Map<String, dynamic>).map((key, value) => MapEntry(key, '$value')),
@@ -73,13 +71,13 @@ class SavedEntry {
   /// «الوصف», what it says (redix-api #129).
   final String description;
 
-  /// The account that paid it.
+  /// The account it moved money through; empty for none.
   final String accountId;
 
   /// How it was paid; empty when nobody said.
   final String paymentMethodId;
 
-  /// A purchase's supplier; empty when it names none, which a purchase may (redix-api #129), and for anything else.
+  /// Its supplier; empty when it names none.
   final String supplierId;
 
   /// True for a payment outside its contract.
@@ -91,7 +89,7 @@ class SavedEntry {
   /// Its first file, the one Add entry shows and sends again; empty when it has none.
   String get attachmentId => attachments.isEmpty ? '' : attachments.first.attachmentId;
 
-  /// The values of its item's columns it keeps under their keys, the unit price, the quantity, the product, «نوع القيد» and «نوع الحركة» among them (redix-api #129, R5).
+  /// The values it keeps under its columns' keys (redix-api #129, R5).
   final Map<String, String> columnValues;
 
   /// True when nothing could be read.

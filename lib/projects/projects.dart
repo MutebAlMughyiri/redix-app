@@ -8,6 +8,7 @@ import '../config/app_config.dart';
 import '../naming.dart';
 import 'project.dart';
 import 'project_rules.dart';
+import 'project_file_import.dart';
 import 'project_file_refusal.dart';
 import '../format/date_format.dart';
 import 'project_archive.dart';
@@ -31,10 +32,9 @@ class Projects extends ApiList<Project> {
   /// [project] as the list holds it now, or [project] itself when the list does not hold it.
   Project latest(Project project) => all.firstWhere((each) => each.id == project.id, orElse: () => project);
 
-  /// Creates a project with its [units], its [partners], each a table of its رأس المال once approved (redix-api #109), and [description], all or nothing, copying its
-  /// structure when approved from the template [structureSourceId], one of the user's own, or from the default template when that is empty (redix-api #111 D1). Returns an empty string once created, otherwise the
-  /// word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
-  Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description, {String structureSourceId = ''}) async {
+  /// Creates a project with its [units], its [partners], each a table of its رأس المال (redix-api #109), and [description], all or nothing. Returns an empty string once
+  /// created, otherwise the word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
+  Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description) async {
     final refusal = refusalOfProject(name, description, units, partners);
     return refusal.isNotEmpty
         ? 'projects.$refusal'
@@ -44,7 +44,6 @@ class Projects extends ApiList<Project> {
             'units': units,
             'partners': partners,
             'description': description,
-            if (structureSourceId.isNotEmpty) 'structureSourceId': structureSourceId,
           });
   }
 
@@ -73,13 +72,15 @@ class Projects extends ApiList<Project> {
   /// Closes [project], which is read-only from then on. Returns an empty string once closed, otherwise the word key of the refusal.
   Future<String> close(Project project) => change('/projects/${project.id}/close', {});
 
-  /// Loads the project file [file] into [project] (UC-071, FR-57), sent as every file is so it waits as long as a file may (UC-070), and reads the projects again, so the
-  /// button grays once the project holds its entries (D4). Returns an empty string once loaded, otherwise the word key of the refusal under `projects.loadFile`: what was
-  /// loaded is [lastLoad], and every row refused [lastRefusals].
-  Future<String> loadFile(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+  /// Asks what importing the project file [file] into [project] would bring, saving nothing (UC-071, redix-api #193 R13). Returns an empty string once answered, what it
+  /// says being [lastImport], otherwise the word key of the refusal under `projects.loadFile`, every row refused [lastRefusals].
+  Future<String> previewImport(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file?preview=true', file.name, file.bytes, wordPrefix: 'projects.loadFile');
 
-  /// What the last project file loaded: how many entries, in how many tables, and the number of the report issued, 0 for none (say only what happened).
-  ({int entries, int tables, int report}) get lastLoad => (entries: lastAnswer['entries'] as int? ?? 0, tables: lastAnswer['tables'] as int? ?? 0, report: lastAnswer['report'] as int? ?? 0);
+  /// Imports the project file [file] into [project] (UC-071, FR-57), sent as every file is so it waits as long as a file may (UC-070); answers as [previewImport] does.
+  Future<String> importFile(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+
+  /// What the last project file brings, or brought, as a person reads it.
+  ProjectFileImport get lastImport => ProjectFileImport.fromJson(lastAnswer);
 
   /// Asks what retrieving the archive [file] over [project] would do, saving nothing (UC-073 AC-58.2). Returns an empty string once answered, what it says being
   /// [lastRetrieval], otherwise the word key of the refusal under `projects.retrieve`.

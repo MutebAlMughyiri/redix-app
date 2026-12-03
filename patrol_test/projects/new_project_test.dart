@@ -9,6 +9,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
@@ -51,23 +52,12 @@ void main() {
       await $.says(ProjectsScreen.statusKey(id).label, $.words.projectsPending);
     });
 
-    phoneCase('AC-05.2: a new project copies the structure of an approved earlier one', ($) async {
-      final manager = await Given.manager();
-      final category = 'Category ${Given.unique()}';
-      await Given.category(manager, category);
-      await $.onTheList(manager);
-      await $.tapOn(ProjectsScreen.newProjectKey);
-      final project = 'Project ${Given.unique()}';
-      await $.fill(NewProjectScreen.nameKey, project);
-      await $.tapOn(NewProjectScreen.structureSourceKey);
-      await $.tapOn(NewProjectScreen.structureSourceOptionKey(manager.projectId).label);
-      await send($);
-      final id = await $.idOf('projects.card.', () => Given.projectNamed(manager, project));
-      await Given.approved(id);
-      await $.restartApp();
-      await $.openProject(id);
-      await $.tapOn(HomeScreen.categoriesKey(id));
-      await $.idOf('categories.name.', () => Given.idNamed(manager, '/projects/$id/categories', category));
+    phoneCase('redix-api #193 R12: a new project starts with رأس المال alone, standing on its revenue', ($) async {
+      final person = await Given.registered();
+      await Given.approved(person.projectId);
+      await $.fromTheHome(person, HomeScreen.categoriesKey(person.projectId));
+      await $.idOf('categories.itemName.', () => Given.itemNamed(person, 'رأس المال'));
+      await $.reach($(CategoriesScreen.emptySideKey(isRevenue: false)));
     });
 
     phoneCase('NFR-04: the start date is today until changed, and shows as dd.MM.yyyy', ($) async {

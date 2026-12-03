@@ -34,15 +34,19 @@ class CategoryTotal {
   CategoryTotal.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       name = json['name'] as String,
+      standsAlone = json['standsAlone'] as bool,
       total = (json['total'] as num).toDouble(),
       entryCount = json['entryCount'] as int? ?? 0,
       items = [for (final row in json['items'] as List<dynamic>) ItemTotal.fromJson(row as Map<String, dynamic>)];
 
-  /// The category.
+  /// The category, or the item standing alone.
   final String id;
 
   /// Its name.
   final String name;
+
+  /// True for an item in no category, its one item (redix-api #193, R19).
+  final bool standsAlone;
 
   /// The sum of its items.
   final double total;

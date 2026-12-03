@@ -10,28 +10,27 @@
 
 One button, **إضافة قيد**, sits at the bottom of the project's home where **New purchase expense** and **Contractor payment** were (`HomeScreen.addEntryKey(id)`). It opens `AddEntryScreen` at `/projects/:projectId/entries/new`. The rule: **an entry goes into one table of an item's sheet, and the table says what the entry is.** An item's general or named table takes a purchase; a contract's table takes a contractor payment (UC-027). `EntryTable` answers everything the two differ in: the route, the amount's column and word, and the file's word.
 
-A purchase is a total on one date, with an optional file (redix-api #96, D3, D10, D11). The app sends what was typed: the amount, or price and quantity, which the API multiplies when no amount is typed (BR-01). Every table shows its item's columns as fields of their own (redix-api #129, R3): the unit price and the quantity only where the table has them, «نوع القيد» as a dropdown of its choices, each sent under its column's key in `columnValues`; the API's `columnKeys` on each table say which of the item's columns it asks. The supplier may be left empty (the owner, 13 Nov 2026). It shows and sends no VAT, discount or bill number (D2, D4, D12). The id is made here (`Uuid().v7()`), once per screen, so trying again cannot make a second entry. The file is kept once, on the first save, and again only if it was taken again. The camera opens first for whoever may attach files, and its QR code fills the date, the total and the supplier (UC-024).
+An entry is asked its table's columns, in the order of its item's set, each under its column's name: no field is written in the code (redix-api #193 R15). Every set has a date and an amount; the description, the supplier, the account, the payment method, the file, and inside or outside the contract are columns like any other, shown only where the set has them and marked `*` when required. A value is sent under its column's key in `columnValues`. Before a table is chosen nothing is asked. The amount is always typed (R17). The id is made here (`Uuid().v7()`), once per screen, so trying again cannot make a second entry. The file is kept once, on the first save, and again only if it was taken again.
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| The title, and the project's name under it | `AddEntryScreen.titleKey`, `projectNameKey` | إضافة قيد, or تعديل when an entry opens to change |
-| The file | `AddEntryScreen.cameraKey`, `filesKey`, `invoiceNameKey` | UC-021: the bill's picture for a purchase, the receipt for a payment |
-| الوصف | `AddEntryScreen.descriptionKey` | The entry's one description, first under the table, for every table; a deduction says why here; the product and the notes went into it (redix-api #129 D1) |
-| Table | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's general table, and its named tables and contracts under it. The field shows the general table as its item's name, and any other as the table and then its item in brackets, الجلاي (دفعات العظم) (the owner, 7 Nov 2026). Its item's columns are read when the item changes |
+| The title, and the project's name under it | `ScreenTitle` | إضافة قيد, or تعديل when an entry opens to change |
+| The file | `AddEntryScreen.cameraKey`, `filesKey`, `invoiceNameKey` | UC-021: under its column's name |
+| The description | `AddEntryScreen.descriptionKey` | Where the set has it; a deduction says why here |
+| Table | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's general table, and its named tables and contracts under it. The field shows the general table as its item's name, and any other as the table and then its item in brackets, الجلاي (دفعات العظم) (the owner, 7 Nov 2026). Its set's columns are read when the set changes; another table of the same set keeps what was typed |
 | Searching the tables, and nothing matching | `TablePicker.searchKey`, `noMatchKey` | Keeps every table of an item whose name holds what was typed, and any table whose own name does, in one spelling |
-| Date | `AddEntryScreen.dateKey` | Starts at today and picks within the project's period; sent as `paymentDate` |
-| Supplier, and what is known of it | `AddEntryScreen.supplierKey`, `supplierDetailsKey` | A purchase's: opens `SupplierPicker`, with its quick add (UC-018, UC-019); may be left empty (redix-api #129) |
-| نوع القيد | `AddEntryScreen.columnKey('entryType')`, `columnOptionKey('entryType', choiceId)` | A purchase's list of «شراء» and «مرتجع»; «مرتجع» makes it a credit note (UC-026, redix-api #129) |
-| Unit price, quantity | `AddEntryScreen.columnKey('unitPrice')`, `columnKey('quantity')` | Columns like any other, each shown only where its table has it, under its column's name: marked `*` when required, gone when deleted (redix-api #129, R2, R3) |
+| Date | `AddEntryScreen.dateKey` | Starts at today and picks within the project's period; sent as `date` |
+| Supplier, and what is known of it | `AddEntryScreen.supplierKey`, `supplierDetailsKey` | Where the set has it: opens `SupplierPicker`, with its quick add (UC-018, UC-019) |
+| A list's column | `AddEntryScreen.columnKey(key)`, `columnOptionKey(key, choiceId)` | A dropdown of the list's choices still offered; a choice's sign decides the amount's direction, as «مرتجع» makes a credit note (UC-026) |
 | The contract's figures, inside or outside | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey`, `insideKey`, `outsideKey` | A payment's (UC-027) |
-| Amount | `AddEntryScreen.amountKey` | A purchase's total or a payment's amount, labelled by its column; a negative one is a deduction |
-| Any other column of the table | `AddEntryScreen.columnKey(key)`, a list's choice `columnOptionKey(key, choiceId)` | `ColumnValueField`, by what it holds, a list a dropdown of its choices; marked `*` when required, and in red when refused |
-| A column list not read | `AddEntryScreen.columnsMessageKey` | |
-| An account | `PaymentChoices.accountKey(id)` | The offered accounts; the only one is already chosen |
-| Holds nothing | `AddEntryScreen.noAccountKey` | |
-| A payment method | `PaymentChoices.paymentMethodKey(id)` | The active ones |
+| Amount | `AddEntryScreen.amountKey` | Labelled by its column; a negative one on the expense side is a deduction |
+| Any other value's column | `AddEntryScreen.columnKey(key)` | `ColumnValueField`, by what it holds; marked `*` when required, and in red when refused |
+| A column list not read | `AddEntryScreen.messageKey` | |
+| An account | `AccountField.accountKey(id)`, its heading `headingKey`, why refused `errorKey` | The offered accounts; the only one is already chosen, and where the account is optional «بدون» takes it back |
+| Holds nothing, or none the method pays from | `AccountField.noAccountKey`, `noAccountForMethodKey` | |
+| A payment method | `PaymentMethodField.paymentMethodKey(id)` | The active ones; where it is optional «بدون» takes it back |
 | Send for approval, Save draft | `AddEntryScreen.sendKey`, `draftKey` | |
-| Why refused, and what was saved | `AddEntryScreen.messageKey`, `savedKey` | |
+| Why refused, and what was saved | `AddEntryScreen.messageKey`, a message | |
 | A list not read, and try again | `AddEntryScreen.listMessageKey`, `retryKey` | |
 
 `SupplierPicker` gains its title, `SupplierPicker.mostUsedKey`, while nothing is typed and once something was used.
@@ -41,7 +40,7 @@ A purchase is a total on one date, with an optional file (redix-api #96, D3, D10
 | Call | When |
 | --- | --- |
 | `GET /projects/{id}/entry-tables`, `.../contracts`, `.../accounts/offered`, `.../payment-methods` | Opening the screen |
-| `GET /projects/{id}/items/{itemId}/columns` | Choosing a table of another item |
+| `GET /projects/{id}/column-sets/{setId}/columns` | Choosing a table of another set |
 | `GET /projects/{id}/suppliers/search`, `POST /projects/{id}/suppliers` | Choosing the supplier |
 | `POST /projects/{id}/attachments` | The first save with a file |
 | `POST /projects/{id}/entries`, or `.../entries/{entryId}` for a change | Saving or sending, whatever the table (redix-api #110) |
@@ -53,29 +52,31 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | Rule | Code | Test |
 | --- | --- | --- |
 | R5: one إضافة قيد button at the bottom of the home opens the screen | `HomeScreen` | `entries_test`: R5 |
-| R10: the table decides the kind: an item's named table takes the purchase into that subgroup, and the field names it as the table and then its item, مواد (البلاط) | `TablePicker`, `_purchasePart`, `EntryTable.label` | R10: an item's named table |
+| R10: the table decides the kind: an item's named table takes the purchase into that subgroup, and the field names it as the table and then its item, مواد (البلاط) | `TablePicker`, `EntryTable.label` | R10: an item's named table |
 | R10, R11: a contract's table takes a contractor payment, sent with its contract and no item or subgroup | `_body`, `EntryTable.route` | `add_entry_contract_test`: R10, R11 |
-| R7: only tables taking a purchase or a contractor payment are offered | `GET /entry-tables` | API `CategoriesTests`: R7, R10 |
+| R7: only tables taking a purchase or a contractor payment are offered | `GET /entry-tables` | redix-api's UC-022 |
 | The table sheet searches the items' and the tables' names, Arabic spelling read as one, and says when nothing matches | `TablePicker._keptOf` | the table sheet searches the items' and the tables' names |
 | R12, D10: an entry opens to change in its own table, under the title تعديل | `_openEntry` | `entries_test`: R12, D10; the reason shows at the top |
-| Choosing a supplier fills its usual item's general table while none is chosen | `AddEntryScreen._useSupplier`, `EntryTables.generalTableOf` | choosing a supplier fills its usual item; an item already chosen stays; a usual item no longer on offer |
+| Retired: choosing a supplier fills its usual item's general table while none is chosen; a table is chosen before a supplier is asked (redix-api #193 R15) | - | - |
 | D10: an entry has one date, sent as its payment date | `_body` | D10: an expense has one date |
 | D3: an entry with no file is sent, with no reason asked | `_record` | D3: an expense with no file is sent |
 | Arabic digits count | `parseNumber` | what a person types in Arabic digits counts |
 | What was typed is sent, never a figure, with an id made here | `_body` | saving a draft sends what was typed and chosen, never a figure |
 | What is not a number is refused here | `_whatIsWrong` | what is not a number is refused here |
-| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); a total of zero, revenue below zero, or below zero on a minus choice such as a credit note, the total being the amount, or a purchase's unit price times its quantity when none is typed (BR-01); a column's value `ItemColumn.accepts` refuses, its field marked. A deduction's reason is asked of the expense side alone, as the API asks it | `_whatIsWrong`, `_total`, `_isDeduction`, `isMoney`, `ItemColumn.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `item_column_test.dart` |
-| redix-app #109 R8, redix-api #107 D7, AC-40.4: a payment method paying from no account the person may use says so beside the method in the API's word, «اختر حساباً يحق لك الدفع منه» (`expenses.accountNotOffered`), Send stands gray, and a draft is refused with the same word | `PaymentChoices`, `_whatIsWrong` | `add_entry_test.dart`: redix-app #109 R8, redix-api #107 D7 |
-| AC-40.3: the payment method is chosen first, and only the accounts it pays from are offered; one left is named on its line and sent (redix-app #109 R5, D2) | `PaymentChoices` | `add_entry_test.dart`: AC-40.3, twice |
+| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); a total of zero, revenue below zero, or below zero on a choice that takes; a column's value `SetColumn.accepts` refuses, its field marked. A deduction's reason is asked of the expense side alone, as the API asks it | `_whatIsWrong`, `_isDeduction`, `isMoney`, `SetColumn.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `set_column_test.dart` |
+| redix-app #109 R8, redix-api #107 D7, AC-40.4: a payment method paying from no account the person may use says so in the API's word, «اختر حساباً يحق لك الدفع منه» (`expenses.accountNotOffered`), Send stands gray, and a draft is refused with the same word | `AccountField`, `_whatIsWrong` | `add_entry_test.dart`: redix-app #109 R8, redix-api #107 D7 |
+| AC-40.3: only the accounts the chosen method pays from are offered; one left is chosen already (redix-app #109 R5). Retired: the method asked before any account (#109 R1), and one account named on a line (#109 D2) (redix-api #193 R8) | `AccountField` | `add_entry_test.dart`: AC-40.3, twice |
 | D14: a deduction, on either kind, is refused here until its notes say why | `_whatIsWrong` | `add_entry_test.dart`: AC-14.1, D14: a deduction is a negative amount, typed in either digits; `add_entry_contract_test.dart`: AC-14.1, D14: a deduction is a negative amount, which raises what remains |
 | FR-09: a file is kept first and named | `_record` | FR-09; a refusal stays on the screen; a picture taken again; a file the API refuses |
-| AC-41.1, FR-41: custom columns are drawn, marked and sent, a list's choice by its id | `ColumnValueField`, `ItemColumn.valueToSend` | AC-41.1; FR-41; choosing another item |
-| FR-41, redix-api #107 R2: sent for approval, a required column of the item left empty is refused here with the API's word, its field marked; a draft is kept with it empty | `_whatIsWrong`, `_itemsOwn` | AC-41.1, redix-api #107 R2: a required custom column; FR-41, redix-api #107 R2: a draft is kept with a required column empty |
+| AC-41.1, FR-41, redix-api #193 R15: the columns are drawn in their set's order, marked and sent, a list's choice by its id; none before a table is chosen | `ColumnValueField`, `SetColumn.valueToSend` | AC-41.1; FR-41; choosing another item; redix-api #193 R15, three times |
+| redix-api #193 D2: where the account is optional none is sent unless chosen, and «بدون» takes one back; D4: a stopped choice is not offered | `AccountField`, `SetColumn.offeredTo` | redix-api #193 D2; D4 |
+| redix-api #193 R11: another table of the same set keeps what was typed | `_chooseTable` | redix-api #193 R11 |
+| FR-41, redix-api #107 R2: sent for approval, a required column of any kind left empty is refused here with the API's word, its field marked; a draft is kept with it empty | `_whatIsWrong` | AC-41.1, redix-api #107 R2: a required custom column; FR-41, redix-api #107 R2: a draft is kept with a required column empty |
 | BR-11, redix-api #107 R2, R8: a description longer than the API's `entryDescriptionMaxLength`, read from `GET /config`, is refused here with the API's word | `_whatIsWrong`, `AppConfig.isTooLong` | BR-11, redix-api #107 R2, R8: a description longer than |
-| A built-in column follows what Finance made of it | `EntryTable.asks`, `_requires` | a built-in field Finance made required |
-| redix-api #129 R3: the unit price and the quantity are fields of their columns, sent under their keys, and a table without them asks neither; the supplier may be left empty | `_itemsOwnFields`, `EntryTable.columnKeys`, `_body` | redix-api #129 R3: a table without the unit price and the quantity asks neither; the unit price and the quantity are fields of their columns |
+| redix-api #193 R7: a column made required is marked, and one deleted is asked no more, whatever it holds but the date and the amount | `EntryTable.asks`, `_asked` | redix-api #193 R7 |
+| redix-api #129 R3: the unit price and the quantity are fields of their columns, sent under their keys, and a table without them asks neither; the supplier may be left empty; redix-api #193 R17: the amount is typed whatever they say | `_asked`, `_body` | redix-api #129 R3, twice; redix-api #193 R17 |
 | Open question 4: Field is offered only what they hold; Finance chooses any | `OfferedAccounts` | open question 4; ChargeAnyAccount; someone who holds nothing |
-| AC-40.1: a disabled method is not offered | `PaymentChoices` | a disabled payment method |
+| AC-40.1: a disabled method is not offered | `PaymentMethodField` | a disabled payment method |
 | FR-44: Field reaches the sheet and its quick add from the entry (findings row 79) | `_pickSupplier` | findings row 79; Patrol |
 | AC-43.1: the title over what was used most | `SupplierSearch.leadsWithMostUsed` | `supplier_picker_test`: AC-43.1 |
 | Who may | `Project.mayEnterExpenses` | who holds no recordEntries; a finished project; `permission_gates_test` |

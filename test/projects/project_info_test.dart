@@ -40,17 +40,17 @@ void main() {
   /// Goes back from More info and Settings to the project's home, which reads the project again.
   Future<void> backHome(WidgetTester tester, FakeApi api) => act(tester, api, () => tester.pageBack());
 
-  /// Expects More info to offer no change of the project: no time zone, unit, description or Close, and no Rename; its name's menu may still
-  /// offer Save as template, which changes nothing in it (redix-api #111 G9).
-  Future<void> expectNoChangeOffered(WidgetTester tester, FakeApi api) async {
-    for (final key in [ProjectInfoScreen.timeZoneMenuKey, ProjectInfoScreen.addUnitKey, ProjectInfoScreen.descriptionKey, ProjectInfoScreen.saveDescriptionKey, ProjectInfoScreen.closeKey]) {
+  /// Expects More info to offer no change of the project: no time zone, unit, description or Close, and no menu beside its name.
+  void expectNoChangeOffered(WidgetTester tester) {
+    for (final key in [
+      ProjectInfoScreen.nameMenuKey,
+      ProjectInfoScreen.timeZoneMenuKey,
+      ProjectInfoScreen.addUnitKey,
+      ProjectInfoScreen.descriptionKey,
+      ProjectInfoScreen.saveDescriptionKey,
+      ProjectInfoScreen.closeKey,
+    ]) {
       expect(find.byKey(key), findsNothing, reason: '$key');
-    }
-    if (find.byKey(ProjectInfoScreen.nameMenuKey).evaluate().isNotEmpty) {
-      await tap(tester, api, ProjectInfoScreen.nameMenuKey);
-      expect(find.byKey(ProjectInfoScreen.renameKey), findsNothing);
-      await tester.tapAt(Offset.zero);
-      await tester.pumpAndSettle();
     }
   }
 
@@ -118,7 +118,7 @@ void main() {
       expect(text(tester, ProjectInfoScreen.unitKey('project-0-unit-0')), 'الفلة الغربية');
       expect(text(tester, ProjectInfoScreen.descriptionTextKey), 'فيلتان سكنيتان في حي النرجس.');
       expect(find.byKey(ProjectInfoScreen.unitMenuKey('project-0-unit-0')), findsNothing);
-      await expectNoChangeOffered(tester, api);
+      expectNoChangeOffered(tester);
     });
 
     testWidgets('R10: with no description, a reader reads "No description yet."', (tester) async {
@@ -136,7 +136,7 @@ void main() {
       expect(text(tester, ProjectInfoScreen.detailsKey), 'en projects.startDate 15.01.2024 · en projects.readOnly');
       expect(text(tester, ProjectInfoScreen.descriptionTextKey), 'فيلا واحدة.');
       expect(find.byKey(ProjectInfoScreen.unitMenuKey('project-0-unit-0')), findsNothing);
-      await expectNoChangeOffered(tester, api);
+      expectNoChangeOffered(tester);
     });
   });
 
@@ -380,7 +380,7 @@ void main() {
 
       expect(api.sentProjectChanges.single.$1, '/projects/project-0/close');
       expect(text(tester, ProjectInfoScreen.statusKey.label), 'en projects.finished');
-      await expectNoChangeOffered(tester, api);
+      expectNoChangeOffered(tester);
       await backHome(tester, api);
       expect(text(tester, HomeScreen.finishedKey('project-0').title), 'en projects.finished · en projects.readOnly');
     });

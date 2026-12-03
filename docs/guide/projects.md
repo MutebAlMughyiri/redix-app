@@ -17,8 +17,7 @@ After you sign in, REDIX lists the projects you have access to. Tap one to open 
 1. Tap **Register new project**.
 2. Type the project's name and, if you like, a short description of it, up to 2,000 characters. The start date is today; tap it to choose another.
 3. For each unit, type its name and tap **Add unit**. Swipe a unit's row to take it off.
-4. Choose where its [categories and items](categories.md) come from: the default template, or a project you already have. They are copied when the project is approved.
-5. Tap **Send for approval**. You return to the list, where it waits for approval.
+4. Tap **Send for approval**. You return to the list, where it waits for approval.
 
 <a id="more-info"></a>**More info**
 

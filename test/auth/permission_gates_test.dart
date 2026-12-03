@@ -72,6 +72,9 @@ Future<void> _shareAPicture(WidgetTester tester, FakeApi api, FakeCapture captur
 
 void _nothing(FakeApi api) {}
 
+/// The general table of the one item of the project's one category.
+String _firstTable(FakeApi api) => _first((api.categories[_project]!.single['items']! as List<Map<String, Object>>).single['subgroups']! as List<Map<String, Object>>);
+
 Finder Function(FakeApi api) _key(Key key) => (_) => find.byKey(key);
 
 /// The button keyed [key] in its working state: a screen's add button shows grayed without the permission rather than hidden (the owner, 8 Nov 2026; issue #85), as do the
@@ -89,6 +92,7 @@ final _summaryWithAnItem = <String, Object>{
     {
       'id': 'category-1',
       'name': 'التشطيب',
+      'standsAlone': false,
       'total': 3000,
       'entryCount': 0,
       'items': [
@@ -113,15 +117,8 @@ final List<Gate> _gates = [
     name: 'Rename project in More info',
     permission: Permission.manageProject,
     arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project)), _tapKey(ProjectInfoScreen.nameMenuKey)],
-    control: _key(ProjectInfoScreen.renameKey),
-  ),
-  (
-    name: 'Save as template in More info (redix-api #111 Q2)',
-    permission: Permission.manageStructure,
-    arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project)), _tapKey(ProjectInfoScreen.nameMenuKey)],
-    control: _key(ProjectInfoScreen.saveAsTemplateKey),
+    steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))],
+    control: _key(ProjectInfoScreen.nameMenuKey),
   ),
   (name: 'Close project in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.closeKey)),
   (name: 'A unit\'s menu in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.unitMenuKey('$_project-unit-0'))),
@@ -186,8 +183,14 @@ final List<Gate> _gates = [
   (
     name: 'Quick add in the supplier picker',
     permission: Permission.addSupplier,
-    arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.addEntryKey(_project)), _tapKey(AddEntryScreen.supplierKey)],
+    arrange: (api) => api.addItem(api.addCategory(_project, 'التشطيب'), 'البلاط'),
+    steps: [
+      _openProject,
+      _tapKey(HomeScreen.addEntryKey(_project)),
+      _tapKey(AddEntryScreen.tableKey),
+      _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api)))),
+      _tapKey(AddEntryScreen.supplierKey),
+    ],
     control: _key(SupplierPicker.quickAddKey),
   ),
   (name: 'An enabled إضافة قيد on the home', permission: Permission.recordEntries, arrange: _nothing, steps: [_openProject], control: _enabled(HomeScreen.addEntryKey(_project))),

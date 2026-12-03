@@ -34,7 +34,16 @@ enum ItemType {
 
   /// True for a type that takes purchases, which alone has sub-tables (the owner, 7 Nov 2026).
   bool get takesPurchases => this == purchases || this == both;
+
+  /// True for a type that takes contracts, whose payments have a column set of their own (redix-api #193, R11).
+  bool get takesContracts => this == contractorPayments || this == both;
+
+  /// True for a type with tables besides its contracts', which have a column set.
+  bool get hasTables => this != contractorPayments;
 }
+
+/// The column sets of an item: one for its tables and one for its contracts, each empty for an item that has none (redix-api #193, R11).
+typedef ItemSets = ({String setId, String contractsSetId});
 
 /// An item (البند) under a category, as the API answers it.
 class Item {
@@ -44,10 +53,11 @@ class Item {
       name = json['name'] as String,
       type = ItemType.values.byName(json['type'] as String),
       isActive = json['isActive'] as bool,
-      showsTablePercentages = json['showsTablePercentages'] as bool;
+      showsTablePercentages = json['showsTablePercentages'] as bool,
+      sets = (setId: json['setId'] as String? ?? '', contractsSetId: json['contractsSetId'] as String? ?? '');
 
   /// No item, for a screen whose list is not read yet.
-  Item.none() : id = '', name = '', type = ItemType.both, isActive = false, showsTablePercentages = false;
+  Item.none() : id = '', name = '', type = ItemType.both, isActive = false, showsTablePercentages = false, sets = (setId: '', contractsSetId: '');
 
   /// The item's id.
   final String id;
@@ -63,31 +73,42 @@ class Item {
 
   /// True when its sheet in the report calculates each table's percentage of the grand total.
   final bool showsTablePercentages;
+
+  /// The column sets it points at.
+  final ItemSets sets;
 }
 
-/// A category (التصنيف الرئيسي) of a project's expenses, as the API answers it.
+/// A line of a side of a project's summary, as the API answers it (redix-api #193, R18, R19): a category (التصنيف الرئيسي) with its items, or an item standing alone.
 class Category {
   /// The category the API describes in [json].
   Category.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       name = json['name'] as String,
+      isRevenue = json['isRevenue'] as bool,
       isActive = json['isActive'] as bool,
+      standsAlone = json['standsAlone'] as bool,
       items = [for (final item in json['items'] as List<dynamic>) Item.fromJson(item as Map<String, dynamic>)];
 
-  Category._(this.id, this.name, this.isActive, this.items);
+  Category._(this.id, this.name, this.isRevenue, this.isActive, this.standsAlone, this.items);
 
-  /// The category's id.
+  /// The category's id, or that of the item standing alone.
   final String id;
 
-  /// The category's name, as it was typed.
+  /// Its name, as it was typed.
   final String name;
+
+  /// The side it is on: revenue, or expenses.
+  final bool isRevenue;
 
   /// False once disabled: it and its items disappear from entry and stay in the reports.
   final bool isActive;
+
+  /// True for an item in no category, its one item.
+  final bool standsAlone;
 
   /// Its items, in order.
   final List<Item> items;
 
   /// The same category holding [items], for showing a new order at once.
-  Category withItems(List<Item> items) => Category._(id, name, isActive, items);
+  Category withItems(List<Item> items) => Category._(id, name, isRevenue, isActive, standsAlone, items);
 }

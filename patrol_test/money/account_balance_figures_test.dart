@@ -4,7 +4,7 @@
 import 'package:patrol/patrol.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
 import 'package:redix/home/home_screen.dart';
 
 import '../support/entry_steps.dart';
@@ -95,7 +95,7 @@ void main() {
       await $.onTheEntry(manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);
       await $.reach($(AddEntryScreen.amountKey));
-      await $.tapOn(PaymentChoices.accountKey(second));
+      await $.tapOn(AccountField.accountKey(second));
       await $.pumpAndSettle();
       await $.sendEntry();
       await $.messageShows('expenses.sent');

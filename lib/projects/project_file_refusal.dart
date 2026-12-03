@@ -16,6 +16,15 @@ enum ProjectFileOwner {
   /// The structure: a category, an item or a subgroup.
   structure('categories'),
 
+  /// A column set, or a column of one.
+  column('columns'),
+
+  /// A list, or a choice of one.
+  list('lists'),
+
+  /// An account.
+  account('accounts'),
+
   /// A contract.
   contract('contracts'),
 
@@ -41,13 +50,17 @@ enum ProjectFileOwner {
 class ProjectFileRefusal {
   /// The refusal the API describes in [json].
   ProjectFileRefusal.fromJson(Map<String, dynamic> json)
-    : item = json['item'] as String,
+    : category = json['category'] as String,
+      item = json['item'] as String,
       table = json['table'] as String,
       row = json['row'] as int,
       owner = ProjectFileOwner.values.byName(json['owner'] as String),
       code = json['code'] as String,
       value = json['value'] as String,
       column = json['column'] as String;
+
+  /// The file's category; empty when the refusal is not inside one.
+  final String category;
 
   /// The file's item; empty when the refusal is not inside one.
   final String item;
@@ -70,8 +83,8 @@ class ProjectFileRefusal {
   /// The name of the column it names; empty when it names none.
   final String column;
 
-  /// Where it is, as the file and its workbook name it: the item, the table and «#» with the row's place (redix-api #132, the Refused screen).
-  String get place => partsLine([item, table, if (row > 0) '#$row']);
+  /// Where it is, as the file and its workbook name it: the category, the item, the table and «#» with the row's place (redix-api #132, the Refused screen).
+  String get place => partsLine([category, item, table, if (row > 0) '#$row']);
 
   /// Why, in [words]: its owner's word for its code, with the value and the column it names in its places.
   String reasonIn(Words words) => words.text('${owner.wordPrefix}.$code').fill([value, column]);

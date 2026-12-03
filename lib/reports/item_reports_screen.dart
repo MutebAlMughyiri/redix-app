@@ -23,7 +23,7 @@ import 'category_share.dart';
 import '../ui/row_stripe.dart';
 
 /// المصروفات or الإيرادات (FR-33), each its own screen from Project settings (the owner, 9 and 12 Nov 2026): every category of its [side] with its total and its share of
-/// the side, opening on its items with theirs, each opening its report. The home's card shows the same categories and opens none of them. The search line over them keeps a
+/// the side, opening on its items with theirs, each opening its report; an item standing alone is a row among them. The home's card shows the same categories and opens none of them. The search line over them keeps a
 /// category whose name, or an item's, holds what was typed, open on those items, or on all of them when its own name holds it (redix-app #104).
 class ItemReportsScreen extends StatefulWidget {
   /// The items of [project] on its [side], named by its [summary]'s figures.
@@ -100,29 +100,27 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
       partsLine([Words.of(context).reportsItemsCount.fill(['${shown.length}']), Words.of(context).reportsEntriesCount.fill(['${category.entryCount}'])]),
       key: ItemReportsScreen.categoryKey(category.id).subtitle,
     ),
-    children: [
-      for (final (index, item) in shown.indexed)
-        RowStripe(
-          index: index,
-          child: ListTile(
-            key: ItemReportsScreen.itemKey(item.id),
-            title: Text(item.name, key: ItemReportsScreen.itemKey(item.id).title),
-            subtitle: Text(
-              partsLine([Words.of(context).reportsTablesCount.fill(['${item.tableCount}']), Words.of(context).reportsEntriesCount.fill(['${item.entryCount}'])]),
-              key: ItemReportsScreen.itemKey(item.id).subtitle,
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(formatMoney(item.total), key: ItemReportsScreen.itemKey(item.id).trailing),
-                Icon(Icons.chevron_right, key: ItemReportsScreen.itemKey(item.id).icon),
-              ],
-            ),
-            onTap: () => context.push(ItemReportScreen.pathOf(widget.project.id, item.id), extra: widget.project),
-          ),
-        ),
-    ],
+    children: [for (final (index, item) in shown.indexed) RowStripe(index: index, child: _item(item))],
   );
+
+  /// The row of [item], opening its report.
+  Widget _item(ItemTotal item) {
+    final words = Words.of(context);
+    final rowKey = ItemReportsScreen.itemKey(item.id);
+    return ListTile(
+      key: rowKey,
+      title: Text(item.name, key: rowKey.title),
+      subtitle: Text(partsLine([words.reportsTablesCount.fill(['${item.tableCount}']), words.reportsEntriesCount.fill(['${item.entryCount}'])]), key: rowKey.subtitle),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(formatMoney(item.total), key: rowKey.trailing),
+          Icon(Icons.chevron_right, key: rowKey.icon),
+        ],
+      ),
+      onTap: () => context.push(ItemReportScreen.pathOf(widget.project.id, item.id), extra: widget.project),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +146,7 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
                     children: [
                       for (final category in side.categoriesOf(figures))
                         if (ListSearch.groupOf(category.name, category.items, (item) => item.name, _typed) case (isShown: true, :final children))
-                          _category(category, children, side.totalOf(figures)),
+                          category.standsAlone ? _item(category.items.single) : _category(category, children, side.totalOf(figures)),
                     ],
                   ),
                 ),

@@ -51,7 +51,7 @@ class ItemPicker extends StatelessWidget {
                 itemBuilder: (category) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(category.name, key: categoryKey(category.id), style: Theme.of(sheet).textTheme.titleSmall),
+                    if (!category.standsAlone) Text(category.name, key: categoryKey(category.id), style: Theme.of(sheet).textTheme.titleSmall),
                     for (final item in category.items) ListTile(key: optionKey(item.id), title: Text(item.name, key: optionKey(item.id).title), onTap: () => Navigator.of(sheet).pop(item)),
                   ],
                 ),

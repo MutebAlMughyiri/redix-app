@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'part_keys.dart';
 import 'form_error.dart';
@@ -10,8 +11,9 @@ import 'act_once.dart';
 
 /// A dialog that sends a change: it closes once saved, and a refusal stays in it with what was typed.
 class ChangeDialog extends StatefulWidget {
-  /// The dialog [title], holding [children]. The [saveLabel] button calls [onSave], which answers an empty string once saved, otherwise the word key of the refusal.
-  const ChangeDialog({super.key, required this.title, required this.children, required this.saveLabel, required this.onSave});
+  /// The dialog [title], holding [children]. The [saveLabel] button calls [onSave], which answers an empty string once saved, otherwise the word key of the refusal, whose
+  /// `{0}` and on [refusedOver] fills.
+  const ChangeDialog({super.key, required this.title, required this.children, required this.saveLabel, required this.onSave, this.refusedOver = _nothing});
 
   /// The dialog's title.
   final String title;
@@ -24,6 +26,11 @@ class ChangeDialog extends StatefulWidget {
 
   /// Sends the change.
   final Future<String> Function() onSave;
+
+  /// What the last refusal is over, such as the column set that has a list with signs already; nothing for most.
+  final List<String> Function() refusedOver;
+
+  static List<String> _nothing() => const [];
 
   /// The button that saves.
   static const saveKey = Key('change.save');
@@ -71,7 +78,7 @@ class _ChangeDialogState extends State<ChangeDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: ChangeDialog.messageKey),
+            if (_message.isNotEmpty) FormError(text: words.text(_message).fill(widget.refusedOver()), textKey: ChangeDialog.messageKey),
             ...widget.children,
           ],
         ),

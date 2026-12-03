@@ -12,11 +12,15 @@ Key messageKeyOf(String wordKey) => Key('message.$wordKey');
 
 /// Shows the word [wordKey] in a SnackBar through [messenger], keyed by [messageKeyOf], with [values] in its `{0}`, `{1}` and on when it has them, and an action named
 /// [actionLabel] doing [onAction] when the label is not empty, for [duration].
-void showMessage(ScaffoldMessengerState messenger, Words words, String wordKey, {List<String> values = const [], String actionLabel = '', VoidCallback onAction = _nothing, Duration duration = const Duration(milliseconds: 4000)}) => messenger.showSnackBar(
+void showMessage(ScaffoldMessengerState messenger, Words words, String wordKey, {List<String> values = const [], String actionLabel = '', VoidCallback onAction = _nothing, Duration duration = const Duration(milliseconds: 4000)}) =>
+    showText(messenger, messageKeyOf(wordKey), words.text(wordKey).fill(values), actionLabel: actionLabel, onAction: onAction, duration: duration);
+
+/// Says [text] for a moment in a message keyed [key], as [showMessage] says a word: for what several words say together.
+void showText(ScaffoldMessengerState messenger, Key key, String text, {String actionLabel = '', VoidCallback onAction = _nothing, Duration duration = const Duration(milliseconds: 4000)}) => messenger.showSnackBar(
   SnackBar(
-    key: messageKeyOf(wordKey),
-    content: Text(words.text(wordKey).fill(values), key: messageKeyOf(wordKey).label),
-    action: actionLabel.isEmpty ? null : SnackBarAction(key: messageKeyOf(wordKey).icon, label: actionLabel, onPressed: onAction),
+    key: key,
+    content: Text(text, key: key.label),
+    action: actionLabel.isEmpty ? null : SnackBarAction(key: key.icon, label: actionLabel, onPressed: onAction),
     persist: false,
     duration: duration,
   ),

@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
@@ -32,7 +33,7 @@ void main() {
     api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط', type: 'purchases');
     final refund = api.addItem(api.addCategory('project-0', 'الإيرادات'), 'استرداد الضريبة', type: 'vatRefund');
     final partner = api.addPartner('project-0', 'B');
-    api.addColumn('/projects/project-0/items/${partner['itemId']}/columns', 'نوع الحركة', key: 'movementType', dataType: 'list', isCore: true, choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
+    api.addColumn(FakeApi.columnsPathOf('project-0', partner['itemId']! as String), 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
     final account = api.addAccount('project-0', 'حساب المؤسسة');
     final capture = FakeCapture();
     await openProject(tester, api, capture: capture);
@@ -93,9 +94,9 @@ void main() {
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsOneWidget);
       expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
       expect(find.byKey(AddEntryScreen.columnKey('entryType')), findsNothing);
-      expect(find.byKey(PaymentChoices.methodChoiceKey), findsNothing);
+      expect(find.byKey(PaymentMethodField.choiceKey), findsNothing);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
@@ -113,7 +114,7 @@ void main() {
       capture.files = picture();
       await pick(tester, api, partner);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
@@ -133,7 +134,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.columnKey('movementType'))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.columnOptionKey('movementType', 'choice-withdrawal').label).hitTestable()));
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '300');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
@@ -148,7 +149,7 @@ void main() {
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsOneWidget);
       expect(find.byKey(AddEntryScreen.amountKey), findsOneWidget);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
       final body = api.sentEntries.single;
@@ -178,7 +179,7 @@ void main() {
 
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsNothing);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
       final body = api.sentEntries.single;
@@ -194,7 +195,7 @@ void main() {
       await pick(tester, api, refund);
 
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '-140');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
       expect(api.sentEntries, isEmpty);
@@ -218,7 +219,7 @@ void main() {
       final (:api, capture: _, :refund, partner: _, :account) = await openAddEntry(tester);
       await pick(tester, api, refund);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
 
       await tester.ensureVisible(find.byKey(AddEntryScreen.draftKey));
       await tester.pumpAndSettle();
@@ -232,7 +233,7 @@ void main() {
       final (:api, capture: _, refund: _, :partner, :account) = await openAddEntry(tester);
       await pick(tester, api, partner);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       api.online = false;
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
@@ -298,7 +299,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
       await pick(tester, api, partner);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
-      await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.accountKey(account))));
+      await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
 
       expect(capture.cameraOpened, 0);
@@ -313,15 +314,13 @@ void main() {
     final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance, units: ['الفلة']);
     final added = api.addPartner('project-0', 'B');
     final partner = added['id']! as String;
-    api.addColumn('/projects/project-0/items/${added['itemId']}/columns', 'نوع الحركة', key: 'movementType', dataType: 'list', isCore: true, choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
+    api.addColumn(FakeApi.columnsPathOf('project-0', added['itemId']! as String), 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
     final account = api.addAccount('project-0', 'حساب المؤسسة')['id']! as String;
     api
       ..addEntry(kind: 'capitalOut', status: 'rejected', rejectionReason: 'أرفق الإيصال', itemName: '', partnerName: 'B', amount: 300)
       ..entryDetails['entry-0'] = {
         'tableId': partner,
         'entry': {'id': 'entry-0', 'kind': 'capitalOut', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': 300, 'accountId': account, 'description': 'سحب', 'columnValues': '{"movementType":"choice-withdrawal"}'},
-        'expense': {'itemId': '00000000-0000-0000-0000-000000000000', 'subgroupId': '00000000-0000-0000-0000-000000000000', 'paymentMethodId': '00000000-0000-0000-0000-000000000000'},
-        'purchase': {'supplierId': '00000000-0000-0000-0000-000000000000'},
         'contractorPayment': {'contractId': '00000000-0000-0000-0000-000000000000', 'isOutsideContract': false},
         'attachments': const <Object>[],
       };

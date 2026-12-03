@@ -37,7 +37,7 @@ class ProjectFileRefusalsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(words.projectsLoadFile, subject: projectName)),
+      appBar: AppBar(title: ScreenTitle(words.projectsImportFile, subject: projectName)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [

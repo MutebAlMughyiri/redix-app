@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -24,10 +25,12 @@ void main() {
   testWidgets('AC-43.1: the title over what was used most shows only while nothing is typed, and only once something was used', (tester) async {
     final api = FakeApi()..addProject('مشروع A', units: ['الفلة الغربية']);
     final supplier = api.addSupplier('project-0', 'شركة النخيل', vatNumber: '300000000000003', timesUsed: 3);
-    api.addCategory('project-0', 'التشطيب');
+    final tiles = api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط');
     await openProject(tester, api);
     await tester.ensureVisible(find.byKey(HomeScreen.addEntryKey('project-0')));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey((tiles['subgroups']! as List<Map<String, Object>>).first['id']! as String))));
     await tester.ensureVisible(find.byKey(AddEntryScreen.supplierKey));
     await tester.pumpAndSettle();
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.supplierKey)));

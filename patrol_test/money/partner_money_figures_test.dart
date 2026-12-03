@@ -3,7 +3,7 @@
 
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/partners/partners_screen.dart';
 
@@ -35,7 +35,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(partner, search: 'C');
       await $.fill(AddEntryScreen.amountKey, '5000');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       await $.revenueWaiting(1, '5,000.00');

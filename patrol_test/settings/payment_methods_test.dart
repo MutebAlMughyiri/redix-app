@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -93,8 +93,8 @@ void main() {
       await $.fromTheHome(manager, HomeScreen.addEntryKey(manager.projectId));
       await $.tapOn(AddEntryScreen.tableKey);
       await $.tapOn(TablePicker.optionKey(table.tableId));
-      await $.goTo($(PaymentChoices.paymentMethodKey(offered)));
-      expect($(PaymentChoices.paymentMethodKey(disabled)), findsNothing);
+      await $.goTo($(PaymentMethodField.paymentMethodKey(offered)));
+      expect($(PaymentMethodField.paymentMethodKey(disabled)), findsNothing);
     });
 
     phoneCase('a refused name stays in the dialog with its reason', ($) async {

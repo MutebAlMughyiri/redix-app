@@ -109,9 +109,11 @@ void main() {
       await noButton($, member, HomeScreen.usersKey(member.projectId));
     });
 
-    phoneCase('without manageStructure there is no Categories', ($) async {
+    phoneCase('without manageStructure there is no Categories, Column sets or Lists', ($) async {
       final member = await onTheHomeHolding($, []);
       await noButton($, member, HomeScreen.categoriesKey(member.projectId));
+      await noButton($, member, HomeScreen.columnSetsKey(member.projectId));
+      await noButton($, member, HomeScreen.listsKey(member.projectId));
     });
 
     phoneCase('without manageSettings there is no Payment methods', ($) async {
@@ -130,9 +132,10 @@ void main() {
       expect($.isEnabled(HomeScreen.addEntryKey(member.projectId)), isFalse);
     });
 
-    phoneCase('UC-073 D10, AC-57.2: without «ملفات المشروع» there is no تحميل ملف المشروع, أرشفة المشروع or استرجاع المشروع', ($) async {
+    phoneCase('UC-073 D10, AC-57.2: without «ملفات المشروع» there is no تصدير الجداول, استيراد ملف, أرشفة المشروع or استرجاع المشروع', ($) async {
       final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.loadFileKey(member.projectId));
+      await noButton($, member, HomeScreen.exportTablesKey(member.projectId));
+      await noButton($, member, HomeScreen.importFileKey(member.projectId));
       await noButton($, member, HomeScreen.archiveKey(member.projectId));
       await noButton($, member, HomeScreen.retrieveKey(member.projectId));
     });

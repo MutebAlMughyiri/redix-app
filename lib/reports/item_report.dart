@@ -3,21 +3,18 @@
 
 import '../api_object.dart';
 import '../auth/session.dart';
-import '../structure/item_column.dart';
+import '../structure/set_column.dart';
 
 /// A column a table of an item's report prints, its name and what it holds (redix-api #129, R1).
 class ReportColumn {
   /// A column as the API answers it.
-  ReportColumn.fromJson(Map<String, dynamic> json) : key = json['key'] as String, name = json['name'] as String, dataType = ColumnDataType.values.byName(json['dataType'] as String);
-
-  /// Its key: `description` is «الوصف», the row's title.
-  final String key;
+  ReportColumn.fromJson(Map<String, dynamic> json) : name = json['name'] as String, holds = ColumnHolds.values.byName(json['holds'] as String);
 
   /// Its name.
   final String name;
 
-  /// What it holds, which says how its values show.
-  final ColumnDataType dataType;
+  /// What it holds, which says how its values show: «الوصف» is the row's title.
+  final ColumnHolds holds;
 }
 
 /// One purchase or payment in an item's report.

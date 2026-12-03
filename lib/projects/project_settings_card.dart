@@ -16,6 +16,7 @@ import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
 import '../settings/payment_methods_screen.dart';
 import '../structure/categories_screen.dart';
+import '../structure/named_list_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
@@ -28,13 +29,21 @@ import 'project_info_screen.dart';
 
 /// The open project's buttons, with what the signed-in user's permissions allow, four to a page, two by two, swiped sideways page by page with dots under them (the owner,
 /// 11 Nov 2026), going round: on from the last page comes the first, and back from the first the last. The first page holds the four used most: Contracts, Reports, the item reports and Suppliers; then Accounts, Partners, the VAT refund, Approvals and
-/// Documents, then the project's own: More info, the user's own permissions, its users, its categories and items, its payment methods, loading its project file (redix-api
-/// #132), archiving it and retrieving an archive over it (UC-073). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
+/// Documents, then the project's own: More info, the user's own permissions, its users, its categories and items, its column sets and lists (redix-api #193), its payment methods, exporting
+/// its tables and importing a project file (UC-071), archiving it and retrieving an archive over it (UC-073). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
 /// says first, in one line, that it is read-only (redix-api 93).
 class ProjectSettingsCard extends StatefulWidget {
-  /// The card of [project], calling [onOpen] with the route of the screen a button opens, [onLoadFile] to load a project file, [onArchive] to archive the project and
-  /// [onRetrieve] to retrieve an archive over it.
-  const ProjectSettingsCard({super.key, required this.project, required this.onOpen, required this.onLoadFile, required this.onArchive, required this.onRetrieve});
+  /// The card of [project], calling [onOpen] with the route of the screen a button opens, [onExportTables] to export its tables, [onImportFile] to import a project
+  /// file, [onArchive] to archive the project and [onRetrieve] to retrieve an archive over it.
+  const ProjectSettingsCard({
+    super.key,
+    required this.project,
+    required this.onOpen,
+    required this.onExportTables,
+    required this.onImportFile,
+    required this.onArchive,
+    required this.onRetrieve,
+  });
 
   /// The project this card shows.
   final Project project;
@@ -42,8 +51,11 @@ class ProjectSettingsCard extends StatefulWidget {
   /// Opens the screen at a route of the project.
   final ValueChanged<String> onOpen;
 
-  /// Loads a project file into the project (UC-071).
-  final VoidCallback onLoadFile;
+  /// Exports the project's tables as a project file (UC-071).
+  final VoidCallback onExportTables;
+
+  /// Imports a project file into the project (UC-071).
+  final VoidCallback onImportFile;
 
   /// Takes the project's archive (UC-073).
   final VoidCallback onArchive;
@@ -61,7 +73,7 @@ class ProjectSettingsCard extends StatefulWidget {
 class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
   var _page = 0;
 
-  /// Far from both ends, on a multiple of every page count the card can have (one to four), so it opens on the first page and goes round either way.
+  /// Far from both ends, on a multiple of every page count the card can have (one to six), so it opens on the first page and goes round either way.
   final _pages = PageController(initialPage: 12000);
 
   @override
@@ -125,11 +137,18 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
       if (project.may(Permission.manageUsers))
         _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
-      if (project.may(Permission.manageStructure)) _button(HomeScreen.categoriesKey(id), words.categoriesTitle, CategoriesScreen.pathOf(id)),
+      if (project.may(Permission.manageStructure)) ...[
+        _button(HomeScreen.categoriesKey(id), words.categoriesTitle, CategoriesScreen.pathOf(id)),
+        _button(HomeScreen.columnSetsKey(id), words.columnSetsTitle, NamedListScreen.columnSetsPathOf(id)),
+        _button(HomeScreen.listsKey(id), words.listsTitle, NamedListScreen.listsPathOf(id)),
+      ],
       if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
-      if (project.mayHandFiles) _doing(HomeScreen.loadFileKey(id), words.projectsLoadFile, project.mayLoadFile ? widget.onLoadFile : null),
-      if (project.mayHandFiles) _doing(HomeScreen.archiveKey(id), words.projectsArchive, widget.onArchive),
-      if (project.mayHandFiles) _doing(HomeScreen.retrieveKey(id), words.projectsRetrieve, project.mayRetrieve ? widget.onRetrieve : null),
+      if (project.mayHandFiles) ...[
+        _doing(HomeScreen.exportTablesKey(id), words.projectsExportTables, widget.onExportTables),
+        _doing(HomeScreen.importFileKey(id), words.projectsImportFile, project.mayBringIn ? widget.onImportFile : null),
+        _doing(HomeScreen.archiveKey(id), words.projectsArchive, widget.onArchive),
+        _doing(HomeScreen.retrieveKey(id), words.projectsRetrieve, project.mayBringIn ? widget.onRetrieve : null),
+      ],
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(

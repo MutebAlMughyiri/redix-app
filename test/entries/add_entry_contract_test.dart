@@ -9,7 +9,7 @@ import 'package:redix/format/date_format.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_screen.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -25,7 +25,6 @@ void main() {
     final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000);
     final method = api.addPaymentMethod('project-0', 'شبكة');
     api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
-    api.addColumn('/projects/project-0/items/item-of-contract/columns', 'الوصف', key: 'description', isCore: true);
     arrange?.call(api);
     final capture = FakeCapture();
     await openProject(tester, api, capture: capture);
@@ -68,7 +67,7 @@ void main() {
   testWidgets('AC-07.1: a payment of 5,000 on 4,000 remaining shows an overrun alert and (1,000), and is still saved', (tester) async {
     final opened = await openPayment(tester, arrange: (api) => api.entryAnswer = (status: 201, body: const {'isOverrun': true}));
     await pickContract(tester, opened.api, opened.running);
-    await tapVisible(tester, opened.api, PaymentChoices.paymentMethodKey(opened.method));
+    await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
 
     await type(tester, AddEntryScreen.amountKey, '5000');
 
@@ -167,7 +166,7 @@ void main() {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
     await type(tester, AddEntryScreen.amountKey, '٣٠٠٠');
-    await tapVisible(tester, opened.api, PaymentChoices.paymentMethodKey(opened.method));
+    await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
     await type(tester, AddEntryScreen.descriptionKey, 'دفعة الدور الأرضي');
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
@@ -206,7 +205,7 @@ void main() {
   testWidgets('FR-41: the contract\'s item asks its custom columns, and what is required is marked by the API\'s answer', (tester) async {
     final opened = await openPayment(tester, arrange: (api) {
       final contract = api.addContract('project-0', 'سباك', value: 500, itemId: 'item-9');
-      api.addColumn('/projects/project-0/items/item-9/columns', 'custom.stage', isCustom: true, isRequired: true);
+      api.addColumn(FakeApi.contractColumnsPathOf('project-0', 'item-9'), 'المرحلة', key: 'custom.stage', isRequired: true);
       api.entryAnswer = (status: 400, body: const {'code': 'requiredColumnMissing', 'columnKey': 'custom.stage'});
       contract['supplierName'] = 'سباك';
     });
@@ -244,7 +243,7 @@ void main() {
       },
     );
     await pickContract(tester, opened.api, contractId);
-    await tapVisible(tester, opened.api, PaymentChoices.paymentMethodKey(opened.method));
+    await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
     await type(tester, AddEntryScreen.amountKey, '500');
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);

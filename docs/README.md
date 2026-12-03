@@ -23,7 +23,7 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
 | [Register a project](guide/register-a-project.md) | Everyone signed in; the admin approves |
 | [Categories and items](guide/categories.md) | Whoever does a project's finance |
-| [Item columns](guide/item-columns.md) | Whoever does a project's finance |
+| [Columns and lists](guide/columns.md) | Whoever does a project's finance |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
 | [Accounts](guide/accounts.md) | Everyone in the project; whoever does its finance changes them |
 | [Partners](guide/partners.md) | Everyone in the project, each their own line |
@@ -60,8 +60,8 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-009](use-cases/UC-009-follow-permissions.md) | Show each person the controls their role allows in each project | Everyone |
 | [UC-010](use-cases/UC-010-projects-and-default.md) | Choose a project after sign-in, see it by your role in it, and set a default | Everyone |
 | [UC-011](use-cases/UC-011-biometrics.md) | Sign in with a fingerprint or face instead of a code | Everyone, for this phone |
-| [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's categories, items and subgroups, and choose what a new project copies | Whoever does a project's finance |
-| [UC-013](use-cases/UC-013-item-columns.md) | Change the fields an item asks for, on one item or on the default template | Whoever does a project's finance |
+| [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's main categories, items and subgroups, on the expenses' side and the revenue's | Whoever does a project's finance |
+| [UC-013](use-cases/UC-013-item-columns.md) | Manage a project's column sets, their columns and its lists | Whoever does a project's finance |
 | [UC-014](use-cases/UC-014-payment-methods-and-vat.md) | Keep a project's payment methods | Whoever does a project's finance |
 | [UC-015](use-cases/UC-015-accounts-and-custodies.md) | Define a project's accounts and custodies, and show each custodian what they hold | Whoever does a project's finance changes; everyone sees |
 | [UC-016](use-cases/UC-016-partners.md) | Keep a project's partners, each linked to their login | Whoever does a project's finance changes; its manager reads |
@@ -88,6 +88,6 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-062](use-cases/UC-062-sign-out.md) | Sign out of this phone | Every signed-in user |
 | [UC-064](use-cases/UC-064-documents.md) | Keep a project's documents, any file, in optional groups | Everyone reads; whoever manages the project keeps and removes |
 | [UC-070](use-cases/UC-070-timeouts.md) | Give up on a request with no answer after the time the API decides | Nobody chooses it |
-| [UC-071](use-cases/UC-071-load-a-project-file.md) | Load a project's JSON file: its structure, entries, actual balances and last report | The manager who created the project |
+| [UC-071](use-cases/UC-071-load-a-project-file.md) | Export a project's tables to a file, and import one, which only adds | Whoever holds `manageProjectFiles` |
 | [UC-072](use-cases/UC-072-add-entry-from-the-launcher.md) | Add an entry from the app's icon and the home-screen widget, which also lists the latest entries | Everyone who records entries |
-| [UC-074](use-cases/UC-074-templates.md) | Templates, each manager's own: made from the default or saved from a project, shaped, and started from | Anyone signed in; saving a project needs `manageStructure` |
+| [UC-074](use-cases/UC-074-templates.md) | Retired: templates, replaced by export and import (UC-071) | - |

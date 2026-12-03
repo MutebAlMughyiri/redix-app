@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/projects/new_project_screen.dart';
-import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/category.dart';
+import 'package:redix/structure/columns.dart';
 import 'package:redix/structure/item_tables_screen.dart';
+import 'package:redix/structure/set_columns_screen.dart';
 
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/messages.dart';
@@ -21,6 +21,9 @@ import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/one_field_dialog.dart';
+import 'package:redix/ui/screen_title.dart';
+import 'package:redix/ui/search_icons.dart';
+import 'package:redix/ui/search_line.dart';
 
 void main() {
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
@@ -31,16 +34,47 @@ void main() {
   /// Every item the API holds in the first project, of every category.
   List<Map<String, Object>> itemsHeld(FakeApi api) => [for (final category in api.categories['project-0']!) ...category['items']! as List<Map<String, Object>>];
 
-  /// A project with العظم (الحفر, الحديد) and التشطيب, opened as far as its categories.
-  Future<({FakeApi api, String bone, String finishing, String digging, String steel})> openCategories(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance}) async {
+  /// A project with العظم (الحفر, الحديد) and التشطيب of its expenses, المبيعات of its revenue, and three column sets, opened as far as its categories.
+  Future<({FakeApi api, String bone, String finishing, String sales, String digging, String steel, String other, String tables, String contracts})> openCategories(
+    WidgetTester tester, {
+    String status = 'active',
+    List<String> permissions = managerAndFinance,
+  }) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);
+    final other = api.addColumnSet('project-0', 'أعمدة أخرى')['id']! as String;
+    final tables = api.addColumnSet('project-0', 'أعمدة المشتريات', forTables: ['both', 'purchases'])['id']! as String;
+    final contracts = api.addColumnSet('project-0', 'أعمدة العقود', forContracts: ['both', 'contractorPayments'])['id']! as String;
     final bone = api.addCategory('project-0', 'العظم');
     final finishing = api.addCategory('project-0', 'التشطيب');
-    final digging = api.addItem(bone, 'الحفر');
-    final steel = api.addItem(bone, 'الحديد', type: 'purchases');
+    final sales = api.addCategory('project-0', 'المبيعات', isRevenue: true);
+    final digging = api.addItem(bone, 'الحفر', setId: tables, contractsSetId: contracts);
+    final steel = api.addItem(bone, 'الحديد', type: 'purchases', setId: tables);
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
-    return (api: api, bone: bone['id'] as String, finishing: finishing['id'] as String, digging: digging['id'] as String, steel: steel['id'] as String);
+    return (
+      api: api,
+      bone: bone['id'] as String,
+      finishing: finishing['id'] as String,
+      sales: sales['id'] as String,
+      digging: digging['id'] as String,
+      steel: steel['id'] as String,
+      other: other,
+      tables: tables,
+      contracts: contracts,
+    );
+  }
+
+  /// Opens the menu of the item [itemId] and chooses the entry keyed [entry] in it.
+  Future<void> choose(WidgetTester tester, FakeApi api, String itemId, Key entry) async {
+    await tester.ensureVisible(find.byKey(CategoriesScreen.itemMenuKey(itemId)));
+    await tester.pumpAndSettle();
+    await chooseFromMenu(tester, api, CategoriesScreen.itemMenuKey(itemId), entry);
+  }
+
+  /// Chooses [option] in the drop-down keyed [field].
+  Future<void> pick(WidgetTester tester, FakeApi api, Key field, Key option) async {
+    await act(tester, api, () => tester.tap(find.byKey(field)));
+    await act(tester, api, () => tester.tap(find.byKey(option.label).hitTestable()));
   }
 
   Future<void> open(WidgetTester tester, FakeApi api, String categoryId) => act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.categoryTileKey(categoryId))));
@@ -91,9 +125,48 @@ void main() {
     await save(tester, opened.api, 'الملاحق');
 
     expect(opened.api.sentStructureChanges.single.$1, '/projects/project-0/categories');
-    expect(opened.api.sentStructureChanges.single.$2, {'name': 'الملاحق'});
+    expect(opened.api.sentStructureChanges.single.$2, {'name': 'الملاحق', 'isRevenue': false});
     expect(text(tester, CategoriesScreen.categoryNameKey(idNamed(opened.api.categories['project-0']!, 'الملاحق'))), 'الملاحق');
     expect(find.byKey(ChangeDialog.saveKey), findsNothing);
+  });
+
+  testWidgets('redix-api #193 R19: a new category is of the side chosen, and joins that side', (tester) async {
+    final opened = await openCategories(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addCategoryKey)));
+    expect(tester.widget<SegmentedButton<bool>>(find.byKey(CategoriesScreen.sideChoiceKey)).selected, {false});
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.sideKey(isRevenue: true))));
+    await save(tester, opened.api, 'الإيجارات');
+
+    expect(opened.api.sentStructureChanges.single.$2, {'name': 'الإيجارات', 'isRevenue': true});
+    final added = CategoriesScreen.cardKey(idNamed(opened.api.categories['project-0']!, 'الإيجارات'));
+    await tester.ensureVisible(find.byKey(added));
+    expect(tester.getTopLeft(find.byKey(added)).dy, greaterThan(tester.getTopLeft(find.byKey(CategoriesScreen.sideTitleKey(isRevenue: true))).dy));
+  });
+
+  testWidgets('redix-api #193 R19: the expenses come first and the revenue after them, each side under its heading, and one with nothing says so', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance);
+    final rent = api.addCategory('project-0', 'الإيجارات', isRevenue: true)['id']! as String;
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
+
+    expect(text(tester, CategoriesScreen.sideTitleKey(isRevenue: false)), 'en categories.sideExpenses');
+    expect(text(tester, CategoriesScreen.sideTitleKey(isRevenue: true)), 'en categories.sideRevenue');
+    expect(text(tester, CategoriesScreen.emptySideKey(isRevenue: false)), 'en categories.empty');
+    expect(find.byKey(CategoriesScreen.emptySideKey(isRevenue: true)), findsNothing);
+    final heights = [for (final key in [CategoriesScreen.sideTitleKey(isRevenue: false), CategoriesScreen.sideTitleKey(isRevenue: true), CategoriesScreen.cardKey(rent)]) tester.getTopLeft(find.byKey(key)).dy];
+    expect(heights, [...heights]..sort());
+  });
+
+  testWidgets('a search keeps the lines whose name or whose item it matches', (tester) async {
+    final opened = await openCategories(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(SearchIcons.searchKey)));
+    await act(tester, opened.api, () => tester.enterText(find.byKey(SearchLine.searchKey), 'الحديد'));
+
+    expect(find.byKey(CategoriesScreen.cardKey(opened.bone)), findsOneWidget);
+    expect(find.byKey(CategoriesScreen.cardKey(opened.finishing)), findsNothing);
+    expect(text(tester, CategoriesScreen.emptySideKey(isRevenue: true)), 'en categories.empty');
   });
 
   testWidgets("redix-api #107 R2: a name the naming rule refuses stays in the dialog with the API's word, and nothing is sent", (tester) async {
@@ -106,21 +179,175 @@ void main() {
     expect(opened.api.sentStructureChanges, isEmpty);
   });
 
-  testWidgets('a new item is sent with the type chosen, both unless changed', (tester) async {
+  testWidgets('a new item is sent with its category, the type chosen, both unless changed, and the sets its type starts from', (tester) async {
     final opened = await openCategories(tester);
     await open(tester, opened.api, opened.bone);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.bone))));
     await save(tester, opened.api, 'بند الدرج');
-    expect(opened.api.sentStructureChanges.last.$2, {'name': 'بند الدرج', 'type': 'both'});
+    expect(opened.api.sentStructureChanges.last.$1, '/projects/project-0/items');
+    expect(opened.api.sentStructureChanges.last.$2, {'name': 'بند الدرج', 'type': 'both', 'categoryId': opened.bone, 'setId': opened.tables, 'contractsSetId': opened.contracts});
 
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.bone))));
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.contractorPayments))));
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: false)), findsNothing, reason: 'it has no table but its contracts');
     await save(tester, opened.api, 'دفعات العظم');
 
-    expect(opened.api.sentStructureChanges.last.$1, '/projects/project-0/categories/${opened.bone}/items');
-    expect(opened.api.sentStructureChanges.last.$2, {'name': 'دفعات العظم', 'type': 'contractorPayments'});
+    final sent = opened.api.sentStructureChanges.last.$2;
+    expect((sent['name'], sent['type'], sent['categoryId'], sent['contractsSetId']), ('دفعات العظم', 'contractorPayments', opened.bone, opened.contracts));
     expect(text(tester, CategoriesScreen.itemNameKey(idNamed(itemsHeld(opened.api), 'دفعات العظم'))), 'دفعات العظم');
+  });
+
+  testWidgets('redix-api #193 G11, R11: a new item points at another set chosen for its tables and for its contracts', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.bone))));
+    await pick(tester, opened.api, CategoriesScreen.setKey(ofContracts: false), CategoriesScreen.setOptionKey(opened.other, ofContracts: false));
+    await pick(tester, opened.api, CategoriesScreen.setKey(ofContracts: true), CategoriesScreen.setOptionKey(opened.tables, ofContracts: true));
+    await save(tester, opened.api, 'بند الدرج');
+
+    final sent = opened.api.sentStructureChanges.single.$2;
+    expect((sent['setId'], sent['contractsSetId']), (opened.other, opened.tables));
+  });
+
+  testWidgets('redix-api #193 R19: an item added in a category is of its side, so its dialog asks no side', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.bone))));
+    expect(find.byKey(CategoriesScreen.sideChoiceKey), findsNothing);
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.sale)), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
+
+    await tester.ensureVisible(find.byKey(CategoriesScreen.categoryTileKey(opened.sales)));
+    await tester.pumpAndSettle();
+    await open(tester, opened.api, opened.sales);
+    await tester.ensureVisible(find.byKey(CategoriesScreen.addItemKey(opened.sales)));
+    await tester.pumpAndSettle();
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(opened.sales))));
+    expect(find.byKey(CategoriesScreen.sideChoiceKey), findsNothing);
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.both)), findsNothing);
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: true)), findsNothing, reason: 'a revenue item has no contracts');
+    await save(tester, opened.api, 'بيع الوحدات');
+
+    final sent = opened.api.sentStructureChanges.single.$2;
+    expect((sent['type'], sent['categoryId'], sent['setId']), ('otherRevenue', opened.sales, opened.other));
+  });
+
+  testWidgets('redix-api #193 R18, R19: an item is added standing alone, on the side chosen, and joins that side by itself', (tester) async {
+    final opened = await openCategories(tester);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.addStandingItemKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.sideKey(isRevenue: true))));
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.otherRevenue))));
+    await save(tester, opened.api, 'الإيجار');
+
+    final sent = opened.api.sentStructureChanges.single;
+    expect((sent.$1, sent.$2['name'], sent.$2['type'], sent.$2.containsKey('categoryId')), ('/projects/project-0/items', 'الإيجار', 'otherRevenue', false));
+    final added = idNamed(itemsHeld(opened.api), 'الإيجار');
+    await tester.ensureVisible(find.byKey(CategoriesScreen.itemNameKey(added)));
+    expect(text(tester, CategoriesScreen.itemDetailsKey(added)), 'en categories.typeOtherRevenue');
+    expect(tester.getTopLeft(find.byKey(CategoriesScreen.itemKey(added))).dy, greaterThan(tester.getTopLeft(find.byKey(CategoriesScreen.sideTitleKey(isRevenue: true))).dy));
+  });
+
+  testWidgets('redix-api #193 R19: an item moves into another category of its side, or stands alone', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+
+    await choose(tester, opened.api, opened.steel, CategoriesScreen.moveItemKey);
+    expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(CategoriesScreen.categoryChoiceKey)).initialValue, opened.bone);
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.categoryChoiceKey)));
+    expect(find.byKey(CategoriesScreen.categoryOptionKey(opened.sales)), findsNothing, reason: 'the revenue is the other side');
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.categoryOptionKey(opened.finishing).label).hitTestable()));
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(opened.api.sentStructureChanges.single.$1, 'PUT /projects/project-0/items/${opened.steel}/category');
+    expect(opened.api.sentStructureChanges.single.$2, {'categoryId': opened.finishing});
+    expect(text(tester, CategoriesScreen.categoryDetailsKey(opened.finishing)), 'en categories.items: 1');
+
+    await choose(tester, opened.api, opened.digging, CategoriesScreen.moveItemKey);
+    await pick(tester, opened.api, CategoriesScreen.categoryChoiceKey, CategoriesScreen.categoryOptionKey(''));
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(opened.api.sentStructureChanges.last.$2, isEmpty);
+    expect(text(tester, CategoriesScreen.categoryDetailsKey(opened.bone)), 'en categories.items: 0');
+    expect(find.byKey(CategoriesScreen.cardKey(opened.digging)), findsOneWidget);
+  });
+
+  testWidgets('redix-api #193 R11: an item points at other sets, from the ones it has', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+
+    await choose(tester, opened.api, opened.digging, CategoriesScreen.itemSetsKey);
+    expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(CategoriesScreen.setKey(ofContracts: false))).initialValue, opened.tables);
+    expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(CategoriesScreen.setKey(ofContracts: true))).initialValue, opened.contracts);
+    await pick(tester, opened.api, CategoriesScreen.setKey(ofContracts: false), CategoriesScreen.setOptionKey(opened.other, ofContracts: false));
+    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(opened.api.sentStructureChanges.single.$1, 'PUT /projects/project-0/items/${opened.digging}/column-sets');
+    expect(opened.api.sentStructureChanges.single.$2, {'setId': opened.other, 'contractsSetId': opened.contracts});
+  });
+
+  testWidgets('redix-api #193 R11: an item with no contracts points at one set, its tables\'', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+
+    await choose(tester, opened.api, opened.steel, CategoriesScreen.itemSetsKey);
+
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: false)), findsOneWidget);
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: true)), findsNothing);
+  });
+
+  testWidgets('redix-api #193 R11: an item\'s menu names the set of its tables and of its contracts, and opens its columns', (tester) async {
+    final opened = await openCategories(tester);
+    opened.api.addColumn(Columns.pathOf('project-0', opened.contracts), 'رقم الشيك');
+    await open(tester, opened.api, opened.bone);
+
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(opened.digging))));
+    expect(text(tester, CategoriesScreen.columnsKey(ofContracts: false).label), 'en columnSets.ofTables: أعمدة المشتريات');
+    expect(text(tester, CategoriesScreen.columnsKey(ofContracts: true).label), 'en columnSets.ofContracts: أعمدة العقود');
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.columnsKey(ofContracts: true))));
+
+    expect(text(tester, ScreenTitle.subjectKey), 'أعمدة العقود');
+    expect(text(tester, SetColumnsScreen.nameKey(opened.api.columns[Columns.pathOf('project-0', opened.contracts)]!.last['id']! as String)), 'رقم الشيك');
+  });
+
+  testWidgets('AC-41.3: an item takes columns of its own, a copy of its set under its name, which its menu then names', (tester) async {
+    final opened = await openCategories(tester);
+    await open(tester, opened.api, opened.bone);
+
+    await choose(tester, opened.api, opened.digging, CategoriesScreen.ownColumnsKey(ofContracts: true));
+
+    expect(opened.api.sentStructureChanges.single.$1, '/projects/project-0/items/${opened.digging}/own-columns');
+    expect(opened.api.sentStructureChanges.single.$2, {'ofContracts': true});
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(opened.digging))));
+    expect(text(tester, CategoriesScreen.columnsKey(ofContracts: true).label), 'en columnSets.ofContracts: الحفر');
+    expect(text(tester, CategoriesScreen.columnsKey(ofContracts: false).label), 'en columnSets.ofTables: أعمدة المشتريات');
+  });
+
+  testWidgets('redix-api #193 R19: a category with no item is deleted by a swipe; one with items stays, and says why', (tester) async {
+    final opened = await openCategories(tester);
+
+    await swipeToRemove(tester, opened.api, CategoriesScreen.cardKey(opened.finishing));
+    expect(opened.api.sentStructureChanges.single.$1, 'DELETE /projects/project-0/categories/${opened.finishing}');
+    expect(find.byKey(CategoriesScreen.cardKey(opened.finishing)), findsNothing);
+
+    opened.api.structureAnswer = (status: 409, code: 'categoryHasItems');
+    await swipeToRemove(tester, opened.api, CategoriesScreen.cardKey(opened.bone));
+    expect(text(tester, messageKeyOf('categories.categoryHasItems').label), 'en categories.categoryHasItems');
+    expect(find.byKey(CategoriesScreen.cardKey(opened.bone)), findsOneWidget);
+  });
+
+  testWidgets('redix-api #193 R19: an item standing alone is a row of its side, with its menu, and never swipes away', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance);
+    final alone = api.addStandingItem('project-0', 'مصروفات نثرية', type: 'purchases')['id']! as String;
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
+
+    expect(text(tester, CategoriesScreen.itemNameKey(alone)), 'مصروفات نثرية');
+    expect(find.byKey(CategoriesScreen.itemMenuKey(alone)), findsOneWidget);
+    expect(find.byKey(CategoriesScreen.categoryTileKey(alone)), findsNothing);
+    expect(find.byKey(CategoriesScreen.cardKey(alone).bar), findsNothing);
   });
 
   testWidgets('a category and an item are renamed, starting from their names', (tester) async {
@@ -158,7 +385,7 @@ void main() {
     await drag(tester, opened.api, CategoriesScreen.categoryHandleKey(opened.bone), 200);
 
     expect(opened.api.sentStructureChanges.single.$1, '/projects/project-0/categories/reorder');
-    expect(opened.api.sentStructureChanges.single.$2, {'ids': [opened.finishing, opened.bone]});
+    expect(opened.api.sentStructureChanges.single.$2, {'ids': [opened.finishing, opened.bone]}, reason: 'the order of its side alone (redix-api #193, R19)');
     expect(tester.getTopLeft(find.byKey(CategoriesScreen.cardKey(opened.finishing))).dy, lessThan(tester.getTopLeft(find.byKey(CategoriesScreen.cardKey(opened.bone))).dy));
   });
 
@@ -292,8 +519,8 @@ void main() {
     expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.label, 'الجلاي (دفعات العظم)');
     await tester.ensureVisible(find.byKey(AddEntryScreen.amountKey));
     await tester.enterText(find.byKey(AddEntryScreen.amountKey), '500');
-    await tester.ensureVisible(find.byKey(PaymentChoices.paymentMethodKey(method['id']! as String)));
-    await act(tester, api, () => tester.tap(find.byKey(PaymentChoices.paymentMethodKey(method['id']! as String))));
+    await tester.ensureVisible(find.byKey(PaymentMethodField.paymentMethodKey(method['id']! as String)));
+    await act(tester, api, () => tester.tap(find.byKey(PaymentMethodField.paymentMethodKey(method['id']! as String))));
     await tester.ensureVisible(find.byKey(AddEntryScreen.draftKey));
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.draftKey)));
 
@@ -383,11 +610,15 @@ void main() {
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(opened.steel))));
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.changeTypeKey)));
     expect(RadioGroup.maybeOf<ItemType>(tester.element(find.byKey(CategoriesScreen.itemTypeKey(ItemType.purchases))))!.groupValue, ItemType.purchases);
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: true)), findsNothing);
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.both))));
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: false)), findsNothing, reason: 'it keeps the set of its tables');
+    expect(find.byKey(CategoriesScreen.setKey(ofContracts: true)), findsOneWidget, reason: 'it has contracts from now on');
+    await tester.ensureVisible(find.byKey(ChangeDialog.saveKey));
     await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
     expect(opened.api.sentStructureChanges.single.$1, 'PUT /projects/project-0/items/${opened.steel}/type');
-    expect(opened.api.sentStructureChanges.single.$2, {'type': 'both'});
+    expect(opened.api.sentStructureChanges.single.$2, {'type': 'both', 'setId': opened.tables, 'contractsSetId': opened.contracts});
     expect(text(tester, CategoriesScreen.itemDetailsKey(opened.steel)), 'en categories.typeBoth');
   });
 
@@ -417,7 +648,7 @@ void main() {
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.vatRefund))));
     await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
-    expect(opened.api.sentStructureChanges.single.$2, {'type': 'vatRefund'});
+    expect(opened.api.sentStructureChanges.single.$2['type'], 'vatRefund');
     expect(text(tester, CategoriesScreen.itemDetailsKey(opened.steel)), 'en categories.typeVatRefund');
   });
 
@@ -442,12 +673,14 @@ void main() {
     expect(text(tester, ApiListBody.messageKey), 'en categories.loadFailed');
   });
 
-  testWidgets('a project with no categories says so', (tester) async {
+  testWidgets('a project with no categories says so on each side', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
 
-    expect(text(tester, ApiListBody.emptyKey), 'en categories.empty');
+    for (final isRevenue in [false, true]) {
+      expect(text(tester, CategoriesScreen.emptySideKey(isRevenue: isRevenue)), 'en categories.empty');
+    }
   });
 
   testWidgets('a finished project shows its structure with nothing to change', (tester) async {
@@ -456,11 +689,17 @@ void main() {
 
     expect(text(tester, CategoriesScreen.itemNameKey(opened.digging)), 'الحفر');
     expect(isEnabled(tester, CategoriesScreen.addCategoryKey), isFalse);
+    expect(isEnabled(tester, CategoriesScreen.addStandingItemKey), isFalse);
     expect(find.byKey(CategoriesScreen.hintKey), findsNothing);
     expect(find.byKey(CategoriesScreen.categoryHandleKey(opened.bone)), findsNothing);
     expect(find.byKey(CategoriesScreen.addItemKey(opened.bone)), findsNothing);
     expect(find.byKey(CategoriesScreen.itemHandleKey(opened.digging)), findsNothing);
-    expect(find.byKey(CategoriesScreen.itemMenuKey(opened.digging)), findsNothing);
+    expect(find.byKey(CategoriesScreen.cardKey(opened.bone).bar), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(opened.digging))));
+    expect(find.byKey(CategoriesScreen.columnsKey(ofContracts: false)), findsOneWidget, reason: 'whoever opens it reads its columns');
+    for (final change in [CategoriesScreen.ownColumnsKey(ofContracts: false), CategoriesScreen.renameItemKey, CategoriesScreen.tablesKey, CategoriesScreen.moveItemKey, CategoriesScreen.itemSetsKey]) {
+      expect(find.byKey(change), findsNothing);
+    }
   });
 
   testWidgets('without the permission there is no way in', (tester) async {
@@ -469,55 +708,5 @@ void main() {
 
     await showProjectSetting(tester, HomeScreen.categoriesKey('project-0'));
     expect(find.byKey(HomeScreen.categoriesKey('project-0')), findsNothing);
-  });
-
-  group('a new project', () {
-    Future<void> openNewProject(WidgetTester tester, FakeApi api) async {
-      await pumpRedix(tester, api, stored: {'session': keptSession});
-      await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.newProjectKey)));
-    }
-
-    Future<void> submit(WidgetTester tester, FakeApi api) => act(tester, api, () async {
-      await tester.enterText(find.byKey(NewProjectScreen.nameKey), 'مشروع B');
-      await tester.ensureVisible(find.byKey(NewProjectScreen.submitKey));
-      await tester.tap(find.byKey(NewProjectScreen.submitKey));
-    });
-
-    testWidgets('copies from the default template unless told otherwise', (tester) async {
-      final api = FakeApi()..addProject('مشروع A');
-      await openNewProject(tester, api);
-
-      await submit(tester, api);
-
-      expect(api.sentProjectChanges.single.$2.containsKey('structureSourceId'), isFalse);
-    });
-
-    testWidgets('redix-api #111 D1, AC-05.2: copies from the default or one of the user\'s templates, and offers no project', (tester) async {
-      final api = FakeApi()..addProject('مشروع A');
-      final template = api.addTemplate('قالب A')['id']! as String;
-      await openNewProject(tester, api);
-
-      await tester.ensureVisible(find.byKey(NewProjectScreen.structureSourceKey));
-      await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceKey)));
-      expect(tester.widgetList<Text>(find.byKey(NewProjectScreen.structureSourceOptionKey('').label)).map((label) => label.data).toSet(), {'en projects.defaultTemplate'});
-      expect(tester.widgetList<Text>(find.byKey(NewProjectScreen.structureSourceOptionKey(template).label)).map((label) => label.data).toSet(), {'قالب A · en templates.mine'});
-      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('project-0')), findsNothing);
-      expect(find.byKey(NewProjectScreen.structureSourceOptionKey('template-default')), findsNothing);
-      await act(tester, api, () => tester.tap(find.byKey(NewProjectScreen.structureSourceOptionKey(template).label).hitTestable()));
-      await submit(tester, api);
-
-      expect(api.sentProjectChanges.single.$2['structureSourceId'], template);
-    });
-
-    testWidgets('says when the template cannot be copied', (tester) async {
-      final api = FakeApi()
-        ..addProject('مشروع A')
-        ..projectAnswer = (status: 400, code: 'unknownSource');
-      await openNewProject(tester, api);
-
-      await submit(tester, api);
-
-      expect(text(tester, NewProjectScreen.messageKey), 'en projects.unknownSource');
-    });
   });
 }

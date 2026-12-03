@@ -5,29 +5,33 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../projects/project.dart';
+import '../ui/app_color.dart';
+import '../ui/drag_handle.dart';
+import '../ui/messages.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/part_keys.dart';
-import '../ui/messages.dart';
+import '../ui/row_menu.dart';
 import '../words/words.dart';
 import 'categories.dart';
 import 'categories_screen.dart';
 import 'category.dart';
 import 'change_item_type_dialog.dart';
-import 'item_columns_screen.dart';
+import 'column_sets.dart';
+import 'item_category_dialog.dart';
+import 'item_sets_dialog.dart';
 import 'item_tables_screen.dart';
-import '../ui/app_color.dart';
-import '../ui/row_menu.dart';
-import '../ui/drag_handle.dart';
+import 'set_columns_screen.dart';
 
-/// One item under its category: its name and type, or that it is disabled, a handle to drag it, the way into its columns, and a menu of what can be done to it.
+/// One item, under its category or standing alone: its name and type, or that it is disabled, a handle to drag it, and a menu of the columns its entries are asked and of what can
+/// be done to it.
 class ItemRow extends StatelessWidget {
-  /// The row of [item], at [index] of its category, in [project], changed through [categories].
-  const ItemRow({super.key, required this.item, required this.index, required this.project, required this.categories});
+  /// The row of [item], at [index] among the rows it is dragged among, in [project], changed through [categories], pointing at [sets].
+  const ItemRow({super.key, required this.item, required this.index, required this.project, required this.categories, required this.sets});
 
   /// The item this row shows.
   final Item item;
 
-  /// Its place in its category, for dragging.
+  /// Its place among the rows it is dragged among.
   final int index;
 
   /// The project it belongs to.
@@ -35,6 +39,9 @@ class ItemRow extends StatelessWidget {
 
   /// The way to change it.
   final Categories categories;
+
+  /// The project's column sets.
+  final ColumnSets sets;
 
   void _askForName(BuildContext context) {
     final words = Words.of(context);
@@ -48,6 +55,40 @@ class ItemRow extends StatelessWidget {
         onSave: (name) => categories.renameItem(item, name),
       ),
     );
+  }
+
+  /// The columns of the set [setId], named by [label] and the set's name, and for whoever may change them a copy of them the item's own; nothing for a set the item has not.
+  List<PopupMenuEntry<VoidCallback>> _columnsOf(BuildContext context, String label, String setId, {required bool ofContracts}) => [
+    if (setId.isNotEmpty)
+      rowMenuItem(CategoriesScreen.columnsKey(ofContracts: ofContracts), '$label: ${sets.nameOf(setId)}', () => context.push(SetColumnsScreen.pathOf(project.id, setId), extra: project)),
+    if (setId.isNotEmpty && project.mayChangeStructure)
+      rowMenuItem(
+        CategoriesScreen.ownColumnsKey(ofContracts: ofContracts),
+        '$label: ${Words.of(context).columnSetsOwn}',
+        () => showRefusalOf(context, categories.giveOwnColumns(item, ofContracts: ofContracts).whenComplete(sets.load)),
+      ),
+  ];
+
+  /// What whoever shapes the structure can do to it.
+  List<PopupMenuEntry<VoidCallback>> _changes(BuildContext context, Words words) {
+    void ask(Widget dialog) => showDialog<void>(context: context, builder: (_) => dialog);
+    return [
+      rowMenuItem(CategoriesScreen.renameItemKey, words.categoriesRename, () => _askForName(context)),
+      rowMenuItem(CategoriesScreen.tablesKey, words.categoriesTables, () => context.push(ItemTablesScreen.pathOf(project.id, item.id), extra: project)),
+      rowMenuItem(CategoriesScreen.changeTypeKey, words.categoriesChangeType, () => ask(ChangeItemTypeDialog(item: item, categories: categories, sets: sets))),
+      rowMenuItem(CategoriesScreen.moveItemKey, words.categoriesMainCategory, () => ask(ItemCategoryDialog(item: item, categories: categories))),
+      rowMenuItem(CategoriesScreen.itemSetsKey, words.columnSetsTitle, () => ask(ItemSetsDialog(item: item, categories: categories, sets: sets))),
+      CheckedPopupMenuItem(
+        key: CategoriesScreen.tablePercentagesKey,
+        value: () => showRefusalOf(context, categories.setTablePercentages(item, !item.showsTablePercentages)),
+        checked: item.showsTablePercentages,
+        child: Text(words.categoriesTablePercentages, key: CategoriesScreen.tablePercentagesKey.label),
+      ),
+      if (item.isActive)
+        rowMenuItem(CategoriesScreen.disableItemKey, words.categoriesDisable, () => showRefusalOf(context, categories.disableItem(item)))
+      else
+        rowMenuItem(CategoriesScreen.enableItemKey, words.categoriesEnable, () => showRefusalOf(context, categories.enableItem(item))),
+    ];
   }
 
   @override
@@ -64,35 +105,11 @@ class ItemRow extends StatelessWidget {
         style: AppColor.quiet.textUnless(context, item.isActive),
       ),
       subtitle: Text(item.isActive ? words.text(item.type.wordKey) : words.categoriesDisabled, key: CategoriesScreen.itemDetailsKey(item.id)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextButton(
-            key: CategoriesScreen.itemColumnsKey(item.id),
-            onPressed: () => context.push(ItemColumnsScreen.pathOf(project.id, item.id), extra: project),
-            child: Text(words.columnsTitle, key: CategoriesScreen.itemColumnsKey(item.id).label),
-          ),
-          if (mayChange)
-            rowMenu(CategoriesScreen.itemMenuKey(item.id), [
-                rowMenuItem(CategoriesScreen.renameItemKey, words.categoriesRename, () => _askForName(context)),
-                rowMenuItem(CategoriesScreen.tablesKey, words.categoriesTables, () => context.push(ItemTablesScreen.pathOf(project.id, item.id), extra: project)),
-                rowMenuItem(CategoriesScreen.changeTypeKey, words.categoriesChangeType, () => showDialog<void>(
-                    context: context,
-                    builder: (_) => ChangeItemTypeDialog(item: item, categories: categories),
-                  )),
-                CheckedPopupMenuItem(
-                  key: CategoriesScreen.tablePercentagesKey,
-                  value: () => showRefusalOf(context, categories.setTablePercentages(item, !item.showsTablePercentages)),
-                  checked: item.showsTablePercentages,
-                  child: Text(words.categoriesTablePercentages, key: CategoriesScreen.tablePercentagesKey.label),
-                ),
-                if (item.isActive)
-                  rowMenuItem(CategoriesScreen.disableItemKey, words.categoriesDisable, () => showRefusalOf(context, categories.disableItem(item)))
-                else
-                  rowMenuItem(CategoriesScreen.enableItemKey, words.categoriesEnable, () => showRefusalOf(context, categories.enableItem(item))),
-              ]),
-        ],
-      ),
+      trailing: rowMenu(CategoriesScreen.itemMenuKey(item.id), [
+        ..._columnsOf(context, words.columnSetsOfTables, item.sets.setId, ofContracts: false),
+        ..._columnsOf(context, words.columnSetsOfContracts, item.sets.contractsSetId, ofContracts: true),
+        if (mayChange) ..._changes(context, words),
+      ]),
     );
   }
 }

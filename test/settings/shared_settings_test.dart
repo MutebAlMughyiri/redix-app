@@ -183,12 +183,12 @@ void main() {
       await showProjectSetting(tester, key);
       expect(isEnabled(tester, key), isTrue, reason: '$key');
     }
-    await showProjectSetting(tester, HomeScreen.loadFileKey('project-0'));
-    expect(isEnabled(tester, HomeScreen.loadFileKey('project-0')), isTrue);
-    expect(tester.widget<Text>(find.byKey(HomeScreen.loadFileKey('project-0').label)).data, 'en projects.loadFile');
+    await showProjectSetting(tester, HomeScreen.importFileKey('project-0'));
+    expect(isEnabled(tester, HomeScreen.importFileKey('project-0')), isTrue);
+    expect(tester.widget<Text>(find.byKey(HomeScreen.importFileKey('project-0').label)).data, 'en projects.importFile');
 
     await harness.openSettings(tester, api);
-    for (final word in ['projectInfo.title', 'permissions.mine', 'users.title', 'categories.title', 'paymentMethods.title', 'projects.loadFile']) {
+    for (final word in ['projectInfo.title', 'permissions.mine', 'users.title', 'categories.title', 'paymentMethods.title', 'projects.importFile']) {
       expect(find.text('en $word'), findsNothing, reason: word);
     }
   });

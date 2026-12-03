@@ -16,7 +16,9 @@ import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/item_columns_screen.dart';
+import 'package:redix/structure/list_choices_screen.dart';
+import 'package:redix/structure/named_list_screen.dart';
+import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
@@ -45,7 +47,6 @@ final List<MainAction> _mainActions = [
   (name: 'Home: إضافة قيد', arrange: _nothing, reach: [_card], key: HomeScreen.addEntryKey(_project), adds: true),
   (name: 'Suppliers', arrange: _nothing, reach: [_card, HomeScreen.suppliersKey(_project)], key: SuppliersScreen.addKey, adds: true),
   (name: 'Contracts', arrange: _nothing, reach: [_card, HomeScreen.contractsKey(_project)], key: ContractsScreen.addKey, adds: true),
-  (name: 'Categories', arrange: _nothing, reach: [_card, HomeScreen.categoriesKey(_project)], key: CategoriesScreen.addCategoryKey, adds: true),
   (
     name: 'An item\'s tables',
     arrange: _anItem,
@@ -53,11 +54,20 @@ final List<MainAction> _mainActions = [
     key: ItemTablesScreen.addKey,
     adds: true,
   ),
+  (name: 'Column sets', arrange: _nothing, reach: [_card, HomeScreen.columnSetsKey(_project)], key: NamedListScreen.addKey('columnSets'), adds: true),
   (
-    name: 'An item\'s columns',
-    arrange: _anItem,
-    reach: [..._theItemsCategory, CategoriesScreen.itemColumnsKey('item-1')],
-    key: ItemColumnsScreen.addKey,
+    name: 'A set\'s columns',
+    arrange: (api) => api.addColumnSet(_project, 'أعمدة المشتريات'),
+    reach: [_card, HomeScreen.columnSetsKey(_project), NamedListScreen.rowKey('columnSets', 'set-0').body],
+    key: SetColumnsScreen.addKey,
+    adds: true,
+  ),
+  (name: 'Lists', arrange: _nothing, reach: [_card, HomeScreen.listsKey(_project)], key: NamedListScreen.addKey('lists'), adds: true),
+  (
+    name: 'A list\'s choices',
+    arrange: (api) => api.addList(_project, 'نوع القيد'),
+    reach: [_card, HomeScreen.listsKey(_project), NamedListScreen.rowKey('lists', 'list-0').body],
+    key: ListChoicesScreen.addKey,
     adds: true,
   ),
   (name: 'Projects', arrange: _nothing, reach: [], key: ProjectsScreen.newProjectKey, adds: true),
@@ -157,6 +167,18 @@ void main() {
     }
     for (final key in [AccountsScreen.transferKey, AccountsScreen.updateKey]) {
       expect(find.byKey(key.icon), findsNothing, reason: 'redix-app #110: neither adds, so each says its word alone');
+    }
+  });
+
+  testWidgets('redix-api #193 R18, R19: the one bottom bar of Categories adds a main category or an item, side by side, each half its width with its +', (tester) async {
+    await open(tester, (name: 'Categories', arrange: _nothing, reach: [_card, HomeScreen.categoriesKey(_project)], key: CategoriesScreen.addCategoryKey, adds: true));
+
+    final bar = find.byKey(BottomButton.barKey);
+    expect(bar, findsOneWidget);
+    for (final key in [CategoriesScreen.addCategoryKey, CategoriesScreen.addStandingItemKey]) {
+      expect(isEnabled(tester, key), isTrue);
+      expect(tester.getSize(find.descendant(of: bar, matching: find.byKey(key))).width, (900 - 16 - 8) / 2);
+      expect(tester.widget<Icon>(find.byKey(key.icon)).icon, Icons.add);
     }
   });
 

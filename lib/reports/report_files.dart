@@ -61,6 +61,9 @@ enum ReportFileKind {
   /// The PDF, printed.
   print('pdf', 'application/pdf', 'reports.print', Icons.print_outlined, [FileHandling.print]),
 
+  /// A project's tables, as a project file (UC-071).
+  tables('json', 'application/json', 'projects.exportTables', Icons.table_rows_outlined, [FileHandling.save, FileHandling.share]),
+
   /// A project's archive (UC-073).
   archive('json', 'application/json', 'projects.archive', Icons.archive_outlined, [FileHandling.save, FileHandling.share]);
 

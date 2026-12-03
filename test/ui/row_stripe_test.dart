@@ -61,6 +61,7 @@ void main() {
         {
           'id': 'category-1',
           'name': 'الأرض',
+          'standsAlone': false,
           'total': 4000,
           'entryCount': 0,
           'items': [
@@ -101,7 +102,7 @@ void main() {
       'categoryName': 'الأرض',
       'total': 3000,
       'subgroups': [
-        {'id': 'subgroup-1', 'name': '', 'total': 3000, 'columns': [{'key': 'description', 'name': 'الوصف', 'dataType': 'text'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
+        {'id': 'subgroup-1', 'name': '', 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
       ],
       'contracts': const <Object>[],
     };

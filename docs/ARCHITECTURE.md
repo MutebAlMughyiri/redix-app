@@ -84,12 +84,13 @@ lib/
     saved_entry.dart        An entry as the API keeps it, whatever its table, with every file it holds, read to fill Add entry when it is changed and to list its files
     table_picker.dart       The field that chooses the table an expense goes into, opening a sheet of every table on offer: by category, each item with its general table first and its named tables and contracts under it, with a search over the items' and the tables' names
   expenses/
-    column_value_field.dart The field of one custom column, drawn from what the column holds: a required one is marked
+    column_value_field.dart The field of one value's column, drawn from what the column holds: a required one is marked
     entry_date.dart         Asks for an entry's date in project, from current: within its period and not in the future
     invoice_section.dart    The file of a new expense, its invoice or its receipt: its picture, and the ways to take it again or pick it from the phone's files
     original_invoice_picker.dart The field that links a credit note to the bill it returns, which it needs (D13), opening a sheet of what that supplier's bills have left to return
     payment_choice.dart     What a person chose to pay an entry from, and how
-    payment_choices.dart    The account an entry moves money through, for any table, and how an expense was paid: an expense offers only what the signed-in user may pay from
+    payment_method_field.dart How an entry was paid, where a column holds it: the active payment methods
+    account_field.dart      The account an entry moves money through, where a column holds it: an expense offers only what the signed-in user may pay from, and its method pays from
   history/
     history_list.dart       A history, newest first, a page at a time: of every thing it covers or one, everyone's lines or one person's, and those holding what was typed
     history_view.dart       The one look of every history: the search line, its filters (a thing and a person: everyone, «أنا», each member), the lines and المزيد
@@ -138,9 +139,10 @@ lib/
     new_project_screen.dart The form that registers a project: its name, its start date and its units
     project.dart            Where a project stands, as the API says it, each knowing its word so no reader needs to tell them apart
     project_settings_card.dart The open project's buttons, four to a page, swiped sideways and going round, with a dot for each page; the four used most first
-    project_file_loading.dart Loads a project file (UC-071): pick the .json, say yes, send it, then the bar says what was loaded or the refused list opens
-    project_file_refusal.dart One refusal of a project file's load, by the file's item, table and row, and whose word says why
-    project_file_refusals_screen.dart What a project file's load refused: nothing saved, every row listed at once
+    project_file_import.dart What importing a project file brings, as the API answers it
+    project_file_loading.dart Exports a project's tables and imports a project file (UC-071): pick the .json, say yes to what it adds, then the bar says what was brought in or the refused list opens
+    project_file_refusal.dart One refusal of a project file's import, by where it is in the file, and whose word says why
+    project_file_refusals_screen.dart What a project file's import refused: nothing saved, every part listed at once
     project_choice.dart     One project on the list: its name, units and its status
     project_status_chip.dart Where a project stands, as a chip: the project list and More info draw the same one
     project_info_screen.dart More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description
@@ -178,26 +180,37 @@ lib/
   sharing/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it
   structure/
-    add_column_dialog.dart  Asks for a new column: its name, its type, which never changes after, the choices of a list, whether entry requires it, and whether it prints
-    add_item_dialog.dart    Asks for a new item's name and type, which is set once
-    apply_to_all_dialog.dart Asks whether a change to the default template reaches the items that already exist
-    categories.dart         A project's categories with their items and subgroups, and the one way to change them
-    categories_screen.dart  A project's categories and items: whoever shapes the structure adds, renames, drags and disables them
-    category.dart           What an item is for, as the API names it, each knowing its word
-    category_card.dart      One category of the list: its name, how many items it holds or that it is disabled, and a handle to drag it
+    add_category_dialog.dart Asks for a new main category's name and side
+    add_column_dialog.dart  Asks for a new column: its name, what it holds, which never changes after, whether entry requires it, and whether it prints
+    add_item_dialog.dart    Asks for a new item's name, side, type and column sets
+    categories.dart         A project's main categories and items, and the one way to change them
+    categories_screen.dart  A project's categories and items, the expenses then the revenue: whoever shapes the structure adds, renames, drags, disables and deletes them
+    category.dart           A line of a side: a main category with its items, or an item standing alone; and what an item is for, as the API names it
+    category_card.dart      One line of the list: its name, how many items it holds or that it is disabled, and a handle to drag it
     change_item_type_dialog.dart Asks what an item is for now, starting from what it is
-    column_label.dart       What an entry form calls the built-in field key
-    column_row.dart         One column on the list: its name and what it is, a handle to drag it and a way to change it; a core column shows a lock, and any other is removed by a swipe
-    columns.dart            The columns of one item, or of a project's default template for one type of item, and the one way to change them
-    edit_column_dialog.dart Changes a column: its name, and unless it is core whether entry requires it and whether it prints
-    item_column.dart        What a column holds, as the API names it, each knowing its word
-    item_columns_screen.dart The fields an item asks for: this item's own, or the project's default template for its type, each added, renamed, dragged and deleted
+    choice_dialog.dart      Asks for a choice's name and the sign it gives the amount
+    column_row.dart         One column on the list: its name and what it holds, a handle to drag it and a way to change it; the date and the amount are marked fixed, and any other is removed by a swipe
+    column_sets.dart        A project's column sets, and the one way to change them
+    column_switches.dart    Whether entry requires a column and whether it prints, for the two dialogs that ask it
+    columns.dart            The columns of one set, and the one way to change them
+    edit_column_dialog.dart Changes a column: its name, and unless it is fixed whether entry requires it; and whether it prints
+    item_category_dialog.dart Asks which main category an item is in, or none
     item_picker.dart        The field that chooses an item, opening a sheet of what is on offer, by category, with every name in full
-    item_row.dart           One item under its category: its name and type, or that it is disabled, a handle to drag it, the way into its columns, and a menu of what can be done to it
+    item_row.dart           One item: its name and type, or that it is disabled, a handle to drag it, and a menu of what can be done to it, the way into its columns among them
+    item_sets_choice.dart   The column sets of an item's tables and contracts, for the dialogs that ask them
+    item_sets_dialog.dart   Asks which column sets an item points at
     item_tables.dart        What a table of an item's sheet prints, as the API names it
     item_tables_screen.dart An item's tables, in the order its sheet prints them: its general table, each subgroup a person named, and each contract's payments, each with how many approved entries it holds
     item_type_choice.dart   What an item is for: its side first, expenses or revenue, then one of that side's types, for the dialogs that add an item and change its type
+    list_choices_screen.dart A list's choices: each added, changed, stopped, offered again and dragged
+    named_list.dart         Column sets or lists: rows with a name, and the one way to change them
+    named_list_screen.dart  Column sets or lists, one screen: each added, renamed, deleted and opened
     offered_items.dart      What an entry of one type may choose from, by category
+    project_list.dart       A list of the project and its choices, as the API answers them
+    project_lists.dart      A project's lists, and the one way to change them and their choices
+    set_column.dart         A column of a set, and what it holds, as the API names it, each knowing its word
+    set_columns_screen.dart A set's columns: each added, renamed, dragged and deleted
+    side_choice.dart        Expenses or revenue, for the dialogs that ask it
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it

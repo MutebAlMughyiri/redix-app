@@ -5,7 +5,8 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 
@@ -49,16 +50,12 @@ extension EntrySteps on PatrolIntegrationTester {
   /// Registers a new supplier as [person] and picks it in Add entry, as a purchase asks.
   Future<void> chooseANewSupplier(Person person) async => chooseSupplier(await Given.supplier(person));
 
-  /// Chooses how an expense was paid: the first method the project offers, unless [methodId] is given, then the account [accountId] among those the method
-  /// pays from. The one account a method pays from is named on its own line, chosen already (redix-app #109, D2).
+  /// Chooses how an expense was paid: the first method the project offers, unless [methodId] is given, and the account [accountId] among those the method pays from
+  /// (redix-app #109).
   Future<void> choosePayment(Person person, String accountId, {String methodId = ''}) async {
     final method = methodId.isEmpty ? (await Given.paymentMethods(person)).first['id'] as String : methodId;
-    await tapOn(PaymentChoices.paymentMethodKey(method));
-    if (this(PaymentChoices.accountKey(accountId)).exists) {
-      await tapOn(PaymentChoices.accountKey(accountId));
-    } else {
-      await reach(this(PaymentChoices.paidFromKey));
-    }
+    await tapOn(PaymentMethodField.paymentMethodKey(method));
+    await tapOn(AccountField.accountKey(accountId));
     await pumpAndSettle();
   }
 

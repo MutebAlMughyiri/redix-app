@@ -6,7 +6,7 @@ import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
 import 'package:redix/home/summary_card.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -27,7 +27,7 @@ void main() {
       await $.tapOn(TablePicker.optionKey(partner));
       await $.pumpAndSettle();
       await $.fill(AddEntryScreen.amountKey, '700');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.saveDraft();
       final id = await $.idOf('entries.row.', () => Given.entryOf(manager, 700));
       await $.tapOn(EntriesScreen.rowKey(id));

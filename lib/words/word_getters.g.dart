@@ -218,9 +218,6 @@ mixin WordGetters {
   /// The word `attachments.invalidFileType`.
   String get attachmentsInvalidFileType => text('attachments.invalidFileType');
 
-  /// The word `attachments.invoicePhoto`.
-  String get attachmentsInvoicePhoto => text('attachments.invoicePhoto');
-
   /// The word `attachments.noConnection`.
   String get attachmentsNoConnection => text('attachments.noConnection');
 
@@ -293,9 +290,6 @@ mixin WordGetters {
   /// The word `capital.receiptAttached`.
   String get capitalReceiptAttached => text('capital.receiptAttached');
 
-  /// The word `capital.receiptHint`.
-  String get capitalReceiptHint => text('capital.receiptHint');
-
   /// The word `capital.total`.
   String get capitalTotal => text('capital.total');
 
@@ -307,6 +301,9 @@ mixin WordGetters {
 
   /// The word `categories.capitalItemExists`.
   String get categoriesCapitalItemExists => text('categories.capitalItemExists');
+
+  /// The word `categories.categoryHasItems`.
+  String get categoriesCategoryHasItems => text('categories.categoryHasItems');
 
   /// The word `categories.categoryName`.
   String get categoriesCategoryName => text('categories.categoryName');
@@ -350,6 +347,9 @@ mixin WordGetters {
   /// The word `categories.itemName`.
   String get categoriesItemName => text('categories.itemName');
 
+  /// The word `categories.itemOfOtherSide`.
+  String get categoriesItemOfOtherSide => text('categories.itemOfOtherSide');
+
   /// The word `categories.itemTakesNoPurchases`.
   String get categoriesItemTakesNoPurchases => text('categories.itemTakesNoPurchases');
 
@@ -361,6 +361,9 @@ mixin WordGetters {
 
   /// The word `categories.loadFailed`.
   String get categoriesLoadFailed => text('categories.loadFailed');
+
+  /// The word `categories.mainCategory`.
+  String get categoriesMainCategory => text('categories.mainCategory');
 
   /// The word `categories.new`.
   String get categoriesNew => text('categories.new');
@@ -394,6 +397,9 @@ mixin WordGetters {
 
   /// The word `categories.sideRevenue`.
   String get categoriesSideRevenue => text('categories.sideRevenue');
+
+  /// The word `categories.standsAlone`.
+  String get categoriesStandsAlone => text('categories.standsAlone');
 
   /// The word `categories.subgroupInUse`.
   String get categoriesSubgroupInUse => text('categories.subgroupInUse');
@@ -446,26 +452,56 @@ mixin WordGetters {
   /// The word `categories.typeVatRefund`.
   String get categoriesTypeVatRefund => text('categories.typeVatRefund');
 
-  /// The word `columns.applyExplain`.
-  String get columnsApplyExplain => text('columns.applyExplain');
+  /// The word `columnSets.counts`.
+  String get columnSetsCounts => text('columnSets.counts');
 
-  /// The word `columns.applyQuestion`.
-  String get columnsApplyQuestion => text('columns.applyQuestion');
+  /// The word `columnSets.invalidName`.
+  String get columnSetsInvalidName => text('columnSets.invalidName');
 
-  /// The word `columns.applyToAll`.
-  String get columnsApplyToAll => text('columns.applyToAll');
+  /// The word `columnSets.loadFailed`.
+  String get columnSetsLoadFailed => text('columnSets.loadFailed');
+
+  /// The word `columnSets.name`.
+  String get columnSetsName => text('columnSets.name');
+
+  /// The word `columnSets.new`.
+  String get columnSetsNew => text('columnSets.new');
+
+  /// The word `columnSets.noConnection`.
+  String get columnSetsNoConnection => text('columnSets.noConnection');
+
+  /// The word `columnSets.ofContracts`.
+  String get columnSetsOfContracts => text('columnSets.ofContracts');
+
+  /// The word `columnSets.ofTables`.
+  String get columnSetsOfTables => text('columnSets.ofTables');
+
+  /// The word `columnSets.open`.
+  String get columnSetsOpen => text('columnSets.open');
+
+  /// The word `columnSets.own`.
+  String get columnSetsOwn => text('columnSets.own');
+
+  /// The word `columnSets.projectFinished`.
+  String get columnSetsProjectFinished => text('columnSets.projectFinished');
+
+  /// The word `columnSets.refused`.
+  String get columnSetsRefused => text('columnSets.refused');
+
+  /// The word `columnSets.setInUse`.
+  String get columnSetsSetInUse => text('columnSets.setInUse');
+
+  /// The word `columnSets.setNameTaken`.
+  String get columnSetsSetNameTaken => text('columnSets.setNameTaken');
+
+  /// The word `columnSets.title`.
+  String get columnSetsTitle => text('columnSets.title');
 
   /// The word `columns.choices`.
   String get columnsChoices => text('columns.choices');
 
-  /// The word `columns.core`.
-  String get columnsCore => text('columns.core');
-
-  /// The word `columns.coreColumn`.
-  String get columnsCoreColumn => text('columns.coreColumn');
-
-  /// The word `columns.custom`.
-  String get columnsCustom => text('columns.custom');
+  /// The word `columns.columnNameTaken`.
+  String get columnsColumnNameTaken => text('columns.columnNameTaken');
 
   /// The word `columns.edit`.
   String get columnsEdit => text('columns.edit');
@@ -473,20 +509,38 @@ mixin WordGetters {
   /// The word `columns.empty`.
   String get columnsEmpty => text('columns.empty');
 
+  /// The word `columns.fixed`.
+  String get columnsFixed => text('columns.fixed');
+
+  /// The word `columns.fixedColumn`.
+  String get columnsFixedColumn => text('columns.fixedColumn');
+
   /// The word `columns.hint`.
   String get columnsHint => text('columns.hint');
+
+  /// The word `columns.holds`.
+  String get columnsHolds => text('columns.holds');
+
+  /// The word `columns.holdsEntry`.
+  String get columnsHoldsEntry => text('columns.holdsEntry');
+
+  /// The word `columns.holdsLists`.
+  String get columnsHoldsLists => text('columns.holdsLists');
+
+  /// The word `columns.holdsTaken`.
+  String get columnsHoldsTaken => text('columns.holdsTaken');
+
+  /// The word `columns.holdsValues`.
+  String get columnsHoldsValues => text('columns.holdsValues');
 
   /// The word `columns.inReports`.
   String get columnsInReports => text('columns.inReports');
 
-  /// The word `columns.invalidDataType`.
-  String get columnsInvalidDataType => text('columns.invalidDataType');
+  /// The word `columns.invalidHolds`.
+  String get columnsInvalidHolds => text('columns.invalidHolds');
 
   /// The word `columns.invalidName`.
   String get columnsInvalidName => text('columns.invalidName');
-
-  /// The word `columns.invalidOptions`.
-  String get columnsInvalidOptions => text('columns.invalidOptions');
 
   /// The word `columns.invalidOrder`.
   String get columnsInvalidOrder => text('columns.invalidOrder');
@@ -500,9 +554,6 @@ mixin WordGetters {
   /// The word `columns.new`.
   String get columnsNew => text('columns.new');
 
-  /// The word `columns.newChoices`.
-  String get columnsNewChoices => text('columns.newChoices');
-
   /// The word `columns.noConnection`.
   String get columnsNoConnection => text('columns.noConnection');
 
@@ -515,14 +566,17 @@ mixin WordGetters {
   /// The word `columns.refused`.
   String get columnsRefused => text('columns.refused');
 
-  /// The word `columns.removeQuestion`.
-  String get columnsRemoveQuestion => text('columns.removeQuestion');
+  /// The word `columns.removeAccount`.
+  String get columnsRemoveAccount => text('columns.removeAccount');
+
+  /// The word `columns.removeFact`.
+  String get columnsRemoveFact => text('columns.removeFact');
+
+  /// The word `columns.removeValues`.
+  String get columnsRemoveValues => text('columns.removeValues');
 
   /// The word `columns.required`.
   String get columnsRequired => text('columns.required');
-
-  /// The word `columns.revenueTakesNoColumns`.
-  String get columnsRevenueTakesNoColumns => text('columns.revenueTakesNoColumns');
 
   /// The word `columns.save`.
   String get columnsSave => text('columns.save');
@@ -530,38 +584,29 @@ mixin WordGetters {
   /// The word `columns.showInReports`.
   String get columnsShowInReports => text('columns.showInReports');
 
-  /// The word `columns.signMinus`.
-  String get columnsSignMinus => text('columns.signMinus');
-
-  /// The word `columns.signNone`.
-  String get columnsSignNone => text('columns.signNone');
-
-  /// The word `columns.signPlus`.
-  String get columnsSignPlus => text('columns.signPlus');
-
   /// The word `columns.signedListExists`.
   String get columnsSignedListExists => text('columns.signedListExists');
-
-  /// The word `columns.template`.
-  String get columnsTemplate => text('columns.template');
-
-  /// The word `columns.templateOnly`.
-  String get columnsTemplateOnly => text('columns.templateOnly');
-
-  /// The word `columns.thisItem`.
-  String get columnsThisItem => text('columns.thisItem');
 
   /// The word `columns.title`.
   String get columnsTitle => text('columns.title');
 
-  /// The word `columns.type`.
-  String get columnsType => text('columns.type');
+  /// The word `columns.typeAccount`.
+  String get columnsTypeAccount => text('columns.typeAccount');
 
-  /// The word `columns.typeAmount`.
-  String get columnsTypeAmount => text('columns.typeAmount');
+  /// The word `columns.typeAgreement`.
+  String get columnsTypeAgreement => text('columns.typeAgreement');
 
   /// The word `columns.typeDate`.
   String get columnsTypeDate => text('columns.typeDate');
+
+  /// The word `columns.typeDescription`.
+  String get columnsTypeDescription => text('columns.typeDescription');
+
+  /// The word `columns.typeEntryAmount`.
+  String get columnsTypeEntryAmount => text('columns.typeEntryAmount');
+
+  /// The word `columns.typeEntryDate`.
+  String get columnsTypeEntryDate => text('columns.typeEntryDate');
 
   /// The word `columns.typeFile`.
   String get columnsTypeFile => text('columns.typeFile');
@@ -569,8 +614,17 @@ mixin WordGetters {
   /// The word `columns.typeList`.
   String get columnsTypeList => text('columns.typeList');
 
+  /// The word `columns.typeMoney`.
+  String get columnsTypeMoney => text('columns.typeMoney');
+
   /// The word `columns.typeNumber`.
   String get columnsTypeNumber => text('columns.typeNumber');
+
+  /// The word `columns.typePaymentMethod`.
+  String get columnsTypePaymentMethod => text('columns.typePaymentMethod');
+
+  /// The word `columns.typeSupplier`.
+  String get columnsTypeSupplier => text('columns.typeSupplier');
 
   /// The word `columns.typeText`.
   String get columnsTypeText => text('columns.typeText');
@@ -599,9 +653,6 @@ mixin WordGetters {
   /// The word `contractorPayments.inside`.
   String get contractorPaymentsInside => text('contractorPayments.inside');
 
-  /// The word `contractorPayments.kind`.
-  String get contractorPaymentsKind => text('contractorPayments.kind');
-
   /// The word `contractorPayments.outside`.
   String get contractorPaymentsOutside => text('contractorPayments.outside');
 
@@ -610,9 +661,6 @@ mixin WordGetters {
 
   /// The word `contractorPayments.overrun`.
   String get contractorPaymentsOverrun => text('contractorPayments.overrun');
-
-  /// The word `contractorPayments.receipt`.
-  String get contractorPaymentsReceipt => text('contractorPayments.receipt');
 
   /// The word `contractorPayments.remainingAfter`.
   String get contractorPaymentsRemainingAfter => text('contractorPayments.remainingAfter');
@@ -1058,11 +1106,11 @@ mixin WordGetters {
   /// The word `expenses.noConnection`.
   String get expensesNoConnection => text('expenses.noConnection');
 
+  /// The word `expenses.none`.
+  String get expensesNone => text('expenses.none');
+
   /// The word `expenses.notYourEntry`.
   String get expensesNotYourEntry => text('expenses.notYourEntry');
-
-  /// The word `expenses.paidFrom`.
-  String get expensesPaidFrom => text('expenses.paidFrom');
 
   /// The word `expenses.paymentMethod`.
   String get expensesPaymentMethod => text('expenses.paymentMethod');
@@ -1340,6 +1388,9 @@ mixin WordGetters {
   /// The word `history.thing.column`.
   String get historyThingColumn => text('history.thing.column');
 
+  /// The word `history.thing.columnSet`.
+  String get historyThingColumnSet => text('history.thing.columnSet');
+
   /// The word `history.thing.contract`.
   String get historyThingContract => text('history.thing.contract');
 
@@ -1348,9 +1399,6 @@ mixin WordGetters {
 
   /// The word `history.thing.custody`.
   String get historyThingCustody => text('history.thing.custody');
-
-  /// The word `history.thing.defaultColumn`.
-  String get historyThingDefaultColumn => text('history.thing.defaultColumn');
 
   /// The word `history.thing.document`.
   String get historyThingDocument => text('history.thing.document');
@@ -1366,6 +1414,12 @@ mixin WordGetters {
 
   /// The word `history.thing.item`.
   String get historyThingItem => text('history.thing.item');
+
+  /// The word `history.thing.list`.
+  String get historyThingList => text('history.thing.list');
+
+  /// The word `history.thing.listChoice`.
+  String get historyThingListChoice => text('history.thing.listChoice');
 
   /// The word `history.thing.partner`.
   String get historyThingPartner => text('history.thing.partner');
@@ -1409,9 +1463,6 @@ mixin WordGetters {
   /// The word `history.thing.tableSight`.
   String get historyThingTableSight => text('history.thing.tableSight');
 
-  /// The word `history.thing.template`.
-  String get historyThingTemplate => text('history.thing.template');
-
   /// The word `history.thing.timeZone`.
   String get historyThingTimeZone => text('history.thing.timeZone');
 
@@ -1447,6 +1498,72 @@ mixin WordGetters {
 
   /// The word `legal.terms`.
   String get legalTerms => text('legal.terms');
+
+  /// The word `lists.choiceName`.
+  String get listsChoiceName => text('lists.choiceName');
+
+  /// The word `lists.choiceNameTaken`.
+  String get listsChoiceNameTaken => text('lists.choiceNameTaken');
+
+  /// The word `lists.invalidName`.
+  String get listsInvalidName => text('lists.invalidName');
+
+  /// The word `lists.invalidOrder`.
+  String get listsInvalidOrder => text('lists.invalidOrder');
+
+  /// The word `lists.listInUse`.
+  String get listsListInUse => text('lists.listInUse');
+
+  /// The word `lists.listNameTaken`.
+  String get listsListNameTaken => text('lists.listNameTaken');
+
+  /// The word `lists.loadFailed`.
+  String get listsLoadFailed => text('lists.loadFailed');
+
+  /// The word `lists.minus`.
+  String get listsMinus => text('lists.minus');
+
+  /// The word `lists.name`.
+  String get listsName => text('lists.name');
+
+  /// The word `lists.new`.
+  String get listsNew => text('lists.new');
+
+  /// The word `lists.newChoice`.
+  String get listsNewChoice => text('lists.newChoice');
+
+  /// The word `lists.noConnection`.
+  String get listsNoConnection => text('lists.noConnection');
+
+  /// The word `lists.none`.
+  String get listsNone => text('lists.none');
+
+  /// The word `lists.offer`.
+  String get listsOffer => text('lists.offer');
+
+  /// The word `lists.open`.
+  String get listsOpen => text('lists.open');
+
+  /// The word `lists.plus`.
+  String get listsPlus => text('lists.plus');
+
+  /// The word `lists.projectFinished`.
+  String get listsProjectFinished => text('lists.projectFinished');
+
+  /// The word `lists.refused`.
+  String get listsRefused => text('lists.refused');
+
+  /// The word `lists.signedListExists`.
+  String get listsSignedListExists => text('lists.signedListExists');
+
+  /// The word `lists.stop`.
+  String get listsStop => text('lists.stop');
+
+  /// The word `lists.stopped`.
+  String get listsStopped => text('lists.stopped');
+
+  /// The word `lists.title`.
+  String get listsTitle => text('lists.title');
 
   /// The word `myAccount.arabic`.
   String get myAccountArabic => text('myAccount.arabic');
@@ -1946,17 +2063,59 @@ mixin WordGetters {
   /// The word `projects.defaultSet`.
   String get projectsDefaultSet => text('projects.defaultSet');
 
-  /// The word `projects.defaultTemplate`.
-  String get projectsDefaultTemplate => text('projects.defaultTemplate');
-
   /// The word `projects.description`.
   String get projectsDescription => text('projects.description');
 
   /// The word `projects.empty`.
   String get projectsEmpty => text('projects.empty');
 
+  /// The word `projects.exportTables`.
+  String get projectsExportTables => text('projects.exportTables');
+
   /// The word `projects.finished`.
   String get projectsFinished => text('projects.finished');
+
+  /// The word `projects.importAdds`.
+  String get projectsImportAdds => text('projects.importAdds');
+
+  /// The word `projects.importFile`.
+  String get projectsImportFile => text('projects.importFile');
+
+  /// The word `projects.importNothing`.
+  String get projectsImportNothing => text('projects.importNothing');
+
+  /// The word `projects.importPart.accounts`.
+  String get projectsImportPartAccounts => text('projects.importPart.accounts');
+
+  /// The word `projects.importPart.actualBalances`.
+  String get projectsImportPartActualBalances => text('projects.importPart.actualBalances');
+
+  /// The word `projects.importPart.categories`.
+  String get projectsImportPartCategories => text('projects.importPart.categories');
+
+  /// The word `projects.importPart.choices`.
+  String get projectsImportPartChoices => text('projects.importPart.choices');
+
+  /// The word `projects.importPart.columnSets`.
+  String get projectsImportPartColumnSets => text('projects.importPart.columnSets');
+
+  /// The word `projects.importPart.columns`.
+  String get projectsImportPartColumns => text('projects.importPart.columns');
+
+  /// The word `projects.importPart.items`.
+  String get projectsImportPartItems => text('projects.importPart.items');
+
+  /// The word `projects.importPart.lists`.
+  String get projectsImportPartLists => text('projects.importPart.lists');
+
+  /// The word `projects.importPart.paymentMethods`.
+  String get projectsImportPartPaymentMethods => text('projects.importPart.paymentMethods');
+
+  /// The word `projects.importPart.suppliers`.
+  String get projectsImportPartSuppliers => text('projects.importPart.suppliers');
+
+  /// The word `projects.importPart.tables`.
+  String get projectsImportPartTables => text('projects.importPart.tables');
 
   /// The word `projects.inactive`.
   String get projectsInactive => text('projects.inactive');
@@ -1970,14 +2129,14 @@ mixin WordGetters {
   /// The word `projects.loadFailed`.
   String get projectsLoadFailed => text('projects.loadFailed');
 
-  /// The word `projects.loadFile`.
-  String get projectsLoadFile => text('projects.loadFile');
-
   /// The word `projects.loadFile.accountNotInProject`.
   String get projectsLoadFileAccountNotInProject => text('projects.loadFile.accountNotInProject');
 
   /// The word `projects.loadFile.attachmentNotInFile`.
   String get projectsLoadFileAttachmentNotInFile => text('projects.loadFile.attachmentNotInFile');
+
+  /// The word `projects.loadFile.columnHoldsOther`.
+  String get projectsLoadFileColumnHoldsOther => text('projects.loadFile.columnHoldsOther');
 
   /// The word `projects.loadFile.needsWhatLoadingDoes`.
   String get projectsLoadFileNeedsWhatLoadingDoes => text('projects.loadFile.needsWhatLoadingDoes');
@@ -2009,8 +2168,8 @@ mixin WordGetters {
   /// The word `projects.loadFile.unknownChoice`.
   String get projectsLoadFileUnknownChoice => text('projects.loadFile.unknownChoice');
 
-  /// The word `projects.loadFileConfirm`.
-  String get projectsLoadFileConfirm => text('projects.loadFileConfirm');
+  /// The word `projects.loadFile.unknownSet`.
+  String get projectsLoadFileUnknownSet => text('projects.loadFile.unknownSet');
 
   /// The word `projects.loadFileDone`.
   String get projectsLoadFileDone => text('projects.loadFileDone');
@@ -2126,8 +2285,8 @@ mixin WordGetters {
   /// The word `projects.startDate`.
   String get projectsStartDate => text('projects.startDate');
 
-  /// The word `projects.structureSource`.
-  String get projectsStructureSource => text('projects.structureSource');
+  /// The word `projects.tablesFileName`.
+  String get projectsTablesFileName => text('projects.tablesFileName');
 
   /// The word `projects.timeZone`.
   String get projectsTimeZone => text('projects.timeZone');
@@ -2140,9 +2299,6 @@ mixin WordGetters {
 
   /// The word `projects.units`.
   String get projectsUnits => text('projects.units');
-
-  /// The word `projects.unknownSource`.
-  String get projectsUnknownSource => text('projects.unknownSource');
 
   /// The word `projects.unknownTimeZone`.
   String get projectsUnknownTimeZone => text('projects.unknownTimeZone');
@@ -2374,9 +2530,6 @@ mixin WordGetters {
 
   /// The word `revenue.amount`.
   String get revenueAmount => text('revenue.amount');
-
-  /// The word `revenue.file`.
-  String get revenueFile => text('revenue.file');
 
   /// The word `revenue.loadFailed`.
   String get revenueLoadFailed => text('revenue.loadFailed');
@@ -2662,51 +2815,6 @@ mixin WordGetters {
 
   /// The word `swipe.removed`.
   String get swipeRemoved => text('swipe.removed');
-
-  /// The word `templates.counts`.
-  String get templatesCounts => text('templates.counts');
-
-  /// The word `templates.default`.
-  String get templatesDefault => text('templates.default');
-
-  /// The word `templates.deleteQuestion`.
-  String get templatesDeleteQuestion => text('templates.deleteQuestion');
-
-  /// The word `templates.empty`.
-  String get templatesEmpty => text('templates.empty');
-
-  /// The word `templates.invalidName`.
-  String get templatesInvalidName => text('templates.invalidName');
-
-  /// The word `templates.mine`.
-  String get templatesMine => text('templates.mine');
-
-  /// The word `templates.name`.
-  String get templatesName => text('templates.name');
-
-  /// The word `templates.new`.
-  String get templatesNew => text('templates.new');
-
-  /// The word `templates.rename`.
-  String get templatesRename => text('templates.rename');
-
-  /// The word `templates.saveAs`.
-  String get templatesSaveAs => text('templates.saveAs');
-
-  /// The word `templates.saveAsHint`.
-  String get templatesSaveAsHint => text('templates.saveAsHint');
-
-  /// The word `templates.saved`.
-  String get templatesSaved => text('templates.saved');
-
-  /// The word `templates.templateInUse`.
-  String get templatesTemplateInUse => text('templates.templateInUse');
-
-  /// The word `templates.templateNameTaken`.
-  String get templatesTemplateNameTaken => text('templates.templateNameTaken');
-
-  /// The word `templates.title`.
-  String get templatesTitle => text('templates.title');
 
   /// The word `timeZone.amman`.
   String get timeZoneAmman => text('timeZone.amman');

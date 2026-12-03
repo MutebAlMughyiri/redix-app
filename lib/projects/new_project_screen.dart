@@ -10,8 +10,6 @@ import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'projects.dart';
-import '../format/parts_line.dart';
-import '../templates/templates.dart';
 import '../ui/typed_names.dart';
 import '../ui/form_error.dart';
 import '../ui/picker_field.dart';
@@ -22,13 +20,10 @@ import '../ui/act_once.dart';
 /// waits for the admin.
 class NewProjectScreen extends StatefulWidget {
   /// The form, adding to [projects], its structure from one of [templates].
-  const NewProjectScreen({super.key, required this.projects, required this.templates});
+  const NewProjectScreen({super.key, required this.projects});
 
   /// The projects the new one joins.
   final Projects projects;
-
-  /// The templates its structure may come from: the default and the user's own (redix-api #111 D1).
-  final Templates templates;
 
   /// The screen's route.
   static const path = '/projects/new';
@@ -41,9 +36,6 @@ class NewProjectScreen extends StatefulWidget {
 
   /// The project's description, optional (redix-api 93).
   static const descriptionKey = Key('newProject.description');
-
-  /// Where the categories and items are copied from: the default template, or one of the user's own (AC-05.2, redix-api #111 D1).
-  static const structureSourceKey = Key('newProject.structureSource');
 
   /// The next unit's name.
   static const unitNameKey = Key('newProject.unitName');
@@ -77,9 +69,6 @@ class NewProjectScreen extends StatefulWidget {
   /// The heading over the partners.
   static const partnersHeadingKey = Key('newProject.partnersHeading');
 
-  /// The choice of the template [id] to copy the structure from; the default's is empty.
-  static Key structureSourceOptionKey(String id) => Key('newProject.structureSource.$id');
-
   @override
   State<NewProjectScreen> createState() => _NewProjectScreenState();
 }
@@ -89,15 +78,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   final _description = TextEditingController();
   final _units = NameList();
   final _partners = NameList();
-  var _structureSourceId = '';
   var _startDate = DateUtils.dateOnly(DateTime.now());
   var _message = '';
-
-  @override
-  void initState() {
-    super.initState();
-    widget.templates.loadOnOpen();
-  }
 
   @override
   void dispose() {
@@ -117,7 +99,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
 
   Future<void> _create() async {
     setState(() => _message = '');
-    final refusal = await widget.projects.create(_name.text, _startDate, _units.all, _partners.all, _description.text, structureSourceId: _structureSourceId);
+    final refusal = await widget.projects.create(_name.text, _startDate, _units.all, _partners.all, _description.text);
     if (!mounted) {
       return;
     }
@@ -179,26 +161,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 addKey: NewProjectScreen.addPartnerKey,
                 rowKey: NewProjectScreen.partnerKey,
                 onChanged: () => setState(() {}),
-              ),
-              const SizedBox(height: 24),
-              ListenableBuilder(
-                listenable: widget.templates,
-                builder: (context, _) => DropdownButtonFormField<String>(
-                  key: NewProjectScreen.structureSourceKey,
-                  initialValue: _structureSourceId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: words.projectsStructureSource),
-                  items: [
-                    DropdownMenuItem(key: NewProjectScreen.structureSourceOptionKey(''), value: '', child: Text(words.projectsDefaultTemplate, key: NewProjectScreen.structureSourceOptionKey('').label)),
-                    for (final template in widget.templates.mine)
-                      DropdownMenuItem(
-                        key: NewProjectScreen.structureSourceOptionKey(template.id),
-                        value: template.id,
-                        child: Text(partsLine([template.name, words.templatesMine]), key: NewProjectScreen.structureSourceOptionKey(template.id).label),
-                      ),
-                  ],
-                  onChanged: (id) => setState(() => _structureSourceId = id ?? ''),
-                ),
               ),
               const SizedBox(height: 24),
               ActOnce(builder: (once) => FilledButton(

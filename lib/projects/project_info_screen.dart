@@ -17,8 +17,6 @@ import '../words/words.dart';
 import 'project.dart';
 import 'projects.dart';
 import 'unit_row.dart';
-import '../auth/permission.dart';
-import '../templates/templates.dart';
 import '../ui/app_color.dart';
 import 'project_status_chip.dart';
 import '../ui/act_once.dart';
@@ -26,17 +24,14 @@ import '../ui/act_once.dart';
 /// More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description. Everyone in the project reads it;
 /// whoever manages it renames it, adds, renames and deletes units, keeps its description and closes it, while it is open (AC-04.1).
 class ProjectInfoScreen extends StatefulWidget {
-  /// The page of [project], read live from [projects], which is also the way to change it, and saved as one of [templates].
-  const ProjectInfoScreen({super.key, required this.project, required this.projects, required this.timeZones, required this.templates});
+  /// The page of [project], read live from [projects], which is also the way to change it.
+  const ProjectInfoScreen({super.key, required this.project, required this.projects, required this.timeZones});
 
   /// The project, as Settings held it when the page was opened.
   final Project project;
 
   /// The projects, among them this one.
   final Projects projects;
-
-  /// The templates the project is saved as one of (redix-api #111).
-  final Templates templates;
 
   /// The zones a project may be in, which whoever manages it chooses among (redix-app #107).
   final TimeZones timeZones;
@@ -55,12 +50,6 @@ class ProjectInfoScreen extends StatefulWidget {
 
   /// The choice in the name's ⋮ menu that renames the project (redix-app #102).
   static const renameKey = Key('projectInfo.rename');
-
-  /// Save as template, in the name's menu, for whoever shapes the structure (redix-api #111 Q2).
-  static const saveAsTemplateKey = Key('projectInfo.saveAsTemplate');
-
-  /// The note under the template's name, saying what a template keeps.
-  static const saveAsTemplateHintKey = Key('projectInfo.saveAsTemplateHint');
 
   /// The ⋮ beside the project's name, holding Rename (redix-app #102: no pencil button).
   static const nameMenuKey = Key('projectInfo.nameMenu');
@@ -179,29 +168,6 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
     );
   }
 
-  /// Asks for the template's name, the project's at first, and saves the project's tables and columns as the user's template, unlinked from it (R10, R12).
-  void _askToSaveAsTemplate(Project project) {
-    final words = Words.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    showDialog<void>(
-      context: context,
-      builder: (_) => OneFieldDialog(
-        title: words.templatesSaveAs,
-        label: words.templatesName,
-        saveLabel: words.templatesSaveAs,
-        name: project.name,
-        below: [Text(words.templatesSaveAsHint, key: ProjectInfoScreen.saveAsTemplateHintKey)],
-        onSave: (name) async {
-          final refusal = await widget.templates.saveAs(project.id, name);
-          if (refusal.isEmpty) {
-            showMessage(messenger, words, 'templates.saved', values: [name.trim()]);
-          }
-          return refusal;
-        },
-      ),
-    );
-  }
-
   void _askForUnit(Project project) {
     final words = Words.of(context);
     showDialog<void>(
@@ -286,11 +252,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               Row(
                 children: [
                   Expanded(child: Text(project.name, key: ProjectInfoScreen.nameKey, style: theme.textTheme.titleLarge)),
-                  if (mayChange || project.may(Permission.manageStructure))
-                    rowMenu(ProjectInfoScreen.nameMenuKey, [
-                      if (mayChange) rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project)),
-                      if (project.may(Permission.manageStructure)) rowMenuItem(ProjectInfoScreen.saveAsTemplateKey, words.templatesSaveAs, () => _askToSaveAsTemplate(project)),
-                    ]),
+                  if (mayChange) rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project))]),
                 ],
               ),
               OverflowBar(

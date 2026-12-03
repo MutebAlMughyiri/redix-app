@@ -92,13 +92,12 @@ class _TableSheetState extends State<TableSheet> {
                 emptyText: words.categoriesEmpty,
                 itemBuilder: (category) {
                   final items = [for (final item in category.items) (item, _keptOf(item))].where((pair) => pair.$2.isNotEmpty).toList();
-                  final title = category.name;
                   return items.isEmpty
                       ? const SizedBox.shrink()
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title, key: TablePicker.categoryKey(title), style: Theme.of(context).textTheme.titleSmall),
+                            if (!category.standsAlone) Text(category.name, key: TablePicker.categoryKey(category.name), style: Theme.of(context).textTheme.titleSmall),
                             for (final (item, kept) in items) ..._rowsOf(item, kept),
                           ],
                         );

@@ -200,9 +200,17 @@ class HomeScreen extends StatefulWidget {
   /// The way into the payment methods of the project [id], moved from Settings (the owner, 9 Nov 2026).
   static Key paymentMethodsKey(String id) => Key('home.paymentMethods.$id');
 
-  /// تحميل ملف المشروع in the project [id]'s settings, where importing its settings was (redix-api #132 D2): for whoever holds «ملفات المشروع», gray once the project holds an
-  /// entry (D1, D4, UC-073 D10).
-  static Key loadFileKey(String id) => Key('home.loadFile.$id');
+  /// The way into the column sets of the project [id] (redix-api #193).
+  static Key columnSetsKey(String id) => Key('home.columnSets.$id');
+
+  /// The way into the lists of the project [id] (redix-api #193).
+  static Key listsKey(String id) => Key('home.lists.$id');
+
+  /// «تصدير الجداول» in the project [id]'s settings, for whoever holds «ملفات المشروع» (redix-api #193 R13).
+  static Key exportTablesKey(String id) => Key('home.exportTables.$id');
+
+  /// «استيراد ملف» in the project [id]'s settings, for whoever holds «ملفات المشروع» (redix-api #132, #193 R13): gray in a finished project.
+  static Key importFileKey(String id) => Key('home.importFile.$id');
 
   /// «أرشفة المشروع» in the project [id]'s settings, where the grayed export of its settings was (UC-073 D10).
   static Key archiveKey(String id) => Key('home.archive.$id');
@@ -263,9 +271,9 @@ class _HomeScreenState extends State<HomeScreen> {
     await Future.wait([widget.projects.load(), _readAgain()]);
   }
 
-  /// Loads a project file into [project] (UC-071), then reads again what the home shows, which the file filled.
-  Future<void> _loadFile(Project project) async {
-    await loadProjectFile(context, project, widget.projects, widget.capture);
+  /// Imports a project file into [project] (UC-071), then reads again what the home shows, which the file may have filled.
+  Future<void> _importFile(Project project) async {
+    await importProjectFile(context, project, widget.projects, widget.capture);
     await _readAgain();
   }
 
@@ -370,7 +378,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: HomeScreen.cardKey(project.id),
                 project: project,
                 onOpen: (path) => _open(path, project),
-                onLoadFile: () => _loadFile(project),
+                onExportTables: () => exportProjectTables(context, project, widget.files),
+                onImportFile: () => _importFile(project),
                 onArchive: () => archiveProject(context, project, widget.files),
                 onRetrieve: () => _retrieve(project),
               ),

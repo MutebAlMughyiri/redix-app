@@ -14,7 +14,7 @@ import '../support/steps.dart';
 
 /// A new manager, their account and an approved bill of [amount] from a supplier, standing on Add entry as a credit note for that supplier, «مرتجع» chosen in «نوع القيد», which
 /// names no bill (redix-api #119 D4, #129).
-Future<({Person manager, String account, String bill, String supplier})> onCreditNote(PatrolIntegrationTester $, {num amount = 500}) async {
+Future<({Person manager, String account, String bill, String supplier, String typeKey})> onCreditNote(PatrolIntegrationTester $, {num amount = 500}) async {
   final manager = await Given.manager(project: 'مشروع B');
   final account = await Given.account(manager, name: 'حساب المؤسسة');
   final supplier = await Given.supplier(manager, name: 'مورد الميدان');
@@ -26,10 +26,11 @@ Future<({Person manager, String account, String bill, String supplier})> onCredi
   await $.tapOn(AddEntryScreen.supplierKey);
   await $.tapOn(SupplierPicker.rowKey(supplier));
   await $.pumpAndSettle();
-  await $.tapOn(AddEntryScreen.columnKey('entryType'));
-  await $.tapOn(AddEntryScreen.columnOptionKey('entryType', Given.creditNoteChoiceId).label);
+  final note = await Given.creditNote(manager, table.itemId);
+  await $.tapOn(AddEntryScreen.columnKey(note.key));
+  await $.tapOn(AddEntryScreen.columnOptionKey(note.key, note.id).label);
   await $.pumpAndSettle();
-  return (manager: manager, account: account, bill: bill, supplier: supplier);
+  return (manager: manager, account: account, bill: bill, supplier: supplier, typeKey: note.key);
 }
 
 void main() {
@@ -38,7 +39,7 @@ void main() {
       final made = await onCreditNote($);
       await $.fill(AddEntryScreen.amountKey, '100');
       await $.choosePayment(made.manager, made.account);
-      await $.tester.ensureVisible(find.byKey(AddEntryScreen.columnKey('entryType')));
+      await $.tester.ensureVisible(find.byKey(AddEntryScreen.columnKey(made.typeKey)));
       await $.pumpAndSettle();
       await $.picture('add-expense-credit-note');
       await $.sendEntry();

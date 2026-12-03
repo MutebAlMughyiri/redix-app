@@ -1,43 +1,45 @@
-[Documentation](../README.md) › User guide › Load the project file
+[Documentation](../README.md) › User guide › Export tables and import a file
 
-# Load the project file · تحميل ملف المشروع
+# Export tables and import a file · تصدير الجداول واستيراد ملف
 
 ## English
 
-**What it is for:** bringing a project that lived in Excel into REDIX in one step, from its JSON file: its missing tables, every entry, the actual balances and its last report.
-**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from **Load the project file** in the project's settings on its home; without it the button does not show. A closed project, and a project that already holds an entry, show it gray, and so it does for anyone who cannot do by hand everything the file does in their name: it stays gray unless you also hold **Record expenses**, **Pay from any account**, **Approve entries**, **Move money** and **Generate reports**, and see every table.
+**What it is for:** moving a project's tables to another project, and bringing in a project that lived in Excel, from its JSON file.
+**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from its settings on its home; without it the buttons do not show. **Import a file** is gray in a closed project.
 
 | To | Do |
 | --- | --- |
-| Load the file | Tap **Load the project file**, choose the `.json` in the phone's files, read the question, then tap **Load the project file**. |
-| See what was loaded | The bar says how many entries in how many tables, the actual balances, and the report's number. The button then turns gray: a file loads once. |
-| Fix refused rows | Nothing was saved. The list shows each row refused by its item, its table and its «#» in the sheet, and why. Fix those rows in the file, then load it again. |
+| Export the tables | Tap **Export tables**, then save the file or share it. It holds the project's categories, items, column sets, lists, accounts, payment methods and suppliers, and no entry. |
+| Import a file | Tap **Import a file** and choose the `.json` in the phone's files. The question says what it adds; nothing is removed or changed. Then tap **Import a file**. |
+| See what was imported | The bar says what was added, and for a file that carries entries, how many in how many tables, and the report's number. |
+| Fix what was refused | Nothing was saved. The list shows each part refused, where it is in the file, and why. Fix the file, then import it again. |
 
-The entries are recorded and approved in your name, each on its own date; the report is the file's, with its number, so the next one follows it.
+A file that carries entries records and approves them in your name, each on its own date, enters the actual balances and issues the file's report with its number, so the next one follows it. It needs a project with no entries, and that you also hold **Record expenses**, **Pay from any account**, **Approve entries**, **Move money** and **Generate reports**, and see every table.
 
-![The question](images/project-file-confirm.png) ![Loaded](images/project-file-loaded.png) ![Refused rows](images/project-file-refused.png)
+![The question](images/project-file-confirm.png) ![Imported](images/project-file-loaded.png) ![Refused](images/project-file-refused.png)
 
 | Message | Meaning |
 | --- | --- |
-| This is not a REDIX project file. | The file chosen is another file. |
+| This is not a REDIX project file. | The file chosen is another file, or one of the first version. |
 | The file is from a newer version of REDIX. | Update the app's server first. |
-| The project already holds entries, so no file can be loaded into it. | A file loads only into a project with no entry. |
+| The project already holds entries, so no file can be loaded into it. | A file that carries entries needs a project with none. |
 
 ## العربية
 
-**الغرض:** إدخال مشروع كان في Excel إلى REDIX دفعة واحدة من ملفه بصيغة JSON: جداوله الناقصة، وكل قيوده، وأرصدته الفعلية، وآخر تقاريره.
-**من يراه:** من له «ملفات المشروع» في المشروع، من **تحميل ملف المشروع** في إعدادات المشروع على رئيسيته؛ ومن ليست له لا يرى الزر. ويظهر رمادياً في المشروع المغلق، وفي المشروع الذي فيه قيود، ولمن لا يستطيع أن يعمل بيده كل ما يعمله الملف باسمه: يبقى رمادياً ما لم تكن لك أيضاً **تسجيل المصروفات** و**الصرف من أي حساب** و**اعتماد القيود** و**الحركات المالية** و**يُصدر التقارير**، وترى كل الجداول.
+**الغرض:** نقل جداول مشروع إلى مشروع آخر، وإدخال مشروع كان في Excel، من ملفه بصيغة JSON.
+**من يراه:** من له «ملفات المشروع» في المشروع، من إعدادات المشروع على رئيسيته؛ ومن ليست له لا يرى الزرين. ويظهر **استيراد ملف** رمادياً في المشروع المغلق.
 
 | لكي | افعل |
 | --- | --- |
-| تحمّل الملف | اضغط **تحميل ملف المشروع**، واختر ملف `.json` من ملفات الجوال، واقرأ السؤال، ثم اضغط **تحميل ملف المشروع**. |
-| ترى ما حُمّل | يقول الشريط كم قيداً في كم جدولاً، والأرصدة الفعلية، ورقم التقرير. ثم يصير الزر رمادياً: يُحمّل الملف مرة واحدة. |
-| تصحّح الأسطر المرفوضة | لم يُحفظ شيء. تعرض القائمة كل سطر رُفض ببنده وجدوله ورقمه «#» في الورقة، وسبب رفضه. صحّح هذه الأسطر في الملف ثم حمّله مرة أخرى. |
+| تصدّر الجداول | اضغط **تصدير الجداول**، ثم احفظ الملف أو شاركه. فيه تصنيفات المشروع وبنوده ومجموعات أعمدته وقوائمه وحساباته وطرق دفعه وموردوه، دون القيود. |
+| تستورد ملفاً | اضغط **استيراد ملف** واختر ملف `.json` من ملفات الجوال. يقول السؤال ما يضيفه؛ ولا يُحذف شيء ولا يتغيّر. ثم اضغط **استيراد ملف**. |
+| ترى ما استُورد | يقول الشريط ما أُضيف، وكم قيداً في كم جدولاً إن كان في الملف قيود، ورقم التقرير. |
+| تصحّح ما رُفض | لم يُحفظ شيء. تعرض القائمة كل ما رُفض، ومكانه في الملف، وسبب رفضه. صحّح الملف ثم استورده مرة أخرى. |
 
-تُسجَّل القيود وتُعتمد باسمك، كلٌّ بتاريخه، والتقرير هو تقرير الملف برقمه، فيليه التقرير التالي.
+الملف الذي فيه قيود تُسجَّل قيوده وتُعتمد باسمك، كلٌّ بتاريخه، وتُدخل أرصدته الفعلية، ويصدر تقريره برقمه فيليه التقرير التالي. ويحتاج مشروعاً بلا قيود، وأن تكون لك أيضاً **تسجيل المصروفات** و**الصرف من أي حساب** و**اعتماد القيود** و**الحركات المالية** و**يُصدر التقارير**، وترى كل الجداول.
 
 | الرسالة | معناها |
 | --- | --- |
-| هذا ليس ملف مشروع من REDIX. | الملف المختار ملف آخر. |
+| هذا ليس ملف مشروع من REDIX. | الملف المختار ملف آخر، أو من الإصدار الأول. |
 | الملف من إصدار أحدث من REDIX. | حدّث خادم التطبيق أولاً. |
-| في المشروع قيود، فلا يُحمّل فيه ملف. | لا يُحمّل ملف إلا في مشروع بلا قيود. |
+| في المشروع قيود، فلا يُحمّل فيه ملف. | الملف الذي فيه قيود يحتاج مشروعاً بلا قيود. |

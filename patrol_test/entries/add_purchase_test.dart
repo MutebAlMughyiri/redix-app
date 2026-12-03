@@ -7,7 +7,8 @@ import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
+import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -157,15 +158,15 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('a built-in column follows what Finance made of it', ($) async {
+    phoneCase('redix-api #193 R7: a column taken out of the set is asked no more', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
-      final quantity = (await Given.columns(manager, table.itemId)).singleWhere((column) => column['key'] == 'quantity');
+      final quantity = (await Given.columns(manager, table.itemId)).singleWhere((column) => column['name'] == 'العدد');
       await Given.columnDeleted(manager, table.itemId, quantity['id'] as String);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.goTo($(AddEntryScreen.amountKey));
-      expect($(AddEntryScreen.columnKey('quantity')), findsNothing);
+      expect($(AddEntryScreen.columnKey(quantity['key'] as String)), findsNothing);
       expect($(AddEntryScreen.descriptionKey), findsOneWidget);
     });
 
@@ -187,9 +188,9 @@ void main() {
       final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
       await $.onAddEntry(member);
       await $.pickTable(table.tableId);
-      await $.tapOn(PaymentChoices.paymentMethodKey((await Given.paymentMethods(manager)).first['id'] as String));
-      await $.goTo($(PaymentChoices.accountKey(account)));
-      await $.goTo($(PaymentChoices.accountKey(second)));
+      await $.tapOn(PaymentMethodField.paymentMethodKey((await Given.paymentMethods(manager)).first['id'] as String));
+      await $.goTo($(AccountField.accountKey(account)));
+      await $.goTo($(AccountField.accountKey(second)));
     });
 
     phoneCase('AC-14.1: a deduction is a negative amount, sent with why in its notes', ($) async {
@@ -262,12 +263,11 @@ void main() {
       final other = await Given.account(manager);
       final table = await Given.firstPurchaseTable(manager);
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
-      await Given.account(manager, name: 'كاش مع العضو', custodian: member);
+      final custody = await Given.account(manager, name: 'كاش مع العضو', custodian: member);
       await $.onAddEntry(member);
       await $.pickTable(table.tableId);
-      await $.tapOn(PaymentChoices.paymentMethodKey((await Given.paymentMethods(manager)).first['id'] as String));
-      await $.says(PaymentChoices.paidFromKey, '${$.words.expensesPaidFrom}: كاش مع العضو');
-      expect($(PaymentChoices.accountKey(other)), findsNothing);
+      await $.goTo($(AccountField.accountKey(custody)));
+      expect($(AccountField.accountKey(other)), findsNothing);
     });
 
     phoneCase('AC-40.1: a disabled payment method is not offered', ($) async {
@@ -278,8 +278,8 @@ void main() {
       await $.pullDown();
       await $.tapOn(HomeScreen.addEntryKey(made.manager.projectId));
       await $.pickTable(made.table.tableId);
-      await $.goTo($(PaymentChoices.paymentMethodKey(methods.last['id'] as String)));
-      expect($(PaymentChoices.paymentMethodKey(methods.first['id'] as String)), findsNothing);
+      await $.goTo($(PaymentMethodField.paymentMethodKey(methods.last['id'] as String)));
+      expect($(PaymentMethodField.paymentMethodKey(methods.first['id'] as String)), findsNothing);
     });
   });
 }

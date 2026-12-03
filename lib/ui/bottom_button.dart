@@ -13,8 +13,8 @@ class BottomButton extends StatelessWidget {
   /// The button keyed [buttonKey], saying [label], and [second] beside it when it has one.
   const BottomButton({required this.buttonKey, required this.label, required this.onPressed, this.second = BottomAction.none, super.key}) : adds = false;
 
-  /// The button keyed [buttonKey] that adds what [label] says, with a + before it.
-  const BottomButton.add({required this.buttonKey, required this.label, required this.onPressed, super.key}) : adds = true, second = BottomAction.none;
+  /// The button keyed [buttonKey] that adds what [label] says, with a + before it, and [second] beside it when it has one, which adds too.
+  const BottomButton.add({required this.buttonKey, required this.label, required this.onPressed, this.second = BottomAction.none, super.key}) : adds = true;
 
   /// The button's key; its + and label take their parts of it.
   final Key buttonKey;
@@ -25,7 +25,7 @@ class BottomButton extends StatelessWidget {
   /// The action; null grays the button, as Flutter's own buttons do, and so does a tap until the action ends.
   final TapAction? onPressed;
 
-  /// True when the action adds, which a + before the word says.
+  /// True when the screen's actions add, which a + before each word says.
   final bool adds;
 
   /// The action beside it; [BottomAction.none] for a screen with one.
@@ -41,10 +41,8 @@ class BottomButton extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: ActOnce(
         builder: (once) {
-          final word = Text(label, key: buttonKey.label);
-          final first = adds
-              ? FilledButton.icon(key: buttonKey, icon: Icon(Icons.add, key: buttonKey.icon), label: word, onPressed: once(onPressed))
-              : FilledButton(key: buttonKey, onPressed: once(onPressed), child: word);
+          Widget? plus(Key key) => adds ? Icon(Icons.add, key: key.icon) : null;
+          final first = FilledButton.icon(key: buttonKey, icon: plus(buttonKey), label: Text(label, key: buttonKey.label), onPressed: once(onPressed));
           if (second.isNone) {
             return first;
           }
@@ -53,7 +51,7 @@ class BottomButton extends StatelessWidget {
             children: [
               Expanded(child: first),
               Expanded(
-                child: FilledButton.tonal(key: second.key, onPressed: once(second.onPressed), child: Text(second.label, key: second.key.label)),
+                child: FilledButton.tonalIcon(key: second.key, icon: plus(second.key), label: Text(second.label, key: second.key.label), onPressed: once(second.onPressed)),
               ),
             ],
           );

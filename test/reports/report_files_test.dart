@@ -179,6 +179,7 @@ void main() {
           {
             'id': 'category-1',
             'name': 'التشطيب',
+            'standsAlone': false,
             'total': 0,
             'entryCount': 0,
             'items': [
@@ -208,6 +209,7 @@ void main() {
           {
             'id': 'category-1',
             'name': 'التشطيب',
+            'standsAlone': false,
             'total': 0,
             'entryCount': 0,
             'items': [

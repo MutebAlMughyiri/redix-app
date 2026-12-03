@@ -7,11 +7,12 @@ import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'categories_screen.dart';
 import 'category.dart';
+import 'side_choice.dart';
 
 /// What an item is for (FR-38): its side first, expenses or revenue, then one of that side's types, for the dialogs that add an item and change its type.
 class ItemTypeChoice extends StatelessWidget {
-  /// The choice standing at [value], calling [onChanged] with another.
-  const ItemTypeChoice({super.key, required this.value, required this.onChanged});
+  /// The choice standing at [value], calling [onChanged] with another; of its side alone when [isOfOneSide], as an item added in a category is (redix-api #193, R19).
+  const ItemTypeChoice({super.key, required this.value, required this.onChanged, this.isOfOneSide = false});
 
   /// The type chosen.
   final ItemType value;
@@ -19,23 +20,16 @@ class ItemTypeChoice extends StatelessWidget {
   /// Called with the type chosen instead.
   final ValueChanged<ItemType> onChanged;
 
+  /// True when the side is not asked.
+  final bool isOfOneSide;
+
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(words.categoriesSide, key: CategoriesScreen.sideHeadingKey, style: Theme.of(context).textTheme.titleSmall),
-        SegmentedButton<bool>(
-          key: CategoriesScreen.sideChoiceKey,
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(words.categoriesSideExpenses, key: CategoriesScreen.sideKey(isRevenue: false))),
-            ButtonSegment(value: true, label: Text(words.categoriesSideRevenue, key: CategoriesScreen.sideKey(isRevenue: true))),
-          ],
-          selected: {value.isRevenue},
-          onSelectionChanged: (side) => onChanged(ItemType.values.firstWhere((type) => type.isRevenue == side.single)),
-        ),
+        if (!isOfOneSide) SideChoice(isRevenue: value.isRevenue, onChanged: (isRevenue) => onChanged(ItemType.values.firstWhere((type) => type.isRevenue == isRevenue))),
         Text(words.categoriesItemType, key: CategoriesScreen.typeHeadingKey, style: Theme.of(context).textTheme.titleSmall),
         RadioGroup<ItemType>(
           groupValue: value,

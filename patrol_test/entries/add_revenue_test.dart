@@ -6,7 +6,7 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';
@@ -31,7 +31,7 @@ void main() {
       await $.onAddEntry(manager);
       await pickRefund($, manager);
       await $.fill(AddEntryScreen.amountKey, '300');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       expect(await Given.waitingIds(manager), hasLength(1));
@@ -53,7 +53,7 @@ void main() {
       await $.onAddEntry(manager);
       await pickRefund($, manager);
       await $.fill(AddEntryScreen.amountKey, '300');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.saveDraft();
       await $.messageShows('expenses.saved');
       expect(await Given.waitingIds(manager), isEmpty);

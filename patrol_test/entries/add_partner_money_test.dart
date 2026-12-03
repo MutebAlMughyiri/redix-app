@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/payment_choices.dart';
+import 'package:redix/expenses/account_field.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/entry_steps.dart';
@@ -25,7 +25,7 @@ void main() {
       await $.tapOn(TablePicker.optionKey(partner));
       await $.pumpAndSettle();
       await $.fill(AddEntryScreen.amountKey, '5000');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.goTo($(AddEntryScreen.sendKey));
       await $.picture('add-entry-partner');
       await $.sendEntry();
@@ -39,9 +39,10 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(partner, search: 'C');
       await $.fill(AddEntryScreen.amountKey, '700');
-      await $.tapOn(AddEntryScreen.columnKey('movementType'));
-      await $.tapOn(AddEntryScreen.columnOptionKey('movementType', Given.withdrawalChoiceId).label);
-      await $.tapOn(PaymentChoices.accountKey(account));
+      final movement = await Given.movement(manager, withdrawal: true);
+      await $.tapOn(AddEntryScreen.columnKey(movement.key));
+      await $.tapOn(AddEntryScreen.columnOptionKey(movement.key, movement.id).label);
+      await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       expect((await Given.entries(manager)).single['kind'], 'capitalOut');
@@ -63,7 +64,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(partner, search: 'C');
       await $.fill(AddEntryScreen.amountKey, '700');
-      await $.tapOn(PaymentChoices.accountKey(account));
+      await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
     });

@@ -24,6 +24,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
 import 'package:redix/ui/api_list_body.dart';
+import 'package:redix/structure/columns.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/format/number_format.dart';
@@ -61,13 +62,13 @@ Map<String, String> wordsIn(String language) => {
     'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.entriesShown', 'sharedSettings.entriesShownHint',
     'signIn.emailOrMobile', 'signIn.sendCode', 'signIn.fingerprint', 'signIn.hint', 'signIn.codeTitle', 'signIn.codeSentForMobile', 'signIn.submit', 'signIn.anotherCode',
     'projects.timeZone', 'timeZone.riyadh', 'timeZone.beijing', 'timeZone.newYork',
-    'expenses.paidFrom', 'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
+    'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
     'auth.sendCode', 'auth.code', 'users.email', 'users.emailInvalid', 'users.emailRequired', 'users.emailTaken', 'users.mobileTaken', 'users.alreadyInProject', 'users.adminNotAdded', 'settings.myEmail', 'settings.myDetails',
     'signIn.invalidLogin', 'signIn.codeWrong', 'signIn.tooManyCodes', 'signIn.codesPaused', 'signIn.deviceBlocked', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',
     'signIn.google', 'signIn.googleFailed',
     'myAccount.language', 'myAccount.arabic', 'myAccount.english', 'myAccount.languageNeedsNetwork',
-    'permissions.title', 'permissions.hint', 'permissions.count', 'permissions.mine', 'permissions.mineHint', 'projects.loadFile', 'projects.loadFileWhat', 'projects.loadFile.rowsRefused',
-    'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectHasEntries', 'projects.loadFile.attachmentNotInFile',
+    'permissions.title', 'permissions.hint', 'permissions.count', 'permissions.mine', 'permissions.mineHint', 'projects.loadFileWhat', 'projects.loadFile.rowsRefused',
+    'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectFinished', 'projects.loadFile.attachmentNotInFile',
     'projects.archive', 'projects.retrieve', 'projects.retrieveNow', 'projects.retrieveAfter', 'projects.retrieveWhat', 'projects.retrieve.part.entries',
     'projects.retrieve.part.contracts', 'projects.retrieve.part.accounts', 'projects.retrieve.part.suppliers', 'projects.retrieve.part.partners', 'projects.retrieve.part.items',
     'projects.retrieve.part.attachments', 'projects.retrieve.notAnArchive', 'projects.retrieve.newerArchive',
@@ -94,21 +95,30 @@ Map<String, String> wordsIn(String language) => {
     'users.title', 'users.noMatch', 'users.new', 'users.loadFailed', 'users.disabled', 'users.edit', 'users.disable',
     'users.enable', 'users.name', 'users.nameHint', 'users.mobile', 'users.add', 'users.save', 'users.disableQuestion', 'users.disableExplain', 'users.invalidName', 'users.invalidMobile',
     'users.noConnection', 'users.refused',
-    'columns.title', 'columns.template', 'columns.thisItem', 'columns.hint', 'columns.empty', 'columns.loadFailed', 'columns.noConnection', 'columns.refused', 'columns.projectFinished',
-    'columns.invalidName', 'columns.invalidOrder', 'columns.invalidDataType', 'columns.invalidOptions', 'columns.coreColumn', 'columns.new', 'columns.name', 'columns.type', 'columns.typeText',
-    'columns.typeNumber', 'columns.typeAmount', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.newChoices', 'columns.required', 'columns.optional', 'columns.showInReports',
-    'columns.inReports', 'columns.custom', 'columns.core', 'columns.edit', 'columns.save', 'columns.applyQuestion', 'columns.applyExplain',
-    'columns.applyToAll', 'columns.templateOnly',
+    'columns.title', 'columns.hint', 'columns.empty', 'columns.loadFailed', 'columns.noConnection', 'columns.refused', 'columns.projectFinished',
+    'columns.invalidName', 'columns.invalidOrder', 'columns.new', 'columns.name', 'columns.typeText',
+    'columns.typeNumber', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.required', 'columns.optional', 'columns.showInReports',
+    'columns.inReports', 'columns.edit', 'columns.save',
+   
+    'categories.capitalItemExists', 'categories.categoryHasItems', 'categories.itemHasContract', 'categories.itemHasPartners', 'categories.itemOfOtherSide', 'categories.mainCategory',
+    'categories.standsAlone', 'categories.typeCapital', 'columnSets.invalidName', 'columnSets.loadFailed', 'columnSets.name', 'columnSets.new', 'columnSets.noConnection',
+    'columnSets.ofContracts', 'columnSets.ofTables', 'columnSets.open', 'columnSets.own', 'columnSets.projectFinished', 'columnSets.refused', 'columnSets.setInUse',
+    'columnSets.setNameTaken', 'columnSets.title', 'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 'columns.holds', 'columns.holdsEntry', 'columns.holdsLists',
+    'columns.holdsTaken', 'columns.holdsValues', 'columns.invalidHolds', 'columns.removeAccount', 'columns.signedListExists', 'columns.typeAccount', 'columns.typeAgreement',
+    'columns.typeDescription', 'columns.typeEntryAmount', 'columns.typeEntryDate', 'columns.typeMoney', 'columns.typePaymentMethod', 'columns.typeSupplier', 'expenses.invalidDate',
+    'expenses.none', 'lists.choiceName', 'lists.choiceNameTaken', 'lists.invalidName', 'lists.invalidOrder', 'lists.listInUse', 'lists.listNameTaken', 'lists.loadFailed',
+    'lists.minus', 'lists.name', 'lists.new', 'lists.newChoice', 'lists.noConnection', 'lists.none', 'lists.offer', 'lists.open', 'lists.plus', 'lists.projectFinished',
+    'lists.refused', 'lists.stop', 'lists.stopped', 'lists.title', 'projects.exportTables', 'projects.importFile', 'projects.importNothing',
     'home.hideDetails', 'home.showDetails',
-    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileBankReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.lastIssued', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.earlier', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.revenueAndExpenses', 'reports.contracts', 'reports.partners', 'reports.chooseItem', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.generalSubgroup', 'reports.cost', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.noContracts', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.surplusWithoutSales', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.unknownItem', 'revenue.vatRefund', 'revenue.sale', 'revenue.amount', 'revenue.account', 'revenue.description', 'revenue.file', 'revenue.loadFailed', 'revenue.noConnection', 'revenue.refused', 'revenue.invalidDate', 'revenue.invalidAmount', 'revenue.invalidNotes', 'revenue.unknownAccount', 'revenue.unknownAttachment', 'revenue.invoiceAlreadyAttached', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'capital.total', 'capital.movements', 'capital.noMovements', 'capital.contribution', 'capital.withdrawal', 'capital.receipt', 'capital.receiptRequiredWord', 'capital.receiptHint', 'capital.receiptAmount', 'capital.receiptDiffers', 'capital.paidInCash', 'capital.cashReason', 'capital.cash', 'capital.receiptAttached', 'capital.loadFailed', 'capital.noConnection', 'capital.refused', 'capital.receiptRequired', 'capital.invalidReason', 'capital.unknownPartner', 'capital.invalidDate', 'capital.invalidAmount', 'capital.invalidNotes', 'capital.unknownAccount', 'capital.unknownAttachment', 'capital.invoiceAlreadyAttached', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.selectHint', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused', 'approvals.approvedSome', 'approvals.failedSome',
+    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileBankReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.partners', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.generalSubgroup', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.surplusWithoutSales', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'capital.total', 'capital.movements', 'capital.noMovements', 'capital.contribution', 'capital.withdrawal', 'capital.receiptAttached', 'capital.loadFailed', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
     'categories.title', 'categories.hint', 'categories.empty', 'categories.loadFailed', 'categories.noConnection', 'categories.refused', 'categories.projectFinished',
-    'categories.invalidName', 'categories.invalidOrder', 'categories.generalSubgroup', 'categories.subgroupInUse', 'categories.itemHasEntries', 'categories.itemTakesNoPurchases', 'categories.changeType', 'categories.tablePercentages', 'categories.tables', 'categories.tablesHint', 'categories.tablePurchases', 'categories.tableRevenue', 'categories.tableContract', 'categories.tableCapital', 'swipe.remove', 'swipe.question', 'swipe.removed', 'common.undo', 'entries.removeQuestion', 'entries.view', 'entries.notYours', 'documents.download', 'entries.capitalGroup', 'categories.side', 'categories.sideExpenses', 'categories.sideRevenue', 'categories.typeSale', 'categories.typeVatRefund', 'categories.typeOtherRevenue', 'columns.revenueTakesNoColumns', 'categories.new', 'categories.categoryName', 'categories.items', 'categories.noItems',
+    'categories.invalidName', 'categories.invalidOrder', 'categories.generalSubgroup', 'categories.subgroupInUse', 'categories.itemHasEntries', 'categories.itemTakesNoPurchases', 'categories.changeType', 'categories.tablePercentages', 'categories.tables', 'categories.tablesHint', 'categories.tablePurchases', 'categories.tableRevenue', 'categories.tableContract', 'categories.tableCapital', 'swipe.remove', 'swipe.question', 'swipe.removed', 'common.undo', 'entries.removeQuestion', 'entries.view', 'entries.notYours', 'documents.download', 'categories.side', 'categories.sideExpenses', 'categories.sideRevenue', 'categories.typeSale', 'categories.typeVatRefund', 'categories.typeOtherRevenue', 'categories.new', 'categories.categoryName', 'categories.items', 'categories.noItems',
     'categories.addItem', 'categories.itemName', 'categories.itemType', 'categories.typePurchases', 'categories.typeContractorPayments', 'categories.typeBoth', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
-    'subgroups.new', 'categories.subgroupName', 'projects.structureSource', 'projects.defaultTemplate', 'projects.unknownSource',
-    'templates.title', 'templates.default', 'templates.new', 'templates.saveAs', 'templates.saveAsHint', 'templates.name', 'templates.empty', 'templates.templateNameTaken',
-    'templates.templateInUse', 'templates.mine', 'templates.invalidName', 'templates.rename', 'history.thing.template', 'history.thing.tableSight',
+    'subgroups.new', 'categories.subgroupName',
+   
+    'history.thing.tableSight',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused', 'paymentMethods.projectFinished',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
@@ -124,23 +134,22 @@ Map<String, String> wordsIn(String language) => {
     'contracts.paid', 'contracts.remaining', 'contracts.open', 'contracts.overrun', 'contracts.notStarted', 'contracts.running', 'contracts.filterAll', 'contracts.filterOverrun',
     'contracts.filterOpenValue', 'contracts.disable', 'contracts.enable', 'contracts.disabled', 'contracts.documents', 'contracts.addDocument', 'contracts.unknownAttachment',
     'attachments.invalidFileType', 'attachments.imageTooLarge', 'attachments.projectFinished', 'attachments.noConnection', 'attachments.refused', 'attachments.cameraFailed', 'attachments.unreadable', 'attachments.fileEmpty',
-    'attachments.invoicePhoto', 'attachments.retake', 'attachments.takePhoto', 'attachments.pickFile',
+    'attachments.retake', 'attachments.takePhoto', 'attachments.pickFile',
     'expenses.supplier', 'expenses.date',
     'expenses.total',
     'expenses.paymentMethod', 'expenses.account', 'expenses.noAccount', 'expenses.description',
     'expenses.send', 'expenses.saveDraft', 'expenses.sent', 'expenses.saved', 'expenses.noConnection', 'expenses.refused', 'expenses.projectFinished', 'expenses.unknownTable', 'expenses.invalidEntryId',
-    'expenses.entryExists', 'expenses.itemNotOffered', 'expenses.unknownSubgroup', 'expenses.unknownSupplier', 'expenses.unknownPaymentMethod', 'expenses.accountNotOffered', 'expenses.unknownAttachment',
+    'expenses.entryExists', 'expenses.unknownSupplier', 'expenses.unknownPaymentMethod', 'expenses.accountNotOffered', 'expenses.unknownAttachment',
     'expenses.invalidDescription', 'expenses.invalidAmount',
-    'expenses.invalidPaymentDate', 'expenses.unknownColumn', 'expenses.invalidColumnValue', 'expenses.requiredColumnMissing', 'suppliers.mostUsed',
-    'expenses.duplicateTitle', 'expenses.duplicateExplain', 'expenses.invoiceAlreadyAttached',
-    'expenses.amount',     'expenses.unknownContract', 'contracts.pending', 'contracts.afterApproval', 'contractorPayments.remainingAfter',
-    'contractorPayments.overrun', 'contractorPayments.savedOverrun', 'contractorPayments.kind', 'contractorPayments.inside', 'contractorPayments.outside', 'contractorPayments.outsideExplain',
-    'contractorPayments.receipt',
-    'documents.title', 'documents.none', 'documents.add', 'documents.name', 'documents.group', 'documents.groupHint', 'documents.file', 'documents.fileHint', 'documents.save', 'documents.saved', 'documents.loadFailed', 'documents.noConnection', 'documents.refused', 'documents.projectFinished', 'documents.invalidName', 'documents.invalidGroup', 'documents.fileRequired', 'documents.fileTooLarge', 'documents.documentAlreadyKept',
+    'expenses.unknownColumn', 'expenses.invalidColumnValue', 'expenses.requiredColumnMissing', 'suppliers.mostUsed',
+    'expenses.invoiceAlreadyAttached',
+    'expenses.amount',     'contracts.pending', 'contracts.afterApproval', 'contractorPayments.remainingAfter',
+    'contractorPayments.overrun', 'contractorPayments.savedOverrun', 'contractorPayments.inside', 'contractorPayments.outside', 'contractorPayments.outsideExplain',
+    'documents.title', 'documents.none', 'documents.add', 'documents.name', 'documents.group', 'documents.groupHint', 'documents.file', 'documents.fileHint', 'documents.save', 'documents.saved', 'documents.loadFailed', 'documents.noConnection', 'documents.refused', 'documents.projectFinished', 'documents.invalidName', 'documents.invalidGroup', 'documents.fileRequired', 'documents.fileTooLarge',
                 'capital.pendingEntries',     'reports.save', 'reports.downloaded',
     'reports.surplus',
     'expenses.loadFailed',
-    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.defaultColumn', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
+    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
   ])
     key: '$language $key',
   'partners.draftsBy': '$language partners.draftsBy {0}',
@@ -157,12 +166,24 @@ Map<String, String> wordsIn(String language) => {
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
   'signIn.codeSent': '$language signIn.codeSent {0}',
   'signIn.anotherCodeIn': '$language signIn.anotherCodeIn {0}',
-  'templates.deleteQuestion': '$language templates.deleteQuestion {0}',
-  'templates.counts': '$language templates.counts {0} {1}',
-  'templates.saved': '$language templates.saved {0}',
-  'columns.removeQuestion': '$language columns.removeQuestion {0} {1}',
+  'columnSets.counts': '$language columnSets.counts {0} {1}',
+  'columns.removeFact': '$language columns.removeFact {0} {1}',
+  'columns.removeValues': '$language columns.removeValues {0} {1} {2}',
+  'lists.signedListExists': '$language lists.signedListExists {0}',
+  'projects.importAdds': '$language projects.importAdds {0} {1}',
+  'projects.importPart.accounts': '$language projects.importPart.accounts {0}',
+  'projects.importPart.actualBalances': '$language projects.importPart.actualBalances {0}',
+  'projects.importPart.categories': '$language projects.importPart.categories {0}',
+  'projects.importPart.choices': '$language projects.importPart.choices {0}',
+  'projects.importPart.columnSets': '$language projects.importPart.columnSets {0}',
+  'projects.importPart.columns': '$language projects.importPart.columns {0}',
+  'projects.importPart.items': '$language projects.importPart.items {0}',
+  'projects.importPart.lists': '$language projects.importPart.lists {0}',
+  'projects.importPart.paymentMethods': '$language projects.importPart.paymentMethods {0}',
+  'projects.importPart.suppliers': '$language projects.importPart.suppliers {0}',
+  'projects.importPart.tables': '$language projects.importPart.tables {0}',
+  'projects.tablesFileName': '$language projects.tablesFileName {0}',
   'home.widgetReadAt': '$language home.widgetReadAt {0}',
-  'projects.loadFileConfirm': '$language projects.loadFileConfirm {0} {1}',
   'projects.archiveFileName': '$language projects.archiveFileName {0} {1}',
   'projects.retrieveConfirm': '$language projects.retrieveConfirm {0} {1}',
   'permissionRequests.rejected': '$language permissionRequests.rejected {0}',
@@ -485,6 +506,9 @@ class FakeApi {
   /// The status and problem code the API answers to a change of the structure; 2xx makes the change. An empty code sends none.
   var structureAnswer = (status: 200, code: '');
 
+  /// What that answer says besides its code, such as the set a signed list is refused over.
+  var structureAnswerExtra = const <String, Object>{};
+
   /// The changes of the structure the app sent, as `path` and body.
   final sentStructureChanges = <(String, Map<String, dynamic>)>[];
 
@@ -540,45 +564,57 @@ class FakeApi {
   /// The changes of a project's settings the app sent, as `path` and body.
   final sentSettingsChanges = <(String, Map<String, dynamic>)>[];
 
-  /// The templates the user lists, the default first, as `GET /templates` answers them (redix-api #111).
-  final templates = <Map<String, Object>>[
-    {'id': 'template-default', 'name': 'القالب الافتراضي', 'isDefault': true, 'mayShape': false, 'categories': 8, 'items': 26},
-  ];
+  /// How many items and entries use each column, by its id, as its use answers (redix-api #193, R7); none of each otherwise.
+  final columnUse = <String, ({int items, int entries})>{};
 
-  /// The status and problem code the API answers to a change of a template; 2xx makes the change. An empty code sends none.
-  var templateAnswer = (status: 200, code: '');
+  /// Each project's column sets and lists, as the API answers them (redix-api #193).
+  final columnSets = <String, List<Map<String, Object>>>{};
+  final lists = <String, List<Map<String, Object>>>{};
 
-  /// The changes of templates the app sent, as `path` and body.
-  final sentTemplateChanges = <(String, Map<String, dynamic>)>[];
-
-  /// How many entries hold a value of each item column, by its id, as its values-count answers (redix-api #111 R6).
-  final columnValueCounts = <String, int>{};
-
-  /// Adds one of the user's own templates named [name], holding [categories] categories and [items] items.
-  Map<String, Object> addTemplate(String name, {int categories = 9, int items = 31}) {
-    final template = <String, Object>{'id': 'template-${templates.length}', 'name': name, 'isDefault': false, 'mayShape': true, 'categories': categories, 'items': items};
-    templates.add(template);
-    return template;
+  /// Adds a column set named [name] to the project [projectId], holding [columns] columns and used by [items] items, offered first to a new item of [forTables] and
+  /// [forContracts].
+  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 2, int items = 0, List<String> forTables = const [], List<String> forContracts = const []}) {
+    final set = <String, Object>{'id': 'set-${_nextStructureId++}', 'name': name, 'columns': columns, 'items': items, 'forTables': forTables, 'forContracts': forContracts};
+    columnSets.putIfAbsent(projectId, () => []).add(set);
+    return set;
   }
 
-  /// Answers the templates' routes, and Save as template of a project (redix-api #111).
-  http.Response _answerTemplates(http.Request request) {
-    final segments = request.url.pathSegments;
+  /// Adds a list named [name] offering [choices] to the project [projectId].
+  Map<String, Object> addList(String projectId, String name, {List<Map<String, Object>> choices = const []}) {
+    final list = <String, Object>{'id': 'list-${_nextStructureId++}', 'name': name, 'choices': [...choices]};
+    lists.putIfAbsent(projectId, () => []).add(list);
+    return list;
+  }
+
+  /// Answers a project's column sets or its lists: the rows, or a change of one, or of a list's choices.
+  http.Response _answerNamed(http.Request request, List<Map<String, Object>> rows) {
     if (request.method == 'GET') {
-      return _json(templates, 200);
+      return _json(rows, 200);
     }
+    final segments = request.url.pathSegments;
     final body = _bodyOf(request);
-    sentTemplateChanges.add((_written(request), body));
-    if (templateAnswer.status >= 300) {
-      return _json({if (templateAnswer.code.isNotEmpty) 'code': templateAnswer.code}, templateAnswer.status);
+    sentStructureChanges.add((_written(request), body));
+    if (structureAnswer.status >= 300) {
+      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code, ...structureAnswerExtra}, structureAnswer.status);
     }
-    switch (segments) {
-      case ['templates', final id] when request.method == 'DELETE':
-        templates.removeWhere((row) => row['id'] == id);
-      case ['templates', final id]:
-        templates.singleWhere((row) => row['id'] == id)['name'] = body['name'] as String;
-      default:
-        return _json(addTemplate(body['name'] as String), 201);
+    final row = rows.where((row) => segments.length > 3 && row['id'] == segments[3]).firstOrNull ?? const <String, Object>{};
+    final choices = row['choices'] as List<Map<String, Object>>? ?? [];
+    switch (segments.sublist(2)) {
+      case ['column-sets']:
+        addColumnSet(segments[1], body['name'] as String);
+      case ['lists']:
+        addList(segments[1], body['name'] as String);
+      case [_, _] when request.method == 'DELETE':
+        rows.remove(row);
+      case [_, _]:
+        row['name'] = body['name'] as String;
+      case [_, _, 'choices']:
+        choices.add(choice('choice-${_nextStructureId++}', body['name'] as String, sign: body['sign'] as String));
+      case [_, _, 'choices', 'reorder']:
+        final order = body['ids'] as List<dynamic>;
+        choices.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
+      case [_, _, 'choices', final id]:
+        choices.singleWhere((choice) => choice['id'] == id).addAll(body.cast<String, Object>());
     }
     return _json({}, 200);
   }
@@ -803,7 +839,18 @@ class FakeApi {
   final sentProjectFiles = <(String, String)>[];
 
   /// What the API answers a project file's load: once loaded, how many entries in how many tables and the report, and the project then holds entries (D4, D15).
-  var projectFileAnswer = (status: 200, body: <String, Object>{'entries': 8, 'tables': 6, 'report': 7});
+  var projectFileAnswer = (
+    status: 200,
+    body: <String, Object>{
+      'adds': [
+        {'part': 'items', 'count': 4},
+        {'part': 'columnSets', 'count': 2},
+      ],
+      'entries': 8,
+      'tables': 6,
+      'report': 7,
+    },
+  );
 
   /// Every request someone sent to change their permissions (redix-api #112): what it asks and why.
   final sentPermissionRequests = <Map<String, dynamic>>[];
@@ -969,9 +1016,6 @@ class FakeApi {
       final since = request.url.queryParameters['since'] ?? '';
       return _json({'stamp': syncStamp, 'lists': since == syncStamp ? const <String, Object>{} : syncLists}, 200);
     }
-    if (path == '/templates' || path.startsWith('/templates/') || path.endsWith('/save-as-template')) {
-      return _answerTemplates(request);
-    }
     if (path.startsWith('/projects')) {
       return _answerProjects(request);
     }
@@ -1058,7 +1102,6 @@ class FakeApi {
       'description': description,
       'roleName': roleName,
       'isInactive': false,
-      'holdsEntries': false,
       'units': [for (final (index, unit) in units.indexed) {'id': '$id-unit-$index', 'name': unit}],
       'timeZone': 'Asia/Riyadh',
       'utcOffsetMinutes': 180,
@@ -1559,28 +1602,59 @@ class FakeApi {
             {...category, 'items': items},
       ];
 
-  /// Adds a category to the project [projectId], as the API holds it.
-  Map<String, Object> addCategory(String projectId, String name, {bool isActive = true}) {
-    final category = <String, Object>{'id': 'category-${_nextStructureId++}', 'name': name, 'isActive': isActive, 'items': <Map<String, Object>>[]};
+  /// The item types whose entries are revenue.
+  static const revenueTypes = {'sale', 'vatRefund', 'otherRevenue', 'capital'};
+
+  /// Adds a category to the project [projectId], as the API holds it, of expenses until a revenue item goes into it.
+  Map<String, Object> addCategory(String projectId, String name, {bool isActive = true, bool isRevenue = false}) {
+    final category = <String, Object>{'id': 'category-${_nextStructureId++}', 'name': name, 'isRevenue': isRevenue, 'isActive': isActive, 'standsAlone': false, 'items': <Map<String, Object>>[]};
     categories.putIfAbsent(projectId, () => []).add(category);
     return category;
   }
 
-  /// Adds an item to [category], as the API holds it, with its general group and any [subgroups].
-  Map<String, Object> addItem(Map<String, Object> category, String name, {String type = 'both', bool isActive = true, List<String> subgroups = const []}) {
+  /// Adds an item standing alone to the project [projectId], as the API lists it (redix-api #193, R19).
+  Map<String, Object> addStandingItem(String projectId, String name, {String type = 'both'}) {
+    final line = addCategory(projectId, name)..['standsAlone'] = true;
+    final item = addItem(line, name, type: type);
+    line['id'] = item['id']!;
+    return item;
+  }
+
+  /// Adds an item to [category], as the API holds it, with its general group and any [subgroups], pointing at [setId] and [contractsSetId], or at sets of its own.
+  Map<String, Object> addItem(
+    Map<String, Object> category,
+    String name, {
+    String type = 'both',
+    bool isActive = true,
+    List<String> subgroups = const [],
+    String setId = '',
+    String contractsSetId = '',
+  }) {
+    final id = 'item-${_nextStructureId++}';
     final item = <String, Object>{
-      'id': 'item-${_nextStructureId++}',
+      'id': id,
       'name': name,
       'type': type,
       'isActive': isActive,
       'showsTablePercentages': false,
+      if (type != 'contractorPayments') 'setId': setId.isEmpty ? setOf(id) : setId,
+      if (type == 'both' || type == 'contractorPayments') 'contractsSetId': contractsSetId.isEmpty ? contractsSetOf(id) : contractsSetId,
       'subgroups': <Map<String, Object>>[
         for (final subgroup in ['', ...subgroups]) {'id': 'subgroup-${_nextStructureId++}', 'name': subgroup},
       ],
     };
     (category['items']! as List<Map<String, Object>>).add(item);
+    category['isRevenue'] = category['isRevenue'] == true || revenueTypes.contains(type);
     return item;
   }
+
+  /// The column set of the tables of the item [itemId], and that of its contracts, unless it was given another.
+  static String setOf(String itemId) => 'set-of-$itemId';
+  static String contractsSetOf(String itemId) => 'contracts-set-of-$itemId';
+
+  /// The address of the columns of the tables of the item [itemId], and of its contracts'.
+  static String columnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, setOf(itemId));
+  static String contractColumnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, contractsSetOf(itemId));
 
   /// The contract tables an item lists beside its subgroups, by item.
   final contractTables = <String, List<Map<String, Object>>>{};
@@ -1606,13 +1680,10 @@ class FakeApi {
   List<Map<String, Object>> entryTablesOf(String projectId, {bool everyPartner = false}) {
     final movesMoney = everyPartner || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
-    List<String> keysOf(String itemId, Set<String> notAsked) => [
-      for (final column in columns['/projects/$projectId/items/$itemId/columns'] ?? const <Map<String, Object>>[])
-        if (!notAsked.contains(column['key'])) column['key']! as String,
-    ];
-    List<Map<String, Object>> contractTablesOf(String itemId) => [
+    List<String> keysOf(String setId) => [for (final column in columnsAt(Columns.pathOf(projectId, setId))) column['key']! as String];
+    List<Map<String, Object>> contractTablesOf(String itemId, String setId) => [
       for (final contract in active.where((contract) => contract['itemId'] == itemId))
-        {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'columnKeys': keysOf(itemId, purchaseOnlyKeys)},
+        {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': setId, 'columnKeys': keysOf(setId)},
     ];
     Map<String, Object> itemOf(Map<String, Object> item) {
       final type = item['type']! as String;
@@ -1628,9 +1699,10 @@ class FakeApi {
                 'id': subgroup['id']!,
                 'kind': (subgroup['name']! as String).isEmpty ? 'general' : 'subgroup',
                 'name': (subgroup['name']! as String).isEmpty ? item['name']! : subgroup['name']!,
-                'columnKeys': keysOf(item['id']! as String, paymentOnlyKeys),
+                'setId': item['setId']!,
+                'columnKeys': keysOf(item['setId']! as String),
               },
-          if (type == 'contractorPayments' || type == 'both') ...contractTablesOf(item['id']! as String),
+          if (type == 'contractorPayments' || type == 'both') ...contractTablesOf(item['id']! as String, item['contractsSetId']! as String),
         ],
       };
     }
@@ -1643,6 +1715,7 @@ class FakeApi {
         {
           'id': category['id']!,
           'name': category['name']!,
+          'standsAlone': category['standsAlone']!,
           'items': [
             for (final item in (category['items']! as List<Map<String, Object>>).where((item) => item['isActive']! as bool).map(itemOf))
               if ((item['tables']! as List<Object>).isNotEmpty) item,
@@ -1652,14 +1725,16 @@ class FakeApi {
         {
           'id': 'category-of-contracts',
           'name': 'العقود',
+          'standsAlone': false,
           'items': [
-            for (final MapEntry(key: itemId, value: name) in elsewhere.entries) {'id': itemId, 'name': name, 'isRevenue': false, 'tables': contractTablesOf(itemId)},
+            for (final MapEntry(key: itemId, value: name) in elsewhere.entries) {'id': itemId, 'name': name, 'isRevenue': false, 'tables': contractTablesOf(itemId, contractsSetOf(itemId))},
           ],
         },
       if (movesMoney)
         {
           'id': 'category-capital',
           'name': 'رأس المال',
+          'standsAlone': false,
           'items': [
             for (final itemId in {for (final partner in partners[projectId] ?? const <Map<String, Object>>[]) partner['itemId']! as String})
               {
@@ -1668,7 +1743,7 @@ class FakeApi {
                 'isRevenue': true,
                 'tables': [
                   for (final partner in (partners[projectId] ?? const <Map<String, Object>>[]).where((partner) => partner['itemId'] == itemId))
-                    {'id': partner['id']!, 'kind': 'partner', 'name': partner['name']!, 'columnKeys': keysOf(itemId, const {})},
+                    {'id': partner['id']!, 'kind': 'partner', 'name': partner['name']!, 'setId': setOf(itemId), 'columnKeys': keysOf(setOf(itemId))},
                 ],
               },
           ],
@@ -1703,11 +1778,32 @@ class FakeApi {
 
     switch (segments.sublist(2)) {
       case ['categories']:
-        addCategory(segments[1], body['name'] as String);
+        addCategory(segments[1], body['name'] as String, isRevenue: body['isRevenue'] as bool);
       case ['categories', 'reorder']:
         reorderBy(list);
-      case ['categories', _, 'items']:
-        addItem(row, body['name'] as String, type: body['type'] as String);
+      case ['categories', _] when request.method == 'DELETE':
+        list.remove(row);
+      case ['items']:
+        if (body['categoryId'] case final String categoryId) {
+          addItem(list.singleWhere((category) => category['id'] == categoryId), body['name'] as String, type: body['type'] as String);
+        } else {
+          addStandingItem(segments[1], body['name'] as String, type: body['type'] as String);
+        }
+      case ['items', _, 'category']:
+        for (final category in list) {
+          (category['items']! as List<Map<String, Object>>).remove(row);
+        }
+        list.removeWhere((category) => category['standsAlone'] == true && (category['items']! as List<Object>).isEmpty);
+        if (body['categoryId'] case final String categoryId) {
+          (list.singleWhere((category) => category['id'] == categoryId)['items']! as List<Map<String, Object>>).add(row);
+        } else {
+          list.add({...row, 'isRevenue': revenueTypes.contains(row['type']), 'standsAlone': true, 'items': [row]});
+        }
+      case ['items', _, 'column-sets']:
+        row.addAll(body.cast<String, Object>());
+      case ['items', _, 'own-columns']:
+        final setId = addColumnSet(segments[1], row['name']! as String)['id']!;
+        row[body['ofContracts'] as bool ? 'contractsSetId' : 'setId'] = setId;
       case ['categories', _, 'items', 'reorder']:
         reorderBy(row['items']! as List<Map<String, Object>>);
       case [_, _, 'disable']:
@@ -1717,7 +1813,7 @@ class FakeApi {
       case ['items', _, 'subgroups']:
         (row['subgroups']! as List<Map<String, Object>>).add({'id': 'subgroup-${_nextStructureId++}', 'name': body['name'] as String});
       case ['items', _, 'type']:
-        row['type'] = body['type'] as String;
+        row.addAll(body.cast<String, Object>());
       case ['items', _, 'table-percentages']:
         row['showsTablePercentages'] = body['isOn'] as bool;
       case ['items', final itemId, 'tables', 'reorder']:
@@ -1732,87 +1828,84 @@ class FakeApi {
     return _json({}, 200);
   }
 
-  /// What only a purchase's template has, which a contractor payment is never asked, its supplier among it (redix-api #129).
-  static const purchaseOnlyKeys = {'supplier', 'unitPrice', 'quantity', 'entryType', 'total'};
+  /// A choice of a list as the API answers it: its [id], its [name] and its [sign], offered unless it was stopped.
+  static Map<String, Object> choice(String id, String name, {String sign = 'none', bool isOffered = true}) => {'id': id, 'name': name, 'sign': sign, 'isOffered': isOffered};
 
-  /// What only a contractor payment's template has, which a purchase is never asked.
-  static const paymentOnlyKeys = {'outsideContract', 'contract', 'amount'};
+  /// A column as the API answers it, its key [key], its name or else what it holds.
+  Map<String, Object> _column(String name, {String key = '', String holds = 'text', bool isRequired = false, bool showInReports = false, String listId = '', List<Map<String, Object>> choices = const []}) => {
+    'id': 'column-${_nextStructureId++}',
+    'key': key.isEmpty ? name : key,
+    'name': name,
+    'holds': holds,
+    if (listId.isNotEmpty) 'listId': listId,
+    'isRequired': isRequired,
+    'showInReports': showInReports,
+    'choices': choices,
+  };
 
-  /// The columns an entry answers in fields of its own, as the API marks them (redix-api #129, R5).
-  static const entryFieldKeys = {'description', 'date', 'supplier', 'total', 'amount', 'account', 'paymentMethod', 'attachment', 'contract', 'outsideContract'};
+  /// The columns at the address [path], as the API holds them: a set's start as the date, the amount and what an entry of its kind usually keeps, in fields of its own.
+  List<Map<String, Object>> columnsAt(String path) => columns.putIfAbsent(path, () => [
+    _column('التاريخ', key: 'date', holds: 'entryDate', isRequired: true, showInReports: true),
+    _column('المبلغ', key: 'amount', holds: 'entryAmount', isRequired: true, showInReports: true),
+    if (path.contains('/contracts-set-of-')) _column('نوع الدفعة', key: 'agreement', holds: 'agreement'),
+    if (path.contains('/set-of-') && !path.contains('item-capital')) _column('المورد', key: 'supplier', holds: 'supplier'),
+    _column('الوصف', key: 'description', holds: 'description', showInReports: true),
+    _column('الحساب', key: 'account', holds: 'account', isRequired: true),
+    if (!path.contains('item-capital')) _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
+    _column('المرفق', key: 'file', holds: 'file'),
+  ]);
 
-  /// A choice of a list column as the API answers it: its [id], its [name] and its [sign].
-  static Map<String, Object> choice(String id, String name, {String sign = 'none'}) => {'id': id, 'name': name, 'sign': sign};
-
-  /// Adds a column at the address [path], as the API holds it, its key [key] or else its [name], a list's [choices] with it.
+  /// Adds a column to the set whose columns are at the address [path], as the API holds it, its key [key] or else its [name], offering the [choices] of the list [listId].
   Map<String, Object> addColumn(
     String path,
     String name, {
     String key = '',
-    String dataType = 'text',
-    bool isCore = false,
-    bool isCustom = false,
+    String holds = 'text',
     bool isRequired = false,
     bool showInReports = false,
+    String listId = '',
     List<Map<String, Object>> choices = const [],
   }) {
-    final columnKey = key.isEmpty ? name : key;
-    final column = <String, Object>{
-      'id': 'column-${_nextStructureId++}',
-      'key': columnKey,
-      'name': name,
-      'dataType': dataType,
-      'isCore': isCore,
-      'isCustom': isCustom,
-      'isRequired': isRequired,
-      'showInReports': showInReports,
-      'choices': choices,
-      'isEntryField': entryFieldKeys.contains(columnKey),
-    };
-    columns.putIfAbsent(path, () => []).add(column);
+    final column = _column(name, key: key, holds: holds, isRequired: isRequired, showInReports: showInReports, listId: listId, choices: choices);
+    columnsAt(path).add(column);
     return column;
   }
 
+  /// The column of the set whose columns are at the address [path] that holds [holds].
+  Map<String, Object> columnOf(String path, String holds) => columnsAt(path).singleWhere((column) => column['holds'] == holds);
+
   http.Response _answerColumns(http.Request request) {
-    final path = request.url.path;
     final segments = request.url.pathSegments;
-    final columnsEnd = segments[2] == 'default-columns' ? 4 : 5;
-    final list = columns.putIfAbsent(segments.take(columnsEnd).map((segment) => '/$segment').join(), () => []);
-    if (segments.last == 'values-count') {
-      return _json({'entries': columnValueCounts[segments[5]] ?? 0}, 200);
+    final path = segments.take(5).map((segment) => '/$segment').join();
+    final rows = columnsAt(path);
+    if (segments.last == 'use') {
+      final use = columnUse[segments[5]] ?? (items: 0, entries: 0);
+      return _json({'items': use.items, 'entries': use.entries}, 200);
     }
     if (request.method == 'GET') {
-      return _json(list, 200);
+      return _json(rows, 200);
     }
     final body = _bodyOf(request);
     sentStructureChanges.add((_written(request), body));
     if (structureAnswer.status >= 300) {
-      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code}, structureAnswer.status);
+      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code, ...structureAnswerExtra}, structureAnswer.status);
     }
-    if (path.endsWith('/reorder')) {
+    if (segments.last == 'reorder') {
       final order = body['ids'] as List<dynamic>;
-      list.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
+      rows.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
     } else if (request.method == 'DELETE') {
-      list.removeWhere((column) => column['id'] == segments[columnsEnd]);
-    } else if (segments.length == columnsEnd) {
+      rows.removeWhere((column) => column['id'] == segments[5]);
+    } else if (segments.length == 5) {
       addColumn(
-        segments.take(columnsEnd).map((segment) => '/$segment').join(),
+        path,
         body['name'] as String,
-        dataType: body['dataType'] as String,
-        isCustom: true,
+        holds: body['holds'] as String,
         isRequired: body['isRequired'] as bool,
         showInReports: body['showInReports'] as bool,
-        choices: [for (final (place, choice) in (body['choices'] as List<dynamic>).indexed) FakeApi.choice('choice-$place', (choice as Map<String, dynamic>)['name'] as String)],
+        listId: body['listId'] as String? ?? '',
       );
     } else {
-      list.singleWhere((column) => column['id'] == segments[columnsEnd])
-        ..['name'] = body['name'] as String
-        ..['isRequired'] = body['isRequired'] as bool
-        ..['showInReports'] = body['showInReports'] as bool
-        ..update('choices', (choices) => [
-          ...choices as List<Map<String, Object>>,
-          for (final (place, choice) in (body['newChoices'] as List<dynamic>? ?? const []).indexed) FakeApi.choice('new-choice-$place', (choice as Map<String, dynamic>)['name'] as String),
-        ]);
+      rows.singleWhere((column) => column['id'] == segments[5]).addAll(body.cast<String, Object>());
     }
     return _json({}, 200);
   }
@@ -2056,8 +2149,14 @@ class FakeApi {
     if (segments.length >= 3 && segments[2] == 'users') {
       return _answerProjectUsers(request, segments[1]);
     }
-    if (segments.length >= 3 && (segments[2] == 'default-columns' || segments.length >= 5 && segments[4] == 'columns')) {
+    if (segments.length >= 5 && segments[2] == 'column-sets') {
       return _answerColumns(request);
+    }
+    if (segments.length >= 3 && segments[2] == 'column-sets') {
+      return _answerNamed(request, columnSets.putIfAbsent(segments[1], () => []));
+    }
+    if (segments.length >= 3 && segments[2] == 'lists') {
+      return _answerNamed(request, lists.putIfAbsent(segments[1], () => []));
     }
     if (segments.length == 3 && segments[2] == 'entry-tables') {
       return _json(entryTablesOf(segments[1]), 200);
@@ -2219,10 +2318,7 @@ class FakeApi {
       return _json(retrieveAnswer.body, retrieveAnswer.status);
     }
     if (segments.length == 3 && segments[2] == 'project-file') {
-      sentProjectFiles.add((request.url.path, RegExp('filename="([^"]*)"').firstMatch(utf8.decode(request.bodyBytes, allowMalformed: true))?.group(1) ?? ''));
-      if (projectFileAnswer.status < 300) {
-        projects.singleWhere((project) => project['id'] == segments[1])['holdsEntries'] = true;
-      }
+      sentProjectFiles.add(('${request.url.path}${request.url.hasQuery ? '?${request.url.query}' : ''}', RegExp('filename="([^"]*)"').firstMatch(utf8.decode(request.bodyBytes, allowMalformed: true))?.group(1) ?? ''));
       return _json(projectFileAnswer.body, projectFileAnswer.status);
     }
     if (segments.length >= 3 && segments[2] == 'documents') {
@@ -2389,7 +2485,7 @@ Future<void> swipeProjectSettings(WidgetTester tester, {bool back = false}) asyn
 /// whenever any page holds it, so a key still not found after it is on none of them. Nothing when it shows already or no Project settings are on screen.
 Future<void> showProjectSetting(WidgetTester tester, Key key) async {
   for (final back in [false, true]) {
-    for (var turn = 0; turn < 4 && find.byKey(key).evaluate().isEmpty && projectSettingPages.evaluate().isNotEmpty; turn++) {
+    for (var turn = 0; turn < 5 && find.byKey(key).evaluate().isEmpty && projectSettingPages.evaluate().isNotEmpty; turn++) {
       await swipeProjectSettings(tester, back: back);
     }
   }

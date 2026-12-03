@@ -6,7 +6,8 @@ import '../auth/session.dart';
 import '../naming.dart';
 import 'category.dart';
 
-/// A project's categories with their items and subgroups (UC-012), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
+/// The lines of a project's summary, its categories with their items and the items standing alone, expenses first (UC-012, redix-api #193, R19), and the one way to change
+/// them. Each change returns an empty string once made, otherwise the word key of the refusal.
 class Categories extends ApiList<Category> {
   /// The categories of the project [projectId], seen through [session].
   Categories(Session session, this.projectId) : super(session, '/projects/$projectId/categories', 'categories', Category.fromJson);
@@ -17,16 +18,20 @@ class Categories extends ApiList<Category> {
   /// The item [id]; none while the list is not read yet.
   Item itemOf(String id) => all.expand((category) => category.items).firstWhere((item) => item.id == id, orElse: Item.none);
 
-  /// The name of the category holding the item [id]; empty while the list is not read yet.
-  String categoryNameOf(String id) => all.where((category) => category.items.any((item) => item.id == id)).map((category) => category.name).join();
+  /// The lines of a side, revenue when [isRevenue], in order.
+  List<Category> ofSide({required bool isRevenue}) => all.where((line) => line.isRevenue == isRevenue).toList();
 
-  /// Adds a category named [name] at the end of the list.
-  Future<String> addCategory(String name) async => isNamed(name) ? await change('/projects/$projectId/categories', {'name': name}) : _invalidName;
+  /// The category the item [id] is in; empty for one standing alone.
+  String categoryIdOf(String id) => all.where((line) => !line.standsAlone && line.items.any((item) => item.id == id)).map((line) => line.id).join();
 
-  /// Moves the category at [from] to [to], which is its place in the periodic report.
-  Future<String> moveCategory(int from, int to) {
-    final order = moved(all, from, to);
-    return reorder('/projects/$projectId/categories/reorder', {'ids': [for (final category in order) category.id]}, order);
+  /// Adds a category named [name] at the end of its side, revenue when [isRevenue].
+  Future<String> addCategory(String name, {required bool isRevenue}) async => isNamed(name) ? await change('/projects/$projectId/categories', {'name': name, 'isRevenue': isRevenue}) : _invalidName;
+
+  /// Moves the line at [from] of its side, revenue when [isRevenue], to [to], which is its place in the periodic report.
+  Future<String> moveLine(int from, int to, {required bool isRevenue}) {
+    final order = moved(ofSide(isRevenue: isRevenue), from, to);
+    final others = ofSide(isRevenue: !isRevenue);
+    return reorder('/projects/$projectId/categories/reorder', {'ids': [for (final line in order) line.id]}, isRevenue ? [...others, ...order] : [...order, ...others]);
   }
 
   /// Names [category] [name].
@@ -38,9 +43,19 @@ class Categories extends ApiList<Category> {
   /// Brings the disabled [category] back into entry.
   Future<String> enableCategory(Category category) => change('/projects/$projectId/categories/${category.id}/enable', {});
 
-  /// Adds an item named [name] of [type] at the end of [category].
-  Future<String> addItem(Category category, String name, ItemType type) async =>
-      isNamed(name) ? await change('/projects/$projectId/categories/${category.id}/items', {'name': name, 'type': type.name}) : _invalidName;
+  /// Deletes [category], which holds no item.
+  Future<String> deleteCategory(Category category) => deleteAt('/projects/$projectId/categories/${category.id}');
+
+  /// Adds an item named [name] of [type] with its [sets], at the end of the category [categoryId], or standing alone at the end of its side when that is empty.
+  Future<String> addItem(String name, ItemType type, {required String categoryId, required ItemSets sets}) async => isNamed(name)
+      ? await change('/projects/$projectId/items', {'name': name, 'type': type.name, if (categoryId.isNotEmpty) 'categoryId': categoryId, ..._sent(sets)})
+      : _invalidName;
+
+  /// The [sets] as the API takes them.
+  static Map<String, Object> _sent(ItemSets sets) => {
+    if (sets.setId.isNotEmpty) 'setId': sets.setId,
+    if (sets.contractsSetId.isNotEmpty) 'contractsSetId': sets.contractsSetId,
+  };
 
   /// Moves the item of [category] at [from] to [to], which is its place in the periodic report.
   Future<String> moveItem(Category category, int from, int to) {
@@ -62,8 +77,17 @@ class Categories extends ApiList<Category> {
   /// Sets whether [item]'s sheet in the report calculates each table's percentage of the grand total.
   Future<String> setTablePercentages(Item item, bool isOn) => put('/projects/$projectId/items/${item.id}/table-percentages', {'isOn': isOn});
 
-  /// Makes [item] for [type], which the API refuses once it has entries.
-  Future<String> changeItemType(Item item, ItemType type) => put('/projects/$projectId/items/${item.id}/type', {'type': type.name});
+  /// Makes [item] for [type], pointing at those of [sets] it has none of, which the API refuses once it has entries.
+  Future<String> changeItemType(Item item, ItemType type, ItemSets sets) => put('/projects/$projectId/items/${item.id}/type', {'type': type.name, ..._sent(sets)});
+
+  /// Puts [item] in the category [categoryId], or stands it alone when that is empty (redix-api #193, R19).
+  Future<String> moveItemTo(Item item, String categoryId) => put('/projects/$projectId/items/${item.id}/category', {if (categoryId.isNotEmpty) 'categoryId': categoryId});
+
+  /// Points [item] at [sets]; its entries keep every value (redix-api #193, G3).
+  Future<String> chooseSets(Item item, ItemSets sets) => put('/projects/$projectId/items/${item.id}/column-sets', _sent(sets));
+
+  /// Gives [item] columns of its own, of its tables or [ofContracts]: a copy of the set it points at, under its name (AC-41.3).
+  Future<String> giveOwnColumns(Item item, {required bool ofContracts}) => change('/projects/$projectId/items/${item.id}/own-columns', {'ofContracts': ofContracts});
 
   /// The word a name the naming rule refuses is refused with here, before it is sent, as the API refuses it (redix-api #107 R2).
   static const _invalidName = 'categories.invalidName';

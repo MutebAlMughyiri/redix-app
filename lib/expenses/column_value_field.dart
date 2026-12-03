@@ -3,25 +3,25 @@
 
 import 'package:flutter/material.dart';
 
-import '../format/date_format.dart';
-import '../structure/item_column.dart';
-import '../ui/picker_field.dart';
-import '../words/words.dart';
 import '../entries/add_entry_screen.dart';
+import '../format/date_format.dart';
+import '../structure/set_column.dart';
 import '../ui/part_keys.dart';
+import '../ui/picker_field.dart';
 
-/// The field of one of an item's columns (FR-41, redix-api #129, R3), drawn from what the column holds: a list a dropdown of its choices, a required one marked.
+/// The field of a column that keeps a value of its own (FR-41, redix-api #129, R3), drawn from what it holds: a list a dropdown of its choices, the entry's own stopped one among
+/// them (redix-api #193, D4), a required one marked.
 class ColumnValueField extends StatelessWidget {
-  /// The field of [column], showing [value], with [error] the word key of what is wrong, answering [onChanged] and choosing a date with [onChooseDate].
+  /// The field of [column], showing [value], with [error] saying what is wrong, answering [onChanged] and choosing a date with [onChooseDate].
   const ColumnValueField({super.key, required this.column, required this.value, required this.error, required this.onChanged, required this.onChooseDate});
 
   /// The column.
-  final ItemColumn column;
+  final SetColumn column;
 
   /// Its value so far; empty for none.
   final String value;
 
-  /// The word key of what is wrong with it; empty when nothing is.
+  /// What is wrong with it; empty when nothing is.
   final String error;
 
   /// Called with the new value.
@@ -32,30 +32,27 @@ class ColumnValueField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = Words.of(context);
     final fieldKey = AddEntryScreen.columnKey(column.key);
-    final label = column.isRequired ? '${column.name} *' : column.name;
-    final errorText = error.isEmpty ? null : words.text(error);
-    final decoration = InputDecoration(labelText: label, errorText: errorText);
-    return switch (column.dataType) {
-      ColumnDataType.list => DropdownButtonFormField<String>(
+    final decoration = InputDecoration(labelText: column.label, errorText: error.isEmpty ? null : error);
+    return switch (column.holds) {
+      ColumnHolds.list => DropdownButtonFormField<String>(
         key: fieldKey,
         isExpanded: true,
         initialValue: value.isEmpty ? null : value,
         decoration: decoration,
         items: [
-          for (final choice in column.choices)
+          for (final choice in column.offeredTo(value))
             DropdownMenuItem(key: AddEntryScreen.columnOptionKey(column.key, choice.id), value: choice.id, child: Text(choice.name, key: AddEntryScreen.columnOptionKey(column.key, choice.id).label, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: (chosen) => onChanged(chosen ?? ''),
       ),
-      ColumnDataType.date => PickerField(
+      ColumnHolds.date => PickerField(
         key: fieldKey,
-        label: label,
+        label: column.label,
         value: value.isEmpty ? '' : formatDate(DateTime.parse(value)),
         onTap: () => onChooseDate(value.isEmpty ? DateTime.now() : DateTime.parse(value), (date) => onChanged(apiDate(date))),
       ),
-      ColumnDataType.number || ColumnDataType.amount => TextFormField(key: fieldKey, initialValue: value, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: decoration, onChanged: onChanged),
+      ColumnHolds.number || ColumnHolds.money => TextFormField(key: fieldKey, initialValue: value, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: decoration, onChanged: onChanged),
       _ => TextFormField(key: fieldKey, initialValue: value, decoration: decoration, onChanged: onChanged),
     };
   }

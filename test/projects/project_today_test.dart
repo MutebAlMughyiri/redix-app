@@ -10,7 +10,7 @@ import '../app_harness.dart';
 void main() {
   Project projectIn(Map<String, Object> zone) => Project.fromJson({
     'id': 'project-0', 'name': 'مشروع A', 'startDate': '2026-11-01', 'status': 'active', 'rejectionReason': '', 'description': '', 'isInactive': false,
-    'holdsEntries': false, 'units': <Object>[], 'permissions': <Object>[], 'roleName': '', 'unseenTables': <Object>[], ...zone,
+    'units': <Object>[], 'permissions': <Object>[], 'roleName': '', 'unseenTables': <Object>[], ...zone,
   });
 
   final clock = ServerClock(MemoryStore(), () => DateTime.utc(2026, 11, 16, 17));

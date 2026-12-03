@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../attachments/invoice_capture.dart';
 import '../attachments/picked_file.dart';
+import '../reports/report_files.dart';
 import '../ui/busy.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
@@ -15,40 +16,56 @@ import 'project.dart';
 import 'project_file_refusals_screen.dart';
 import 'projects.dart';
 
-/// Loads a project file into [project] (UC-071, FR-57, redix-api #132): its manager picks the `.json` through [capture] and says yes to what loading it does, in their name,
-/// and [projects] sends it. The bar then says what was loaded, from the API's own answer (say only what happened), naming no report for a file that carries none (D9);
-/// every row refused opens the refused list, nothing saved (D3, D14); any other refusal is the bar's. Picking nothing changes nothing.
-Future<void> loadProjectFile(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
+/// The message saying what an import brought.
+const importedKey = Key('projectFile.imported');
+
+/// Exports the tables of [project] as a project file (redix-api #193 R13), handed over through [files] as a report's file is.
+Future<void> exportProjectTables(BuildContext context, Project project, ReportFiles files) =>
+    handReportFile(context, files, '/projects/${project.id}/project-file', Words.of(context).projectsTablesFileName.fill([project.name]), ReportFileKind.tables);
+
+/// Imports a project file into [project] (UC-071, FR-57): the file picked from the phone through [capture]; what it would bring, asked first; then what it brought, in a message,
+/// or the rows it refused, on a screen of their own (redix-api #132, #193 R13).
+Future<void> importProjectFile(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
   final words = Words.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final file = await whileBusy(context, capture.fromProjectFiles());
-  if (file.failure.isNotEmpty) {
-    showMessage(messenger, words, file.failure);
+  if (!context.mounted) {
+    return;
   }
-  if (file.isNone || !context.mounted) {
+  if (file.failure.isNotEmpty) {
+    showMessage(ScaffoldMessenger.of(context), words, file.failure);
+  }
+  if (file.isNone || !await _answered(context, project, projects, projects.previewImport(project, file)) || !context.mounted) {
     return;
   }
   await showDialog<void>(
     context: context,
     builder: (_) => ConfirmDialog(
-      title: words.projectsLoadFileConfirm.fill([file.name, project.name]),
-      explanation: words.projectsLoadFileWhat,
-      confirmLabel: words.projectsLoadFile,
-      onConfirm: () => _send(context, project, projects, file),
+      title: words.projectsImportFile,
+      subject: file.name,
+      explanation: [projects.lastImport.lineIn(project, words), words.projectsLoadFileWhat].join('\n'),
+      confirmLabel: words.projectsImportFile,
+      onConfirm: () => _import(context, project, projects, file),
     ),
   );
 }
 
-Future<void> _send(BuildContext context, Project project, Projects projects, PickedFile file) async {
+Future<void> _import(BuildContext context, Project project, Projects projects, PickedFile file) async {
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final refusal = await whileBusy(context, projects.loadFile(project, file));
-  if (refusal.isEmpty) {
-    final loaded = projects.lastLoad;
-    showMessage(messenger, words, loaded.report > 0 ? 'projects.loadFileDone' : 'projects.loadFileDoneNoReport', values: ['${loaded.entries}', '${loaded.tables}', '${loaded.report}']);
-  } else if (refusal == 'projects.loadFile.rowsRefused' && context.mounted) {
+  if (await _answered(context, project, projects, projects.importFile(project, file))) {
+    showText(messenger, importedKey, projects.lastImport.lineIn(project, words));
+  }
+}
+
+/// Whether [answering] refused nothing; a refusal is said, its rows on a screen of their own.
+Future<bool> _answered(BuildContext context, Project project, Projects projects, Future<String> answering) async {
+  final words = Words.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final refusal = await whileBusy(context, answering);
+  if (refusal == 'projects.loadFile.rowsRefused' && context.mounted) {
     await context.push(ProjectFileRefusalsScreen.pathOf(project.id), extra: projects.lastRefusals);
-  } else {
+  } else if (refusal.isNotEmpty) {
     showMessage(messenger, words, refusal);
   }
+  return refusal.isEmpty;
 }

@@ -16,7 +16,7 @@ import '../ui/screen_title.dart';
 import '../ui/search_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
-import '../structure/item_column.dart';
+import '../structure/set_column.dart';
 import 'item_report.dart';
 import 'report_files.dart';
 import 'report_file_buttons.dart';
@@ -100,7 +100,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
 
   /// A row as its table prints it (redix-api #129, R1): «الوصف» its title, then what it shows under each other column of its table, a date and an amount as the app writes them, then its amount.
   Widget _row(ItemEntryRow row, List<ReportColumn> columns) {
-    final descriptionIndex = columns.indexWhere((column) => column.key == 'description');
+    final descriptionIndex = columns.indexWhere((column) => column.holds == ColumnHolds.description);
     final details = [
       for (var index = 0; index < columns.length && index < row.values.length; index++)
         if (index != descriptionIndex && row.values[index].isNotEmpty) '${columns[index].name}: ${_shown(columns[index], row.values[index])}',
@@ -116,9 +116,9 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
   }
 
   /// A value as the app writes what its column holds: a date as a day, an amount as money, anything else as kept.
-  static String _shown(ReportColumn column, String value) => switch (column.dataType) {
-    ColumnDataType.date => formatDate(DateTime.parse(value)),
-    ColumnDataType.amount => formatMoney(parseNumber(value)),
+  static String _shown(ReportColumn column, String value) => switch (column.holds) {
+    ColumnHolds.entryDate || ColumnHolds.date => formatDate(DateTime.parse(value)),
+    ColumnHolds.money => formatMoney(parseNumber(value)),
     _ => value,
   };
 

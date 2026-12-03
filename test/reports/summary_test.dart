@@ -34,6 +34,7 @@ void main() {
       {
         'id': 'category-1',
         'name': 'التشطيب',
+        'standsAlone': false,
         'total': 4000,
         'entryCount': 0,
         'items': [
@@ -46,6 +47,7 @@ void main() {
       {
         'id': 'category-capital',
         'name': 'رأس المال',
+        'standsAlone': false,
         'total': 4000,
         'entryCount': 0,
         'items': [
@@ -55,6 +57,7 @@ void main() {
       {
         'id': 'category-9',
         'name': 'الإيرادات',
+        'standsAlone': false,
         'total': 1000,
         'entryCount': 0,
         'items': [
@@ -285,10 +288,10 @@ void main() {
       'categoryName': 'التشطيب',
       'total': 5600,
       'subgroups': [
-        {'id': 'subgroup-1', 'name': 'الدور الأرضي', 'total': 1600, 'columns': [{'key': 'description', 'name': 'الوصف', 'dataType': 'text'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
+        {'id': 'subgroup-1', 'name': 'الدور الأرضي', 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
       ],
       'contracts': [
-        {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 5000, 'isOpenValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'paymentsTotal': 4000, 'columns': [{'key': 'description', 'name': 'الوصف', 'dataType': 'text'}], 'payments': [line('entry-c', 'دفعة أولى', 4000)]},
+        {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 5000, 'isOpenValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'paymentsTotal': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'payments': [line('entry-c', 'دفعة أولى', 4000)]},
       ],
     };
     await openSide(tester, api, SummarySide.expenses);
@@ -346,11 +349,11 @@ void main() {
               'name': '',
               'total': 1000,
               'columns': [
-                {'key': 'description', 'name': 'الوصف', 'dataType': 'text'},
-                {'key': 'supplier', 'name': 'المورد', 'dataType': 'list'},
-                {'key': 'date', 'name': 'التاريخ', 'dataType': 'date'},
-                {'key': 'unitPrice', 'name': 'سعر الحبة', 'dataType': 'amount'},
-                {'key': 'custom.colour', 'name': 'اللون', 'dataType': 'text'},
+                {'name': 'الوصف', 'holds': 'description'},
+                {'name': 'المورد', 'holds': 'supplier'},
+                {'name': 'التاريخ', 'holds': 'entryDate'},
+                {'name': 'سعر الحبة', 'holds': 'money'},
+                {'name': 'اللون', 'holds': 'text'},
               ],
               'rows': [
                 {'entryId': 'entry-1', 'date': '2026-10-01', 'amount': 1000, 'isOutsideContract': false, 'values': ['بلاط أرضيات', 'شركة A', '2026-10-01', '50', 'أبيض']},
@@ -358,7 +361,7 @@ void main() {
             },
           ],
           'contracts': [
-            {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 1500, 'isOpenValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'paymentsTotal': 2000, 'columns': [{'key': 'description', 'name': 'الوصف', 'dataType': 'text'}], 'payments': <Map<String, Object>>[]},
+            {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 1500, 'isOpenValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'paymentsTotal': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'payments': <Map<String, Object>>[]},
           ],
         };
     });

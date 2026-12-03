@@ -3,29 +3,37 @@
 
 import 'package:flutter/material.dart';
 
+import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
+import '../ui/api_object_body.dart';
 import '../ui/bottom_button.dart';
-import '../ui/one_field_dialog.dart';
+import '../ui/list_search.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
+import '../ui/search_icons.dart';
+import '../ui/search_line.dart';
+import '../ui/search_scope.dart';
+import '../words/word_fill.dart';
 import '../words/words.dart';
+import 'add_category_dialog.dart';
+import 'add_item_dialog.dart';
 import 'categories.dart';
 import 'category.dart';
 import 'category_card.dart';
-import '../ui/list_search.dart';
-import '../ui/search_scope.dart';
-import '../ui/search_icons.dart';
-import '../words/word_fill.dart';
-import '../format/parts_line.dart';
+import 'column_sets.dart';
 
-/// A project's categories and items (UC-012): whoever shapes the structure adds, renames, drags and disables them. Nothing is deleted (BR-15).
+/// The lines of a project's summary (UC-012, redix-api #193, R18, R19): its expenses then its revenue, each side's categories with their items and the items standing alone.
+/// Whoever shapes the structure adds, renames, drags, moves and disables them, and deletes a category that holds none.
 class CategoriesScreen extends StatefulWidget {
-  /// The screen, showing and changing the [categories] of [project].
-  const CategoriesScreen({super.key, required this.categories, required this.project});
+  /// The screen, showing and changing the [categories] of [project], whose items point at its [sets].
+  const CategoriesScreen({super.key, required this.categories, required this.sets, required this.project});
 
   /// The categories this screen shows and changes.
   final Categories categories;
+
+  /// The project's column sets.
+  final ColumnSets sets;
 
   /// The project they belong to.
   final Project project;
@@ -42,11 +50,32 @@ class CategoriesScreen extends StatefulWidget {
   /// The button that adds a category.
   static const addCategoryKey = Key('categories.add');
 
+  /// The button that adds an item standing alone.
+  static const addStandingItemKey = Key('categories.addStandingItem');
+
+  /// The heading of a side: the revenue's when [isRevenue], the expenses' otherwise.
+  static Key sideTitleKey({required bool isRevenue}) => Key('categories.sideTitle.$isRevenue');
+
+  /// The line of a side holding nothing, or nothing a search keeps.
+  static Key emptySideKey({required bool isRevenue}) => Key('categories.empty.$isRevenue');
+
   /// Rename, in an item's menu.
   static const renameItemKey = Key('categories.renameItem');
 
   /// Change type, in an item's menu.
   static const changeTypeKey = Key('categories.changeType');
+
+  /// Main category, in an item's menu.
+  static const moveItemKey = Key('categories.moveItem');
+
+  /// Column sets, in an item's menu.
+  static const itemSetsKey = Key('categories.itemSets');
+
+  /// The columns of an item's tables, or of its contracts when [ofContracts], in its menu.
+  static Key columnsKey({required bool ofContracts}) => Key('categories.columns.$ofContracts');
+
+  /// Its own columns, of an item's tables or of its contracts when [ofContracts], in its menu.
+  static Key ownColumnsKey({required bool ofContracts}) => Key('categories.ownColumns.$ofContracts');
 
   /// The check of whether an item's sheet calculates each table's percentage.
   static const tablePercentagesKey = Key('categories.tablePercentages');
@@ -65,6 +94,18 @@ class CategoriesScreen extends StatefulWidget {
 
   /// The choice of an item's side: revenue when [isRevenue], expenses otherwise.
   static Key sideKey({required bool isRevenue}) => Key('categories.side.$isRevenue');
+
+  /// The choice of the set of an item's tables, or of its contracts when [ofContracts], in the item dialogs.
+  static Key setKey({required bool ofContracts}) => Key('categories.set.$ofContracts');
+
+  /// The set [id] among those choices.
+  static Key setOptionKey(String id, {required bool ofContracts}) => Key('categories.set.$ofContracts.$id');
+
+  /// The choice of the category an item is in.
+  static const categoryChoiceKey = Key('categories.category');
+
+  /// The category [id] among those choices; an empty one stands the item alone.
+  static Key categoryOptionKey(String id) => Key('categories.category.$id');
 
   /// The card of the category [id].
   static Key cardKey(String id) => Key('categories.card.$id');
@@ -111,22 +152,19 @@ class CategoriesScreen extends StatefulWidget {
   /// The type of the item [id], or that it is disabled.
   static Key itemDetailsKey(String id) => Key('categories.itemDetails.$id');
 
-  /// The way into the columns of the item [id].
-  static Key itemColumnsKey(String id) => Key('categories.itemColumns.$id');
-
   /// The menu of the item [id].
   static Key itemMenuKey(String id) => Key('categories.itemMenu.$id');
 
   /// The row saying the category [id] has no items.
   static Key noItemsRowKey(String id) => Key('categories.noItemsRow.$id');
 
-  /// The heading over the side, in the item dialogs.
+  /// The heading over the side, in the dialogs.
   static const sideHeadingKey = Key('categories.sideHeading');
 
   /// The heading over the item types, in the item dialogs.
   static const typeHeadingKey = Key('categories.typeHeading');
 
-  /// The choice of an item's side: expenses or revenue.
+  /// The choice of a side: expenses or revenue.
   static const sideChoiceKey = Key('categories.sideChoice');
 
   @override
@@ -134,59 +172,93 @@ class CategoriesScreen extends StatefulWidget {
 }
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
+  var _typed = '';
+
   @override
   void initState() {
     super.initState();
     widget.categories.loadOnOpen();
+    widget.sets.loadOnOpen();
+  }
+
+  void _ask(Widget dialog) => showDialog<void>(context: context, builder: (_) => dialog);
+
+  /// What a search of [line] reads: its name and its items'.
+  static String _textOf(Category line) => partsLine([line.name, for (final item in line.items) item.name]);
+
+  /// A side: its [title], then its lines, dragged into the order its summary lists them, or that there is none.
+  List<Widget> _side(String title, {required bool isRevenue}) {
+    final categories = widget.categories;
+    final lines = [for (final line in categories.ofSide(isRevenue: isRevenue)) if (ListSearch.matchesText(_textOf(line), _typed)) line];
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(title, key: CategoriesScreen.sideTitleKey(isRevenue: isRevenue), style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ),
+      if (lines.isEmpty) SliverToBoxAdapter(child: Text(Words.of(context).categoriesEmpty, key: CategoriesScreen.emptySideKey(isRevenue: isRevenue))),
+      SliverReorderableList(
+        itemCount: lines.length,
+        onReorderItem: (from, to) => showRefusalOf(context, categories.moveLine(from, to, isRevenue: isRevenue)),
+        itemBuilder: (_, index) => CategoryCard(
+          key: CategoriesScreen.cardKey(lines[index].id),
+          category: lines[index],
+          index: index,
+          project: widget.project,
+          categories: categories,
+          sets: widget.sets,
+        ),
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final categories = widget.categories;
-    final project = widget.project;
+    final mayChange = widget.project.mayChangeStructure;
     return SearchScope(
+      onTyped: (typed) => setState(() => _typed = typed),
       child: Scaffold(
-        appBar: AppBar(title: ScreenTitle(words.categoriesTitle, subject: project.name), actions: const [SearchIcons()]),
+        appBar: AppBar(title: ScreenTitle(words.categoriesTitle, subject: widget.project.name), actions: const [SearchIcons()]),
         bottomNavigationBar: BottomButton.add(
           buttonKey: CategoriesScreen.addCategoryKey,
           label: words.categoriesNew,
-          onPressed: project.mayChangeStructure
-              ? () => showDialog<void>(
-                  context: context,
-                  builder: (_) => OneFieldDialog(title: words.categoriesNew, label: words.categoriesCategoryName, saveLabel: words.categoriesNew, onSave: categories.addCategory),
-                )
-              : null,
+          onPressed: mayChange ? () => _ask(AddCategoryDialog(categories: categories)) : null,
+          second: BottomAction(
+            key: CategoriesScreen.addStandingItemKey,
+            label: words.categoriesAddItem,
+            onPressed: mayChange ? () => _ask(AddItemDialog(categoryId: '', type: ItemType.both, categories: categories, sets: widget.sets)) : null,
+          ),
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (project.mayChangeStructure)
+            if (mayChange)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: Text(words.categoriesHint, key: CategoriesScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
               ),
+            SearchLine(hint: words.commonSearchIn.fill([words.categoriesTitle])),
             Expanded(
-              child: ApiListBody<Category>(
-                list: categories,
-                emptyText: words.categoriesEmpty,
-                search: ListSearch(
-                  hint: words.commonSearchIn.fill([words.categoriesTitle]),
-                  textOf: (category) => partsLine([category.name, for (final item in category.items) item.name]),
-                ),
-                itemBuilder: (category) => CategoryCard(
-                  key: CategoriesScreen.cardKey(category.id),
-                  category: category,
-                  index: categories.all.indexOf(category),
-                  project: project,
-                  categories: categories,
-                ),
-                listOf: (cards) => ReorderableListView(
-                  padding: ApiListBody.padding,
-                  physics: ApiListBody.physics,
-                  buildDefaultDragHandles: false,
-                  onReorderItem: (from, to) => showRefusalOf(context, categories.moveCategory(from, to)),
-                  children: cards,
+              child: ApiObjectBody(
+                object: categories,
+                builder: (_) => RefreshIndicator(
+                  onRefresh: categories.load,
+                  child: ListNarrowed(
+                    isNarrowed: _typed.trim().isNotEmpty,
+                    child: CustomScrollView(
+                      physics: ApiListBody.physics,
+                      slivers: [
+                        for (final side in [
+                          _side(words.categoriesSideExpenses, isRevenue: false),
+                          _side(words.categoriesSideRevenue, isRevenue: true),
+                        ])
+                          SliverPadding(padding: ApiListBody.padding, sliver: SliverMainAxisGroup(slivers: side)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

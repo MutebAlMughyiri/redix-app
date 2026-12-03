@@ -124,8 +124,8 @@ void main() {
     phoneCase('FR-41: its item\'s custom columns show and are sent', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
-      await Given.column(manager, contract.itemId, 'رقم المستخلص');
-      final column = (await Given.columns(manager, contract.itemId)).singleWhere((column) => column['name'] == 'رقم المستخلص');
+      await Given.column(manager, contract.itemId, 'رقم المستخلص', ofContracts: true);
+      final column = (await Given.columns(manager, contract.itemId, ofContracts: true)).singleWhere((column) => column['name'] == 'رقم المستخلص');
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.contractor);

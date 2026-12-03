@@ -4,28 +4,31 @@
 import 'package:flutter/material.dart';
 
 import '../projects/project.dart';
+import '../ui/app_color.dart';
+import '../ui/drag_handle.dart';
+import '../ui/messages.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/part_keys.dart';
-import '../ui/messages.dart';
+import '../ui/row_menu.dart';
+import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'add_item_dialog.dart';
 import 'categories.dart';
 import 'categories_screen.dart';
 import 'category.dart';
+import 'column_sets.dart';
 import 'item_row.dart';
-import '../ui/app_color.dart';
-import '../ui/row_menu.dart';
-import '../ui/drag_handle.dart';
 
-/// One category of the list: its name, how many items it holds or that it is disabled, and a handle to drag it. Opened, it shows what can be done to it, and its items.
+/// One line of a side (redix-api #193, R19). A category is its name, how many items it holds or that it is disabled, and a handle to drag it; opened, it shows what can be done to
+/// it, and its items; a swipe removes it, which the API refuses while it holds an item. An item standing alone is its row.
 class CategoryCard extends StatelessWidget {
-  /// The card of [category], at [index] of the list, in [project], changed through [categories].
-  const CategoryCard({super.key, required this.category, required this.index, required this.project, required this.categories});
+  /// The card of [category], at [index] of its side, in [project], changed through [categories], its items pointing at [sets].
+  const CategoryCard({super.key, required this.category, required this.index, required this.project, required this.categories, required this.sets});
 
-  /// The category this card shows.
+  /// The line this card shows.
   final Category category;
 
-  /// Its place in the list, for dragging.
+  /// Its place in its side, for dragging.
   final int index;
 
   /// The project it belongs to.
@@ -33,6 +36,9 @@ class CategoryCard extends StatelessWidget {
 
   /// The way to change it.
   final Categories categories;
+
+  /// The project's column sets.
+  final ColumnSets sets;
 
   void _askForName(BuildContext context) {
     final words = Words.of(context);
@@ -59,7 +65,12 @@ class CategoryCard extends StatelessWidget {
             key: CategoriesScreen.addItemKey(category.id),
             onPressed: () => showDialog<void>(
               context: context,
-              builder: (_) => AddItemDialog(category: category, categories: categories),
+              builder: (_) => AddItemDialog(
+                categoryId: category.id,
+                type: category.isRevenue ? ItemType.otherRevenue : ItemType.both,
+                categories: categories,
+                sets: sets,
+              ),
             ),
             child: Text(words.categoriesAddItem, key: CategoriesScreen.addItemKey(category.id).label),
           ),
@@ -75,44 +86,43 @@ class CategoryCard extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _item(Item item, int itemIndex) => ItemRow(key: CategoriesScreen.itemKey(item.id), item: item, index: itemIndex, project: project, categories: categories, sets: sets);
+
+  Widget _category(BuildContext context) {
     final words = Words.of(context);
     final mayChange = project.mayChangeStructure;
-    return Card.outlined(
-      key: CategoriesScreen.cardKey(category.id).card,
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        key: CategoriesScreen.categoryTileKey(category.id),
-        shape: const Border(),
-        leading: mayChange
-            ? DragHandle(key: CategoriesScreen.categoryHandleKey(category.id), index: index)
-            : null,
-        title: Text(
-          category.name,
-          key: CategoriesScreen.categoryNameKey(category.id),
-          style: TextStyle(fontWeight: FontWeight.w700, color: category.isActive ? null : AppColor.quiet.of(context)),
-        ),
-        subtitle: Text(
-          category.isActive ? '${words.categoriesItems}: ${category.items.length}' : words.categoriesDisabled,
-          key: CategoriesScreen.categoryDetailsKey(category.id),
-        ),
-        children: [
-          if (mayChange) _actions(context),
-          if (category.items.isEmpty) ListTile(key: CategoriesScreen.noItemsRowKey(category.id), dense: true, title: Text(words.categoriesNoItems, key: CategoriesScreen.noItemsKey(category.id))),
-          ReorderableListView(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            buildDefaultDragHandles: false,
-            onReorderItem: (from, to) => showRefusalOf(context, categories.moveItem(category, from, to)),
-            children: [
-              for (final (itemIndex, item) in category.items.indexed)
-                ItemRow(key: CategoriesScreen.itemKey(item.id), item: item, index: itemIndex, project: project, categories: categories),
-            ],
-          ),
-        ],
+    return ExpansionTile(
+      key: CategoriesScreen.categoryTileKey(category.id),
+      shape: const Border(),
+      leading: mayChange ? DragHandle(key: CategoriesScreen.categoryHandleKey(category.id), index: index) : null,
+      title: Text(
+        category.name,
+        key: CategoriesScreen.categoryNameKey(category.id),
+        style: TextStyle(fontWeight: FontWeight.w700, color: category.isActive ? null : AppColor.quiet.of(context)),
       ),
+      subtitle: Text(
+        category.isActive ? '${words.categoriesItems}: ${category.items.length}' : words.categoriesDisabled,
+        key: CategoriesScreen.categoryDetailsKey(category.id),
+      ),
+      children: [
+        if (mayChange) _actions(context),
+        if (category.items.isEmpty) ListTile(key: CategoriesScreen.noItemsRowKey(category.id), dense: true, title: Text(words.categoriesNoItems, key: CategoriesScreen.noItemsKey(category.id))),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => showRefusalOf(context, categories.moveItem(category, from, to)),
+          children: [for (final (itemIndex, item) in category.items.indexed) _item(item, itemIndex)],
+        ),
+      ],
     );
   }
+
+  @override
+  Widget build(BuildContext context) => SwipeToRemove(
+    rowKey: CategoriesScreen.cardKey(category.id),
+    mayRemove: project.mayChangeStructure && !category.standsAlone,
+    onRemove: () => categories.deleteCategory(category),
+    child: category.standsAlone ? _item(category.items.single, index) : _category(context),
+  );
 }

@@ -86,12 +86,15 @@ class TableTicks extends StatelessWidget {
         ),
         if (hint.isNotEmpty) Text(hint, key: headingKey.subtitle, style: theme.textTheme.bodySmall),
         for (final category in categories)
-          ExpansionTile(
-            key: categoryKey(category.id),
-            tilePadding: EdgeInsets.zero,
-            title: Text(category.name, key: categoryKey(category.id).title),
-            children: [for (final item in category.items) _item(item)],
-          ),
+          if (category.standsAlone)
+            _item(category.items.single)
+          else
+            ExpansionTile(
+              key: categoryKey(category.id),
+              tilePadding: EdgeInsets.zero,
+              title: Text(category.name, key: categoryKey(category.id).title),
+              children: [for (final item in category.items) _item(item)],
+            ),
       ],
     );
   }

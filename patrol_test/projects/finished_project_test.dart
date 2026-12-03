@@ -13,12 +13,15 @@ import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/item_columns_screen.dart';
+import 'package:redix/structure/list_choices_screen.dart';
+import 'package:redix/structure/named_list_screen.dart';
+import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
 import '../support/phone_case.dart';
+import '../support/project_tables.dart';
 import '../support/steps.dart';
 
 void main() {
@@ -68,22 +71,42 @@ void main() {
       await $.reach($(CategoriesScreen.itemNameKey(bone.itemId)));
       expect($(CategoriesScreen.addItemKey(bone.categoryId)), findsNothing);
       expect($(CategoriesScreen.itemHandleKey(bone.itemId)), findsNothing);
-      expect($(CategoriesScreen.itemMenuKey(bone.itemId)), findsNothing);
+      expect($.isEnabled(CategoriesScreen.addStandingItemKey), isFalse);
+      await $.tapOn(CategoriesScreen.itemMenuKey(bone.itemId));
+      await $.reach($(CategoriesScreen.columnsKey(ofContracts: false)));
+      expect($(CategoriesScreen.renameItemKey), findsNothing);
+      expect($(CategoriesScreen.tablesKey), findsNothing);
     });
 
-    phoneCase('item columns offer nothing to change', ($) async {
+    phoneCase('column sets and their columns offer nothing to change', ($) async {
       final manager = await Given.manager();
-      final bone = await Given.aCategoryAndItem(manager);
+      final set = await Given.setNamed(manager, purchasesSet);
       await Given.closed(manager);
       await $.onTheHome(manager);
-      await $.tapOn(HomeScreen.categoriesKey(manager.projectId));
-      await $.reach($(CategoriesScreen.categoryTileKey(bone.categoryId)));
-      await $(CategoriesScreen.categoryTileKey(bone.categoryId)).tap();
-      await $.tapOn(CategoriesScreen.itemColumnsKey(bone.itemId));
-      await $.reach($(ItemColumnsScreen.addKey));
-      expect($.isEnabled(ItemColumnsScreen.addKey), isFalse);
-      expect($(keyedBy(ItemColumnsScreen.handleKey)), findsNothing);
-      expect($(keyedBy(ItemColumnsScreen.menuKey)), findsNothing);
+      await $.tapOn(HomeScreen.columnSetsKey(manager.projectId));
+      await $.reach($(NamedListScreen.rowKey('columnSets', set).title));
+      expect($.isEnabled(NamedListScreen.addKey('columnSets')), isFalse);
+      expect($(NamedListScreen.menuKey('columnSets', set)), findsNothing);
+      await $.tapOn(NamedListScreen.rowKey('columnSets', set).body);
+      await $.reach($(SetColumnsScreen.addKey));
+      expect($.isEnabled(SetColumnsScreen.addKey), isFalse);
+      expect($(keyedBy(SetColumnsScreen.handleKey)), findsNothing);
+      expect($(keyedBy(SetColumnsScreen.menuKey)), findsNothing);
+    });
+
+    phoneCase('lists and their choices offer nothing to change', ($) async {
+      final manager = await Given.manager();
+      final list = await Given.listNamed(manager, 'نوع القيد');
+      await Given.closed(manager);
+      await $.onTheHome(manager);
+      await $.tapOn(HomeScreen.listsKey(manager.projectId));
+      await $.reach($(NamedListScreen.rowKey('lists', list).title));
+      expect($.isEnabled(NamedListScreen.addKey('lists')), isFalse);
+      await $.tapOn(NamedListScreen.rowKey('lists', list).body);
+      await $.reach($(ListChoicesScreen.addKey));
+      expect($.isEnabled(ListChoicesScreen.addKey), isFalse);
+      expect($(keyedBy(ListChoicesScreen.handleKey)), findsNothing);
+      expect($(keyedBy(ListChoicesScreen.menuKey)), findsNothing);
     });
 
     phoneCase('payment methods offer nothing to change', ($) async {

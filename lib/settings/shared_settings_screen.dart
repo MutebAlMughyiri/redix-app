@@ -29,7 +29,6 @@ import '../format/parts_line.dart';
 import '../users/person_rules.dart';
 import '../ui/refusal_text.dart';
 import '../ui/app_version.dart';
-import '../templates/templates_screen.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
 /// admin, the language (UC-004), the appearance (redix-app #87, #97), how many entries the home shows at a time (redix-app #105), signing in with fingerprint or face (UC-011),
@@ -66,9 +65,6 @@ class SharedSettingsScreen extends StatefulWidget {
 
   /// The way back to the project list.
   static const switchProjectKey = Key('sharedSettings.switchProject');
-
-  /// The way into the templates, the user's own and the default (redix-api #111).
-  static const templatesKey = Key('sharedSettings.templates');
 
   /// The way into the registered projects, for whoever approves them.
   static const registeredKey = Key('sharedSettings.registered');
@@ -206,7 +202,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               ),
             ]),
             _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
-            _row(SharedSettingsScreen.templatesKey, words.templatesTitle, () => context.push(TemplatesScreen.path)),
             _row(SharedSettingsScreen.defaultProjectKey, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
             if (session.may(Permission.approveProjects))
               _row(SharedSettingsScreen.registeredKey, words.registeredTitle, () => context.push(RegisteredProjectsScreen.path)),
