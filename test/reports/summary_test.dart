@@ -240,14 +240,13 @@ void main() {
     expect(find.byKey(ItemReportScreen.totalKey), findsOneWidget);
   });
 
-  testWidgets('the surplus comes first, then the completion, then the difference, and nothing without sales', (tester) async {
+  testWidgets('the surplus comes first, then the completion, then the difference', (tester) async {
     await openHome(tester, (api) => api.summaryAnswer = figures(wasReconciled: true, difference: 12));
 
     final surplus = tester.getTopLeft(find.byKey(SummaryCard.surplusKey)).dy;
     final completion = tester.getTopLeft(find.byKey(SummaryCard.completionKey)).dy;
     final difference = tester.getTopLeft(find.byKey(SummaryCard.differenceKey)).dy;
     expect(surplus < completion && completion < difference, isTrue);
-    expect(find.textContaining('en summary.surplusWithoutSales'), findsNothing);
   });
 
   testWidgets('redix-app #104: the search line keeps the categories whose name or an item\'s holds what was typed, open on those items, whichever way Arabic is spelled', (tester) async {

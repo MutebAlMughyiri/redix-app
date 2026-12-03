@@ -92,10 +92,8 @@ class PeriodicReportFigures {
       expensesDifference = (json['expensesDifference'] as num).toDouble(),
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       revenue = (json['revenue'] as num).toDouble(),
-      revenueWithoutSales = (json['revenueWithoutSales'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       surplus = (json['surplus'] as num).toDouble(),
-      surplusWithoutSales = (json['surplusWithoutSales'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
       waiting = WaitingFigures.ofReport(json),
       capitalTotal = (json['capitalTotal'] as num).toDouble(),
@@ -112,10 +110,8 @@ class PeriodicReportFigures {
       expensesDifference = 0,
       revenueCategories = const [],
       revenue = 0,
-      revenueWithoutSales = 0,
       categories = const [],
       surplus = 0,
-      surplusWithoutSales = 0,
       reconciliationDifference = 0,
       waiting = const WaitingFigures.none(),
       capitalTotal = 0,
@@ -148,17 +144,11 @@ class PeriodicReportFigures {
   /// All revenue.
   final double revenue;
 
-  /// All revenue but sales.
-  final double revenueWithoutSales;
-
   /// Each category's total.
   final List<ReportLine> categories;
 
   /// The surplus.
   final double surplus;
-
-  /// The surplus without sales.
-  final double surplusWithoutSales;
 
   /// The reconciliation difference.
   final double reconciliationDifference;

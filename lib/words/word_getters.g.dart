@@ -2714,9 +2714,6 @@ mixin WordGetters {
   /// The word `summary.surplus`.
   String get summarySurplus => text('summary.surplus');
 
-  /// The word `summary.surplusWithoutSales`.
-  String get summarySurplusWithoutSales => text('summary.surplusWithoutSales');
-
   /// The word `suppliers.addAndPick`.
   String get suppliersAddAndPick => text('suppliers.addAndPick');
 

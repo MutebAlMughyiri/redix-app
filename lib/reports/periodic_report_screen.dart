@@ -109,7 +109,6 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
         _section('revenue', words.summaryRevenue, [
           for (final (number, category) in report.revenueCategories.indexed) _line(PeriodicReportScreen.lineKey('revenue', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('revenue', 'total'), words.summaryRevenue, report.revenue, isStrong: true),
-          _line(PeriodicReportScreen.lineKey('revenue', 'withoutSales'), words.summarySurplusWithoutSales, report.revenueWithoutSales),
         ]),
         _section('categories', words.summaryByCategory, [
           for (final (number, category) in report.categories.indexed) _line(PeriodicReportScreen.lineKey('categories', '$number'), category.label, category.amount),
@@ -117,7 +116,6 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
         ]),
         _section('surplus', words.reportsSurplus, [
           _line(PeriodicReportScreen.surplusKey, words.reportsSurplus, report.surplus, isStrong: true),
-          _line(PeriodicReportScreen.lineKey('surplus', 'withoutSales'), words.summarySurplusWithoutSales, report.surplusWithoutSales),
           _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), words.reconciliationsDifference, report.reconciliationDifference),
           if (report.waiting.expensesCount > 0)
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), '${words.reportsPendingExpenses} (${report.waiting.expensesCount})', report.waiting.expensesAmount),

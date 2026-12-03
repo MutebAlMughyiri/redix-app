@@ -8,7 +8,7 @@
 
 **Who sees it:** everyone in the project sees the home; the reports are for whoever holds **See reports**. Whoever holds **Generate reports** issues the periodic report and takes every report's PDF and Excel, whose capital shows only the partners they see. Without the permission, its button shows gray.
 
-**The home** shows what waits for your approval, the surplus with and without sales, revenue and expenses, the reconciliation difference, completion and cost, and expenses by category. Tap a category for its items, and an item for its report. The manager sets the completion with the pencil.
+**The home** shows what waits for your approval, the surplus, revenue and expenses, the reconciliation difference, completion and cost, and expenses by category. Tap a category for its items, and an item for its report. The manager sets the completion with the pencil.
 
 **Reports** holds the **periodic report:** issue the next number; the report keeps what is approved now and never changes. Earlier reports open as they were issued. Its PDF, Excel and Print buttons are for whoever holds **Generate reports**.
 
@@ -27,7 +27,7 @@ Print opens the phone's printer with a preview. PDF and Excel open the share she
 
 **من يراها:** كل من في المشروع يرى الصفحة الرئيسية، والتقارير لمن يملك **يرى التقارير**. ومن يملك **يُصدر التقارير** يُصدر التقرير الدوري ويأخذ ملف PDF وExcel لكل تقرير، ولا يظهر فيه من رأس المال إلا الشركاء الذين يراهم. ومن لا يملك الصلاحية يرى زرها رمادياً.
 
-**الصفحة الرئيسية** تعرض ما ينتظر اعتمادك، والفائض مع البيع وبدونه، والإيرادات والمصروفات، وفرق المطابقة، ونسبة الإنجاز والتكلفة، والمصروفات حسب التصنيف. اضغط التصنيف لبنوده، والبند لتقريره. ويحدّث المدير نسبة الإنجاز بالقلم.
+**الصفحة الرئيسية** تعرض ما ينتظر اعتمادك، والفائض، والإيرادات والمصروفات، وفرق المطابقة، ونسبة الإنجاز والتكلفة، والمصروفات حسب التصنيف. اضغط التصنيف لبنوده، والبند لتقريره. ويحدّث المدير نسبة الإنجاز بالقلم.
 
 **التقارير** تضم **التقرير الدوري:** أصدِر الرقم التالي؛ يحفظ التقرير المعتمد الآن ولا يتغير. وتُفتح التقارير السابقة كما صدرت. وأزرار PDF وExcel والطباعة لمن يملك **يُصدر التقارير**.
 
