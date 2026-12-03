@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:redix/auth/permission.dart';
-import 'package:redix/structure/category.dart';
 import 'package:redix/structure/columns.dart';
 import 'package:uuid/uuid.dart';
 
@@ -81,7 +80,7 @@ class Given {
 
   /// The manager of a new project still waiting for the admin: someone whose first code made their account, who then started it (redix-api #190 R15, R19). Whatever is left
   /// empty is made up.
-  static Future<Person> registered({String project = '', String manager = '', String mobile = '', String description = '', List<String> units = const [], List<String> partners = const [], String startDate = ''}) async {
+  static Future<Person> registered({String project = '', String manager = '', String mobile = '', String description = '', List<String> units = const [], String startDate = ''}) async {
     final mark = unique();
     final email = 'manager-$mark@example.com';
     final projectName = project.isEmpty ? 'Project $mark' : project;
@@ -89,7 +88,7 @@ class Given {
     final session = await _signedIn(email);
     final token = session['accessToken'] as String;
     await _put('/me', {'displayName': displayName, 'mobile': mobile}, token);
-    final made = await _post('/projects', {'name': projectName, 'startDate': startDate.isEmpty ? _today : startDate, 'units': units, 'description': description, 'partners': partners}, token);
+    final made = await _post('/projects', {'name': projectName, 'startDate': startDate.isEmpty ? _today : startDate, 'units': units, 'description': description}, token);
     return Person(id: session['userId'] as String, email: email, displayName: displayName, projectId: made['id'] as String, projectName: projectName);
   }
 
@@ -97,8 +96,8 @@ class Given {
   static const givenPaymentMethods = ['شبكة', 'تحويل', 'كاش'];
 
   /// The manager of a new approved project holding [projectTables] and [givenPaymentMethods].
-  static Future<Person> manager({String project = '', String manager = '', String description = '', List<String> units = const [], List<String> partners = const [], String startDate = ''}) async {
-    final person = await registered(project: project, manager: manager, description: description, units: units, partners: partners, startDate: startDate);
+  static Future<Person> manager({String project = '', String manager = '', String description = '', List<String> units = const [], String startDate = ''}) async {
+    final person = await registered(project: project, manager: manager, description: description, units: units, startDate: startDate);
     await approved(person.projectId);
     final token = await _tokenOf(person);
     await _sendFile('${person.project}/project-file', 'tables.json', projectTables, token);
@@ -221,33 +220,35 @@ class Given {
     return made['id'] as String;
   }
 
-  /// [manager] adds the item [name] of [type] to the category [categoryId], or standing alone for an empty one, with the column sets of [projectTables] its type needs, and
-  /// its id is answered.
-  static Future<String> item(Person manager, String categoryId, String name, {String type = 'both'}) async {
-    final isRevenue = ItemType.values.byName(type).isRevenue;
+  /// [manager] adds the item [name] of the expenses, or of the revenue, to the category [categoryId], or standing alone for an empty one, with one table named as it, on the
+  /// columns named [set] or its side's of [projectTables], and its id is answered.
+  static Future<String> item(Person manager, String categoryId, String name, {bool isRevenue = false, String set = ''}) async {
     final made = await _post('${manager.project}/items', {
       'name': name,
-      'type': type,
+      'type': isRevenue ? 'revenue' : 'expenses',
       if (categoryId.isNotEmpty) 'categoryId': categoryId,
-      'setId': await setNamed(manager, isRevenue ? revenueSet : purchasesSet),
-      'contractsSetId': await setNamed(manager, paymentsSet),
+      'tables': [
+        {'name': '', 'setId': await setNamed(manager, set.isNotEmpty ? set : isRevenue ? revenueSet : purchasesSet)},
+      ],
     }, await _tokenOf(manager));
     return made['id'] as String;
   }
 
-  /// [manager] adds the sub-table [name] to the item [itemId], and its id is answered.
-  static Future<String> subgroup(Person manager, String itemId, String name) async {
-    final token = await _tokenOf(manager);
-    await _post('${manager.project}/items/$itemId/subgroups', {'name': name}, token);
-    final tables = await _getList('${manager.project}/items/$itemId/tables', token);
-    return tables.cast<Map<String, dynamic>>().singleWhere((table) => table['name'] == name)['id'] as String;
+  /// [manager] adds the table [name] to the item [itemId], on the columns of its first table, and its id is answered.
+  static Future<String> table(Person manager, String itemId, String name) async {
+    final tables = await _tablesOf(manager, itemId);
+    await _post('${manager.project}/items/$itemId/tables', {'name': name, 'setId': tables.first['setId'] as String}, await _tokenOf(manager));
+    return tableNamed(manager, itemId, name);
   }
 
-  /// The address of the columns of the set the tables of the item [itemId] point at, or its contracts with [ofContracts].
+  /// The tables of the item [itemId], in their order.
+  static Future<List<Map<String, dynamic>>> _tablesOf(Person person, String itemId) async =>
+      (await _getList('${person.project}/items/$itemId/tables', await _tokenOf(person))).cast<Map<String, dynamic>>();
+
+  /// The address of the columns of the set the first table of the item [itemId] points at, or its first contract with [ofContracts].
   static Future<String> _columnsOf(Person person, String itemId, {bool ofContracts = false}) async {
-    final items = _rowsUnder(await _get('${person.project}/categories', await _tokenOf(person)), 'items');
-    final item = items.singleWhere((item) => item['id'] == itemId);
-    return Columns.pathOf(person.projectId, item[ofContracts ? 'contractsSetId' : 'setId'] as String);
+    final tables = await _tablesOf(person, itemId);
+    return Columns.pathOf(person.projectId, tables.firstWhere((table) => (table['kind'] == 'contract') == ofContracts)['setId'] as String);
   }
 
   /// [manager] adds a text column [name] to the set the tables of the item [itemId] point at, or its contracts with [ofContracts].
@@ -265,11 +266,9 @@ class Given {
   /// «مرتجع» of «نوع القيد» of the item [itemId], which makes its purchase a credit note (redix-api #129).
   static Future<({String key, String id})> creditNote(Person person, String itemId) => choice(person, itemId, 'نوع القيد', 'مرتجع');
 
-  /// «سحب مبلغ» of «نوع الحركة» of the project's capital, which takes a partner's money out, or «إضافة مبلغ», which puts it in (redix-api #129).
-  static Future<({String key, String id})> movement(Person person, {required bool withdrawal}) async {
-    final items = _rowsUnder(await _get('${person.project}/categories', await _tokenOf(person)), 'items');
-    return choice(person, items.singleWhere((item) => item['type'] == 'capital')['id'] as String, 'نوع الحركة', withdrawal ? 'سحب مبلغ' : 'إضافة مبلغ');
-  }
+  /// «سحب مبلغ» of «نوع الحركة» of رأس المال, which takes a partner's money out, or «إضافة مبلغ», which puts it in (redix-api #129).
+  static Future<({String key, String id})> movement(Person person, {required bool withdrawal}) async =>
+      choice(person, await itemNamed(person, 'رأس المال'), 'نوع الحركة', withdrawal ? 'سحب مبلغ' : 'إضافة مبلغ');
 
   /// [manager] adds the column set [name], and its id is answered.
   static Future<String> columnSet(Person manager, String name) async => (await _post('${manager.project}/column-sets', {'name': name}, await _tokenOf(manager)))['id'] as String;
@@ -296,12 +295,12 @@ class Given {
     return (categoryId: category['id'] as String, itemId: ((category['items'] as List<dynamic>).first as Map<String, dynamic>)['id'] as String);
   }
 
-  /// The name of the category that [entry] files a purchase in, its item and its general table.
+  /// The name of the category that [entry] files a purchase in, its item and its first table.
   static Future<({String category, String itemId, String itemName, String tableId})> firstPurchaseTable(Person person) async {
     final categories = (await _getList('${person.project}/entry-tables', await _tokenOf(person))).cast<Map<String, dynamic>>();
     for (final category in categories) {
       for (final item in (category['items'] as List<dynamic>).cast<Map<String, dynamic>>()) {
-        final tables = (item['tables'] as List<dynamic>).cast<Map<String, dynamic>>().where((table) => table['kind'] == 'general');
+        final tables = (item['tables'] as List<dynamic>).cast<Map<String, dynamic>>().where((table) => table['kind'] == 'table');
         if (item['isRevenue'] == false && tables.isNotEmpty) {
           return (category: category['name'] as String, itemId: item['id'] as String, itemName: item['name'] as String, tableId: tables.first['id'] as String);
         }
@@ -350,15 +349,20 @@ class Given {
     await _post('${manager.project}/payment-methods/$methodId/disable', {}, await _tokenOf(manager));
   }
 
-  /// [manager] adds a partner on the project's capital item, with [login] as their login if given, and their id is answered.
-  static Future<String> partner(Person manager, String name, {Person login = Person.none}) async {
-    final token = await _tokenOf(manager);
-    await _post('${manager.project}/partners', {'name': name, if (!login.isNone) 'userId': login.id}, token);
-    final all = await _getList('${manager.project}/partners', token);
-    return all.cast<Map<String, dynamic>>().singleWhere((partner) => partner['name'] == name)['id'] as String;
+  /// [manager] adds a partner's table [name] to رأس المال, a sheet of the revenue on the columns a new project has for it (redix-api #193, R33), made with it when the project
+  /// has none yet, and the table's id is answered.
+  static Future<String> capitalTable(Person manager, String name) async {
+    final items = _rowsUnder(await _get('${manager.project}/categories', await _tokenOf(manager)), 'items').where((item) => item['name'] == 'رأس المال');
+    final capital = items.isEmpty ? await item(manager, '', 'رأس المال', isRevenue: true, set: capitalSet) : items.single['id'] as String;
+    return table(manager, capital, name);
   }
 
-  /// [manager] unticks the table [tableId] for [person], who then no longer sees its entries, a partner's capital among them (redix-api #106, #184).
+  /// [manager] has the sheet of the item [itemId] calculate each table's percentage.
+  static Future<void> percentagesShown(Person manager, String itemId) async {
+    await _put('${manager.project}/items/$itemId/table-percentages', {'isOn': true}, await _tokenOf(manager));
+  }
+
+  /// [manager] unticks the table [tableId] for [person], who then no longer sees its entries (redix-api #106).
   static Future<void> tableUnticked(Person manager, Person person, String tableId) async {
     await _post('${manager.project}/users/${person.id}/tables', {'seen': false, 'tableIds': [tableId]}, await _tokenOf(manager));
   }
@@ -389,8 +393,8 @@ class Given {
     final supplier = await _post('${manager.project}/suppliers', {'name': name}, token);
     final categories = await _getList('${manager.project}/categories', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final item = items.firstWhere((item) => item['type'] == 'contractorPayments' || item['type'] == 'both');
-    await _post('${manager.project}/contracts', {'supplierId': supplier['id'] as String, 'itemId': item['id'] as String, 'value': value, 'isOpenValue': openValue}, token);
+    final item = items.firstWhere((item) => item['type'] == 'expenses');
+    await _post('${manager.project}/contracts', {'supplierId': supplier['id'] as String, 'itemId': item['id'] as String, 'setId': await setNamed(manager, paymentsSet), 'value': value, 'isOpenValue': openValue}, token);
     final all = await _getList('${manager.project}/contracts', token);
     final made = all.cast<Map<String, dynamic>>().singleWhere((contract) => contract['supplierName'] == name);
     return (id: made['id'] as String, itemId: item['id'] as String, supplierId: supplier['id'] as String, contractor: name);
@@ -416,7 +420,7 @@ class Given {
     return made['id'] as String;
   }
 
-  /// A purchase by [by] on the first general table a purchase can go to, sent for approval or, when [sent] is false, kept as a draft; a credit note when [creditNote], its
+  /// A purchase by [by] on the first table a purchase can go to, sent for approval or, when [sent] is false, kept as a draft; a credit note when [creditNote], its
   /// «نوع القيد» «مرتجع». Its id is answered.
   static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false}) async {
     final token = await _tokenOf(by);
@@ -451,24 +455,21 @@ class Given {
     });
   }
 
-  /// Revenue by [manager] on the first revenue item with a table of its own, sent for approval unless [sent] is false. Its id is answered.
+  /// Revenue by [manager] on the first revenue item, sent for approval unless [sent] is false. Its id is answered.
   static Future<String> revenue(Person manager, {bool sent = true, num amount = 300, String accountId = ''}) async {
     final token = await _tokenOf(manager);
     final categories = await _getList('${manager.project}/entry-tables', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final item = items.firstWhere((item) => item['isRevenue'] == true && (item['tables'] as List<dynamic>).any((table) => table['kind'] != 'partner'));
-    final table = (item['tables'] as List<dynamic>).cast<Map<String, dynamic>>().firstWhere((table) => table['kind'] != 'partner');
+    final item = items.firstWhere((item) => item['isRevenue'] == true && (item['tables'] as List<dynamic>).isNotEmpty);
+    final table = (item['tables'] as List<dynamic>).first as Map<String, dynamic>;
     return _record(manager, token, {'itemId': item['id'] as String, 'tableId': table['id'] as String, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'submit': sent});
   }
 
-  /// Money the partner [partnerId] put in, or took out with [withdrawal], as «نوع الحركة» says (redix-api #129), entered by [manager]. Its id is answered.
-  static Future<String> partnerMoney(Person manager, String partnerId, {bool sent = true, num amount = 500, bool withdrawal = false, String accountId = ''}) async {
+  /// Money put into the table [tableId] of رأس المال, or taken out of it with [withdrawal], as «نوع الحركة» says (redix-api #129), entered by [manager]. Its id is answered.
+  static Future<String> capitalMoney(Person manager, String tableId, {bool sent = true, num amount = 500, bool withdrawal = false, String accountId = ''}) async {
     final token = await _tokenOf(manager);
-    final categories = await _getList('${manager.project}/entry-tables', token);
-    final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final item = items.firstWhere((item) => (item['tables'] as List<dynamic>).any((table) => table['id'] == partnerId));
     final movement = await Given.movement(manager, withdrawal: withdrawal);
-    return _record(manager, token, {'itemId': item['id'] as String, 'tableId': partnerId, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'columnValues': {movement.key: movement.id}, 'submit': sent});
+    return _record(manager, token, {'itemId': await itemNamed(manager, 'رأس المال'), 'tableId': tableId, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'columnValues': {movement.key: movement.id}, 'submit': sent});
   }
 
   /// [person] deletes the entry [entryId], which was never approved.
@@ -573,9 +574,6 @@ class Given {
 
   /// The id of the supplier named [name] in [person]'s project.
   static Future<String> supplierNamed(Person person, String name) => idNamed(person, '${person.project}/suppliers', name);
-
-  /// The id of the partner named [name] in [person]'s project.
-  static Future<String> partnerNamed(Person person, String name) => idNamed(person, '${person.project}/partners', name);
 
   /// The id of the unit named [name] in [person]'s project.
   static Future<String> unitNamed(Person person, String name) => idNamed(person, '/projects', name, inList: 'units');

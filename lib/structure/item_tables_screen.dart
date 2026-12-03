@@ -2,18 +2,25 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../format/parts_line.dart';
 import '../projects/project.dart';
+import '../suppliers/suppliers.dart';
 import '../ui/row_menu.dart';
 import '../ui/bottom_button.dart';
-import '../ui/one_field_dialog.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
 import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'categories.dart';
+import 'category.dart';
+import 'column_sets.dart';
 import 'item_tables.dart';
+import 'set_columns_screen.dart';
+import 'table_dialog.dart';
+import 'typed_table.dart';
 import '../ui/drag_handle.dart';
 import '../ui/api_list_body.dart';
 import '../ui/list_search.dart';
@@ -21,11 +28,12 @@ import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 
-/// An item's tables (AC-46.8), in the order its sheet prints them: its general table, each subgroup a person named, and each contract's payments, each with how many approved
-/// entries it holds. Dragging a table moves it in the sheet. A named subgroup is added, renamed and removed here; a contract is added in Contracts and only moved here.
+/// An item's tables (redix-api #193, R22), in the order its sheet prints them, each with what it holds and its columns. Dragging a table moves it in the sheet; whoever shapes the
+/// structure adds, changes and removes one, a contract's while they keep the settings too (D29).
 class ItemTablesScreen extends StatefulWidget {
-  /// The screen of the tables of the item [itemId] of [project], read and changed through [tables]; the item itself comes from [categories].
-  const ItemTablesScreen({super.key, required this.itemId, required this.project, required this.categories, required this.tables});
+  /// The screen of the tables of the item [itemId] of [project], read and changed through [tables], on [sets] and with contractors among [suppliers]; the item itself comes from
+  /// [categories].
+  const ItemTablesScreen({super.key, required this.itemId, required this.project, required this.categories, required this.tables, required this.sets, required this.suppliers});
 
   /// The item whose tables these are.
   final String itemId;
@@ -33,11 +41,17 @@ class ItemTablesScreen extends StatefulWidget {
   /// The project it belongs to.
   final Project project;
 
-  /// The structure, for the item's name and type.
+  /// The structure, for the item's name and side.
   final Categories categories;
 
   /// The item's tables.
   final ItemTables tables;
+
+  /// The project's column sets.
+  final ColumnSets sets;
+
+  /// The register a contractor comes from.
+  final Suppliers suppliers;
 
   /// The screen's route.
   static const path = '/projects/:projectId/items/:itemId/tables';
@@ -48,7 +62,7 @@ class ItemTablesScreen extends StatefulWidget {
   /// The line that says what the order means.
   static const hintKey = Key('tables.hint');
 
-  /// The button that adds a subgroup.
+  /// The button that adds a table.
   static const addKey = Key('tables.add');
 
   /// The row of the table [id].
@@ -60,14 +74,20 @@ class ItemTablesScreen extends StatefulWidget {
   /// The name of the table [id].
   static Key tableNameKey(String id) => Key('tables.name.$id');
 
-  /// What the table [id] prints and how many entries it holds.
+  /// What the table [id] holds, and its columns.
   static Key detailsKey(String id) => Key('tables.details.$id');
 
-  /// The ⋮ of the named sub-table [id] (redix-app #102: no pencil button).
+  /// The ⋮ of the table [id] (redix-app #102: no pencil button).
   static Key menuKey(String id) => Key('tables.menu.$id');
 
-  /// Rename, in a named sub-table's ⋮.
-  static const renameKey = Key('tables.rename');
+  /// Edit, in a table's ⋮.
+  static const editKey = Key('tables.edit');
+
+  /// Its columns, in a table's ⋮.
+  static const columnsKey = Key('tables.columns');
+
+  /// Columns of its own, in a table's ⋮.
+  static const ownColumnsKey = Key('tables.ownColumns');
 
   @override
   State<ItemTablesScreen> createState() => _ItemTablesScreenState();
@@ -78,40 +98,60 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
   void initState() {
     super.initState();
     widget.tables.loadOnOpen();
+    widget.sets.loadOnOpen();
   }
 
-  void _ask({required String title, required String saveLabel, String name = '', required Future<String> Function(String name) onSave}) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => OneFieldDialog(title: title, label: Words.of(context).categoriesSubgroupName, saveLabel: saveLabel, name: name, onSave: onSave),
-    );
+  Item get _item => widget.categories.itemOf(widget.itemId);
+
+  /// [change] once made, and what else counts the tables read again: the categories and the column sets.
+  Future<String> _made(Future<String> change) async {
+    final refusal = await change;
+    await Future.wait([widget.categories.load(), widget.sets.load()]);
+    return refusal;
   }
 
-  String _kindOf(ItemTable table, Words words) => words.text(table.kind.wordKeyOf(isRevenue: widget.categories.itemOf(widget.itemId).type.isRevenue));
+  void _ask(TypedTable table, {required String title, required String saveLabel, required Future<String> Function(TypedTable table) onSave}) => showDialog<void>(
+    context: context,
+    builder: (_) => TableDialog(
+      title: title,
+      saveLabel: saveLabel,
+      table: table,
+      item: _item,
+      project: widget.project,
+      sets: widget.sets,
+      suppliers: widget.suppliers,
+      onSave: (table) => _made(onSave(table)),
+    ),
+  );
 
   Widget _row(ItemTable table, int index) {
     final words = Words.of(context);
-    final mayChange = widget.project.mayChangeStructure;
+    final project = widget.project;
+    final mayChange = project.mayChangeStructure;
+    final mayKeep = table.kind != ItemTableKind.contract || project.mayManageSettings;
     return SwipeToRemove(
       key: ItemTablesScreen.rowKey(table.id),
       rowKey: ItemTablesScreen.rowKey(table.id),
-      mayRemove: mayChange && table.isNamedSubgroup,
-      onRemove: () => widget.tables.deleteSubgroup(table),
+      mayRemove: mayChange && mayKeep,
+      onRemove: () => _made(widget.tables.delete(table)),
       child: ListTile(
-      key: ItemTablesScreen.rowKey(table.id).body,
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
-      leading: mayChange ? DragHandle(key: ItemTablesScreen.handleKey(table.id), index: index) : null,
-      title: Text(table.name, key: ItemTablesScreen.tableNameKey(table.id)),
-      subtitle: Text('${_kindOf(table, words)} · ${table.count}', key: ItemTablesScreen.detailsKey(table.id)),
-      trailing: mayChange && table.isNamedSubgroup
-          ? rowMenu(ItemTablesScreen.menuKey(table.id), [
-              rowMenuItem(
-                ItemTablesScreen.renameKey,
-                words.categoriesRename,
-                () => _ask(title: words.categoriesRename, saveLabel: words.categoriesSave, name: table.name, onSave: (name) => widget.tables.renameSubgroup(table, name)),
-              ),
-            ])
-          : null,
+        key: ItemTablesScreen.rowKey(table.id).body,
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
+        leading: mayChange ? DragHandle(key: ItemTablesScreen.handleKey(table.id), index: index) : null,
+        title: Text(table.name, key: ItemTablesScreen.tableNameKey(table.id)),
+        subtitle: Text(partsLine([table.lineIn(words), widget.sets.nameOf(table.setId)]), key: ItemTablesScreen.detailsKey(table.id)),
+        trailing: rowMenu(ItemTablesScreen.menuKey(table.id), [
+          rowMenuItem(ItemTablesScreen.columnsKey, words.tablesColumnsOf, () => context.push(SetColumnsScreen.pathOf(project.id, table.setId), extra: project)),
+          if (mayChange) ...[
+            rowMenuItem(
+              ItemTablesScreen.editKey,
+              words.columnsEdit,
+              () => _ask(TypedTable.of(table), title: words.columnsEdit, saveLabel: words.categoriesSave, onSave: (typed) => widget.tables.edit(table, typed)),
+              reason: mayKeep ? '' : words.permissionsManageSettings,
+            ),
+            rowMenuItem(ItemTablesScreen.ownColumnsKey, words.tablesOwn, () => showRefusalOf(context, _made(widget.tables.giveOwnColumns(table)))),
+          ],
+        ]),
       ),
     );
   }
@@ -120,15 +160,15 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: widget.tables,
+      listenable: Listenable.merge([widget.tables, widget.categories, widget.sets]),
       builder: (context, _) => SearchScope(
         child: Scaffold(
-          appBar: AppBar(title: ScreenTitle(words.categoriesTables, subject: widget.categories.itemOf(widget.itemId).name), actions: const [SearchIcons()]),
+          appBar: AppBar(title: ScreenTitle(words.categoriesTables, subject: _item.name), actions: const [SearchIcons()]),
           bottomNavigationBar: BottomButton.add(
             buttonKey: ItemTablesScreen.addKey,
-            label: words.subgroupsNew,
-            onPressed: widget.project.mayChangeStructure && widget.categories.itemOf(widget.itemId).type.takesPurchases
-                ? () => _ask(title: words.subgroupsNew, saveLabel: words.subgroupsNew, onSave: widget.tables.addSubgroup)
+            label: words.tablesAdd,
+            onPressed: widget.project.mayChangeStructure
+                ? () => _ask(TypedTable.first(widget.sets, _item.type), title: words.tablesAdd, saveLabel: words.tablesAdd, onSave: widget.tables.add)
                 : null,
           ),
           body: Column(

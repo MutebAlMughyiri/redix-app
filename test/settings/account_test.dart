@@ -18,7 +18,6 @@ import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/member_picker.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/project.dart';
@@ -28,13 +27,13 @@ import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/category.dart';
 import 'package:redix/structure/columns.dart';
 import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/structure/list_choices_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
 import 'package:redix/structure/project_list.dart';
 import 'package:redix/structure/set_columns_screen.dart';
+import 'package:redix/structure/table_fields.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
@@ -341,7 +340,7 @@ void main() {
       [NewProjectScreen.nameKey, NewProjectScreen.descriptionKey, NewProjectScreen.startDateKey, NewProjectScreen.unitNameKey, NewProjectScreen.addUnitKey].forEach(expectFits);
       await tester.ensureVisible(find.byKey(NewProjectScreen.submitKey));
       await tester.pumpAndSettle();
-      [NewProjectScreen.partnerNameKey, NewProjectScreen.addPartnerKey, NewProjectScreen.submitKey].forEach(expectFits);
+      expectFits(NewProjectScreen.submitKey);
       await pressBack(tester, api);
 
       await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey(runningId))));
@@ -367,7 +366,8 @@ void main() {
       final setId = api.addColumnSet(runningId, 'أعمدة المشتريات والمصروفات النثرية كلها في المشروع')['id']! as String;
       final listId = api.addList(runningId, 'نوع القيد', choices: [FakeApi.choice('choice-long', 'مرتجع من المشتريات السابقة على هذا البند', sign: 'minus')])['id']! as String;
       final bone = api.addCategory(runningId, 'العظم');
-      final tiles = api.addItem(bone, 'بند الدرابزين والألمنيوم مع التركيب الكامل', subgroups: ['مواد']);
+      final tiles = api.addItem(bone, 'بند الدرابزين والألمنيوم مع التركيب الكامل', tables: ['مواد']);
+      (tiles['tables']! as List<Map<String, Object>>).last['setId'] = setId;
       final disabledItem = api.addItem(bone, 'بند الحديد', isActive: false);
       final boneId = bone['id'] as String;
       final tilesId = tiles['id'] as String;
@@ -393,9 +393,13 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(boneId))));
       [
         OneFieldDialog.fieldKey,
-        for (final type in ItemType.values.where((type) => !type.isRevenue)) CategoriesScreen.itemTypeKey(type),
-        CategoriesScreen.setKey(ofContracts: false),
-        CategoriesScreen.setKey(ofContracts: true),
+        CategoriesScreen.tablesHeadingKey,
+        CategoriesScreen.newTableKey(0),
+        CategoriesScreen.removeTableKey(0),
+        TableFields.contractKey(0),
+        TableFields.nameKey(0),
+        TableFields.setKey(0),
+        CategoriesScreen.addTableKey,
         ChangeDialog.saveKey,
       ].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
@@ -404,17 +408,21 @@ void main() {
       await tester.pumpAndSettle();
       await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(tilesId))));
       [
-        CategoriesScreen.columnsKey(ofContracts: false),
-        CategoriesScreen.ownColumnsKey(ofContracts: true),
         CategoriesScreen.renameItemKey,
         CategoriesScreen.tablesKey,
         CategoriesScreen.moveItemKey,
-        CategoriesScreen.itemSetsKey,
+        CategoriesScreen.changeSideKey,
+        CategoriesScreen.tablePercentagesKey,
         CategoriesScreen.disableItemKey,
       ].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.tablesKey)));
-      final subgroupId = (tiles['subgroups']! as List<Map<String, Object>>).last['id'] as String;
-      [ItemTablesScreen.hintKey, ItemTablesScreen.addKey, ItemTablesScreen.handleKey(subgroupId), ItemTablesScreen.tableNameKey(subgroupId), ItemTablesScreen.detailsKey(subgroupId), ItemTablesScreen.menuKey(subgroupId)].forEach(expectFits);
+      final tableId = FakeApi.tableIdsOf(tiles).last;
+      [ItemTablesScreen.hintKey, ItemTablesScreen.addKey, ItemTablesScreen.handleKey(tableId), ItemTablesScreen.tableNameKey(tableId), ItemTablesScreen.detailsKey(tableId), ItemTablesScreen.menuKey(tableId)].forEach(expectFits);
+      await act(tester, api, () => tester.tap(find.byKey(ItemTablesScreen.menuKey(tableId))));
+      [ItemTablesScreen.columnsKey, ItemTablesScreen.editKey, ItemTablesScreen.ownColumnsKey].forEach(expectFits);
+      await act(tester, api, () => tester.tap(find.byKey(ItemTablesScreen.editKey)));
+      [TableFields.contractKey(0), TableFields.nameKey(0), TableFields.setKey(0), ChangeDialog.saveKey].forEach(expectFits);
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await pressBack(tester, api);
       await pressBack(tester, api);
 
@@ -520,29 +528,6 @@ void main() {
       expectFits(HomeScreen.custodyKey(custody));
       expectFits(HomeScreen.custodyBalanceKey(custody));
 
-      final partner = api.addPartner(runningId, 'A بن فلان بن علان Z الشريك المؤسس في المشروع', userId: 'user-b', userName: 'B بن فلان بن علان الفلاني من قسم الإشراف الميداني')['id'] as String;
-      final partnerWithNoLogin = api.addPartner(runningId, 'C')['id'] as String;
-      await showProjectSetting(tester, HomeScreen.partnersKey(runningId));
-      await tester.ensureVisible(projectSettingPages);
-      await tester.pumpAndSettle();
-      expectFits(HomeScreen.partnersKey(runningId));
-      await scrollAndTap(tester, api, HomeScreen.partnersKey(runningId));
-      [
-        PartnersScreen.addKey,
-        PartnersScreen.nameKey(partner),
-        PartnersScreen.detailsKey(partner),
-        PartnersScreen.menuKey(partner),
-        PartnersScreen.nameKey(partnerWithNoLogin),
-        PartnersScreen.detailsKey(partnerWithNoLogin),
-        PartnersScreen.menuKey(partnerWithNoLogin),
-      ].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.menuKey(partner))));
-      [PartnersScreen.editKey, PartnersScreen.deleteKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.editKey)));
-      [PartnersScreen.partnerNameKey, PartnersScreen.loginKey, PartnersScreen.loginHintKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-      await pressBack(tester, api);
-
       final supplier = api.addSupplier(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', vatNumber: '322222222222223', defaultItemName: 'البلاط والرخام')['id'] as String;
       await showProjectSetting(tester, HomeScreen.suppliersKey(runningId));
       await tester.ensureVisible(projectSettingPages);
@@ -562,8 +547,10 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(SupplierPicker.closeKey)));
       await pressBack(tester, api);
 
-      final overrun = api.addContract(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', itemName: 'البلاط والرخام للواجهات الداخلية', value: 999999999.99, paid: 1099999999.99, unitPrice: 380, quantity: 50, notes: 'زيادة بملحق', hasPayments: true)['id'] as String;
-      final open = api.addContract(runningId, 'دهان داخلي', isOpenValue: true, paid: 12000)['id'] as String;
+      final contractsSetId = api.addColumnSet(runningId, 'أعمدة العقود', forContracts: true)['id']! as String;
+      api.addColumn(Columns.pathOf(runningId, contractsSetId), 'نوع الدفعة', key: 'agreement', holds: 'agreement');
+      final overrun = api.addContract(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', itemName: 'البلاط والرخام للواجهات الداخلية', setId: contractsSetId, value: 999999999.99, paid: 1099999999.99, unitPrice: 380, quantity: 50, notes: 'زيادة بملحق', hasPayments: true)['id'] as String;
+      final open = api.addContract(runningId, 'دهان داخلي', isOpenValue: true, paid: 12000, setId: contractsSetId)['id'] as String;
       await showProjectSetting(tester, HomeScreen.contractsKey(runningId));
       await tester.ensureVisible(projectSettingPages);
       await tester.pumpAndSettle();
@@ -605,7 +592,7 @@ void main() {
       ].forEach(expectFits);
       api.addColumn(FakeApi.columnsPathOf(runningId, tilesId), 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء', sign: 'plus'), FakeApi.choice('choice-creditNote', 'مرتجع', sign: 'minus')]);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
-      await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey((tiles['subgroups']! as List<Map<String, Object>>).first['id']! as String))));
+      await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(tiles)))));
       for (final key in [
         AddEntryScreen.cameraKey,
         AddEntryScreen.filesKey,

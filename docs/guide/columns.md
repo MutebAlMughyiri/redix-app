@@ -9,7 +9,7 @@
 **What it is for:** choosing what an entry asks and what its table prints, without any change to the app.
 **Who sees it:** whoever does the project's finance, from **Column sets** and **Lists** in the project's settings, or from an item's menu in [Categories and items](categories.md). It needs a network.
 
-A **column set** is a named group of columns. Each item points at a set for its tables, and another for its contracts, so changing a set changes every item that uses it. A **list** is a named group of choices a column can offer, such as التوريد والتركيب.
+A **column set** is a named group of columns. Each table, a contract too, uses one set, so changing a set changes every table that uses it. A **list** is a named group of choices a column can offer, such as التوريد والتركيب.
 
 | To | Do this |
 | --- | --- |

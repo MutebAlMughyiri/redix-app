@@ -64,21 +64,6 @@ class ReportLine {
   final double amount;
 }
 
-/// A partner's line in a report.
-class ReportPartner {
-  /// A line as the API answers it.
-  ReportPartner.fromJson(Map<String, dynamic> json) : name = json['name'] as String, balance = (json['balance'] as num).toDouble(), sharePercent = (json['sharePercent'] as num).toDouble();
-
-  /// Their name.
-  final String name;
-
-  /// Their capital.
-  final double balance;
-
-  /// Their share.
-  final double sharePercent;
-}
-
 /// A periodic report as it was issued.
 class PeriodicReportFigures {
   /// The report as the API answers it.
@@ -95,9 +80,7 @@ class PeriodicReportFigures {
       categories = [for (final row in json['categories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       surplus = (json['surplus'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
-      waiting = WaitingFigures.ofReport(json),
-      capitalTotal = (json['capitalTotal'] as num).toDouble(),
-      partners = [for (final row in json['partners'] as List<dynamic>) ReportPartner.fromJson(row as Map<String, dynamic>)];
+      waiting = WaitingFigures.ofReport(json);
 
   /// Nothing yet.
   PeriodicReportFigures.none()
@@ -113,9 +96,7 @@ class PeriodicReportFigures {
       categories = const [],
       surplus = 0,
       reconciliationDifference = 0,
-      waiting = const WaitingFigures.none(),
-      capitalTotal = 0,
-      partners = const [];
+      waiting = const WaitingFigures.none();
 
   /// Its number.
   final int number;
@@ -138,7 +119,7 @@ class PeriodicReportFigures {
   /// The difference (BR-09).
   final double expensesDifference;
 
-  /// Each category holding revenue items, رأس المال first as the structure orders it (redix-api #109).
+  /// Each line of the revenue side, as the structure orders them.
   final List<ReportLine> revenueCategories;
 
   /// All revenue.
@@ -155,12 +136,6 @@ class PeriodicReportFigures {
 
   /// What waited for approval when it was issued, as the summary's two figures (redix-api findings row 410).
   final WaitingFigures waiting;
-
-  /// All partners' capital.
-  final double capitalTotal;
-
-  /// The partner lines the reader may see.
-  final List<ReportPartner> partners;
 }
 
 /// One periodic report, as it was issued.

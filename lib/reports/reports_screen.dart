@@ -16,8 +16,8 @@ import '../words/words.dart';
 import 'periodic_report_screen.dart';
 import 'periodic_reports.dart';
 
-/// A project's periodic reports (FR-29 to FR-32): the next one and those issued before. The VAT refund and the item reports open from the home, and the contracts and the
-/// partners have their own screens there (the owner, 9 Nov 2026).
+/// A project's periodic reports (FR-29 to FR-32): the next one and those issued before. The VAT refund and the item reports open from the home, and the contracts have
+/// their own screen there (the owner, 9 Nov 2026).
 class ReportsScreen extends StatefulWidget {
   /// The periodic reports of [project], from [periodicReports] and [nextReport].
   const ReportsScreen({super.key, required this.project, required this.periodicReports, required this.nextReport});

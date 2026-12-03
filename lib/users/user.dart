@@ -57,7 +57,7 @@ class User {
   /// What they may do in this project, by the API's names.
   final Set<String> _permissions;
 
-  /// The tables they do not see in this project, a partner's among them: those unticked for them, none while they manage the users, never their own partner (redix-api #106, #184).
+  /// The tables they do not see in this project: those unticked for them, none while they manage the users (redix-api #106, #184).
   final Set<String> _unseenTables;
 
   /// Whether the user holds [permission] in this project.

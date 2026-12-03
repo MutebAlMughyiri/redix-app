@@ -142,7 +142,7 @@ class AddEntryScreen extends StatefulWidget {
   /// Reads again what the project's lists and figures show, after an approved entry removed here is brought back from the bar (redix-api #119).
   final Future<void> Function() readAgain;
 
-  /// The project's accounts, any active one of which revenue reaches and a partner's money moves through.
+  /// The project's accounts, any active one of which revenue reaches or leaves.
   final Accounts projectAccounts;
 
   /// The screen's route, under its project's home, so a link that opens it has the home behind it to come back to (redix-app #86 D3).

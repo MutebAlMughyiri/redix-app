@@ -14,7 +14,7 @@ enum Limit {
   /// The longest description an entry keeps (BR-11).
   entryDescription('entryDescriptionMaxLength'),
 
-  /// The longest name anything of a project may have: an account, an item, a partner (naming.MaxLength).
+  /// The longest name anything of a project may have: an account, an item, a table (naming.MaxLength).
   name('nameMaxLength'),
 
   /// The longest notes a transfer keeps (FR-23).

@@ -46,7 +46,7 @@ void main() {
     });
 
     testWidgets('redix-api #131: without «يُصدر التقارير» the statement\'s Excel shows gray, never hidden', (tester) async {
-      final api = await openVat(tester, (api) {}, permissions: const ['readProject', 'seeReports', 'seeAllCapital']);
+      final api = await openVat(tester, (api) {}, permissions: const ['readProject', 'seeReports']);
 
       await act(tester, api, () => tester.tap(find.byKey(YearChips.yearKey(2026))));
       await act(tester, api, () => tester.tap(find.byKey(QuarterPicker.quarterKey(3))));

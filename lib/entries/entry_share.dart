@@ -21,7 +21,7 @@ abstract final class EntryShare {
   /// says so, without the account's balance, since the message can travel outside the project (redix-app #89, R16).
   static String textOf(Project project, EntryRow entry, Words words) => [
     '${words.text(entry.kind.wordKey)} · ${project.name}',
-    if (entry.partnerName.isNotEmpty) '${words.entrySharePartner}: ${entry.partnerName}' else '${words.entryShareItem}: ${entry.itemName}',
+    '${words.entryShareItem}: ${entry.title}',
     if (entry.supplierName.isNotEmpty) '${entry.kind == EntryKind.contractorPayment ? words.entryShareContractor : words.entryShareSupplier}: ${entry.supplierName}',
     '${words.entryShareAmount}: ${formatMoney(entry.amount)}',
     '${words.entryShareDate}: ${formatDate(entry.date)}',

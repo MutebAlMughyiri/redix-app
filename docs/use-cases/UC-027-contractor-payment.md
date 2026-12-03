@@ -8,7 +8,7 @@
 
 ## Screens
 
-`AddEntryScreen` once a contract's table is chosen: the contract is the table, so a payment asks no subgroup and goes under its item's general one (redix-app #84, R11). The receipt is optional (D16), and a payment has no tax invoice. The fields every entry has, the file, date, amount, account, method and notes, are UC-022's.
+`AddEntryScreen` once a contract's table is chosen: the contract is the table the payment goes into (redix-app #84, R11; redix-api #193, R24). The receipt is optional (D16), and a payment has no tax invoice. The fields every entry has, the file, date, amount, account, method and notes, are UC-022's.
 
 | Element | `Key` | Does |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Tests are in `test/entries/add_entry_contract_test.dart`.
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| R10, R11: a contract's table takes the payment, sent with its contract and no item or subgroup | `AddEntryScreen._body` | R10, R11 |
+| R10, R11: a contract's table takes the payment, sent with its contract's table | `AddEntryScreen._body` | R10, R11 |
 | AC-12.1: value, paid and what remains show before saving | `ContractFigures` | AC-12.1: choosing a contract |
 | AC-07.1: an overrun alerts with (1,000), and is still saved | `Contract.remainingAfter`, `isOverrunBy` | AC-07.1 |
 | What waits shows beside what was paid, and counts | `Contract.pending` | what waits for approval; `contracts_test`: BR-10 |

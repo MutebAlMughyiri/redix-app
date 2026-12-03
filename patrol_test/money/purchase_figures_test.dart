@@ -18,8 +18,8 @@ import '../support/steps.dart';
 Future<({String category, String item, String table, String itemName})> newExpense(Person manager, String name) async {
   final category = await Given.category(manager, name);
   final itemName = 'بند $name';
-  final item = await Given.item(manager, category, itemName, type: 'purchases');
-  return (category: category, item: item, table: await Given.subgroup(manager, item, 'جدول $name'), itemName: itemName);
+  final item = await Given.item(manager, category, itemName);
+  return (category: category, item: item, table: await Given.table(manager, item, 'جدول $name'), itemName: itemName);
 }
 
 /// The home of [manager] opens its expense categories.
@@ -140,7 +140,7 @@ void main() {
       final account = await Given.account(manager);
       final name = 'تفصيل ${Given.unique()}';
       final made = await newExpense(manager, name);
-      final other = await Given.subgroup(manager, made.item, 'جدول ثان');
+      final other = await Given.table(manager, made.item, 'جدول ثان');
       await Given.entriesApproved(manager, [
         await Given.entry(manager, amount: 70, accountId: account, itemId: made.item, tableId: made.table),
         await Given.entry(manager, amount: 30.5, accountId: account, itemId: made.item, tableId: other),
@@ -151,8 +151,8 @@ void main() {
       await $.says(ItemReportsScreen.itemKey(made.item).trailing, '100.50');
       await $.tapOn(ItemReportsScreen.itemKey(made.item));
       await $.says(ItemReportScreen.totalKey, '100.50 ${$.words.accountsRiyal}');
-      await $.says(ItemReportScreen.subgroupTotalKey(made.table), '70.00');
-      await $.says(ItemReportScreen.subgroupTotalKey(other), '30.50');
+      await $.says(ItemReportScreen.tableTotalKey(made.table), '70.00');
+      await $.says(ItemReportScreen.tableTotalKey(other), '30.50');
     });
   });
 }

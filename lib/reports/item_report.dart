@@ -3,7 +3,11 @@
 
 import '../api_object.dart';
 import '../auth/session.dart';
+import '../format/number_format.dart';
+import '../format/parts_line.dart';
+import '../structure/item_tables.dart';
 import '../structure/set_column.dart';
+import '../words/words.dart';
 
 /// A column a table of an item's report prints, its name and what it holds (redix-api #129, R1).
 class ReportColumn {
@@ -39,76 +43,61 @@ class ItemEntryRow {
   final List<String> values;
 }
 
-/// One subgroup's purchases.
-class SubgroupReport {
-  /// A subgroup as the API answers it.
-  SubgroupReport.fromJson(Map<String, dynamic> json)
+/// One table with its entries: what was spent or came in, or a contract's payments.
+class TableReport {
+  /// A table as the API answers it.
+  TableReport.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
+      kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
-      columns = [for (final column in json['columns'] as List<dynamic>) ReportColumn.fromJson(column as Map<String, dynamic>)],
-      rows = [for (final row in json['rows'] as List<dynamic>) ItemEntryRow.fromJson(row as Map<String, dynamic>)];
-
-  /// The subgroup.
-  final String id;
-
-  /// Its name; empty for the general one.
-  final String name;
-
-  /// Its purchases.
-  final double total;
-
-  /// The columns it prints, its item's own, in their order (redix-api #129, R1).
-  final List<ReportColumn> columns;
-
-  /// Each purchase.
-  final List<ItemEntryRow> rows;
-}
-
-/// One contract with its payments.
-class ContractReport {
-  /// A contract as the API answers it.
-  ContractReport.fromJson(Map<String, dynamic> json)
-    : id = json['id'] as String,
-      contractorName = json['contractorName'] as String,
       value = (json['value'] as num).toDouble(),
       isOpenValue = json['isOpenValue'] as bool,
       paid = (json['paid'] as num).toDouble(),
       remaining = (json['remaining'] as num).toDouble(),
       isOverrun = json['isOverrun'] as bool,
-      paymentsTotal = (json['paymentsTotal'] as num).toDouble(),
       columns = [for (final column in json['columns'] as List<dynamic>) ReportColumn.fromJson(column as Map<String, dynamic>)],
-      payments = [for (final row in json['payments'] as List<dynamic>) ItemEntryRow.fromJson(row as Map<String, dynamic>)];
+      rows = [for (final row in json['rows'] as List<dynamic>) ItemEntryRow.fromJson(row as Map<String, dynamic>)];
 
-  /// The contract.
+  /// The table.
   final String id;
 
-  /// The contractor.
-  final String contractorName;
+  /// What it is.
+  final ItemTableKind kind;
 
-  /// What it is worth.
+  /// Its name.
+  final String name;
+
+  /// Its entries, what counts in the item.
+  final double total;
+
+  /// What a contract is worth.
   final double value;
 
-  /// True when it has no fixed value.
+  /// True when a contract has no fixed value.
   final bool isOpenValue;
 
-  /// What was paid inside it.
+  /// What was paid inside a contract.
   final double paid;
 
-  /// Its value less that.
+  /// A contract's value less that.
   final double remaining;
 
-  /// True when more was paid than it is worth.
+  /// True when more was paid than a contract is worth.
   final bool isOverrun;
 
-  /// Every payment on it, what counts in the item.
-  final double paymentsTotal;
-
-  /// The columns its table prints, its item's own a payment is asked, in their order (redix-api #129, R1).
+  /// The columns it prints, in their order (redix-api #129, R1).
   final List<ReportColumn> columns;
 
-  /// Each payment.
-  final List<ItemEntryRow> payments;
+  /// Each entry.
+  final List<ItemEntryRow> rows;
+
+  /// What a contract's says under its name, in [words]: its value, or that it is open, what was paid and, but for an open value, what remains (R32).
+  String contractLineIn(Words words) => partsLine([
+    '${words.reportsContractValue}: ${isOpenValue ? words.reportsOpenValue : formatMoney(value)}',
+    '${words.reportsPaid}: ${formatMoney(paid)}',
+    if (!isOpenValue) '${words.reportsRemaining}: ${formatMoney(remaining)}',
+  ]);
 }
 
 /// Everything spent on one item (UC-050).
@@ -118,11 +107,11 @@ class ItemReportFigures {
     : itemName = json['itemName'] as String,
       categoryName = json['categoryName'] as String,
       total = (json['total'] as num).toDouble(),
-      subgroups = [for (final row in json['subgroups'] as List<dynamic>) SubgroupReport.fromJson(row as Map<String, dynamic>)],
-      contracts = [for (final row in json['contracts'] as List<dynamic>) ContractReport.fromJson(row as Map<String, dynamic>)];
+      showsTablePercentages = json['showsTablePercentages'] as bool,
+      tables = [for (final table in json['tables'] as List<dynamic>) TableReport.fromJson(table as Map<String, dynamic>)];
 
   /// Nothing yet.
-  ItemReportFigures.none() : itemName = '', categoryName = '', total = 0, subgroups = const [], contracts = const [];
+  ItemReportFigures.none() : itemName = '', categoryName = '', total = 0, showsTablePercentages = false, tables = const [];
 
   /// The item's name.
   final String itemName;
@@ -130,14 +119,14 @@ class ItemReportFigures {
   /// Its category.
   final String categoryName;
 
-  /// Its purchases and contractor payments.
+  /// Everything in its tables.
   final double total;
 
-  /// Its purchases, by subgroup.
-  final List<SubgroupReport> subgroups;
+  /// Whether it calculates each table's share of that (AC-46.9).
+  final bool showsTablePercentages;
 
-  /// Its contracts.
-  final List<ContractReport> contracts;
+  /// Its tables, in their order.
+  final List<TableReport> tables;
 }
 
 /// The report of one item of a project.

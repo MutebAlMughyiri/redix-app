@@ -10,8 +10,7 @@ import 'entry_tables.dart';
 import '../ui/picker_sheet.dart';
 import 'table_sheet.dart';
 
-/// The field that chooses the table an expense goes into (redix-app #84), opening a sheet of every table on offer: by category, each item with its general table first and its
-/// named tables and contracts under it, with a search over the items' and the tables' names.
+/// The field that chooses the table an expense goes into (redix-app #84), opening a sheet of every table on offer: by category, each item with its tables and contracts under it, with a search over the items' and the tables' names.
 class TablePicker extends StatelessWidget {
   /// The field showing [chosen], choosing among those of [tables] that [keeps] holds and answering [onChanged].
   const TablePicker({super.key, required this.tables, required this.chosen, required this.onChanged, this.keeps = _every});

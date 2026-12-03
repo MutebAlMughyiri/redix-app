@@ -224,9 +224,9 @@ void main() {
     expect(find.byKey(SetColumnsScreen.nameKey(opened.area)), findsNothing);
   });
 
-  testWidgets('redix-api #193 R7, G1: a value\'s column asks, before it goes, how many items and entries lose its value', (tester) async {
+  testWidgets('redix-api #193 R7, G1: a value\'s column asks, before it goes, how many tables and entries lose its value', (tester) async {
     final opened = await openColumns(tester);
-    opened.api.columnUse[opened.area] = (items: 3, entries: 12);
+    opened.api.columnUse[opened.area] = (tables: 3, entries: 12);
     final row = SetColumnsScreen.rowKey(opened.area);
 
     await swipeToAsk(tester, opened.api, row);
@@ -237,8 +237,8 @@ void main() {
 
   testWidgets('redix-api #193 R7, G1: a fact\'s column says its entries keep it, and the account\'s that new entries move no money', (tester) async {
     final opened = await openColumns(tester);
-    opened.api.columnUse[opened.description] = (items: 1, entries: 4);
-    opened.api.columnUse[opened.account] = (items: 1, entries: 7);
+    opened.api.columnUse[opened.description] = (tables: 1, entries: 4);
+    opened.api.columnUse[opened.account] = (tables: 1, entries: 7);
 
     await swipeToAsk(tester, opened.api, SetColumnsScreen.rowKey(opened.description));
     expect(text(tester, SetColumnsScreen.rowKey(opened.description).question.label), 'en columns.removeFact الوصف 4');

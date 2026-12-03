@@ -6,8 +6,8 @@ import '../auth/session.dart';
 import '../config/app_config.dart';
 import 'contract.dart';
 
-/// What can change on a contract: its [value], or that it [isOpenValue], its [unitPrice] and [quantity], 0 when not used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does.
-typedef ContractTerms = ({double value, bool isOpenValue, double unitPrice, double quantity, String notes, List<String> attachmentIds});
+/// What can change on a contract: its table's column set [setId], its [value], or that it [isOpenValue], its [unitPrice] and [quantity], 0 when not used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does.
+typedef ContractTerms = ({String setId, double value, bool isOpenValue, double unitPrice, double quantity, String notes, List<String> attachmentIds});
 
 /// The id the API reads as nothing chosen. A choice left empty is sent as it, because the API refuses a request that misses a field before it can say which choice is missing.
 const _nothingChosen = '00000000-0000-0000-0000-000000000000';
@@ -21,6 +21,7 @@ class Contracts extends ApiList<Contract> {
   final String projectId;
 
   Map<String, Object> _bodyOf(ContractTerms terms) => {
+    'setId': terms.setId,
     'value': terms.value,
     'isOpenValue': terms.isOpenValue,
     'unitPrice': terms.unitPrice,

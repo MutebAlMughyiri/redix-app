@@ -18,7 +18,7 @@ void main() {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       final table = await Given.firstPurchaseTable(manager);
-      final columns = await Given.subgroup(manager, table.itemId, 'الأعمدة');
+      final columns = await Given.table(manager, table.itemId, 'الأعمدة');
       final seen = await Given.entry(manager, amount: 100);
       final unseen = await Given.entry(manager, amount: 200, itemId: table.itemId, tableId: columns);
       await Given.entriesApproved(manager, [seen, unseen]);
@@ -40,7 +40,7 @@ void main() {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.seeReports]);
       final table = await Given.firstPurchaseTable(manager);
-      final columns = await Given.subgroup(manager, table.itemId, 'الأعمدة');
+      final columns = await Given.table(manager, table.itemId, 'الأعمدة');
       await Given.tableUnticked(manager, member, columns);
       await $.fromTheHome(member, HomeScreen.myPermissionsKey(member.projectId));
 

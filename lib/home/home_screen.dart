@@ -122,9 +122,6 @@ class HomeScreen extends StatefulWidget {
   /// The way into the accounts of the project [id].
   static Key accountsKey(String id) => Key('home.accounts.$id');
 
-  /// The way into the partners of the project [id].
-  static Key partnersKey(String id) => Key('home.partners.$id');
-
   /// The way into the suppliers of the project [id].
   static Key suppliersKey(String id) => Key('home.suppliers.$id');
 

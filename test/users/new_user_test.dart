@@ -122,18 +122,14 @@ void main() {
     expect(api.sentUserChanges.single.$2['permissions'], ['readProject']);
   });
 
-  group('redix-api #106, #184: the partners a new person sees, ticked among the tables', () {
-    /// The form on a screen tall enough for every tick and both partners, whose send button then needs no scrolling (UC-073 added «ملفات المشروع»'s tick).
-    Future<(FakeApi, String, String)> openWithPartners(WidgetTester tester) async {
+  group('redix-api #106, #184: the tables of رأس المال a new person sees', () {
+    /// The form on a screen tall enough for every tick and both tables, whose send button then needs no scrolling (UC-073 added «ملفات المشروع»'s tick).
+    Future<(FakeApi, String, String)> openWithCapital(WidgetTester tester) async {
       tester.view.physicalSize = const Size(2400, 9000);
       addTearDown(tester.view.reset);
-      late String khaled;
-      late String saad;
-      final api = await openForm(tester, arrange: (api) {
-        khaled = api.addPartner('project-0', 'خالد')['id']! as String;
-        saad = api.addPartner('project-0', 'سعد')['id']! as String;
-      });
-      return (api, khaled, saad);
+      late List<String> tables;
+      final api = await openForm(tester, arrange: (api) => tables = FakeApi.tableIdsOf(api.addCapital('project-0', ['خالد', 'سعد'])));
+      return (api, tables[1], tables[2]);
     }
 
     Future<void> tap(WidgetTester tester, Key key) async {
@@ -143,9 +139,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('a partner unticked among the tables is sent unseen with the new person; one ticked again is not', (tester) async {
-      final (api, khaled, saad) = await openWithPartners(tester);
-      await tap(tester, TableTicks.categoryKey('category-capital'));
+    testWidgets('a table unticked is sent unseen with the new person; one ticked again is not', (tester) async {
+      final (api, khaled, saad) = await openWithCapital(tester);
       await tap(tester, TableTicks.tableKey(khaled).body);
       await tap(tester, TableTicks.tableKey(saad).body);
       await tap(tester, TableTicks.tableKey(saad).body);

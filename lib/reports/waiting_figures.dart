@@ -1,7 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-/// What waits for approval, as two figures (findings row 147): expenses, which lower the surplus once approved, and revenue with partners' money, which raises it.
+/// What waits for approval, as two figures (findings row 147): expenses, which lower the surplus once approved, and revenue, which raises it.
 class WaitingFigures {
   /// The figures as the API answers them.
   WaitingFigures.fromJson(Map<String, dynamic> json)
@@ -26,10 +26,10 @@ class WaitingFigures {
   /// What they come to.
   final double expensesAmount;
 
-  /// How many revenue entries and partners' movements wait.
+  /// How many revenue entries wait.
   final int revenueCount;
 
-  /// What they would add to revenue; a withdrawal takes away.
+  /// What they would add to revenue; one whose choice is marked (−) takes away.
   final double revenueAmount;
 
   /// How many entries wait in all: what Approvals lists.

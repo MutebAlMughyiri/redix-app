@@ -209,14 +209,12 @@ void main() {
     }
   });
 
-  testWidgets('redix-api #184: صلاحياتي shows each partner among the tables, ticked while seen, and none can be unticked there', (tester) async {
+  testWidgets('redix-api #184: صلاحياتي shows each table of رأس المال, ticked while seen, and none can be unticked there', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: field);
-    final khaled = api.addPartner('project-0', 'خالد')['id']! as String;
+    final khaled = FakeApi.tableIdsOf(api.addCapital('project-0', ['خالد'])).last;
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.myPermissionsKey('project-0'));
     await scrollAndTap(tester, api, HomeScreen.myPermissionsKey('project-0'));
-    await bringIntoView(tester, find.byKey(TableTicks.categoryKey('category-capital')));
-    await act(tester, api, () => tester.tap(find.byKey(TableTicks.categoryKey('category-capital'))));
     await bringIntoView(tester, find.byKey(TableTicks.tableKey(khaled)));
 
     final tick = tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(khaled).body));

@@ -21,7 +21,7 @@ class NameList {
   void dispose() => field.dispose();
 }
 
-/// Names typed one at a time under a heading, each added by its button and taken off by a swipe (redix-api #102): a new project's units, and its partners (redix-api #109).
+/// Names typed one at a time under a heading, each added by its button and taken off by a swipe (redix-api #102): a new project's units.
 class TypedNames extends StatelessWidget {
   /// The list of [names] under [heading], typed in a field labelled [label] and added by a button named [addLabel]; [headingKey], [fieldKey], [addKey] and
   /// [rowKey] key its parts.

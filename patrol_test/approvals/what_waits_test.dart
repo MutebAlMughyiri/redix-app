@@ -98,14 +98,14 @@ void main() {
       expect($.tester.widget<Text>(find.byKey(ApprovalsScreen.contractorPaymentsKey.label)).data, contains('1'));
     });
 
-    phoneCase('R16: Approvals names a partner\'s entry and its kind, and a revenue entry\'s item', ($) async {
+    phoneCase('R16, redix-api #193 R38: Approvals names revenue by its table and its sheet, and says it is revenue', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
-      final money = await Given.partnerMoney(manager, partner);
+      final table = await Given.capitalTable(manager, 'C');
+      final money = await Given.capitalMoney(manager, table);
       await Given.revenue(manager);
       await onApprovals($, manager);
-      await $.says(ApprovalsScreen.itemKey(money), 'C');
-      await $.says(ApprovalsScreen.kindKey(money), $.words.capitalContribution);
+      await $.says(ApprovalsScreen.itemKey(money), 'C (رأس المال)');
+      await $.says(ApprovalsScreen.kindKey(money), $.words.categoriesSideRevenue);
     });
 
     phoneCase('a filter that keeps nothing says nothing waits', ($) async {

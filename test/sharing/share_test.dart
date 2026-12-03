@@ -130,8 +130,8 @@ void main() {
   testWidgets('R3, D3: what is typed in the search is asked of the API, with only the entries that take a file', (tester) async {
     final (:api, capture: _) = await share(tester, (api) {
       api
-        ..addEntry(id: 'entry-1', itemName: 'بلاط الارضيات')
-        ..addEntry(id: 'entry-2', itemName: 'رمل');
+        ..addEntry(id: 'entry-1', tableName: 'بلاط الارضيات')
+        ..addEntry(id: 'entry-2', tableName: 'رمل');
     });
 
     await searchFor(tester, api, 'بلاط');
@@ -142,7 +142,7 @@ void main() {
   });
 
   testWidgets('AC-49.5, D15: attaching to an approved entry keeps the file, puts it on the entry, names the entry in the bar, and lets go of the file', (tester) async {
-    final (:api, capture: _) = await share(tester, (api) => api.addEntry(id: 'entry-1', status: 'approved', itemName: 'بلاط الارضيات'));
+    final (:api, capture: _) = await share(tester, (api) => api.addEntry(id: 'entry-1', status: 'approved', tableName: 'بلاط الارضيات'));
 
     await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-1'))));
     await act(tester, api, () => tester.tap(find.byKey(ShareScreen.attachKey)));

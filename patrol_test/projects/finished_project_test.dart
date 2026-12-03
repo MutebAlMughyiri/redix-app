@@ -8,7 +8,6 @@ import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
@@ -72,10 +71,7 @@ void main() {
       expect($(CategoriesScreen.addItemKey(bone.categoryId)), findsNothing);
       expect($(CategoriesScreen.itemHandleKey(bone.itemId)), findsNothing);
       expect($.isEnabled(CategoriesScreen.addStandingItemKey), isFalse);
-      await $.tapOn(CategoriesScreen.itemMenuKey(bone.itemId));
-      await $.reach($(CategoriesScreen.columnsKey(ofContracts: false)));
-      expect($(CategoriesScreen.renameItemKey), findsNothing);
-      expect($(CategoriesScreen.tablesKey), findsNothing);
+      expect($(CategoriesScreen.itemMenuKey(bone.itemId)), findsNothing);
     });
 
     phoneCase('column sets and their columns offer nothing to change', ($) async {
@@ -128,16 +124,6 @@ void main() {
       await $.reach($(AccountsScreen.nameKey(account)));
       expect($.isEnabled(AccountsScreen.addKey), isFalse);
       expect($(AccountsScreen.menuKey(account)), findsNothing);
-    });
-
-    phoneCase('partners offer nothing to change', ($) async {
-      final manager = await Given.manager(partners: ['A']);
-      await Given.closed(manager);
-      await $.onTheHome(manager);
-      await $.tapOn(HomeScreen.partnersKey(manager.projectId));
-      await $.idOf('partners.name.', () => Given.partnerNamed(manager, 'A'));
-      expect($.isEnabled(PartnersScreen.addKey), isFalse);
-      expect($(keyedBy(PartnersScreen.menuKey)), findsNothing);
     });
 
     phoneCase('suppliers offer nothing to change', ($) async {

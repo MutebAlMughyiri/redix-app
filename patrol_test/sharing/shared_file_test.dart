@@ -93,15 +93,15 @@ void main() {
       await $.reach($(AddEntryScreen.invoicePictureKey));
     });
 
-    phoneCase('R12: a shared file offers New entry and no capital receipt, and goes with a partner picked in Add entry', ($) async {
+    phoneCase('R12: a shared file offers New entry, and goes with a table of رأس المال picked in Add entry', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
+      final table = await Given.capitalTable(manager, 'C');
       await shareInto($, manager);
       await $.tapOn(ShareScreen.newEntryKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
       await $.tapOn(AddEntryScreen.tableKey);
       await $(TablePicker.searchKey).enterText('C');
-      await $.reach($(TablePicker.optionKey(partner)));
+      await $.reach($(TablePicker.optionKey(table)));
     });
 
     phoneCase('without a project to enter in, the screen says so', ($) async {

@@ -559,7 +559,7 @@ void main() {
 
     Future<FakeApi> openRejected(WidgetTester tester, {bool change = true, String attachmentId = 'attachment-1', List<Map<String, Object>> moreFiles = const [], num amount = 1150, MemoryStore? store}) async {
       final api = await openEntries(tester, store: store, (api) {
-        final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'بند اللياسة', subgroups: ['مواد']);
+        final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'بند اللياسة', tables: ['مواد']);
         api.addColumn(FakeApi.columnsPathOf('project-0', item['id']! as String), 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء', sign: 'plus'), FakeApi.choice('choice-creditNote', 'مرتجع', sign: 'minus')]);
         final supplier = api.addSupplier('project-0', 'شركة A', vatNumber: '300000000000003');
         final method = api.addPaymentMethod('project-0', 'شبكة');
@@ -567,9 +567,9 @@ void main() {
         api
           ..addEntry(status: 'rejected', rejectionReason: 'الصورة غير واضحة')
           ..entryDetails['entry-0'] = {
-            'tableId': (item['subgroups']! as List<Map<String, Object>>).first['id']!,
+            'tableId': FakeApi.firstTableOf(item),
             'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': jsonEncode({'entryType': amount < 0 ? 'choice-creditNote' : 'choice-purchase'}), 'paymentMethodId': method['id']!, 'supplierId': supplier['id']!},
-            'contractorPayment': {'contractId': '00000000-0000-0000-0000-000000000000', 'isOutsideContract': false},
+            'isOutsideContract': false,
             'attachments': [fileOf(attachmentId), ...moreFiles],
           };
       });
@@ -607,7 +607,7 @@ void main() {
     testWidgets('redix-api #126: an entry an earlier version kept on the phone, in a shape this one does not read, opens with nothing filled when the network is gone, and nothing escapes', (tester) async {
       final store = MemoryStore();
       final api = await openRejected(tester, change: false, store: store);
-      await store.write('copies', '/projects/project-0/entries/entry-0', jsonEncode({...api.entryDetails['entry-0']! as Map<String, Object>}..remove('contractorPayment')));
+      await store.write('copies', '/projects/project-0/entries/entry-0', jsonEncode({...api.entryDetails['entry-0']! as Map<String, Object>}..remove('isOutsideContract')));
 
       await openAgainWithNoNetwork(tester, api);
 
@@ -656,18 +656,18 @@ void main() {
     });
 
     testWidgets('redix-app #115 AC-49.10: an entry being changed lists no file, as Add entry shows its own file alone', (tester) async {
-      await openRejected(tester, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-bank', role: 'bankReceipt'), fileOf('attachment-other', role: 'other')]);
+      await openRejected(tester, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-other', role: 'other')]);
 
-      for (final file in ['attachment-1', 'attachment-receipt', 'attachment-bank', 'attachment-other']) {
+      for (final file in ['attachment-1', 'attachment-receipt', 'attachment-other']) {
         expect(find.byKey(AddEntryScreen.fileKey(file)), findsNothing);
       }
     });
 
     testWidgets('redix-app #115 AC-49.10: each file read only is named by its own role', (tester) async {
-      await openRejected(tester, change: false, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-bank', role: 'bankReceipt'), fileOf('attachment-other', role: 'other')]);
+      await openRejected(tester, change: false, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-other', role: 'other')]);
 
-      expect([for (final file in ['attachment-1', 'attachment-receipt', 'attachment-bank', 'attachment-other']) text(tester, AddEntryScreen.fileKey(file).title).split(' · ').first],
-          ['en entries.fileInvoice', 'en entries.fileReceipt', 'en entries.fileBankReceipt', 'en entries.fileOther']);
+      expect([for (final file in ['attachment-1', 'attachment-receipt', 'attachment-other']) text(tester, AddEntryScreen.fileKey(file).title).split(' · ').first],
+          ['en entries.fileInvoice', 'en entries.fileReceipt', 'en entries.fileOther']);
     });
 
     testWidgets('redix-api findings row 408: a kept PDF whose name says nothing of it is still a PDF, never drawn as a picture', (tester) async {
@@ -716,7 +716,7 @@ void main() {
 
     testWidgets('R12, D10: a rejected contractor payment opens in its contract\'s table under the title تعديل, and goes back to its own entry', (tester) async {
       final api = await openEntries(tester, (api) {
-        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد', type: 'contractorPayments');
+        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد');
         final contract = api.addContract('project-0', 'مقاول الحديد', value: 1000, itemId: item['id']! as String);
         final method = api.addPaymentMethod('project-0', 'شبكة');
         final account = api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
@@ -725,7 +725,7 @@ void main() {
           ..entryDetails['entry-0'] = {
             'tableId': contract['id']!,
             'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': 500, 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}', 'paymentMethodId': method['id']!},
-            'contractorPayment': {'contractId': contract['id']!, 'isOutsideContract': true},
+            'isOutsideContract': true,
             'attachments': const <Object>[],
           };
       });
@@ -749,7 +749,7 @@ void main() {
     /// The entries of a contract of 1,000 holding [paid] and [pending], with one saved payment of [amount], opened to read.
     Future<FakeApi> openSaved(WidgetTester tester, {required String status, double amount = 500, double paid = 0, double pending = 0, bool isOutside = false}) async {
       final api = await openEntries(tester, (api) {
-        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد', type: 'contractorPayments');
+        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد');
         final contract = api.addContract('project-0', 'مقاول الحديد', value: 1000, paid: paid, pending: pending, itemId: item['id']! as String);
         final account = api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
         api
@@ -757,7 +757,7 @@ void main() {
           ..entryDetails['entry-0'] = {
             'tableId': contract['id']!,
             'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': status, 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}'},
-            'contractorPayment': {'contractId': contract['id']!, 'isOutsideContract': isOutside},
+            'isOutsideContract': isOutside,
             'attachments': const <Object>[],
           };
       }, permissions: managerAndFinance);
@@ -852,7 +852,7 @@ void main() {
         api.entryRows.firstWhere((row) => row['id'] == 'entry-3')
           ..['supplierName'] = 'مؤسسة أحمد للمقاولات'
           ..['entryDate'] = '2026-10-20';
-        api.entryRows.firstWhere((row) => row['id'] == 'entry-1')['itemName'] = 'بند الحديد';
+        api.entryRows.firstWhere((row) => row['id'] == 'entry-1')['tableName'] = 'بند الحديد';
       });
       await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
       return api;

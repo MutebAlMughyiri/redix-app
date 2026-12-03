@@ -10,7 +10,6 @@ import '../words/words.dart';
 import 'entry_tables.dart';
 import 'table_picker.dart';
 
-/// The sheet of tables, narrowed by what is typed.
 /// The sheet [TablePicker] opens: the tables an entry may go to, searched by what is typed, in a file of its own (redix-api findings row 414).
 class TableSheet extends StatefulWidget {
   /// The sheet of [tables], offering those [keeps] keeps.
@@ -42,15 +41,13 @@ class _TableSheetState extends State<TableSheet> {
     return holds(item.name) ? offered : offered.where((table) => holds(table.name)).toList();
   }
 
-  /// The item's general table, or its name when it takes no purchase, and under it each of its other [kept] tables.
+  /// The table named as the item, or the item's name when there is none, and under it each of its other [kept] tables.
   List<Widget> _rowsOf(TableItem item, List<EntryTable> kept) {
-    final words = Words.of(context);
     final general = kept.where((table) => table.isNamedAfterItem);
     ListTile row(EntryTable table, String title, {double indent = 16}) => ListTile(
       key: TablePicker.optionKey(table.id),
       contentPadding: EdgeInsetsDirectional.only(start: indent, end: 16),
       title: Text(title, key: TablePicker.optionKey(table.id).title),
-      subtitle: Text(words.text(table.kindWordKey), key: TablePicker.optionKey(table.id).subtitle),
       onTap: () => Navigator.of(context).pop(table),
     );
     return [

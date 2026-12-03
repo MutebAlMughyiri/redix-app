@@ -11,35 +11,37 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
+import 'package:redix/structure/columns.dart';
 import 'package:redix/ui/messages.dart';
 
-/// One entry for every table (redix-api #110): a revenue item's table and a partner are picked from Add entry's table list, for whoever moves money, and entered in the same form
+/// One entry for every table (redix-api #110): a revenue item's tables, those of رأس المال among them (redix-api #193, R33), are picked from Add entry's table list, for whoever moves money, and entered in the same form
 /// as an expense, sent through the same route, as a draft or for approval, kept on the phone without a network, and fixed after a rejection.
 void main() {
+  /// The address of the columns of رأس المال.
+  final movements = Columns.pathOf('project-0', FakeApi.capitalSet);
+
   PickedFile picture() => PickedFile('receipt.png', '', Uint8List.fromList(onePixelPng));
 
-  /// A project with an expense item, a revenue item, a partner and an account, opened as far as Add entry.
-  Future<({FakeApi api, FakeCapture capture, String refund, String partner, String account})> openAddEntry(WidgetTester tester, {List<String> permissions = managerAndFinance}) async {
+  /// A project with an expense item, a revenue item, a partner's table of رأس المال and an account, opened as far as Add entry.
+  Future<({FakeApi api, FakeCapture capture, String refund, String capital, String account})> openAddEntry(WidgetTester tester, {List<String> permissions = managerAndFinance}) async {
     tester.view.physicalSize = const Size(900, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, units: ['الفلة']);
-    api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط', type: 'purchases');
-    final refund = api.addItem(api.addCategory('project-0', 'الإيرادات'), 'استرداد الضريبة', type: 'vatRefund');
-    final partner = api.addPartner('project-0', 'B');
-    api.addColumn(FakeApi.columnsPathOf('project-0', partner['itemId']! as String), 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
+    api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط');
+    final refund = api.addItem(api.addCategory('project-0', 'الإيرادات', isRevenue: true), 'استرداد الضريبة', isRevenue: true);
+    final capital = api.addCapital('project-0', ['شريك أ']);
+    api.addColumn(movements, 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
     final account = api.addAccount('project-0', 'حساب المؤسسة');
     final capture = FakeCapture();
     await openProject(tester, api, capture: capture);
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
-    final general = (refund['subgroups']! as List<Map<String, Object>>).first['id']! as String;
-    return (api: api, capture: capture, refund: general, partner: partner['id']! as String, account: account['id']! as String);
+    return (api: api, capture: capture, refund: FakeApi.firstTableOf(refund), capital: FakeApi.tableIdsOf(capital).last, account: account['id']! as String);
   }
 
   Future<void> pick(WidgetTester tester, FakeApi api, String tableId) async {
@@ -47,49 +49,49 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(tableId))));
   }
 
+  /// The item named [name] in the project.
+  Map<String, Object> itemNamed(FakeApi api, String name) => api.categories['project-0']!.expand((line) => line['items']! as List<Map<String, Object>>).singleWhere((item) => item['name'] == name);
+
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   group('the table list', () {
-    testWidgets('R3, R5, R13, redix-api #109: Finance finds the revenue items, and the partners as the tables of رأس المال', (tester) async {
-      final (:api, capture: _, :refund, :partner, account: _) = await openAddEntry(tester);
+    testWidgets('R3, R5, R13, redix-api #193 R33: Finance finds the revenue items, and رأس المال as one of them, its partner\'s table under it', (tester) async {
+      final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
-      expect(text(tester, TablePicker.optionKey(refund).subtitle), 'en categories.tableRevenue');
-      expect(find.byKey(TablePicker.categoryKey('رأس المال')), findsOneWidget);
-      expect(text(tester, TablePicker.itemKey('item-capital').title), 'رأس المال');
-      expect(text(tester, TablePicker.optionKey(partner).title), 'B');
-      expect(text(tester, TablePicker.optionKey(partner).subtitle), 'en categories.tableCapital');
+      expect(text(tester, TablePicker.optionKey(refund).title), 'استرداد الضريبة');
+      expect(text(tester, TablePicker.optionKey(FakeApi.firstTableOf(itemNamed(api, 'رأس المال'))).title), 'رأس المال');
+      expect(text(tester, TablePicker.optionKey(capital).title), 'شريك أ');
     });
 
-    testWidgets('redix-api #109 (the owner, 8 Nov 2026: "راس المال" found nothing): the search finds رأس المال by its name in either spelling, with every partner under it', (tester) async {
-      final (:api, capture: _, :refund, :partner, account: _) = await openAddEntry(tester);
+    testWidgets('redix-api #109 (the owner, 8 Nov 2026: "راس المال" found nothing): the search finds رأس المال by its name in either spelling, with every table under it', (tester) async {
+      final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
       await tester.enterText(find.byKey(TablePicker.searchKey), 'راس المال');
       await tester.pumpAndSettle();
 
-      expect(find.byKey(TablePicker.optionKey(partner)), findsOneWidget);
+      expect(find.byKey(TablePicker.optionKey(capital)), findsOneWidget);
       expect(find.byKey(TablePicker.optionKey(refund)), findsNothing);
       expect(find.byKey(TablePicker.noMatchKey), findsNothing);
     });
 
-    testWidgets('R9: someone who moves no money finds no revenue item and no partner', (tester) async {
-      final (:api, capture: _, :refund, :partner, account: _) = await openAddEntry(tester, permissions: field);
+    testWidgets('R9: someone who moves no money finds no revenue item, رأس المال among them', (tester) async {
+      final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester, permissions: field);
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
       expect(find.byKey(TablePicker.optionKey(refund)), findsNothing);
-      expect(find.byKey(TablePicker.optionKey(partner)), findsNothing);
-      expect(find.byKey(TablePicker.categoryKey('رأس المال')), findsNothing);
+      expect(find.byKey(TablePicker.optionKey(capital)), findsNothing);
     });
   });
 
-  group('a partner', () {
+  group('a table of رأس المال', () {
     testWidgets('R8: a contribution with its receipt is sent for approval through the one route, asking no payment method, and says so', (tester) async {
-      final (:api, :capture, refund: _, :partner, :account) = await openAddEntry(tester);
+      final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, partner);
+      await pick(tester, api, capital);
 
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsOneWidget);
       expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
@@ -102,34 +104,34 @@ void main() {
 
       final body = api.sentEntries.single;
       expect(api.sentEntryPaths.single, '/projects/project-0/entries');
-      expect((body['itemId'], body['tableId'], body.containsKey('isWithdrawal'), body['amount'], body['accountId'], body['submit']), ('item-capital', partner, false, 1000.0, account, true));
+      expect((body['itemId'], body['tableId'], body.containsKey('isWithdrawal'), body['amount'], body['accountId'], body['submit']), (itemNamed(api, 'رأس المال')['id'], capital, false, 1000.0, account, true));
       expect((body.containsKey('paymentMethodId'), body.containsKey('supplierId')), (false, false));
       expect(body['attachmentId'], isNotNull);
       expect(text(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
       expect(find.byKey(AddEntryScreen.sendKey), findsNothing);
     });
 
-    testWidgets('redix-app #83 R1: once sent, the message offers Share, which hands the partner\'s money the API now lists to the share sheet', (tester) async {
-      final (:api, :capture, refund: _, :partner, :account) = await openAddEntry(tester);
+    testWidgets('redix-app #83 R1: once sent, the message offers Share, which hands the entry the API now lists to the share sheet', (tester) async {
+      final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, partner);
+      await pick(tester, api, capital);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
       final id = api.sentEntries.single['id']! as String;
-      api.addEntry(id: id, kind: 'capitalIn', partnerName: 'B', amount: 1000);
+      api.addEntry(id: id, kind: 'revenue', tableName: 'شريك أ (رأس المال)', amount: 1000);
       await act(tester, api, () => tester.tap(find.byKey(messageKeyOf('expenses.sent').icon)));
 
       final lines = capture.sharedTexts.single.split('\n');
-      expect((lines.first, lines[1], lines.last), ('en capital.contribution · مشروع A', 'en entryShare.partner: B', 'https://redix.test/projects/project-0/entries/$id/open'));
+      expect((lines.first, lines[1], lines.last), ('en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)', 'https://redix.test/projects/project-0/entries/$id/open'));
     });
 
     testWidgets('R7, redix-api #129: «سحب مبلغ» of «نوع الحركة» makes it a withdrawal', (tester) async {
-      final (:api, :capture, refund: _, :partner, :account) = await openAddEntry(tester);
+      final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, partner);
+      await pick(tester, api, capital);
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.columnKey('movementType'))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.columnOptionKey('movementType', 'choice-withdrawal').label).hitTestable()));
@@ -142,8 +144,8 @@ void main() {
     });
 
     testWidgets('the owner, 8 Nov 2026: a contribution is one amount and is sent as it is, its receipt optional like every entry\'s, with no cash switch and no second amount', (tester) async {
-      final (:api, capture: _, refund: _, :partner, :account) = await openAddEntry(tester);
-      await pick(tester, api, partner);
+      final (:api, capture: _, refund: _, :capital, :account) = await openAddEntry(tester);
+      await pick(tester, api, capital);
 
       expect(find.byType(SwitchListTile), findsNothing, reason: 'no "paid in cash"; سحب is a choice of «نوع الحركة» since redix-api #129 R7');
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsOneWidget);
@@ -158,13 +160,13 @@ void main() {
     });
 
     testWidgets('the owner, 8 Nov 2026: Add entry never opens the camera by itself, and the photo stays where it was when a table is picked', (tester) async {
-      final (:api, :capture, refund: _, :partner, account: _) = await openAddEntry(tester);
+      final (:api, :capture, refund: _, :capital, account: _) = await openAddEntry(tester);
       expect(capture.cameraOpened, 0);
       capture.camera = picture();
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
       final before = tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey));
 
-      await pick(tester, api, partner);
+      await pick(tester, api, capital);
 
       expect(capture.cameraOpened, 1);
       expect(tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey)), before);
@@ -173,8 +175,8 @@ void main() {
   });
 
   group('a revenue item', () {
-    testWidgets('R3: revenue is sent for approval on its item and table, with no partner fields', (tester) async {
-      final (:api, capture: _, :refund, partner: _, :account) = await openAddEntry(tester);
+    testWidgets('R3: revenue is sent for approval on its item and table, with no «نوع الحركة»', (tester) async {
+      final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
       await pick(tester, api, refund);
 
       expect(find.byKey(AddEntryScreen.columnKey('movementType')), findsNothing);
@@ -191,7 +193,7 @@ void main() {
     });
 
     testWidgets("redix-api #107 R2: revenue below zero is refused here with the API's word, and nothing is sent", (tester) async {
-      final (:api, capture: _, :refund, partner: _, :account) = await openAddEntry(tester);
+      final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
       await pick(tester, api, refund);
 
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '-140');
@@ -203,7 +205,7 @@ void main() {
     });
 
     testWidgets('R10: an amount that is no number stops it before it is sent, and nothing is lost', (tester) async {
-      final (:api, capture: _, :refund, partner: _, account: _) = await openAddEntry(tester);
+      final (:api, capture: _, :refund, capital: _, account: _) = await openAddEntry(tester);
       await pick(tester, api, refund);
 
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), 'كثير');
@@ -216,7 +218,7 @@ void main() {
     });
 
     testWidgets('R8, D6 (the owner, 9 Nov 2026, reversing redix-api #101 D9): revenue is saved as a draft, as an expense is', (tester) async {
-      final (:api, capture: _, :refund, partner: _, :account) = await openAddEntry(tester);
+      final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
       await pick(tester, api, refund);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
@@ -229,9 +231,9 @@ void main() {
       expect(text(tester, messageKeyOf('expenses.saved').label), 'en expenses.saved');
     });
 
-    testWidgets('R8, D12: without a network a partner\'s money is kept on the phone, as an expense is', (tester) async {
-      final (:api, capture: _, refund: _, :partner, :account) = await openAddEntry(tester);
-      await pick(tester, api, partner);
+    testWidgets('R8, D12: without a network money into رأس المال is kept on the phone, as an expense is', (tester) async {
+      final (:api, capture: _, refund: _, :capital, :account) = await openAddEntry(tester);
+      await pick(tester, api, capital);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       api.online = false;
@@ -244,36 +246,24 @@ void main() {
   });
 
   group('the screens that lost their buttons', () {
-    testWidgets('R1: Partners has no حركة, and still shows the total and its partners', (tester) async {
-      final (:api, capture: _, refund: _, :partner, account: _) = await openAddEntry(tester);
-      await act(tester, api, () => tester.pageBack());
-
-      await showProjectSetting(tester, HomeScreen.partnersKey('project-0'));
-      await tester.ensureVisible(projectSettingPages);
-      await scrollAndTap(tester, api, HomeScreen.partnersKey('project-0'));
-
-      expect(find.byKey(PartnersScreen.totalKey), findsOneWidget);
-      expect(find.byKey(PartnersScreen.nameKey(partner)), findsOneWidget);
-    });
-
-    testWidgets('No Revenue screen: the home has no Revenue, and القيود lists revenue and a partner\'s money, each saying what it is', (tester) async {
-      final (:api, capture: _, refund: _, partner: _, account: _) = await openAddEntry(tester);
+    testWidgets('No Revenue screen: the home has no Revenue, and القيود lists revenue by its table, and its sheet when that is called something else', (tester) async {
+      final (:api, capture: _, refund: _, capital: _, account: _) = await openAddEntry(tester);
       api
-        ..addEntry(kind: 'revenue', status: 'approved', itemName: 'استرجاع ضرائب', amount: 140)
-        ..addEntry(kind: 'capitalOut', status: 'pendingApproval', itemName: '', partnerName: 'B', amount: 300);
+        ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
+        ..addEntry(kind: 'revenue', status: 'pendingApproval', tableName: 'شريك أ (رأس المال)', amount: -300);
       await act(tester, api, () => tester.pageBack());
 
       expect(text(tester, EntriesScreen.rowKey('entry-0').title), 'استرجاع ضرائب');
-      expect(text(tester, EntriesScreen.detailsKey('entry-0')), startsWith('en entries.numberOf 1 · en categories.tableRevenue'), reason: 'redix-api #128, D5: the number leads the details line');
-      expect(text(tester, EntriesScreen.rowKey('entry-1').title), 'B');
-      expect(text(tester, EntriesScreen.detailsKey('entry-1')), startsWith('en entries.numberOf 2 · en capital.withdrawal'));
+      expect(text(tester, EntriesScreen.detailsKey('entry-0')), startsWith('en entries.numberOf 1 · en categories.sideRevenue'), reason: 'redix-api #128, D5: the number leads the details line');
+      expect(text(tester, EntriesScreen.rowKey('entry-1').title), 'شريك أ (رأس المال)');
+      expect(text(tester, EntriesScreen.detailsKey('entry-1')), startsWith('en entries.numberOf 2 · en categories.sideRevenue'));
     });
 
     testWidgets('R14, redix-api #119: an approved revenue entry\'s sheet offers no Edit, and no حذف without the removal; a rejected one offers Fix, as an expense\'s does', (tester) async {
-      final (:api, capture: _, refund: _, partner: _, account: _) = await openAddEntry(tester);
+      final (:api, capture: _, refund: _, capital: _, account: _) = await openAddEntry(tester);
       api
-        ..addEntry(kind: 'revenue', status: 'approved', itemName: 'استرجاع ضرائب', amount: 140)
-        ..addEntry(kind: 'revenue', status: 'rejected', itemName: 'استرجاع ضرائب', amount: 90, rejectionReason: 'المبلغ خطأ');
+        ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
+        ..addEntry(kind: 'revenue', status: 'rejected', tableName: 'استرجاع ضرائب', amount: 90, rejectionReason: 'المبلغ خطأ');
       await act(tester, api, () => tester.pageBack());
 
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
@@ -285,9 +275,9 @@ void main() {
       expect(text(tester, AddEntryScreen.changeKey.label), 'en entries.fix');
     });
 
-    testWidgets('R12, AC-49.4: a shared file offers New entry and no capital receipt, and goes with a partner picked in Add entry', (tester) async {
+    testWidgets('R12: a shared file offers New entry, and goes with a table of رأس المال picked in Add entry', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance, units: ['الفلة']);
-      final partner = api.addPartner('project-0', 'B')['id']! as String;
+      final capital = FakeApi.tableIdsOf(api.addCapital('project-0', ['شريك أ'])).last;
       final account = api.addAccount('project-0', 'حساب المؤسسة')['id']! as String;
       final capture = FakeCapture();
       await pumpRedix(tester, api, stored: {'session': keptSession}, capture: capture);
@@ -297,7 +287,7 @@ void main() {
       await tester.ensureVisible(find.byKey(ShareScreen.newEntryKey));
       await tester.pumpAndSettle();
       await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
-      await pick(tester, api, partner);
+      await pick(tester, api, capital);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
@@ -307,21 +297,20 @@ void main() {
     });
   });
 
-  testWidgets('R14: a rejected partner entry opens in Add entry in its partner\'s table, with what it held, and is sent again to its own entry', (tester) async {
+  testWidgets('R14: rejected money of رأس المال opens in Add entry in its table, with what it held, and is sent again to its own entry', (tester) async {
     tester.view.physicalSize = const Size(900, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance, units: ['الفلة']);
-    final added = api.addPartner('project-0', 'B');
-    final partner = added['id']! as String;
-    api.addColumn(FakeApi.columnsPathOf('project-0', added['itemId']! as String), 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
+    final capital = FakeApi.tableIdsOf(api.addCapital('project-0', ['شريك أ'])).last;
+    api.addColumn(movements, 'نوع الحركة', key: 'movementType', holds: 'list', choices: [FakeApi.choice('choice-contribution', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-withdrawal', 'سحب مبلغ', sign: 'minus')]);
     final account = api.addAccount('project-0', 'حساب المؤسسة')['id']! as String;
     api
-      ..addEntry(kind: 'capitalOut', status: 'rejected', rejectionReason: 'أرفق الإيصال', itemName: '', partnerName: 'B', amount: 300)
+      ..addEntry(kind: 'revenue', status: 'rejected', rejectionReason: 'أرفق الإيصال', tableName: 'شريك أ (رأس المال)', amount: -300)
       ..entryDetails['entry-0'] = {
-        'tableId': partner,
-        'entry': {'id': 'entry-0', 'kind': 'capitalOut', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': 300, 'accountId': account, 'description': 'سحب', 'columnValues': '{"movementType":"choice-withdrawal"}'},
-        'contractorPayment': {'contractId': '00000000-0000-0000-0000-000000000000', 'isOutsideContract': false},
+        'tableId': capital,
+        'entry': {'id': 'entry-0', 'kind': 'revenue', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': -300, 'accountId': account, 'description': 'سحب', 'columnValues': '{"movementType":"choice-withdrawal"}'},
+        'isOutsideContract': false,
         'attachments': const <Object>[],
       };
     await openProject(tester, api);
@@ -331,7 +320,7 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
 
-    expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.id, partner);
+    expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.id, capital);
     expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(AddEntryScreen.columnKey('movementType'))).initialValue, 'choice-withdrawal');
     await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
     await tester.pumpAndSettle();
@@ -339,6 +328,6 @@ void main() {
 
     expect(api.sentEntryPaths.single, 'PUT /projects/project-0/entries/entry-0');
     final body = api.sentEntries.single;
-    expect((body['tableId'], (body['columnValues'] as Map<String, dynamic>)['movementType'], body['amount'], body['accountId'], body['description'], body['submit']), (partner, 'choice-withdrawal', 300, account, 'سحب', true));
+    expect((body['tableId'], (body['columnValues'] as Map<String, dynamic>)['movementType'], body['amount'], body['accountId'], body['description'], body['submit']), (capital, 'choice-withdrawal', 300, account, 'سحب', true));
   });
 }

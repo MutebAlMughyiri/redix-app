@@ -33,7 +33,7 @@ void main() {
   }) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, units: units);
     final category = api.addCategory('project-0', 'التشطيب');
-    final item = api.addItem(category, 'البلاط', subgroups: ['مواد']);
+    final item = api.addItem(category, 'البلاط', tables: ['مواد']);
     final otherItem = api.addItem(category, 'الجبس');
     for (final added in [item, otherItem]) {
       final path = FakeApi.columnsPathOf('project-0', added['id']! as String);
@@ -95,17 +95,17 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(SupplierPicker.rowKey(id))));
   }
 
-  /// Chooses the general table of the item [id].
+  /// Chooses the first table of the item [id], the one named as it.
   Future<void> pickItem(WidgetTester tester, FakeApi api, String id) async {
     final item = api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).singleWhere((item) => item['id'] == id);
     await tapVisible(tester, api, AddEntryScreen.tableKey);
-    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey((item['subgroups']! as List<Map<String, Object>>).first['id']! as String))));
+    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(item)))));
   }
 
-  /// The tables of the item [id]: its general one first, then each named one.
+  /// The tables of the item [id]: the one named as it first, then each other.
   List<String> tableIdsOf(FakeApi api, String id) => [
-    for (final subgroup in api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).singleWhere((item) => item['id'] == id)['subgroups']! as List<Map<String, Object>>)
-      subgroup['id']! as String,
+    for (final table in api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).singleWhere((item) => item['id'] == id)['tables']! as List<Map<String, Object>>)
+      table['id']! as String,
   ];
 
   String chosenTable(WidgetTester tester) => tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.label;
@@ -296,7 +296,7 @@ void main() {
 
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
     final entryId = opened.api.sentEntries.single['id']! as String;
-    opened.api.addEntry(id: entryId, itemName: 'البلاط', amount: 6000);
+    opened.api.addEntry(id: entryId, tableName: 'البلاط', amount: 6000);
     await act(tester, opened.api, () => tester.tap(find.byKey(messageKeyOf('expenses.sent').icon)));
 
     final lines = opened.capture.sharedTexts.single.split('\n');
@@ -310,7 +310,7 @@ void main() {
 
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
     final entryId = opened.api.sentEntries.single['id']! as String;
-    opened.api.addEntry(id: entryId, itemName: 'البلاط', amount: 6000);
+    opened.api.addEntry(id: entryId, tableName: 'البلاط', amount: 6000);
     await act(tester, opened.api, () => tester.tap(find.byKey(messageKeyOf('expenses.sent').icon)));
 
     expect(opened.api.entryReads.sublist(readsBefore), hasLength(1));
@@ -649,17 +649,17 @@ void main() {
     expect(find.byKey(TablePicker.noMatchKey), findsOneWidget);
   });
 
-  testWidgets('R10: an item\'s named table takes the purchase into that subgroup', (tester) async {
+  testWidgets('R10: an item\'s named table takes the purchase', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
-    final subgroups = (opened.api.categories['project-0']!.single['items']! as List<Map<String, Object>>).first['subgroups']! as List<Map<String, Object>>;
+    final tables = tableIdsOf(opened.api, opened.item);
 
     await tapVisible(tester, opened.api, AddEntryScreen.tableKey);
-    await act(tester, opened.api, () => tester.tap(find.byKey(TablePicker.optionKey(subgroups.last['id']! as String))));
+    await act(tester, opened.api, () => tester.tap(find.byKey(TablePicker.optionKey(tables.last))));
     expect(chosenTable(tester), 'مواد (البلاط)');
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
-    expect((opened.api.sentEntries.single['itemId'], opened.api.sentEntries.single['tableId']), (opened.item, subgroups.last['id']));
+    expect((opened.api.sentEntries.single['itemId'], opened.api.sentEntries.single['tableId']), (opened.item, tables.last));
   });
 
   testWidgets('open question 4, AC-40.3: Field is offered only what they hold, and the one account is chosen already and sent', (tester) async {

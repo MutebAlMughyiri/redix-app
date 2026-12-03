@@ -21,7 +21,7 @@ class ItemTotal {
   /// Its name.
   final String name;
 
-  /// Its purchases and contractor payments, its revenue, or for رأس المال what the partners put in less what they took out.
+  /// Its purchases and contractor payments, or its revenue.
   final double total;
 
   /// How many approved entries it holds, and how many of its tables hold one, as its own report counts them (redix-api findings row 328); the API leaves out a count of 0.
@@ -98,7 +98,7 @@ class SummaryFigures {
   /// Nothing yet.
   SummaryFigures.none() : revenue = 0, expenses = 0, surplus = 0, wasReconciled = false, reconciliationDifference = 0, waiting = const WaitingFigures.none(), completionPercent = 0, categories = const [], revenueCategories = const [];
 
-  /// Capital, VAT refunds and sales.
+  /// Everything that came in.
   final double revenue;
 
   /// Every approved expense: the project's cost.
@@ -113,7 +113,7 @@ class SummaryFigures {
   /// The latest check's difference.
   final double reconciliationDifference;
 
-  /// What waits for approval: expenses, and revenue with partners' money.
+  /// What waits for approval: expenses, and revenue.
   final WaitingFigures waiting;
 
   /// How far the work has come.

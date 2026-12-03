@@ -17,7 +17,7 @@ class Users extends ApiList<User> {
   final String projectId;
 
   /// Adds the person who reads [email] to this project, made now when no account holds it (redix-api #190 D11), holding [permissions] and seeing every table but
-  /// [unseenTableIds], a partner's among them (redix-api #106, #184), called [roleName] there; [displayName] and [mobile] are kept for a new person, neither required.
+  /// [unseenTableIds] (redix-api #106), called [roleName] there; [displayName] and [mobile] are kept for a new person, neither required.
   /// What the API would refuse is refused here first, in its order: the role name, then the details and the email (redix-api #107 R2).
   Future<String> create(String email, String displayName, String roleName, String mobile, Set<Permission> permissions, Set<String> unseenTableIds) async {
     final refusal = email.trim().isEmpty ? 'users.emailRequired' : _firstOf([refusalOfRoleName(roleName), refusalOfDetails(displayName, mobile), refusalOfEmail(email)]);

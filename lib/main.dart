@@ -28,17 +28,10 @@ import 'config/network_inspector.dart';
 import 'contracts/contracts.dart';
 import 'contracts/contracts_screen.dart';
 import 'home/home_screen.dart';
-import 'partners/capital.dart';
-import 'partners/capital_movements.dart';
-import 'partners/movements_screen.dart';
-import 'partners/partners.dart';
-import 'partners/partners_screen.dart';
 import 'history/my_history.dart';
 import 'history/my_history_screen.dart';
 import 'history/project_history.dart';
 import 'history/project_history_screen.dart';
-import 'partners/partner_history.dart';
-import 'partners/partner_history_screen.dart';
 import 'approvals/approvals.dart';
 import 'approvals/approvals_screen.dart';
 import 'approvals/approval_history.dart';
@@ -188,14 +181,11 @@ class _RedixAppState extends State<RedixApp> {
   late final _accountsOf = _kept((projectId) => Accounts(widget.session, projectId));
   late final _reconciliationsOf = _kept((projectId) => Reconciliations(widget.session, projectId));
   late final _historyOf = _kept((projectId) => AccountHistory(widget.session, projectId));
-  late final _partnerHistoryOf = _kept((projectId) => PartnerHistory(widget.session, projectId));
   late final _approvalHistoryOf = _kept((projectId) => ApprovalHistory(widget.session, projectId));
   late final _projectHistoryOf = _kept((projectId) => ProjectHistory(widget.session, projectId));
   late final _myHistory = MyHistory(widget.session);
   late final _summaryOf = _kept((projectId) => Summary(widget.session, projectId));
-  late final _capitalOf = _kept((projectId) => Capital(widget.session, projectId));
   late final _membersOf = _kept((projectId) => Members(widget.session, projectId));
-  late final _partnersOf = _kept((projectId) => Partners(widget.session, projectId));
   late final _projectTablesOf = _kept((projectId) => ProjectTables(widget.session, projectId));
   late final _suppliersOf = _kept((projectId) => Suppliers(widget.session, projectId));
   late final _contractsOf = _kept((projectId) => Contracts(widget.session, projectId));
@@ -215,7 +205,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
   final _offeredItemLists = <String, OfferedItems>{};
   final _periodicReports = <String, PeriodicReport>{};
-  final _partnerMovements = <String, CapitalMovements>{};
   final _itemTables = <String, ItemTables>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
 
@@ -336,14 +325,18 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => UserPermissionsScreen(
           userId: state.pathParameters['userId'] ?? '',
           users: _usersOf(state.projectId),
-          partners: _partnersOf(state.projectId),
           tables: _projectTablesOf(state.projectId),
           projectName: state.extra as String? ?? '',
         ),
       ),
       GoRoute(
         path: CategoriesScreen.path,
-        builder: (context, state) => CategoriesScreen(categories: _categoriesOf(state.projectId), sets: _columnSetsOf(state.projectId), project: _projectOf(state)),
+        builder: (context, state) => CategoriesScreen(
+          categories: _categoriesOf(state.projectId),
+          sets: _columnSetsOf(state.projectId),
+          suppliers: _suppliersOf(state.projectId),
+          project: _projectOf(state),
+        ),
       ),
       GoRoute(
         path: NamedListScreen.columnSetsPath,
@@ -383,15 +376,6 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: ApprovalHistoryScreen.path,
         builder: (context, state) => ApprovalHistoryScreen(project: _projectOf(state), history: _approvalHistoryOf(state.projectId), members: _membersOf(state.projectId)),
-      ),
-      GoRoute(
-        path: PartnerHistoryScreen.path,
-        builder: (context, state) => PartnerHistoryScreen(
-          project: _projectOf(state),
-          history: _partnerHistoryOf(state.projectId),
-          partners: _partnersOf(state.projectId),
-          members: _membersOf(state.projectId),
-        ),
       ),
       GoRoute(
         path: ProjectHistoryScreen.path,
@@ -442,24 +426,6 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => ReconcileScreen(project: _projectOf(state), reconciliations: _reconciliationsOf(state.projectId)),
       ),
       GoRoute(
-        path: PartnersScreen.path,
-        builder: (context, state) => PartnersScreen(
-          project: _projectOf(state),
-          partners: _partnersOf(state.projectId),
-          members: _membersOf(state.projectId),
-          capital: _capitalOf(state.projectId),
-        ),
-      ),
-      GoRoute(
-        path: MovementsScreen.path,
-        builder: (context, state) => MovementsScreen(
-          project: _projectOf(state),
-          partnerName: state.uri.queryParameters['name'] ?? '',
-          movements: _partnerMovements.putIfAbsent(state.uri.path, () => CapitalMovements(widget.session, state.projectId, state.pathParameters['partnerId'] ?? '')),
-          capital: _capitalOf(state.projectId),
-        ),
-      ),
-      GoRoute(
         path: DocumentsScreen.path,
         builder: (context, state) => DocumentsScreen(
           project: _projectOf(state),
@@ -473,7 +439,7 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => SuppliersScreen(
           project: _projectOf(state),
           suppliers: _suppliersOf(state.projectId),
-          items: _offeredItemsOf(state.projectId, ItemType.purchases),
+          items: _offeredItemsOf(state.projectId, ItemType.expenses),
         ),
       ),
       GoRoute(
@@ -482,7 +448,8 @@ class _RedixAppState extends State<RedixApp> {
           project: _projectOf(state),
           contracts: _contractsOf(state.projectId),
           suppliers: _suppliersOf(state.projectId),
-          items: _offeredItemsOf(state.projectId, ItemType.contractorPayments),
+          items: _offeredItemsOf(state.projectId, ItemType.expenses),
+          sets: _columnSetsOf(state.projectId),
           attachments: _attachmentsOf(state.projectId),
           capture: widget.capture,
           files: _reportFiles,
@@ -499,12 +466,14 @@ class _RedixAppState extends State<RedixApp> {
           project: _projectOf(state),
           categories: _categoriesOf(state.projectId),
           tables: _itemTables.putIfAbsent(state.uri.path, () => ItemTables(widget.session, state.projectId, state.pathParameters['itemId'] ?? '')),
+          sets: _columnSetsOf(state.projectId),
+          suppliers: _suppliersOf(state.projectId),
         ),
       ),
     ],
   );
 
-  /// The items of [projectId] offered for [type]: an expense of that type, revenue of any kind, or a partner's capital item.
+  /// The items of [projectId] offered for [type]: an expense, or revenue.
   OfferedItems _offeredItemsOf(String projectId, ItemType type) => _offeredItemLists.putIfAbsent('$projectId/${type.name}', () => OfferedItems(widget.session, projectId, type));
 
   AddEntryScreen _addEntryScreen(String projectId, Project project, Map<String, String> query) => AddEntryScreen(

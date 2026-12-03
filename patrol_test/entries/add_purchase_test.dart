@@ -39,7 +39,7 @@ void main() {
       await $.reach($(AddEntryScreen.tableKey));
     });
 
-    phoneCase('R10: a purchase on an item\'s general table is sent for approval', ($) async {
+    phoneCase('R10: a purchase on an item\'s table is sent for approval', ($) async {
       final made = await onPurchase($);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
@@ -63,26 +63,26 @@ void main() {
       await $.reach($(SupplierPicker.quickAddKey));
     });
 
-    phoneCase('R10: a named table takes the purchase into that subgroup, and names it as the table then its item', ($) async {
+    phoneCase('R10: a named table takes the purchase, named as the table then its item', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
-      final subgroup = await Given.subgroup(manager, table.itemId, 'الجلاي');
+      final named = await Given.table(manager, table.itemId, 'الجلاي');
       await $.onAddEntry(manager);
-      await $.pickTable(subgroup);
+      await $.pickTable(named);
       await $.says(AddEntryScreen.tableKey.field.label, 'الجلاي (${table.itemName})');
     });
 
     phoneCase('the table sheet searches items and tables, Arabic spelling read as one', ($) async {
       final manager = await Given.manager();
       final category = await Given.category(manager, 'Category ${Given.unique()}');
-      await Given.item(manager, category, 'أعمال الحفر', type: 'purchases');
+      await Given.item(manager, category, 'أعمال الحفر');
       await $.onAddEntry(manager);
       await $.tapOn(AddEntryScreen.tableKey);
       await $(TablePicker.searchKey).enterText('اعمال');
       await $.idOf('tablePicker.option.', () => Given.entryTableNamed(manager, 'أعمال الحفر'));
     });
 
-    phoneCase('choosing a supplier fills its usual item\'s general table while none is chosen', ($) async {
+    phoneCase('choosing a supplier fills its usual item\'s first table while none is chosen', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
       final supplier = await Given.supplier(manager, defaultItemId: table.itemId);
@@ -203,14 +203,14 @@ void main() {
       expect((await Given.entries(made.manager)).single['amount'], -50);
     });
 
-    phoneCase('R7: only tables taking a purchase or a contractor payment are offered', ($) async {
+    phoneCase('R7: only tables of the expenses are offered to whoever moves no money', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'A');
+      final capital = await Given.capitalTable(manager, 'A');
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       await $.onAddEntry(member);
       await $.tapOn(AddEntryScreen.tableKey);
       await $.reach($(TablePicker.searchKey));
-      expect($(TablePicker.optionKey(partner)), findsNothing);
+      expect($(TablePicker.optionKey(capital)), findsNothing);
     });
 
     phoneCase('a table search that finds nothing says so', ($) async {

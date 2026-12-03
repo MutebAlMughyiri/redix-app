@@ -31,10 +31,10 @@ class Columns extends ApiList<SetColumn> {
   /// Deletes [column]: the values it keeps go, which History keeps, and a fact stays in its entries (redix-api #193, R7).
   Future<String> delete(SetColumn column) => deleteAt('$_path/${column.id}');
 
-  /// How many items and entries [column] is used by, which the question before deleting it names; [uncounted] of each when the API could not say.
-  Future<({int items, int entries})> useOf(SetColumn column) async {
+  /// How many tables and entries [column] is used by, which the question before deleting it names; [uncounted] of each when the API could not say.
+  Future<({int tables, int entries})> useOf(SetColumn column) async {
     final use = await objectAt('$_path/${column.id}/use');
-    return (items: use['items'] as int? ?? uncounted, entries: use['entries'] as int? ?? uncounted);
+    return (tables: use['tables'] as int? ?? uncounted, entries: use['entries'] as int? ?? uncounted);
   }
 
   /// What [useOf] answers when the API could not say.

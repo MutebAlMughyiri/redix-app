@@ -63,7 +63,7 @@ lib/
     documents_screen.dart   A project's documents: each group under its name, those in none first
   entries/
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
-    add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's, a revenue item's or a partner, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
+    add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
     entry_filter.dart       What the search of a project's entries asks the API to keep: what was typed, whose, which kinds, where they stand and when
     entry_link_screen.dart  Where a shared entry's link, or a notification about an entry, lands: Approvals on it for whoever may decide it, otherwise its sheet
@@ -82,7 +82,7 @@ lib/
     project_entries.dart    A project's entries, newest first: everyone who reads the project sees them all, and only their own drafts
     searched_entries.dart   The Entries screen's search: the newest entries with what was typed and chosen sent to the API, a page at a time
     saved_entry.dart        An entry as the API keeps it, whatever its table, with every file it holds, read to fill Add entry when it is changed and to list its files
-    table_picker.dart       The field that chooses the table an expense goes into, opening a sheet of every table on offer: by category, each item with its general table first and its named tables and contracts under it, with a search over the items' and the tables' names
+    table_picker.dart       The field that chooses the table an expense goes into, opening a sheet of every table on offer: by category, each item with its tables and contracts, with a search over the items' and the tables' names
   expenses/
     column_value_field.dart The field of one value's column, drawn from what the column holds: a required one is marked
     entry_date.dart         Asks for an entry's date in project, from current: within its period and not in the future
@@ -120,17 +120,6 @@ lib/
     pending_entry.dart      An entry waiting on this phone for the network
     project_sync.dart       Keeps on the phone what a project's screens read, so that an entry can be entered with no network
     waiting_screen.dart     What waits on this phone for the project: an entry the network has not taken yet, or one the API refused, which waits for its author
-  partners/
-    capital.dart            One partner's capital
-    capital_movement.dart   One movement of a partner's capital
-    capital_movements.dart  One partner's movements, newest first
-    movements_screen.dart   One partner's movements, each with its receipt; whoever holds the removal swipes one away
-    partner.dart            A partner in a project, as the API answers them
-    partner_dialog.dart     Asks for a partner's name and their login
-    partner_history*.dart   The partners' history: its lines, their words and icons
-    partner_menu.dart       A partner's ⋮ menu: rename, and Delete, gray saying why while capital, something waiting or someone else's draft holds them
-    partners.dart           A project's partners, and the one way to change them
-    partners_screen.dart    A project's partners and capital: the total, each line the user may see with its balance and share, and a way into its movements
   projects/
     default_project_toggle.dart Makes project the default project of session, or clears it when it already is, the one way the star and Settings both change it
     member.dart             Someone in a project, as a person choosing among them sees them
@@ -156,7 +145,7 @@ lib/
   reports/
     summary.dart          One item's total, one category's, and the project's figures
     item_report.dart        An item's report: its tables' columns and each purchase or payment under them, as the API prints them (redix-api #129)
-    item_report_screen.dart Everything spent on one item: a table per subgroup, then each contract with its value, paid and remaining
+    item_report_screen.dart One sheet: each of its tables, with its share when the sheet calculates it, a contract's with its value, paid and remaining
     periodic_report_screen.dart One periodic report as it was issued: what everyone may read, and its files for whoever may export them
     periodic_reports.dart   A periodic report issued
     quarter_picker.dart     A quarter chosen by its year and its number, each as chips, from the year firstYear to this one
@@ -166,7 +155,7 @@ lib/
     item_reports_screen.dart المصروفات or الإيرادات, each its own button in Project settings: one side's categories, each with its total and share, opening on its items, each opening its report
     category_share.dart     A category's name and total over a bar of its share of its side
     vat_statement_screen.dart How a period is chosen
-    waiting_figures.dart    What waits for approval, as two figures: expenses, which lower the surplus once approved, and revenue with partners' money, which raises it
+    waiting_figures.dart    What waits for approval, as two figures: expenses, which lower the surplus once approved, and revenue, which raises it
     year_chips.dart         A year chosen as chips, from this year back to firstYear
   settings/
     default_project_sheet.dart The choice of the default project, from Settings: every project the user may open with a tick, the default one ticked
@@ -182,7 +171,7 @@ lib/
   structure/
     add_category_dialog.dart Asks for a new main category's name and side
     add_column_dialog.dart  Asks for a new column: its name, what it holds, which never changes after, whether entry requires it, and whether it prints
-    add_item_dialog.dart    Asks for a new item's name, side, type and column sets
+    add_item_dialog.dart    Asks for a new item's name, side and tables
     categories.dart         A project's main categories and items, and the one way to change them
     categories_screen.dart  A project's categories and items, the expenses then the revenue: whoever shapes the structure adds, renames, drags, disables and deletes them
     category.dart           A line of a side: a main category with its items, or an item standing alone; and what an item is for, as the API names it
@@ -194,23 +183,26 @@ lib/
     column_switches.dart    Whether entry requires a column and whether it prints, for the two dialogs that ask it
     columns.dart            The columns of one set, and the one way to change them
     edit_column_dialog.dart Changes a column: its name, and unless it is fixed whether entry requires it; and whether it prints
+    change_item_side_dialog.dart Asks which side an item is on
+    choice_dialog.dart      Asks one choice, with Save and why it was refused
     item_category_dialog.dart Asks which main category an item is in, or none
     item_picker.dart        The field that chooses an item, opening a sheet of what is on offer, by category, with every name in full
-    item_row.dart           One item: its name and type, or that it is disabled, a handle to drag it, and a menu of what can be done to it, the way into its columns among them
-    item_sets_choice.dart   The column sets of an item's tables and contracts, for the dialogs that ask them
-    item_sets_dialog.dart   Asks which column sets an item points at
-    item_tables.dart        What a table of an item's sheet prints, as the API names it
-    item_tables_screen.dart An item's tables, in the order its sheet prints them: its general table, each subgroup a person named, and each contract's payments, each with how many approved entries it holds
-    item_type_choice.dart   What an item is for: its side first, expenses or revenue, then one of that side's types, for the dialogs that add an item and change its type
+    item_row.dart           One item: its name and how many tables it has, or that it is disabled, a handle to drag it, and a menu of what can be done to it, the way into its tables among them
+    item_tables.dart        The tables of one item's sheet, and the one way to change them
+    item_tables_screen.dart An item's tables, in the order its sheet prints them, contracts among them, each with how many approved entries it holds and the set of its columns
     list_choices_screen.dart A list's choices: each added, changed, stopped, offered again and dragged
     named_list.dart         Column sets or lists: rows with a name, and the one way to change them
     named_list_screen.dart  Column sets or lists, one screen: each added, renamed, deleted and opened
-    offered_items.dart      What an entry of one type may choose from, by category
+    offered_items.dart      What an entry of one side may choose from, by category
     project_list.dart       A list of the project and its choices, as the API answers them
     project_lists.dart      A project's lists, and the one way to change them and their choices
     set_column.dart         A column of a set, and what it holds, as the API names it, each knowing its word
     set_columns_screen.dart A set's columns: each added, renamed, dragged and deleted
     side_choice.dart        Expenses or revenue, for the dialogs that ask it
+    set_choice.dart         The column set of a table, for the dialogs that ask it
+    table_dialog.dart       Asks one table, to add it or change it
+    table_fields.dart       What a table asks: its name and columns, or, ticked «عقد», its contractor and value
+    typed_table.dart        A table as it is typed, and what is sent for it
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it
@@ -257,7 +249,7 @@ lib/
     edit_user_dialog.dart   Corrects a user's name, mobile and email
     new_user_screen.dart    The new user form: their email, and their name, role name and mobile if known
     permission_tick.dart    One permission as a tick: its name and what it allows
-    permission_ticks.dart   Every permission of a project as a tick, the capital ones under their headings with the partners to choose: the one list Permissions, صلاحياتي and the new-person form draw
+    permission_ticks.dart   Every permission of a project as a tick: the one list Permissions, صلاحياتي and the new-person form draw
     my_permissions_screen.dart صلاحياتي, from the home: what the signed-in user may do in the project, ticked, read only
     user.dart               A person in a project, as the API answers them
     user_permissions_screen.dart What one person may do in one project: a tick for each permission, saved at once

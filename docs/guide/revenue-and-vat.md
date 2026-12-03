@@ -4,7 +4,7 @@
 
 ## English
 
-**What it is for:** recording money that comes in other than capital, and taking the VAT statement the accountant files.
+**What it is for:** recording money that comes in, and taking the VAT statement the accountant files.
 
 **Who sees it:** everyone in the project. Whoever does the project's finance records, and whoever holds **Generate reports** takes the statement.
 

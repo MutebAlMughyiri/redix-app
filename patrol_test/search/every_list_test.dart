@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/movements_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/users/users_screen.dart';
@@ -57,20 +55,6 @@ void main() {
       await $.searchFor(nameB);
       await $.gone($(UsersScreen.rowKey(sara.id)));
       await $.reach($(UsersScreen.rowKey(personB.id)));
-    });
-
-    phoneCase('A partner\'s movements: an amount typed keeps the movements of that amount', ($) async {
-      final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'A');
-      final small = await Given.partnerMoney(manager, partner, amount: 500);
-      final large = await Given.partnerMoney(manager, partner, amount: 730);
-      await Given.entriesApproved(manager, [small, large]);
-      await $.fromTheHome(manager, HomeScreen.partnersKey(manager.projectId));
-      await $.tapOn(PartnersScreen.rowKey(partner));
-      await $.reach($(MovementsScreen.rowKey(small)));
-      await $.searchFor('730');
-      await $.gone($(MovementsScreen.rowKey(small)));
-      await $.reach($(MovementsScreen.rowKey(large)));
     });
 
     phoneCase('a list searched for what nothing holds shows none of its rows, and closing the line shows them all again', ($) async {

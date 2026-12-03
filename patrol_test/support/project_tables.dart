@@ -2,10 +2,10 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 /// The project file every project a case makes imports (redix-api #193 R13), as the API's own tests do: three column sets, one list, and main categories of both sides with
-/// items of every type but the capital, which a new project has (R12).
+/// items of both, each with a table named as it.
 const projectTables = '''
 {
-  "format": "redix.project", "version": 2, "project": "مشروع A",
+  "format": "redix.project", "version": 3, "project": "مشروع A",
   "lists": [
     {"name": "نوع القيد", "choices": [{"name": "شراء", "sign": "plus"}, {"name": "مرتجع", "sign": "minus"}]}
   ],
@@ -41,62 +41,63 @@ const projectTables = '''
   ],
   "categories": [
     {"name": "تكلفة الأراضي", "isRevenue": false, "items": [
-      {"name": "تكلفة الأرض", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []}
+      {"name": "تكلفة الأرض", "side": "expenses", "tables": [{"name": "تكلفة الأرض", "columnSet": "أعمدة المشتريات"}]}
     ]},
     {"name": "الرسوم والفواتير", "isRevenue": false, "items": [
-      {"name": "المكتب الهندسي", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "رسوم الأمانة", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "المكتب المشرف", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "التأمين", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "المحاسب", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "أخرى", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []}
+      {"name": "المكتب الهندسي", "side": "expenses", "tables": [{"name": "المكتب الهندسي", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "رسوم الأمانة", "side": "expenses", "tables": [{"name": "رسوم الأمانة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "المكتب المشرف", "side": "expenses", "tables": [{"name": "المكتب المشرف", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "التأمين", "side": "expenses", "tables": [{"name": "التأمين", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "المحاسب", "side": "expenses", "tables": [{"name": "المحاسب", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "أخرى", "side": "expenses", "tables": [{"name": "أخرى", "columnSet": "أعمدة المشتريات"}]}
     ]},
     {"name": "العظم", "isRevenue": false, "items": [
-      {"name": "الحفر", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "الحديد", "type": "purchases", "columnSet": "أعمدة المشتريات", "tables": []},
-      {"name": "الخرسانة", "type": "purchases", "columnSet": "أعمدة المشتريات", "tables": []},
-      {"name": "البناء", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "دفعات العظم", "type": "contractorPayments", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "الكهرباء", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "السباكة", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "ردود الماء", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "أغراض الموقع", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []}
+      {"name": "الحفر", "side": "expenses", "tables": [{"name": "الحفر", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "الحديد", "side": "expenses", "tables": [{"name": "الحديد", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "الخرسانة", "side": "expenses", "tables": [{"name": "الخرسانة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "البناء", "side": "expenses", "tables": [{"name": "البناء", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "دفعات العظم", "side": "expenses", "tables": []},
+      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "ردود الماء", "side": "expenses", "tables": [{"name": "ردود الماء", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "أغراض الموقع", "side": "expenses", "tables": [{"name": "أغراض الموقع", "columnSet": "أعمدة المشتريات"}]}
     ]},
     {"name": "التشطيب", "isRevenue": false, "items": [
-      {"name": "السباكة", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "الكهرباء", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "أبواب خارجية", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "لياسة", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "جبس", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "بلاط", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "بويه", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "ألمنيوم", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "درابزين", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "حجر الواجهة", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "أبواب داخلية", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "العوازل", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "معدات تشطيب", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "رواتب الحارس", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []}
+      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "أبواب خارجية", "side": "expenses", "tables": [{"name": "أبواب خارجية", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "لياسة", "side": "expenses", "tables": [{"name": "لياسة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "جبس", "side": "expenses", "tables": [{"name": "جبس", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "بلاط", "side": "expenses", "tables": [{"name": "بلاط", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "بويه", "side": "expenses", "tables": [{"name": "بويه", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "ألمنيوم", "side": "expenses", "tables": [{"name": "ألمنيوم", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "درابزين", "side": "expenses", "tables": [{"name": "درابزين", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "حجر الواجهة", "side": "expenses", "tables": [{"name": "حجر الواجهة", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "أبواب داخلية", "side": "expenses", "tables": [{"name": "أبواب داخلية", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "العوازل", "side": "expenses", "tables": [{"name": "العوازل", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "معدات تشطيب", "side": "expenses", "tables": [{"name": "معدات تشطيب", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "رواتب الحارس", "side": "expenses", "tables": [{"name": "رواتب الحارس", "columnSet": "أعمدة المشتريات"}]}
     ]},
     {"name": "الإشراف", "isRevenue": false, "items": [
-      {"name": "إشراف مالي", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []},
-      {"name": "إشراف ميداني", "type": "both", "columnSet": "أعمدة المشتريات", "contractsColumnSet": "أعمدة العقود", "tables": []}
+      {"name": "إشراف مالي", "side": "expenses", "tables": [{"name": "إشراف مالي", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "إشراف ميداني", "side": "expenses", "tables": [{"name": "إشراف ميداني", "columnSet": "أعمدة المشتريات"}]}
     ]},
     {"name": "استرجاع ضرائب", "isRevenue": true, "items": [
-      {"name": "استرجاع الضرائب", "type": "vatRefund", "columnSet": "أعمدة الإيرادات", "tables": []}
+      {"name": "استرجاع الضرائب", "side": "revenue", "tables": [{"name": "استرجاع الضرائب", "columnSet": "أعمدة الإيرادات"}]}
     ]},
     {"name": "إيرادات أخرى", "isRevenue": true, "items": [
-      {"name": "إيرادات أخرى", "type": "otherRevenue", "columnSet": "أعمدة الإيرادات", "tables": []}
+      {"name": "إيرادات أخرى", "side": "revenue", "tables": [{"name": "إيرادات أخرى", "columnSet": "أعمدة الإيرادات"}]}
     ]},
     {"name": "فلوس البيع المودعة بالحساب", "isRevenue": true, "items": [
-      {"name": "البيع", "type": "sale", "columnSet": "أعمدة الإيرادات", "tables": []}
+      {"name": "البيع", "side": "revenue", "tables": [{"name": "البيع", "columnSet": "أعمدة الإيرادات"}]}
     ]}
   ],
   "accounts": [], "paymentMethods": [], "suppliers": []
 }
 ''';
 
-/// The column sets of [projectTables]: of purchases, of a contract's payments and of revenue.
+/// The column sets of [projectTables]: of purchases, of a contract's payments and of revenue; and of رأس المال, which every new project has (redix-api #193, D31).
 const purchasesSet = 'أعمدة المشتريات';
 const paymentsSet = 'أعمدة العقود';
 const revenueSet = 'أعمدة الإيرادات';
+const capitalSet = 'أعمدة رأس المال';

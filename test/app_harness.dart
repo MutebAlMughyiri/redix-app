@@ -54,8 +54,9 @@ DateTime riyadhToday({Duration behind = Duration.zero}) {
 Map<String, String> wordsIn(String language) => {
   for (final key in [
     'app.title', 'app.version',
+    'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.periodicNotForYou', 'reports.tables', 'tables.add', 'tables.columnsOf', 'tables.isContract', 'tables.name', 'tables.own', 'users.roleName', 'users.tables', 'users.tablesHint',
     'legal.privacy', 'legal.terms', 'legal.licenses',
-    'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.partner', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
+    'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
     'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.useCode', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
     'projects.choose', 'projects.chooseHint', 'projects.defaultProject', 'projects.defaultSet', 'sharedSettings.defaultProject', 'sharedSettings.defaultProjectHint', 'sharedSettings.switchProject',
@@ -70,7 +71,7 @@ Map<String, String> wordsIn(String language) => {
     'permissions.title', 'permissions.hint', 'permissions.count', 'permissions.mine', 'permissions.mineHint', 'projects.loadFileWhat', 'projects.loadFile.rowsRefused',
     'projects.loadFile.notAProjectFile', 'projects.loadFile.newerVersion', 'projects.loadFile.projectFinished', 'projects.loadFile.attachmentNotInFile',
     'projects.archive', 'projects.retrieve', 'projects.retrieveNow', 'projects.retrieveAfter', 'projects.retrieveWhat', 'projects.retrieve.part.entries',
-    'projects.retrieve.part.contracts', 'projects.retrieve.part.accounts', 'projects.retrieve.part.suppliers', 'projects.retrieve.part.partners', 'projects.retrieve.part.items',
+    'projects.retrieve.part.contracts', 'projects.retrieve.part.accounts', 'projects.retrieve.part.suppliers', 'projects.retrieve.part.items',
     'projects.retrieve.part.attachments', 'projects.retrieve.notAnArchive', 'projects.retrieve.newerArchive',
     'projects.retrieve.archiveDoesNotFit', 'projects.retrieve.noConnection', 'projects.retrieve.refused', 'projects.retrieve.projectFinished', 'history.action.archived',
     'history.action.retrieved', 'permissions.manageProjectFiles', 'permissions.manageProjectFilesHint',
@@ -80,8 +81,8 @@ Map<String, String> wordsIn(String language) => {
     'permissionRequests.rejectReason', 'permissionRequests.reasonRequired', 'permissionRequests.invalidReason', 'approvals.invalidReason', 'registered.reasonRequired', 'users.invalidRoleName', 'permissionRequests.nothingAsked', 'permissionRequests.lastManager', 'permissionRequests.noConnection',
     'permissionRequests.refused', 'notifications.permissionRequested', 'notifications.permissionRequestApproved',
     'notifications.permissionRequestRejected', 'history.thing.permissionRequest',
-    'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.seeAllCapital', 'permissions.seeChosenCapital', 'permissions.reportsGroup', 'permissions.managerSeesEveryTable', 'permissions.partnerSeesOwnTable', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
-    'users.invalidPermission', 'users.lastManager', 'users.unknownPartner', 'users.otherProject',
+    'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.reportsGroup', 'permissions.managerSeesEveryTable', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
+    'users.invalidPermission', 'users.lastManager', 'users.otherProject',
     'projects.unitNameTaken',
     'projects.pending', 'projects.rejected', 'registered.title', 'registered.empty', 'registered.loadFailed', 'registered.approve', 'registered.reject',
     'registered.reason', 'registered.invalidReason', 'registered.notPending', 'registered.noConnection', 'registered.refused',
@@ -99,10 +100,9 @@ Map<String, String> wordsIn(String language) => {
     'columns.invalidName', 'columns.invalidOrder', 'columns.new', 'columns.name', 'columns.typeText',
     'columns.typeNumber', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.required', 'columns.optional', 'columns.showInReports',
     'columns.inReports', 'columns.edit', 'columns.save',
-   
-    'categories.capitalItemExists', 'categories.categoryHasItems', 'categories.itemHasContract', 'categories.itemHasPartners', 'categories.itemOfOtherSide', 'categories.mainCategory',
-    'categories.standsAlone', 'categories.typeCapital', 'columnSets.invalidName', 'columnSets.loadFailed', 'columnSets.name', 'columnSets.new', 'columnSets.noConnection',
-    'columnSets.ofContracts', 'columnSets.ofTables', 'columnSets.open', 'columnSets.own', 'columnSets.projectFinished', 'columnSets.refused', 'columnSets.setInUse',
+    'categories.categoryHasItems', 'categories.itemHasContract', 'categories.itemOfOtherSide', 'categories.mainCategory',
+    'categories.standsAlone', 'columnSets.invalidName', 'columnSets.loadFailed', 'columnSets.name', 'columnSets.new', 'columnSets.noConnection',
+    'columnSets.open', 'columnSets.projectFinished', 'columnSets.refused', 'columnSets.setInUse',
     'columnSets.setNameTaken', 'columnSets.title', 'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 'columns.holds', 'columns.holdsEntry', 'columns.holdsLists',
     'columns.holdsTaken', 'columns.holdsValues', 'columns.invalidHolds', 'columns.removeAccount', 'columns.signedListExists', 'columns.typeAccount', 'columns.typeAgreement',
     'columns.typeDescription', 'columns.typeEntryAmount', 'columns.typeEntryDate', 'columns.typeMoney', 'columns.typePaymentMethod', 'columns.typeSupplier', 'expenses.invalidDate',
@@ -110,20 +110,18 @@ Map<String, String> wordsIn(String language) => {
     'lists.minus', 'lists.name', 'lists.new', 'lists.newChoice', 'lists.noConnection', 'lists.none', 'lists.offer', 'lists.open', 'lists.plus', 'lists.projectFinished',
     'lists.refused', 'lists.stop', 'lists.stopped', 'lists.title', 'projects.exportTables', 'projects.importFile', 'projects.importNothing',
     'home.hideDetails', 'home.showDetails',
-    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileBankReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.partners', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.generalSubgroup', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'capital.total', 'capital.movements', 'capital.noMovements', 'capital.contribution', 'capital.withdrawal', 'capital.receiptAttached', 'capital.loadFailed', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
+    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
     'categories.title', 'categories.hint', 'categories.empty', 'categories.loadFailed', 'categories.noConnection', 'categories.refused', 'categories.projectFinished',
-    'categories.invalidName', 'categories.invalidOrder', 'categories.generalSubgroup', 'categories.subgroupInUse', 'categories.itemHasEntries', 'categories.itemTakesNoPurchases', 'categories.changeType', 'categories.tablePercentages', 'categories.tables', 'categories.tablesHint', 'categories.tablePurchases', 'categories.tableRevenue', 'categories.tableContract', 'categories.tableCapital', 'swipe.remove', 'swipe.question', 'swipe.removed', 'common.undo', 'entries.removeQuestion', 'entries.view', 'entries.notYours', 'documents.download', 'categories.side', 'categories.sideExpenses', 'categories.sideRevenue', 'categories.typeSale', 'categories.typeVatRefund', 'categories.typeOtherRevenue', 'categories.new', 'categories.categoryName', 'categories.items', 'categories.noItems',
-    'categories.addItem', 'categories.itemName', 'categories.itemType', 'categories.typePurchases', 'categories.typeContractorPayments', 'categories.typeBoth', 'categories.rename',
+    'categories.invalidName', 'categories.invalidOrder', 'categories.itemHasEntries', 'categories.tablePercentages', 'categories.tables', 'categories.tablesHint', 'swipe.remove', 'swipe.question', 'swipe.removed', 'common.undo', 'entries.removeQuestion', 'entries.view', 'entries.notYours', 'documents.download', 'categories.side', 'categories.sideExpenses', 'categories.sideRevenue', 'categories.new', 'categories.categoryName', 'categories.items', 'categories.noItems',
+    'categories.addItem', 'categories.itemName', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
-    'subgroups.new', 'categories.subgroupName',
    
     'history.thing.tableSight',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused', 'paymentMethods.projectFinished',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
-    'partners.title', 'partners.empty', 'partners.loadFailed', 'partners.noConnection', 'partners.refused', 'partners.projectFinished', 'partners.invalidName', 'partners.unknownUser', 'partners.userTaken', 'partners.itemNotOffered',
-    'partners.new', 'partners.edit', 'partners.save', 'partners.name', 'partners.history', 'partners.delete', 'partners.deleteQuestion', 'partners.deleteKeepsMovements', 'partners.deleted', 'partners.partnerNotDeletable', 'partners.deleteRemovesMyDrafts', 'partners.myDraftsNeedDeleteEntries', 'partners.login', 'partners.noLogin', 'partners.loginHint',
+    
     'suppliers.title', 'suppliers.empty', 'suppliers.loadFailed', 'suppliers.noConnection', 'suppliers.refused', 'suppliers.projectFinished', 'suppliers.invalidName', 'suppliers.invalidVatNumber',
     'suppliers.invalidMobile', 'suppliers.generalCashSupplier', 'suppliers.unknownItem', 'suppliers.new', 'suppliers.edit', 'suppliers.save', 'suppliers.name', 'suppliers.vatNumber',
     'suppliers.mobile', 'suppliers.defaultItem', 'suppliers.noDefaultItem', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
@@ -143,16 +141,15 @@ Map<String, String> wordsIn(String language) => {
     'expenses.invalidDescription', 'expenses.invalidAmount',
     'expenses.unknownColumn', 'expenses.invalidColumnValue', 'expenses.requiredColumnMissing', 'suppliers.mostUsed',
     'expenses.invoiceAlreadyAttached',
-    'expenses.amount',     'contracts.pending', 'contracts.afterApproval', 'contractorPayments.remainingAfter',
+    'expenses.amount', 'contracts.pending', 'contracts.afterApproval', 'contractorPayments.remainingAfter',
     'contractorPayments.overrun', 'contractorPayments.savedOverrun', 'contractorPayments.inside', 'contractorPayments.outside', 'contractorPayments.outsideExplain',
     'documents.title', 'documents.none', 'documents.add', 'documents.name', 'documents.group', 'documents.groupHint', 'documents.file', 'documents.fileHint', 'documents.save', 'documents.saved', 'documents.loadFailed', 'documents.noConnection', 'documents.refused', 'documents.projectFinished', 'documents.invalidName', 'documents.invalidGroup', 'documents.fileRequired', 'documents.fileTooLarge',
-                'capital.pendingEntries',     'reports.save', 'reports.downloaded',
+    'reports.save', 'reports.downloaded',
     'reports.surplus',
     'expenses.loadFailed',
-    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.partner', 'history.all', 'history.partnerCreated', 'history.partnerChanged', 'history.partnerAccount', 'history.partnerDeleted', 'history.capitalIn', 'history.capitalOut', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.partners', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.partner', 'history.thing.partnerLogin', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.subgroup', 'history.thing.column', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.thing.partnerSight', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
+    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.all', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.column', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
   ])
     key: '$language $key',
-  'partners.draftsBy': '$language partners.draftsBy {0}',
   'users.lastSeen': '$language users.lastSeen {0}',
   'users.neverSignedIn': '$language users.neverSignedIn',
   'entries.numberOf': '$language entries.numberOf {0}',
@@ -160,6 +157,7 @@ Map<String, String> wordsIn(String language) => {
   'accounts.riyal': 'ر.س',
   'reports.itemsCount': '$language reports.itemsCount {0}',
   'reports.tablesCount': '$language reports.tablesCount {0}',
+  'tables.numbered': '$language tables.numbered {0}',
   'reports.entriesCount': '$language reports.entriesCount {0}',
   'share.attached': '$language share.attached {0}',
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
@@ -251,13 +249,9 @@ Map<String, Object> issuedReport() => {
   'pendingAmount': 0,
   'pendingRevenueCount': 0,
   'pendingRevenueAmount': 0,
-  'capitalTotal': 1000,
-  'partners': [
-    {'name': 'A', 'balance': 1000, 'sharePercent': 100},
-  ],
 };
 
-/// What waits for approval, as the API answers it: [expensesCount] expenses coming to [expensesAmount], and [revenueCount] revenue entries or partners' movements adding [revenueAmount].
+/// What waits for approval, as the API answers it: [expensesCount] expenses coming to [expensesAmount], and [revenueCount] revenue entries adding [revenueAmount].
 Map<String, Object> waiting({int expensesCount = 0, double expensesAmount = 0, int revenueCount = 0, double revenueAmount = 0}) => {
   'expensesCount': expensesCount,
   'expensesAmount': expensesAmount,
@@ -519,9 +513,6 @@ class FakeApi {
   /// Each project's accounts, as the API answers them.
   final accounts = <String, List<Map<String, Object>>>{};
 
-  /// Each project's partners, as the API answers them.
-  final partners = <String, List<Map<String, Object>>>{};
-
   /// Each project's supplier register, as the API answers it.
   final suppliers = <String, List<Map<String, Object>>>{};
 
@@ -562,17 +553,17 @@ class FakeApi {
   /// The changes of a project's settings the app sent, as `path` and body.
   final sentSettingsChanges = <(String, Map<String, dynamic>)>[];
 
-  /// How many items and entries use each column, by its id, as its use answers (redix-api #193, R7); none of each otherwise.
-  final columnUse = <String, ({int items, int entries})>{};
+  /// How many tables and entries use each column, by its id, as its use answers (redix-api #193, R7); none of each otherwise.
+  final columnUse = <String, ({int tables, int entries})>{};
 
   /// Each project's column sets and lists, as the API answers them (redix-api #193).
   final columnSets = <String, List<Map<String, Object>>>{};
   final lists = <String, List<Map<String, Object>>>{};
 
-  /// Adds a column set named [name] to the project [projectId], holding [columns] columns and used by [items] items, offered first to a new item of [forTables] and
+  /// Adds a column set named [name] to the project [projectId], holding [columns] columns and used by [tables] tables, offered first to a new table of an item of [forTables] and
   /// [forContracts].
-  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 2, int items = 0, List<String> forTables = const [], List<String> forContracts = const []}) {
-    final set = <String, Object>{'id': 'set-${_nextStructureId++}', 'name': name, 'columns': columns, 'items': items, 'forTables': forTables, 'forContracts': forContracts};
+  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 2, int tables = 0, List<String> forTables = const [], bool forContracts = false}) {
+    final set = <String, Object>{'id': 'set-${_nextStructureId++}', 'name': name, 'columns': columns, 'tables': tables, 'forTables': forTables, 'forContracts': forContracts};
     columnSets.putIfAbsent(projectId, () => []).add(set);
     return set;
   }
@@ -678,7 +669,7 @@ class FakeApi {
         (one('to').isEmpty || date.compareTo(one('to')) <= 0) &&
         (one('number').isEmpty || '${row['number']}' == one('number')) &&
         (one('attachable') != 'true' || row['takesAFile'] == true) &&
-        _holds(address, row['amount']! as num, [row['itemName'], row['partnerName'], row['supplierName'], row['authorName']]);
+        _holds(address, row['amount']! as num, [row['tableName'], row['supplierName'], row['authorName']]);
   }
 
   /// Whether what [address] says was typed is in one of [words] or in [amount], as the API's ArabicSpelling.Holds decides (redix-app #104).
@@ -716,8 +707,7 @@ class FakeApi {
     String rejectionReason = '',
     double amount = 1150,
     bool isMine = true,
-    String itemName = 'بند اللياسة',
-    String partnerName = '',
+    String tableName = 'بند اللياسة',
     String description = '',
     String accountName = 'حساب المؤسسة',
     String paymentMethodName = '',
@@ -732,11 +722,10 @@ class FakeApi {
       'entryDate': '2026-11-05',
       'enteredAt': '2026-11-06T11:05:00Z',
       'amount': amount,
-      'itemName': itemName,
+      'tableName': tableName,
       'supplierName': kind == 'purchase' || kind == 'contractorPayment' ? 'شركة A' : '',
       'authorName': 'B',
       'isMine': isMine,
-      'partnerName': partnerName,
       'description': description,
       'accountName': accountName,
       'paymentMethodName': paymentMethodName,
@@ -768,7 +757,7 @@ class FakeApi {
     String attachmentId = 'attachment-1',
     String contentType = 'image/png',
     String fileName = 'invoice-2617.png',
-    String partnerName = '',
+    String tableName = 'بند اللياسة',
     double accountBalance = 5000,
     double accountWaiting = 1150,
     double accountShortBy = 0,
@@ -779,7 +768,7 @@ class FakeApi {
       'kind': kind,
       'entryDate': '2026-11-05',
       'amount': amount,
-      'itemName': 'بند اللياسة',
+      'tableName': tableName,
       'supplierName': 'شركة A',
       'accountName': 'حساب المؤسسة',
       'description': description,
@@ -787,7 +776,6 @@ class FakeApi {
       'contentType': contentType,
       'fileName': fileName,
       'authorName': 'B',
-      'partnerName': partnerName,
       'accountBalance': accountBalance,
       'accountWaiting': accountWaiting,
       'accountShortBy': accountShortBy,
@@ -813,7 +801,7 @@ class FakeApi {
   /// The addresses item reports were read at: an item's, or one contract's (the owner, 12 Nov 2026).
   final itemReportReads = <String>[];
 
-  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'total': 0, 'subgroups': <Map<String, Object>>[], 'contracts': <Map<String, Object>>[]};
+  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'total': 0, 'showsTablePercentages': false, 'tables': <Map<String, Object>>[]};
 
   /// The project's documents, as the API holds them.
   final documentRows = <Map<String, Object>>[];
@@ -878,8 +866,8 @@ class FakeApi {
     body: <String, Object>{
       'archivedAt': '2026-11-11T18:15:04Z',
       'archivedBy': 'A',
-      'now': {'entries': 1056, 'contracts': 37, 'accounts': 4, 'suppliers': 35, 'partners': 7, 'items': 34, 'attachments': 6},
-      'after': {'entries': 1000, 'contracts': 35, 'accounts': 4, 'suppliers': 33, 'partners': 7, 'items': 34, 'attachments': 4},
+      'now': {'entries': 1056, 'contracts': 37, 'accounts': 4, 'suppliers': 35, 'items': 34, 'attachments': 6},
+      'after': {'entries': 1000, 'contracts': 35, 'accounts': 4, 'suppliers': 33, 'items': 34, 'attachments': 4},
     },
   );
 
@@ -888,36 +876,6 @@ class FakeApi {
 
   /// What the accounts hold against the books.
   var reconciliationAnswer = <String, Object>{'at': '0001-01-01T00:00:00', 'surplus': 0, 'actualTotal': 0, 'difference': 0, 'balances': <Map<String, Object>>[]};
-
-  /// The total capital.
-  var capitalTotal = 0.0;
-
-  /// Each partner's capital.
-  final capitalLines = <Map<String, Object>>[];
-
-  /// Each partner's movements, newest first.
-  final movementRows = <Map<String, Object>>[];
-
-  /// Adds a line to the capital.
-  void addCapitalLine(String id, double balance, double sharePercent) {
-    capitalLines.add({'id': id, 'name': id, 'isMine': false, 'balance': balance, 'sharePercent': sharePercent});
-  }
-
-  /// Adds a movement, named after the choice of «نوع الحركة» it took (redix-api #129).
-  void addMovement({String movementName = 'إضافة مبلغ', double amount = 100, String attachmentId = '', String cashReason = ''}) {
-    movementRows.add({
-      'id': 'movement-${movementRows.length}',
-      'movementName': movementName,
-      'date': '2026-11-05',
-      'amount': amount,
-      'description': 'زاد رصيده',
-      'cashReason': cashReason,
-      'accountName': 'حساب المؤسسة',
-      'attachmentId': attachmentId,
-      'contentType': attachmentId.isEmpty ? '' : 'image/png',
-      'fileName': attachmentId.isEmpty ? '' : 'receipt.png',
-    });
-  }
 
   /// The invoices the app attached: to which entry, and what it sent.
   final sentInvoices = <(String, Map<String, dynamic>)>[];
@@ -1285,28 +1243,6 @@ class FakeApi {
     return _json(lines, 200);
   }
 
-  /// The partner history of each project, newest first, as the API answers it (redix-app #101).
-  final partnerHistory = <String, List<Map<String, Object>>>{};
-
-  /// Adds a line of [kind] to the partner history of [projectId], newest first, naming [partnerId] for the partner filter.
-  Map<String, Object> addPartnerHistoryLine(String projectId, String kind, {String partnerId = '', String by = 'A', String partner = 'خالد', String account = '', double amount = 0, String nameWas = '', String login = ''}) {
-    final list = partnerHistory.putIfAbsent(projectId, () => []);
-    final line = <String, Object>{'id': 2000 - list.length, 'at': '2026-11-10T11:05:00Z', 'by': by, 'kind': kind, 'partner': partner, 'account': account, 'amount': amount, 'nameWas': nameWas, 'login': login, 'partnerId': partnerId};
-    list.add(line);
-    return line;
-  }
-
-  http.Response _answerPartnerHistory(http.Request request) {
-    historyReads.add(request.url);
-    final query = request.url.queryParameters;
-    final lines = (partnerHistory[request.url.pathSegments[1]] ?? const <Map<String, Object>>[])
-        .where((line) => (query['partner'] ?? '').isEmpty || line['partnerId'] == query['partner'])
-        .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['partner'], line['account'], line['nameWas'], line['login']]))
-        .take(50)
-        .toList();
-    return _json(lines, 200);
-  }
-
   /// «سجل المشروع» of each project, newest first, as the API answers it (redix-api #86).
   final projectHistory = <String, List<Map<String, Object>>>{};
 
@@ -1351,9 +1287,9 @@ class FakeApi {
   final approvalHistory = <String, List<Map<String, Object>>>{};
 
   /// Adds a decision of [kind], approved or rejected, to the approval history of [projectId], newest first, on an entry of [entryKind] for the kind filter.
-  Map<String, Object> addApprovalHistoryLine(String projectId, String kind, {String entryKind = 'purchase', String by = 'A', String item = 'البلاط', String party = 'شركة النخيل', double amount = 1150, String reason = ''}) {
+  Map<String, Object> addApprovalHistoryLine(String projectId, String kind, {String entryKind = 'purchase', String by = 'A', String table = 'البلاط', String party = 'شركة النخيل', double amount = 1150, String reason = ''}) {
     final list = approvalHistory.putIfAbsent(projectId, () => []);
-    final line = <String, Object>{'id': 3000 - list.length, 'at': '2026-11-12T09:30:00Z', 'by': by, 'kind': kind, 'item': item, 'party': party, 'amount': amount, 'reason': reason, 'entryKind': entryKind};
+    final line = <String, Object>{'id': 3000 - list.length, 'at': '2026-11-12T09:30:00Z', 'by': by, 'kind': kind, 'table': table, 'party': party, 'amount': amount, 'reason': reason, 'entryKind': entryKind};
     list.add(line);
     return line;
   }
@@ -1363,61 +1299,10 @@ class FakeApi {
     final query = request.url.queryParameters;
     final lines = (approvalHistory[request.url.pathSegments[1]] ?? const <Map<String, Object>>[])
         .where((line) => (query['kind'] ?? '').isEmpty || line['entryKind'] == query['kind'])
-        .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['item'], line['party'], line['reason']]))
+        .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['table'], line['party'], line['reason']]))
         .take(50)
         .toList();
     return _json(lines, 200);
-  }
-
-  /// Adds a partner to the project [projectId], as the API holds them: a table of the capital item [itemId] (redix-api #109), whose own account is [userId], called [userName]. Who sees
-  /// them is chosen on people's permissions (redix-api #106).
-  Map<String, Object> addPartner(
-    String projectId,
-    String name, {
-    String userId = '',
-    String userName = '',
-    String itemId = 'item-capital',
-    bool mayDelete = true,
-    List<String> othersDrafts = const [],
-    List<Map<String, Object>> myDrafts = const [],
-  }) {
-    final partner = <String, Object>{
-      'id': 'partner-${_nextStructureId++}',
-      'name': name,
-      'userId': userId,
-      'userName': userName,
-      'itemId': itemId,
-      'mayDelete': mayDelete,
-      'othersDrafts': othersDrafts,
-      'myDrafts': myDrafts,
-    };
-    partners.putIfAbsent(projectId, () => []).add(partner);
-    return partner;
-  }
-
-  http.Response _answerPartners(http.Request request) {
-    final segments = request.url.pathSegments;
-    final list = partners.putIfAbsent(segments[1], () => []);
-    if (request.method == 'GET') {
-      return _json(list, 200);
-    }
-    final body = _bodyOf(request);
-    sentSettingsChanges.add((_written(request), body));
-    if (settingsAnswer.status >= 300) {
-      return _json({if (settingsAnswer.code.isNotEmpty) 'code': settingsAnswer.code}, settingsAnswer.status);
-    }
-    final userId = body['userId'] as String? ?? '';
-    if (request.method == 'DELETE') {
-      list.removeWhere((row) => row['id'] == segments[3]);
-    } else if (segments.length == 3) {
-      addPartner(segments[1], body['name'] as String, userId: userId, userName: _memberName(userId));
-    } else {
-      list.singleWhere((row) => row['id'] == segments[3])
-        ..['name'] = body['name'] as String
-        ..['userId'] = userId
-        ..['userName'] = _memberName(userId);
-    }
-    return _json({}, 200);
   }
 
   /// Adds a supplier to the project [projectId], as the API holds it.
@@ -1508,12 +1393,14 @@ class FakeApi {
     double pending = 0,
     bool isActive = true,
     String itemId = 'item-of-contract',
+    String setId = '',
     String supplierId = 'supplier-of-contract',
     bool hasPayments = false,
   }) {
     final contract = <String, Object>{
       'id': 'contract-${_nextStructureId++}',
       'itemId': itemId,
+      'setId': setId.isEmpty ? contractsSetOf(itemId) : setId,
       'supplierId': supplierId,
       'hasPayments': hasPayments,
       'supplierName': supplierName,
@@ -1592,16 +1479,13 @@ class FakeApi {
     return _json({}, 200);
   }
 
-  /// The categories of [list] an entry of [kind] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items of
-  /// that type or of both, and none left with no item.
-  List<Map<String, Object>> _offeredOf(List<Map<String, Object>> list, String kind) => [
+  /// The categories of [list] an entry of [type] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items of that type, and none left
+  /// with no item.
+  List<Map<String, Object>> _offeredOf(List<Map<String, Object>> list, String type) => [
         for (final category in list.where((category) => category['isActive']! as bool))
-          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && (item['type'] == 'both' || item['type'] == kind)) item] case final items when items.isNotEmpty)
+          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && item['type'] == type) item] case final items when items.isNotEmpty)
             {...category, 'items': items},
       ];
-
-  /// The item types whose entries are revenue.
-  static const revenueTypes = {'sale', 'vatRefund', 'otherRevenue', 'capital'};
 
   /// Adds a category to the project [projectId], as the API holds it, of expenses until a revenue item goes into it.
   Map<String, Object> addCategory(String projectId, String name, {bool isActive = true, bool isRevenue = false}) {
@@ -1611,40 +1495,43 @@ class FakeApi {
   }
 
   /// Adds an item standing alone to the project [projectId], as the API lists it (redix-api #193, R19).
-  Map<String, Object> addStandingItem(String projectId, String name, {String type = 'both'}) {
-    final line = addCategory(projectId, name)..['standsAlone'] = true;
-    final item = addItem(line, name, type: type);
+  Map<String, Object> addStandingItem(String projectId, String name, {bool isRevenue = false, List<String> tables = const [], String setId = ''}) {
+    final line = addCategory(projectId, name, isRevenue: isRevenue)..['standsAlone'] = true;
+    final item = addItem(line, name, isRevenue: isRevenue, tables: tables, setId: setId);
     line['id'] = item['id']!;
     return item;
   }
 
-  /// Adds an item to [category], as the API holds it, with its general group and any [subgroups], pointing at [setId] and [contractsSetId], or at sets of its own.
-  Map<String, Object> addItem(
-    Map<String, Object> category,
-    String name, {
-    String type = 'both',
-    bool isActive = true,
-    List<String> subgroups = const [],
-    String setId = '',
-    String contractsSetId = '',
-  }) {
+  /// Adds an item to [category], as the API holds it: a table named as it and one for each name of [tables], on the column set [setId] or on one of its own.
+  Map<String, Object> addItem(Map<String, Object> category, String name, {bool isRevenue = false, bool isActive = true, List<String> tables = const [], String setId = ''}) {
     final id = 'item-${_nextStructureId++}';
     final item = <String, Object>{
       'id': id,
       'name': name,
-      'type': type,
+      'type': isRevenue ? 'revenue' : 'expenses',
       'isActive': isActive,
       'showsTablePercentages': false,
-      if (type != 'contractorPayments') 'setId': setId.isEmpty ? setOf(id) : setId,
-      if (type == 'both' || type == 'contractorPayments') 'contractsSetId': contractsSetId.isEmpty ? contractsSetOf(id) : contractsSetId,
-      'subgroups': <Map<String, Object>>[
-        for (final subgroup in ['', ...subgroups]) {'id': 'subgroup-${_nextStructureId++}', 'name': subgroup},
-      ],
+      'tables': <Map<String, Object>>[for (final table in [name, ...tables]) _table(table, setId.isEmpty ? setOf(id) : setId)],
     };
     (category['items']! as List<Map<String, Object>>).add(item);
-    category['isRevenue'] = category['isRevenue'] == true || revenueTypes.contains(type);
+    category['isRevenue'] = category['isRevenue'] == true || isRevenue;
     return item;
   }
+
+  /// A table named [name] on the column set [setId], as the API answers one of an item.
+  Map<String, Object> _table(String name, String setId) => {'id': 'table-${_nextStructureId++}', 'kind': 'table', 'name': name, 'setId': setId, 'count': 0};
+
+  /// The id of the first table of [item], as [addItem] answered it: the one named as it.
+  static String firstTableOf(Map<String, Object> item) => (item['tables']! as List<Map<String, Object>>).first['id']! as String;
+
+  /// The ids of the tables of [item], as [addItem] answered it, in their order.
+  static List<String> tableIdsOf(Map<String, Object> item) => [for (final table in item['tables']! as List<Map<String, Object>>) table['id']! as String];
+
+  /// Adds رأس المال to the project [projectId], a revenue sheet standing alone, holding a table for each of [tables] beside its own.
+  Map<String, Object> addCapital(String projectId, List<String> tables) => addStandingItem(projectId, 'رأس المال', isRevenue: true, tables: tables, setId: capitalSet);
+
+  /// The column set of رأس المال's tables, which asks neither a supplier nor a payment method.
+  static const capitalSet = 'capital-set';
 
   /// The column set of the tables of the item [itemId], and that of its contracts, unless it was given another.
   static String setOf(String itemId) => 'set-of-$itemId';
@@ -1654,56 +1541,37 @@ class FakeApi {
   static String columnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, setOf(itemId));
   static String contractColumnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, contractsSetOf(itemId));
 
-  /// The contract tables an item lists beside its subgroups, by item.
-  final contractTables = <String, List<Map<String, Object>>>{};
+  /// The tables of the item [itemId] as the API lists them, in their order: its own, then its contracts'.
+  List<Map<String, Object>> tablesOf(String projectId, String itemId) => [
+    ..._itemOf(projectId, itemId)['tables']! as List<Map<String, Object>>,
+    for (final contract in (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['itemId'] == itemId))
+      {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': contract['setId']!, 'count': 0, 'contract': contract},
+  ];
 
-  /// The order of an item's tables once one was sent, by item.
-  final tableOrders = <String, List<String>>{};
+  /// The item [itemId] of the project [projectId]; one with no table of its own when the test never added it to a category.
+  Map<String, Object> _itemOf(String projectId, String itemId) =>
+      [for (final category in categories[projectId] ?? const <Map<String, Object>>[]) ...category['items']! as List<Map<String, Object>>].where((item) => item['id'] == itemId).firstOrNull ??
+      {'tables': <Map<String, Object>>[]};
 
-  /// The tables of the item [itemId] as the API lists them: its general table named after it, each subgroup, then its contract tables, in the order last sent.
-  List<Map<String, Object>> tablesOf(String itemId) {
-    final item = [for (final list in categories.values) for (final category in list) ...category['items']! as List<Map<String, Object>>].singleWhere((row) => row['id'] == itemId);
-    final tables = <Map<String, Object>>[
-      for (final subgroup in item['subgroups']! as List<Map<String, Object>>)
-        {'id': subgroup['id']!, 'kind': (subgroup['name']! as String).isEmpty ? 'general' : 'subgroup', 'name': (subgroup['name']! as String).isEmpty ? item['name']! : subgroup['name']!, 'count': 0},
-      ...contractTables[itemId] ?? const <Map<String, Object>>[],
-    ];
-    final order = tableOrders[itemId] ?? const <String>[];
-    return order.isEmpty ? tables : [for (final id in order) ...tables.where((table) => table['id'] == id)];
-  }
-
-  /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101): by active category, each active item that takes purchases with its general
-  /// and named tables, and each that takes contractor payments with its active contracts. A contract on an item the test never added to a category is listed under one category of
-  /// its own. Whoever moves money in the project also gets the revenue items, and last a group with no id and no name holding each active partner.
-  List<Map<String, Object>> entryTablesOf(String projectId, {bool everyPartner = false}) {
-    final movesMoney = everyPartner || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
+  /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101, #193): by active category, each active item with its tables, its active
+  /// contracts' among them. A contract on an item the test never added to a category is listed under one category of its own. A revenue item's tables are whoever moves money's,
+  /// or everyone's when [everyTable].
+  List<Map<String, Object>> entryTablesOf(String projectId, {bool everyTable = false}) {
+    final movesMoney = everyTable || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
-    List<String> keysOf(String setId) => [for (final column in columnsAt(Columns.pathOf(projectId, setId))) column['key']! as String];
-    List<Map<String, Object>> contractTablesOf(String itemId, String setId) => [
-      for (final contract in active.where((contract) => contract['itemId'] == itemId))
-        {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': setId, 'columnKeys': keysOf(setId)},
-    ];
-    Map<String, Object> itemOf(Map<String, Object> item) {
-      final type = item['type']! as String;
-      final isRevenue = const ['sale', 'vatRefund', 'otherRevenue'].contains(type);
-      return {
-        'id': item['id']!,
-        'name': item['name']!,
-        'isRevenue': isRevenue,
-        'tables': [
-          if (type == 'purchases' || type == 'both' || isRevenue && movesMoney)
-            for (final subgroup in item['subgroups']! as List<Map<String, Object>>)
-              {
-                'id': subgroup['id']!,
-                'kind': (subgroup['name']! as String).isEmpty ? 'general' : 'subgroup',
-                'name': (subgroup['name']! as String).isEmpty ? item['name']! : subgroup['name']!,
-                'setId': item['setId']!,
-                'columnKeys': keysOf(item['setId']! as String),
-              },
-          if (type == 'contractorPayments' || type == 'both') ...contractTablesOf(item['id']! as String, item['contractsSetId']! as String),
-        ],
-      };
-    }
+    Map<String, Object> itemOf(String id, Object name, {required bool isRevenue}) => {
+      'id': id,
+      'name': name,
+      'isRevenue': isRevenue,
+      'tables': [
+        if (movesMoney || !isRevenue)
+          for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
+            {
+              for (final key in ['id', 'kind', 'name', 'setId']) key: table[key]!,
+              'columnKeys': [for (final column in columnsAt(Columns.pathOf(projectId, table['setId']! as String))) column['key']! as String],
+            },
+      ],
+    };
 
     final listed = categories[projectId] ?? const <Map<String, Object>>[];
     final itemIds = {for (final category in listed) for (final item in category['items']! as List<Map<String, Object>>) item['id']};
@@ -1715,8 +1583,8 @@ class FakeApi {
           'name': category['name']!,
           'standsAlone': category['standsAlone']!,
           'items': [
-            for (final item in (category['items']! as List<Map<String, Object>>).where((item) => item['isActive']! as bool).map(itemOf))
-              if ((item['tables']! as List<Object>).isNotEmpty) item,
+            for (final item in (category['items']! as List<Map<String, Object>>).where((item) => item['isActive']! as bool))
+              if (itemOf(item['id']! as String, item['name']!, isRevenue: item['type'] == 'revenue') case final offered when (offered['tables']! as List<Object>).isNotEmpty) offered,
           ],
         },
       if (elsewhere.isNotEmpty)
@@ -1724,27 +1592,7 @@ class FakeApi {
           'id': 'category-of-contracts',
           'name': 'العقود',
           'standsAlone': false,
-          'items': [
-            for (final MapEntry(key: itemId, value: name) in elsewhere.entries) {'id': itemId, 'name': name, 'isRevenue': false, 'tables': contractTablesOf(itemId, contractsSetOf(itemId))},
-          ],
-        },
-      if (movesMoney)
-        {
-          'id': 'category-capital',
-          'name': 'رأس المال',
-          'standsAlone': false,
-          'items': [
-            for (final itemId in {for (final partner in partners[projectId] ?? const <Map<String, Object>>[]) partner['itemId']! as String})
-              {
-                'id': itemId,
-                'name': 'رأس المال',
-                'isRevenue': true,
-                'tables': [
-                  for (final partner in (partners[projectId] ?? const <Map<String, Object>>[]).where((partner) => partner['itemId'] == itemId))
-                    {'id': partner['id']!, 'kind': 'partner', 'name': partner['name']!, 'setId': setOf(itemId), 'columnKeys': keysOf(setOf(itemId))},
-                ],
-              },
-          ],
+          'items': [for (final MapEntry(key: itemId, value: name) in elsewhere.entries) itemOf(itemId, name, isRevenue: false)],
         },
     ].where((category) => (category['items']! as List<Object>).isNotEmpty).toList();
   }
@@ -1753,7 +1601,7 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final list = categories.putIfAbsent(segments[1], () => []);
     if (request.method == 'GET' && segments.length == 5 && segments[4] == 'tables') {
-      return _json(tablesOf(segments[3]), 200);
+      return _json(tablesOf(segments[1], segments[3]), 200);
     }
     if (request.method == 'GET' && segments.last == 'offered') {
       return _json(_offeredOf(list, request.url.queryParameters['itemType']!), 200);
@@ -1782,11 +1630,16 @@ class FakeApi {
       case ['categories', _] when request.method == 'DELETE':
         list.remove(row);
       case ['items']:
-        if (body['categoryId'] case final String categoryId) {
-          addItem(list.singleWhere((category) => category['id'] == categoryId), body['name'] as String, type: body['type'] as String);
-        } else {
-          addStandingItem(segments[1], body['name'] as String, type: body['type'] as String);
-        }
+        final isRevenue = body['type'] == 'revenue';
+        final added = body['categoryId'] is String
+            ? addItem(list.singleWhere((category) => category['id'] == body['categoryId']), body['name'] as String, isRevenue: isRevenue)
+            : addStandingItem(segments[1], body['name'] as String, isRevenue: isRevenue);
+        (added['tables']! as List<Map<String, Object>>)
+          ..clear()
+          ..addAll([
+            for (final table in (body['tables'] as List<dynamic>).cast<Map<String, dynamic>>())
+              if (table['isContract'] != true) _table((table['name'] as String).isEmpty ? body['name'] as String : table['name'] as String, table['setId'] as String),
+          ]);
       case ['items', _, 'category']:
         for (final category in list) {
           (category['items']! as List<Map<String, Object>>).remove(row);
@@ -1795,36 +1648,38 @@ class FakeApi {
         if (body['categoryId'] case final String categoryId) {
           (list.singleWhere((category) => category['id'] == categoryId)['items']! as List<Map<String, Object>>).add(row);
         } else {
-          list.add({...row, 'isRevenue': revenueTypes.contains(row['type']), 'standsAlone': true, 'items': [row]});
+          list.add({...row, 'isRevenue': row['type'] == 'revenue', 'standsAlone': true, 'items': [row]});
         }
-      case ['items', _, 'column-sets']:
-        row.addAll(body.cast<String, Object>());
-      case ['items', _, 'own-columns']:
-        final setId = addColumnSet(segments[1], row['name']! as String)['id']!;
-        row[body['ofContracts'] as bool ? 'contractsSetId' : 'setId'] = setId;
       case ['categories', _, 'items', 'reorder']:
         reorderBy(row['items']! as List<Map<String, Object>>);
       case [_, _, 'disable']:
         row['isActive'] = false;
       case [_, _, 'enable']:
         row['isActive'] = true;
-      case ['items', _, 'subgroups']:
-        (row['subgroups']! as List<Map<String, Object>>).add({'id': 'subgroup-${_nextStructureId++}', 'name': body['name'] as String});
-      case ['items', _, 'type']:
-        row.addAll(body.cast<String, Object>());
+      case ['items', _, 'side']:
+        row['type'] = body['type'] as String;
       case ['items', _, 'table-percentages']:
         row['showsTablePercentages'] = body['isOn'] as bool;
-      case ['items', final itemId, 'tables', 'reorder']:
-        tableOrders[itemId] = [for (final id in body['ids'] as List<dynamic>) id as String];
-      case ['items', _, 'subgroups', final subgroupId] when request.method == 'DELETE':
-        (row['subgroups']! as List<Map<String, Object>>).removeWhere((subgroup) => subgroup['id'] == subgroupId);
-      case ['items', _, 'subgroups', final subgroupId]:
-        (row['subgroups']! as List<Map<String, Object>>).singleWhere((subgroup) => subgroup['id'] == subgroupId)['name'] = body['name'] as String;
+      case ['items', _, 'tables', 'reorder']:
+        reorderBy(row['tables']! as List<Map<String, Object>>);
+      case ['items', _, 'tables']:
+        (row['tables']! as List<Map<String, Object>>).add(_table((body['name'] as String).isEmpty ? row['name']! as String : body['name'] as String, body['setId'] as String));
+      case ['items', _, 'tables', final tableId, 'own-columns']:
+        _tableOf(row, tableId)['setId'] = addColumnSet(segments[1], _tableOf(row, tableId)['name']! as String)['id']!;
+      case ['items', _, 'tables', final tableId] when request.method == 'DELETE':
+        (row['tables']! as List<Map<String, Object>>).removeWhere((table) => table['id'] == tableId);
+      case ['items', _, 'tables', final tableId]:
+        _tableOf(row, tableId)
+          ..['name'] = (body['name'] as String).isEmpty ? row['name']! : body['name'] as String
+          ..['setId'] = body['setId'] as String;
       default:
         row['name'] = body['name'] as String;
     }
     return _json({}, 200);
   }
+
+  /// The table [tableId] of [item].
+  static Map<String, Object> _tableOf(Map<String, Object> item, String tableId) => (item['tables']! as List<Map<String, Object>>).singleWhere((table) => table['id'] == tableId);
 
   /// A choice of a list as the API answers it: its [id], its [name] and its [sign], offered unless it was stopped.
   static Map<String, Object> choice(String id, String name, {String sign = 'none', bool isOffered = true}) => {'id': id, 'name': name, 'sign': sign, 'isOffered': isOffered};
@@ -1846,10 +1701,10 @@ class FakeApi {
     _column('التاريخ', key: 'date', holds: 'entryDate', isRequired: true, showInReports: true),
     _column('المبلغ', key: 'amount', holds: 'entryAmount', isRequired: true, showInReports: true),
     if (path.contains('/contracts-set-of-')) _column('نوع الدفعة', key: 'agreement', holds: 'agreement'),
-    if (path.contains('/set-of-') && !path.contains('item-capital')) _column('المورد', key: 'supplier', holds: 'supplier'),
+    if (path.contains('/set-of-')) _column('المورد', key: 'supplier', holds: 'supplier'),
     _column('الوصف', key: 'description', holds: 'description', showInReports: true),
     _column('الحساب', key: 'account', holds: 'account', isRequired: true),
-    if (!path.contains('item-capital')) _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
+    if (!path.contains(capitalSet)) _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
     _column('المرفق', key: 'file', holds: 'file'),
   ]);
 
@@ -1877,8 +1732,8 @@ class FakeApi {
     final path = segments.take(5).map((segment) => '/$segment').join();
     final rows = columnsAt(path);
     if (segments.last == 'use') {
-      final use = columnUse[segments[5]] ?? (items: 0, entries: 0);
-      return _json({'items': use.items, 'entries': use.entries}, 200);
+      final use = columnUse[segments[5]] ?? (tables: 0, entries: 0);
+      return _json({'tables': use.tables, 'entries': use.entries}, 200);
     }
     if (request.method == 'GET') {
       return _json(rows, 200);
@@ -2109,7 +1964,7 @@ class FakeApi {
   }
 
   /// What a removal took away, to put back where it was on its undo (redix-api #119).
-  final _removed = <String, (List<Map<String, Object>>, int, Map<String, Object>)>{};
+  final _removed = <String, (int, Map<String, Object>)>{};
 
   Future<http.Response> _changeEntry(http.Request request) async {
     final segments = request.url.pathSegments;
@@ -2123,15 +1978,11 @@ class FakeApi {
       case 'submit':
         entryRows.singleWhere((row) => row['id'] == segments[3])['status'] = 'pendingApproval';
       case 'delete':
-        for (final rows in [entryRows, movementRows]) {
-          final index = rows.indexWhere((row) => row['id'] == segments[3]);
-          if (index >= 0) {
-            _removed[segments[3]] = (rows, index, rows.removeAt(index));
-          }
-        }
+        final index = entryRows.indexWhere((row) => row['id'] == segments[3]);
+        _removed[segments[3]] = (index, entryRows.removeAt(index));
       case 'restore':
-        final (rows, index, row) = _removed.remove(segments[3])!;
-        rows.insert(index, row);
+        final (index, row) = _removed.remove(segments[3])!;
+        entryRows.insert(index, row);
     }
     return _json(const <String, Object>{}, 200);
   }
@@ -2160,7 +2011,7 @@ class FakeApi {
       return _json(entryTablesOf(segments[1]), 200);
     }
     if (segments.length == 3 && segments[2] == 'tables') {
-      return _json(entryTablesOf(segments[1], everyPartner: true), 200);
+      return _json(entryTablesOf(segments[1], everyTable: true), 200);
     }
     if (segments.length >= 3 && (segments[2] == 'categories' || segments[2] == 'items')) {
       return _answerStructure(request);
@@ -2177,17 +2028,11 @@ class FakeApi {
     if (segments.length == 3 && segments[2] == 'transfers') {
       return _answerTransfer(request);
     }
-    if (segments.length == 4 && segments[2] == 'partners' && segments[3] == 'history') {
-      return _answerPartnerHistory(request);
-    }
     if (segments.length == 4 && segments[2] == 'approvals' && segments[3] == 'history') {
       return _answerApprovalHistory(request);
     }
     if (segments.length == 3 && segments[2] == 'history') {
       return _answerProjectHistory(request);
-    }
-    if (segments.length >= 3 && segments[2] == 'partners' && segments.last != 'movements') {
-      return _answerPartners(request);
     }
     if (segments.length == 4 && segments[2] == 'suppliers' && segments[3] == 'search') {
       return _searchSuppliers(request);
@@ -2250,12 +2095,6 @@ class FakeApi {
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);
       return _json(itemReportAnswer, 200);
-    }
-    if (segments.length == 3 && segments[2] == 'capital') {
-      return _json({'total': capitalTotal, 'partners': capitalLines}, 200);
-    }
-    if (segments.length == 5 && segments[2] == 'partners' && segments[4] == 'movements') {
-      return _json(movementRows, 200);
     }
     if (segments.length == 4 && segments[2] == 'reconciliations' && segments[3] == 'latest') {
       return _json(reconciliationAnswer, 200);

@@ -17,14 +17,14 @@ import '../support/steps.dart';
 
 void main() {
   phoneClass('Drafts (UC-033 and UC-028)', () {
-    phoneCase('a partner\'s draft is saved, then sent from القيود', ($) async {
+    phoneCase('a draft of money into رأس المال is saved, then sent from القيود', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
+      final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.tapOn(AddEntryScreen.tableKey);
       await $(TablePicker.searchKey).enterText('C');
-      await $.tapOn(TablePicker.optionKey(partner));
+      await $.tapOn(TablePicker.optionKey(table));
       await $.pumpAndSettle();
       await $.fill(AddEntryScreen.amountKey, '700');
       await $.tapOn(AccountField.accountKey(account));

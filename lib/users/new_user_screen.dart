@@ -18,8 +18,7 @@ import '../ui/act_once.dart';
 /// The new user form (UC-007, redix-api #190 D11): their email, which adds the person it names or makes them, their name, what they are called in this project and their
 /// mobile, none of these three required.
 class NewUserScreen extends StatefulWidget {
-  /// The form, adding to the project's [users], choosing among its [partners] whose capital the new one sees and ticking which of its [tables] they see
-  /// (redix-api #106).
+  /// The form, adding to the project's [users], ticking which of its [tables] the new one sees (redix-api #106).
   const NewUserScreen({super.key, required this.users, required this.tables});
 
   /// The users the new one joins.

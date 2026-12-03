@@ -30,7 +30,7 @@ void main() {
     await tester.ensureVisible(find.byKey(HomeScreen.addEntryKey('project-0')));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
-    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey((tiles['subgroups']! as List<Map<String, Object>>).first['id']! as String))));
+    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(tiles)))));
     await tester.ensureVisible(find.byKey(AddEntryScreen.supplierKey));
     await tester.pumpAndSettle();
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.supplierKey)));

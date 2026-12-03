@@ -11,7 +11,6 @@ class SavedEntry {
   /// The entry as `GET /projects/{id}/entries/{entryId}` answers it.
   factory SavedEntry.fromJson(Map<String, dynamic> json) {
     final entry = json['entry'] as Map<String, dynamic>;
-    final payment = json['contractorPayment'] as Map<String, dynamic>;
     final files = (json['attachments'] as List<dynamic>).cast<Map<String, dynamic>>();
     return SavedEntry._(
       tableId: json['tableId'] as String,
@@ -22,7 +21,7 @@ class SavedEntry {
       accountId: entry['accountId'] as String? ?? '',
       paymentMethodId: entry['paymentMethodId'] as String? ?? '',
       supplierId: entry['supplierId'] as String? ?? '',
-      isOutsideContract: payment['isOutsideContract'] as bool,
+      isOutsideContract: json['isOutsideContract'] as bool,
       attachments: [for (final file in files) EntryAttachment.fromJson(file)],
       columnValues: (jsonDecode(entry['columnValues'] as String) as Map<String, dynamic>).map((key, value) => MapEntry(key, '$value')),
     );
@@ -56,7 +55,7 @@ class SavedEntry {
     required this.columnValues,
   });
 
-  /// The table it went into: an item's group, a contract or a partner, as the API names it (redix-api #110).
+  /// The table it went into, as the API names it (redix-api #110).
   final String tableId;
 
   /// Where it stands.

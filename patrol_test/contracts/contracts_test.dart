@@ -227,9 +227,9 @@ void main() {
       await onContracts($, manager);
       await $.goTo($(ContractsScreen.nameKey(contract.id)));
       await $.tapOn(ContractsScreen.nameKey(contract.id).body);
-      await $.reach($(ItemReportScreen.contractCardKey(contract.id)));
-      await $.says(ItemReportScreen.contractorKey(contract.id), contract.contractor);
-      await $.says(ItemReportScreen.contractTotalKey(contract.id), '${$.words.reportsGrandTotal}: ${formatMoney(400)}');
+      await $.reach($(ItemReportScreen.tableKey(contract.id)));
+      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.contractor);
+      await $.says(ItemReportScreen.tableTotalKey(contract.id), formatMoney(400));
     });
 
     phoneCase('a contract with payments keeps its contractor and item', ($) async {

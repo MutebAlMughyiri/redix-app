@@ -10,6 +10,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
+import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
 import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -206,15 +207,17 @@ void main() {
       expect($(SetColumnsScreen.columnNameKey), findsOneWidget);
     });
 
-    phoneCase('R16: a column\'s change reaches every table pointing at its set, and an item\'s own copy of the set keeps its columns to itself', ($) async {
+    phoneCase('R16: a column\'s change reaches every table pointing at its set, and a table\'s own copy of the set keeps its columns to itself', ($) async {
       final manager = await Given.manager();
       final category = await Given.category(manager, 'Category ${Given.unique()}');
-      final item = await Given.item(manager, category, 'Item ${Given.unique()}', type: 'purchases');
-      final other = await Given.item(manager, category, 'Item ${Given.unique()}', type: 'purchases');
+      final itemName = 'Item ${Given.unique()}';
+      final item = await Given.item(manager, category, itemName);
+      final other = await Given.item(manager, category, 'Item ${Given.unique()}');
       await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
       await $.tapOn(CategoriesScreen.categoryTileKey(category));
       await $.goTo($(CategoriesScreen.itemNameKey(item)));
-      await $.menuChoice(CategoriesScreen.itemMenuKey(item), CategoriesScreen.ownColumnsKey(ofContracts: false));
+      await $.menuChoice(CategoriesScreen.itemMenuKey(item), CategoriesScreen.tablesKey);
+      await $.menuChoice(ItemTablesScreen.menuKey(await Given.tableNamed(manager, item, itemName)), ItemTablesScreen.ownColumnsKey);
       await Future<void>.delayed(const Duration(seconds: 2));
       await $.pumpAndSettle();
       await Given.column(manager, item, 'رقم الأمر');

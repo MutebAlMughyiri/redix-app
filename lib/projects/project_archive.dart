@@ -29,9 +29,6 @@ enum ArchivePart {
   /// الموردون.
   suppliers,
 
-  /// الشركاء.
-  partners,
-
   /// البنود.
   items,
 

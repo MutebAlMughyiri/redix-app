@@ -17,7 +17,7 @@ import 'permission_ticks.dart';
 
 /// «طلب تغيير صلاحياتي», from صلاحياتي (redix-api #112 R1, R5): the person's permissions in [project] as ticks they may change, what they tick asked
 /// for and what they untick asked to give up; sending asks the reason (R8), and nothing changes until whoever manages the users approves it.
-/// Being in the project, ReadProject, is not theirs to ask; one capital tick takes the other, as ticking does.
+/// Being in the project, ReadProject, is not theirs to ask.
 class PermissionRequestScreen extends StatefulWidget {
   /// The request of the signed-in person in [project], sent through [mine].
   const PermissionRequestScreen({super.key, required this.project, required this.mine});

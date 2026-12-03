@@ -65,14 +65,13 @@ void main() {
       });
     }
 
-    for (final (kind, partnerName, lines) in [
-      ('contractorPayment', '', ['en entries.contractorPayments · مشروع A', 'en entryShare.item: بند اللياسة', 'en entryShare.contractor: شركة A']),
-      ('revenue', '', ['en categories.tableRevenue · مشروع A', 'en entryShare.item: بند اللياسة']),
-      ('capitalIn', 'سالم', ['en capital.contribution · مشروع A', 'en entryShare.partner: سالم']),
-      ('capitalOut', 'سالم', ['en capital.withdrawal · مشروع A', 'en entryShare.partner: سالم']),
+    for (final (kind, tableName, lines) in [
+      ('contractorPayment', 'بند اللياسة', ['en entries.contractorPayments · مشروع A', 'en entryShare.item: بند اللياسة', 'en entryShare.contractor: شركة A']),
+      ('revenue', 'بيع الوحدات', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: بيع الوحدات']),
+      ('revenue', 'شريك أ (رأس المال)', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)']),
     ]) {
-      testWidgets('R3, R4: a $kind shares the same way, saying what it is and its table, and leaving out a payment method and notes it does not have', (tester) async {
-        final opened = await openEntries(tester, (api) => api.addEntry(kind: kind, partnerName: partnerName, status: 'approved'));
+      testWidgets('R3, R4: a $kind of «$tableName» shares the same way, saying what it is and its table, and leaving out a payment method and notes it does not have', (tester) async {
+        final opened = await openEntries(tester, (api) => api.addEntry(kind: kind, tableName: tableName, status: 'approved'));
 
         expect(await share(tester, opened, 'entry-0'), [
           ...lines,

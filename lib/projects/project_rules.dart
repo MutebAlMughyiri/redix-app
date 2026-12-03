@@ -4,10 +4,10 @@
 import '../config/app_config.dart';
 import '../naming.dart';
 
-/// Why a project typed as [name], [description], [units] and [partners] cannot be started, as the API's newProject and declaredPartners answer it (UC-004, UC-066, redix-api
+/// Why a project typed as [name], [description] and [units] cannot be started, as the API's newProject answers it (UC-004, UC-066, redix-api
 /// #107 R2), so the form refuses before it sends: of the name, the description and the units, the last refusal found - invalidName, invalidDescription or unitNameTaken
-/// for two units of one name -, as the API keeps the last; then invalidName for a partner. Empty when the project may be started.
-String refusalOfProject(String name, String description, List<String> units, List<String> partners) {
+/// for two units of one name -, as the API keeps the last. Empty when the project may be started.
+String refusalOfProject(String name, String description, List<String> units) {
   var refusal = '';
   if (!isNamed(name)) {
     refusal = 'invalidName';
@@ -22,8 +22,5 @@ String refusalOfProject(String name, String description, List<String> units, Lis
       refusal = 'unitNameTaken';
     }
   }
-  if (refusal.isNotEmpty) {
-    return refusal;
-  }
-  return partners.every(isNamed) ? '' : 'invalidName';
+  return refusal;
 }

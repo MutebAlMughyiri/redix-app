@@ -11,7 +11,7 @@
 
 At the top: the surplus (revenue less expenses), the total of the actual balances counted at the last check, and the difference between them, red until it is zero. Under it, each account, banks first and then cash custodies: what it holds, and what was counted in it at the last check.
 
-An account holds only what its approved entries and its transfers moved into it, less what they took out. It has no opening balance: money already in an account when the project starts is entered as capital in. If you hold a custody, the project's home shows what it holds.
+An account holds only what its approved entries and its transfers moved into it, less what they took out. It has no opening balance: money already in an account when the project starts is entered into رأس المال, or any revenue sheet. If you hold a custody, the project's home shows what it holds.
 
 | To | Do this | Who |
 | --- | --- | --- |

@@ -273,7 +273,7 @@ void main() {
     expect(find.byKey(ItemReportsScreen.itemKey('item-1')), findsNothing);
   });
 
-  testWidgets('redix-app #104: an item\'s report keeps the rows holding what was typed, and every row of a subgroup or contract whose name holds it; the total stays', (tester) async {
+  testWidgets('redix-app #104: an item\'s report keeps the rows holding what was typed, and every row of a table whose name holds it, a contract\'s among them; the total stays', (tester) async {
     Map<String, Object> line(String id, String description, double amount) => {
       'entryId': id,
       'date': '2026-11-02',
@@ -286,11 +286,10 @@ void main() {
       'itemName': 'البلاط',
       'categoryName': 'التشطيب',
       'total': 5600,
-      'subgroups': [
-        {'id': 'subgroup-1', 'name': 'الدور الأرضي', 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
-      ],
-      'contracts': [
-        {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 5000, 'isOpenValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'paymentsTotal': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'payments': [line('entry-c', 'دفعة أولى', 4000)]},
+      'showsTablePercentages': false,
+      'tables': [
+        {'id': 'table-1', 'name': 'الدور الأرضي', 'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
+        {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 5000, 'isOpenValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'total': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-c', 'دفعة أولى', 4000)]},
       ],
     };
     await openSide(tester, api, SummarySide.expenses);
@@ -300,12 +299,12 @@ void main() {
     await searchFor(tester, api, 'الحمّام');
     expect(find.byKey(ItemReportScreen.rowKey('entry-b')), findsOneWidget);
     expect(find.byKey(ItemReportScreen.rowKey('entry-a')), findsNothing);
-    expect(find.byKey(ItemReportScreen.contractCardKey('contract-1')), findsNothing);
+    expect(find.byKey(ItemReportScreen.tableKey('contract-1')), findsNothing);
     expect(text(tester, ItemReportScreen.totalKey), '${formatMoney(5600)} ر.س');
 
     await searchFor(tester, api, '٤٠٠٠');
     expect(find.byKey(ItemReportScreen.rowKey('entry-c')), findsOneWidget);
-    expect(find.byKey(ItemReportScreen.subgroupKey('subgroup-1')), findsNothing);
+    expect(find.byKey(ItemReportScreen.tableKey('table-1')), findsNothing);
 
     await searchFor(tester, api, 'مقاول');
     expect(find.byKey(ItemReportScreen.rowKey('entry-c')), findsOneWidget);
@@ -334,7 +333,7 @@ void main() {
     expect(find.textContaining('summary.cost'), findsNothing, reason: 'the cost line left the summary on 7 Nov');
   });
 
-  testWidgets('AC-30.1: an item report shows its total, a table per subgroup, and each contract with what remains', (tester) async {
+  testWidgets('AC-30.1, redix-api #193 R32: an item report shows its total and each of its tables, a contract\'s with its value, what was paid and what remains', (tester) async {
     final api = await openHome(tester, (api) {
       api
         ..summaryAnswer = figures()
@@ -342,10 +341,12 @@ void main() {
           'itemName': 'البلاط',
           'categoryName': 'التشطيب',
           'total': 3000,
-          'subgroups': [
+          'showsTablePercentages': false,
+          'tables': [
             {
-              'id': 'subgroup-1',
-              'name': '',
+              'id': 'table-1',
+              'name': 'البلاط',
+              'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
               'total': 1000,
               'columns': [
                 {'name': 'الوصف', 'holds': 'description'},
@@ -358,9 +359,7 @@ void main() {
                 {'entryId': 'entry-1', 'date': '2026-10-01', 'amount': 1000, 'isOutsideContract': false, 'values': ['بلاط أرضيات', 'شركة A', '2026-10-01', '50', 'أبيض']},
               ],
             },
-          ],
-          'contracts': [
-            {'id': 'contract-1', 'contractorName': 'مقاول البلاط', 'value': 1500, 'isOpenValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'paymentsTotal': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'payments': <Map<String, Object>>[]},
+            {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 1500, 'isOpenValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'total': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Map<String, Object>>[]},
           ],
         };
     });
@@ -369,7 +368,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.itemKey('item-1'))));
 
     expect(tester.widget<Text>(find.byKey(ItemReportScreen.totalKey)).data, '3,000.00 ر.س');
-    expect(tester.widget<Text>(find.byKey(ItemReportScreen.subgroupTotalKey('subgroup-1'))).data, '1,000.00');
+    expect(tester.widget<Text>(find.byKey(ItemReportScreen.tableTotalKey('table-1'))).data, '1,000.00');
     final details = text(tester, ItemReportScreen.rowKey('entry-1').subtitle);
     expect(details, contains('اللون: أبيض'));
     expect(details, contains('المورد: شركة A'), reason: 'redix-api #129 R1: each of its table\'s columns shows, a list by its choice');
@@ -379,6 +378,47 @@ void main() {
     expect(find.textContaining('رقم الفاتورة'), findsNothing);
     expect(find.byKey(ItemReportScreen.overrunKey('contract-1')), findsOneWidget);
     expect(text(tester, ItemReportScreen.contractKey('contract-1')), contains('(500.00)'));
+  });
+
+  /// The report of رأس المال, two partners' tables of 2,000 and 1,000 and one that gave nothing back, opened; with each one's share when [showsShares].
+  Future<void> openCapitalReport(WidgetTester tester, {required bool showsShares}) async {
+    Map<String, Object> table(String id, String name, double total) => {
+      'id': id,
+      'name': name,
+      'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
+      'total': total,
+      'columns': [{'name': 'الوصف', 'holds': 'description'}],
+      'rows': <Map<String, Object>>[],
+    };
+    final api = await openHome(tester, (api) {
+      api
+        ..summaryAnswer = figures()
+        ..itemReportAnswer = {
+          'itemName': 'رأس المال',
+          'categoryName': '',
+          'total': 3000,
+          'showsTablePercentages': showsShares,
+          'tables': [table('table-a', 'شريك أ', 2000), table('table-b', 'شريك ب', 1000)],
+        };
+    });
+    await openSide(tester, api, SummarySide.expenses);
+    await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-1'))));
+    await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.itemKey('item-1'))));
+  }
+
+  testWidgets('redix-api #193 R37, D34: a sheet that calculates its tables\' shares says each one\'s with two decimals, under its total', (tester) async {
+    await openCapitalReport(tester, showsShares: true);
+
+    expect(text(tester, ItemReportScreen.totalKey), '3,000.00 ر.س');
+    expect(text(tester, ItemReportScreen.tableShareKey('table-a')), 'en reports.ofItem: 66.67%');
+    expect(text(tester, ItemReportScreen.tableShareKey('table-b')), 'en reports.ofItem: 33.33%');
+  });
+
+  testWidgets('redix-api #193 R37: a sheet that does not calculate them says none', (tester) async {
+    await openCapitalReport(tester, showsShares: false);
+
+    expect(text(tester, ItemReportScreen.tableTotalKey('table-a')), '2,000.00');
+    expect(find.byKey(ItemReportScreen.tableShareKey('table-a')), findsNothing);
   });
 
   testWidgets('the owner, 9 Nov 2026: Reports holds the periodic reports alone; the home opens the item reports and the VAT refund, and Contracts no files of its own', (tester) async {

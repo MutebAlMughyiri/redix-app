@@ -15,7 +15,7 @@
 
 Only the file goes on the entry, beside any it has: an approved one stays approved, and its figures do not change. The screen says if the amount or the supplier differs from the QR code. The same file cannot go on two entries.
 
-**New entry with this file** opens **Add entry** with the file: an expense takes what its QR code says, and for a partner's bank receipt, pick the partner in the table list.
+**New entry with this file** opens **Add entry** with the file: an expense takes what its QR code says, and for a partner's bank receipt, pick their table of رأس المال in the table list.
 
 ## العربية
 
@@ -30,4 +30,4 @@ Only the file goes on the entry, beside any it has: an approved one stays approv
 
 لا يُضاف إلى القيد إلا الملف، بجانب ملفاته: ويبقى المعتمد معتمداً ولا تتغيّر أرقامه. وتقول الشاشة إن اختلف المبلغ أو المورد عمّا في رمز QR. ولا يُرفق الملف نفسه بقيدين.
 
-**قيد جديد بهذا الملف** يفتح **إضافة قيد** بالملف: يأخذ المصروف ما في رمز QR، ولإيصال بنكي لشريك اختر الشريك من قائمة الجداول.
+**قيد جديد بهذا الملف** يفتح **إضافة قيد** بالملف: يأخذ المصروف ما في رمز QR، ولإيصال بنكي لشريك اختر جدوله في رأس المال من قائمة الجداول.

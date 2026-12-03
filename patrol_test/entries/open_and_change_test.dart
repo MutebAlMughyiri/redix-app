@@ -112,8 +112,8 @@ void main() {
 
     phoneCase('redix-api #110: every kind of entry opens in Add entry to change or fix', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
-      final entry = await Given.partnerMoney(manager, partner, amount: 700);
+      final table = await Given.capitalTable(manager, 'C');
+      final entry = await Given.capitalMoney(manager, table, amount: 700);
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);

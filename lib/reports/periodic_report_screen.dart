@@ -38,7 +38,7 @@ class PeriodicReportScreen extends StatefulWidget {
   /// The section [name].
   static Key sectionKey(String name) => Key('periodicReport.section.$name');
 
-  /// The line [line] of the section [section]: a fixed line's name, or a listed line's number in the report, which keeps no id for its accounts, categories or partners and
+  /// The line [line] of the section [section]: a fixed line's name, or a listed line's number in the report, which keeps no id for its accounts or categories and
   /// does not keep their names apart.
   static Key lineKey(String section, String line) => Key('periodicReport.line.$section.$line');
 
@@ -121,10 +121,6 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), '${words.reportsPendingExpenses} (${report.waiting.expensesCount})', report.waiting.expensesAmount),
           if (report.waiting.revenueCount > 0)
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), '${words.reportsPendingRevenue} (${report.waiting.revenueCount})', report.waiting.revenueAmount),
-        ]),
-        _section('partners', words.reportsPartners, [
-          for (final (number, partner) in report.partners.indexed) _line(PeriodicReportScreen.lineKey('partners', '$number'), '${partner.name} · ${formatShare(partner.sharePercent)}%', partner.balance),
-          _line(PeriodicReportScreen.lineKey('partners', 'total'), words.capitalTotal, report.capitalTotal, isStrong: true),
         ]),
       ],
     );

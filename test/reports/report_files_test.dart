@@ -113,7 +113,7 @@ void main() {
       api
         ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
         ..periodicAnswer = issuedReport();
-    }, permissions: const ['readProject', 'seeReports', 'moveMoney', 'seeAllCapital']);
+    }, permissions: const ['readProject', 'seeReports', 'moveMoney']);
 
     expect(isEnabled(tester, ReportsScreen.issueKey), isFalse);
     await act(tester, api, () => tester.tap(find.byKey(ReportsScreen.periodicKey(1))));
@@ -125,7 +125,7 @@ void main() {
     expect(api.sentFileReads, isEmpty);
   });
 
-  testWidgets('redix-api #131: «يُصدر التقارير» issues and takes the files without moving money or seeing all capital', (tester) async {
+  testWidgets('redix-api #131: «يُصدر التقارير» issues and takes the files without moving money', (tester) async {
     final (:api, capture: _) = await openReports(tester, (api) {
       api
         ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
@@ -218,7 +218,7 @@ void main() {
           },
         ],
       };
-    }, permissions: const ['readProject', 'seeReports', 'seeAllCapital']);
+    }, permissions: const ['readProject', 'seeReports']);
     await act(tester, api, () => tester.pageBack());
     await scrollAndTap(tester, api, HomeScreen.itemReportsKey('project-0', SummarySide.expenses));
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-1'))));

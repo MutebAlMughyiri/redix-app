@@ -88,7 +88,7 @@ void main() {
       await $.reach($(ReportsScreen.noneIssuedKey));
     });
 
-    phoneCase('redix-api #131: without «يُصدر التقارير» Issue shows gray, moving money and seeing all capital or not', ($) async {
+    phoneCase('redix-api #131: without «يُصدر التقارير» Issue shows gray, moving money or not', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.moveMoney]);
       await onReports($, member);
       await $.reach($(ReportsScreen.issueKey));
@@ -117,7 +117,7 @@ void main() {
       }
     });
 
-    phoneCase('redix-api #131: «يُصدر التقارير» takes the files without seeing all capital', ($) async {
+    phoneCase('redix-api #131: «يُصدر التقارير» takes the files', ($) async {
       final manager = await Given.manager();
       await Given.reportIssued(manager);
       final member = await Given.member(manager, permissions: [Permission.seeReports, Permission.generateReports]);

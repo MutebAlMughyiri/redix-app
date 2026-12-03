@@ -19,7 +19,7 @@ import 'edit_column_dialog.dart';
 import 'project_lists.dart';
 import 'set_column.dart';
 
-/// The columns of one of a project's column sets (UC-013, redix-api #193): each what an entry of every item using the set is asked, added, renamed, dragged and removed, but for
+/// The columns of one of a project's column sets (UC-013, redix-api #193): each what an entry of every table using the set is asked, added, renamed, dragged and removed, but for
 /// the date and the amount, which every set has (R7).
 class SetColumnsScreen extends StatefulWidget {
   /// The screen of the set [setId] of [project], one of its [sets], showing its [columns], which may offer one of the project's [lists].
@@ -113,7 +113,7 @@ class _SetColumnsScreenState extends State<SetColumnsScreen> {
     widget.columns.loadOnOpen();
   }
 
-  /// What removing [column] asks (redix-api #193, R7, G1): values it keeps go, from so many items and entries; what an entry keeps in its own place stays; and an account's says
+  /// What removing [column] asks (redix-api #193, R7, G1): values it keeps go, from so many tables and entries; what an entry keeps in its own place stays; and an account's says
   /// that new entries will move none. One the API could not count is asked plainly.
   Future<String> _removeQuestion(SetColumn column, Words words) async {
     final use = await widget.columns.useOf(column);
@@ -121,7 +121,7 @@ class _SetColumnsScreenState extends State<SetColumnsScreen> {
       return words.swipeQuestion;
     }
     if (column.holds.isValue) {
-      return words.columnsRemoveValues.fill([column.name, '${use.items}', '${use.entries}']);
+      return words.columnsRemoveValues.fill([column.name, '${use.tables}', '${use.entries}']);
     }
     return [words.columnsRemoveFact.fill([column.name, '${use.entries}']), if (column.holds == ColumnHolds.account) words.columnsRemoveAccount].join('\n');
   }

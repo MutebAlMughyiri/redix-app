@@ -75,7 +75,7 @@ void main() {
       await $.says(SummaryCard.expensesKey, '0.00');
     });
 
-    phoneCase('waiting expenses and waiting revenue with capital show apart, each only when something waits', ($) async {
+    phoneCase('waiting expenses and waiting revenue show apart, each only when something waits', ($) async {
       final manager = await Given.manager();
       await Given.entry(manager);
       await $.onTheHome(manager);
@@ -98,10 +98,10 @@ void main() {
       await $.says(SummaryCard.categoryKey(id).trailing, '100.00');
     });
 
-    phoneCase('BR-06: revenue opens its categories in the structure\'s order, رأس المال first, adding up to the revenue', ($) async {
+    phoneCase('BR-06: revenue opens its categories and its sheets in none in the structure\'s order, رأس المال added last, adding up to the revenue', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'A');
-      await Given.entriesApproved(manager, [await Given.partnerMoney(manager, partner, amount: 500), await Given.revenue(manager, amount: 300)]);
+      final table = await Given.capitalTable(manager, 'A');
+      await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 500), await Given.revenue(manager, amount: 300)]);
       await $.onTheHome(manager);
       await $.says(SummaryCard.revenueKey, '800.00');
       await $(SummaryCard.revenueKey.body).tap();
@@ -109,7 +109,7 @@ void main() {
       final refund = await $.idOf('summary.category.', () => Given.categoryNamed(manager, 'استرجاع ضرائب'));
       await $.says(SummaryCard.categoryKey(capital).trailing, '500.00');
       await $.says(SummaryCard.categoryKey(refund).trailing, '300.00');
-      expect($.topOf(SummaryCard.categoryKey(capital)), lessThan($.topOf(SummaryCard.categoryKey(refund))));
+      expect($.topOf(SummaryCard.categoryKey(capital)), greaterThan($.topOf(SummaryCard.categoryKey(refund))));
     });
 
     phoneCase('UC-063: the completion the API computed shows, with no cost line beside it', ($) async {

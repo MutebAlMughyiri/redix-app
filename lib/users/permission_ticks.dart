@@ -7,8 +7,7 @@ import '../auth/permission.dart';
 import '../words/words.dart';
 import 'permission_tick.dart';
 
-/// Every permission of a project as a tick, in the API's order, each group under its heading (Permission.groupWordKey): the two report ticks under التقارير. A partner is ticked
-/// among the tables (redix-api #184). The one list the Permissions screen, صلاحياتي, the new-person form and Ask for permissions draw.
+/// Every permission of a project as a tick, in the API's order, each group under its heading (Permission.groupWordKey): the two report ticks under التقارير. The one list the Permissions screen, صلاحياتي, the new-person form and Ask for permissions draw.
 class PermissionTicks extends StatelessWidget {
   /// The ticks, each keyed [keyOf], ticked as [holds] says, changed through [onChangedOf]; a function that answers null leaves that tick read-only.
   /// Only the permissions [shows] keeps are drawn, every one unless a search narrows them (صلاحياتي, the owner, 12 Nov 2026).

@@ -209,22 +209,22 @@ void main() {
       await historySays($, await historyLine(manager, (line) => line['kind'] == 'accountCreated' && line['account'] == name), $.words.historyAccountCreated.fill([name]));
     });
 
-    phoneCase('H9, redix-api #184: a partner\'s money shows in History only to whoever sees that partner\'s table', ($) async {
+    phoneCase('H9, redix-api #184: money in a table shows in History only to whoever sees that table', ($) async {
       final manager = await Given.manager();
       final name = 'حساب ${Given.unique()}';
       final account = await Given.account(manager, name: name);
-      final partner = await Given.partner(manager, 'C');
-      await Given.entriesApproved(manager, [await Given.partnerMoney(manager, partner, amount: 5000, accountId: account)]);
-      final reader = await Given.member(manager, unseenTables: [partner]);
-      final partnerMoney = await historyLine(manager, (line) => line['kind'] == 'entryIn' && line['entryKind'] == 'capitalIn');
+      final table = await Given.capitalTable(manager, 'C');
+      await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 5000, accountId: account)]);
+      final reader = await Given.member(manager, unseenTables: [table]);
+      final money = await historyLine(manager, (line) => line['kind'] == 'entryIn' && line['entryKind'] == 'revenue');
       await onAccounts($, manager);
       await onHistory($);
-      await $.saysContaining(AccountHistoryScreen.lineKey(partnerMoney).title, $.words.capitalContribution);
+      await $.saysContaining(AccountHistoryScreen.lineKey(money).title, $.words.categoriesSideRevenue);
       await $.startApp();
       await onAccounts($, reader);
       await onHistory($);
       await historySays($, await historyLine(reader, (line) => line['kind'] == 'accountCreated' && line['account'] == name), $.words.historyAccountCreated.fill([name]));
-      expect($(AccountHistoryScreen.lineKey(partnerMoney)), findsNothing);
+      expect($(AccountHistoryScreen.lineKey(money)), findsNothing);
     });
 
     phoneCase('redix-app #104: History asks the API for what was typed, and choosing an account under the arrow keeps it', ($) async {

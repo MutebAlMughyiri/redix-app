@@ -26,7 +26,6 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Columns and lists](guide/columns.md) | Whoever does a project's finance |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
 | [Accounts](guide/accounts.md) | Everyone in the project; whoever does its finance changes them |
-| [Partners](guide/partners.md) | Everyone in the project, each their own line |
 | [Suppliers](guide/suppliers.md) | Everyone in the project; whoever does its finance changes them |
 | [Choosing a supplier](guide/supplier-picker.md) | Whoever enters an expense or a contract |
 | [Add an entry · إضافة قيد](guide/add-expense.md) | Whoever enters expenses in the project |
@@ -40,7 +39,7 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Documents](guide/documents.md) | Everyone in the project; whoever manages it keeps them |
 | [Load the project file](guide/project-file.md) | Whoever holds «ملفات المشروع» |
 | [Archive and retrieve a project](guide/archive-and-retrieve.md) | Whoever holds «ملفات المشروع» |
-| [Reconciliation and capital](guide/money.md) | Everyone reads; finance enters |
+| [Reconciliation](guide/money.md) | Everyone reads; finance enters |
 | [Revenue and the VAT statement](guide/revenue-and-vat.md) | Everyone reads; finance records |
 | [The summary and the reports](guide/reports.md) | Everyone reads; finance issues; owner and finance export |
 
@@ -60,11 +59,11 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-009](use-cases/UC-009-follow-permissions.md) | Show each person the controls their role allows in each project | Everyone |
 | [UC-010](use-cases/UC-010-projects-and-default.md) | Choose a project after sign-in, see it by your role in it, and set a default | Everyone |
 | [UC-011](use-cases/UC-011-biometrics.md) | Sign in with a fingerprint or face instead of a code | Everyone, for this phone |
-| [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's main categories, items and subgroups, on the expenses' side and the revenue's | Whoever does a project's finance |
+| [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's main categories, its items and each item's tables, on the expenses' side and the revenue's | Whoever does a project's finance |
 | [UC-013](use-cases/UC-013-item-columns.md) | Manage a project's column sets, their columns and its lists | Whoever does a project's finance |
 | [UC-014](use-cases/UC-014-payment-methods-and-vat.md) | Keep a project's payment methods | Whoever does a project's finance |
 | [UC-015](use-cases/UC-015-accounts-and-custodies.md) | Define a project's accounts and custodies, and show each custodian what they hold | Whoever does a project's finance changes; everyone sees |
-| [UC-016](use-cases/UC-016-partners.md) | Keep a project's partners, each linked to their login | Whoever does a project's finance changes; its manager reads |
+| [UC-016](use-cases/UC-016-partners.md) | Retired: a partner is a table of رأس المال, an ordinary sheet (redix-api #193) | - |
 | [UC-017](use-cases/UC-017-suppliers.md) | Keep a project's supplier register clean | Whoever does a project's finance changes; everyone with access reads |
 | [UC-018](use-cases/UC-018-pick-a-supplier.md) | Find a supplier by name or VAT number, and pick it | Whoever enters an expense or a contract |
 | [UC-019](use-cases/UC-019-quick-add-supplier.md) | Add a missing supplier without leaving what is being entered | Finance and Field |
@@ -83,7 +82,7 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-049, UC-050, UC-051, UC-063](use-cases/UC-049-summary-and-reports.md) | The summary on the home, an item's report, the contracts, completion and cost | Everyone in the project |
 | [UC-053, UC-059](use-cases/UC-053-reports.md) | Issue and read the periodic report; print or share any report | Everyone reads; finance issues |
 | [UC-047, UC-056](use-cases/UC-047-revenue-and-vat.md) | Take the VAT statement's workbook; revenue is entered from Add entry | Everyone reads; finance records |
-| [UC-040 to UC-044](use-cases/UC-040-money.md) | See balances, reconcile, record capital, see shares | Everyone reads; finance enters |
+| [UC-040 to UC-041](use-cases/UC-040-money.md) | See balances and reconcile; record money into رأس المال | Everyone reads; finance enters |
 | [UC-066](use-cases/UC-066-register-a-project.md) | Register a project from the project list, and approve it | Anyone signed in registers; only the admin approves |
 | [UC-062](use-cases/UC-062-sign-out.md) | Sign out of this phone | Every signed-in user |
 | [UC-064](use-cases/UC-064-documents.md) | Keep a project's documents, any file, in optional groups | Everyone reads; whoever manages the project keeps and removes |

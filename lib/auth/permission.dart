@@ -15,10 +15,10 @@ enum Permission {
   /// Rename a project, add and delete its units, keep its documents and close it.
   manageProject,
 
-  /// Shape a project's expense structure: its categories, items, subgroups and columns.
+  /// Shape a project's expense structure: its categories, items, tables and columns.
   manageStructure,
 
-  /// Keep a project's payment methods, accounts, partners, suppliers and contracts.
+  /// Keep a project's payment methods, accounts, suppliers and contracts.
   manageSettings,
 
   /// Add a supplier to a project's register; without [manageSettings] it waits for approval.
@@ -45,13 +45,13 @@ enum Permission {
   /// See the entries waiting in a project, and approve or reject them.
   approveEntries,
 
-  /// Enter what counts at once in a project: capital movements, revenue and reconciling.
+  /// Enter what counts at once in a project: revenue and reconciling.
   moveMoney,
 
   /// «يرى التقارير»: open a project's reports, the periodic report, an item's, a contract's and the VAT statement (redix-api #131).
   seeReports,
 
-  /// «يُصدر التقارير»: issue a project's periodic report and take every report's Excel and PDF, whose capital shows only the partners one sees (redix-api #131).
+  /// «يُصدر التقارير»: issue a project's periodic report and take every report's Excel and PDF, each holding only the tables one sees (redix-api #131).
   generateReports,
 
   /// «يرى سجل المشروع»: read a project's history, every action in it, each line only for whoever may see its record (redix-api #86).
@@ -69,8 +69,7 @@ enum Permission {
   /// The key of the word explaining it.
   String get hintKey => 'permissions.${name}Hint';
 
-  /// The key of the word heading the group of ticks it sits in: «التقارير» over the report ticks (redix-api #131); empty for a tick under none. A partner is ticked among the
-  /// tables (redix-api #184).
+  /// The key of the word heading the group of ticks it sits in: «التقارير» over the report ticks (redix-api #131); empty for a tick under none.
   String get groupWordKey => switch (this) {
     seeReports || generateReports => 'permissions.reportsGroup',
     _ => '',

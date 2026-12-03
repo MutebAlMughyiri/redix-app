@@ -32,17 +32,15 @@ class Projects extends ApiList<Project> {
   /// [project] as the list holds it now, or [project] itself when the list does not hold it.
   Project latest(Project project) => all.firstWhere((each) => each.id == project.id, orElse: () => project);
 
-  /// Creates a project with its [units], its [partners], each a table of its رأس المال (redix-api #109), and [description], all or nothing. Returns an empty string once
-  /// created, otherwise the word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
-  Future<String> create(String name, DateTime startDate, List<String> units, List<String> partners, String description) async {
-    final refusal = refusalOfProject(name, description, units, partners);
+  /// Creates a project with its [units] and [description], all or nothing. Returns an empty string once created, otherwise the word key of the refusal, what the API's project rule would refuse refused here first (redix-api #107 R2).
+  Future<String> create(String name, DateTime startDate, List<String> units, String description) async {
+    final refusal = refusalOfProject(name, description, units);
     return refusal.isNotEmpty
         ? 'projects.$refusal'
         : await change('/projects', {
             'name': name,
             'startDate': apiDate(startDate),
             'units': units,
-            'partners': partners,
             'description': description,
           });
   }

@@ -22,11 +22,10 @@ class EntryRow {
       enteredAt = DateTime(1),
       changeRefusal = 'entryApproved',
       amount = 0,
-      itemName = '',
+      title = '',
       supplierName = '',
       authorName = '',
       isMine = false,
-      partnerName = '',
       description = '',
       accountName = '',
       paymentMethodName = '',
@@ -46,11 +45,10 @@ class EntryRow {
       enteredAt = momentOf(json['enteredAt'] as String),
       changeRefusal = json['changeRefusal'] as String,
       amount = (json['amount'] as num).toDouble(),
-      itemName = json['itemName'] as String,
+      title = json['tableName'] as String,
       supplierName = json['supplierName'] as String,
       authorName = json['authorName'] as String,
       isMine = json['isMine'] as bool,
-      partnerName = json['partnerName'] as String,
       description = json['description'] as String,
       accountName = json['accountName'] as String,
       paymentMethodName = json['paymentMethodName'] as String,
@@ -87,21 +85,17 @@ class EntryRow {
   /// What was paid.
   final double amount;
 
-  /// Its item.
-  final String itemName;
+  /// What names it on every list: its table with its sheet in brackets, one name when they are called the same, as the API says it (redix-api #193, R38).
+  final String title;
 
   /// Its supplier, or its contract's contractor.
   final String supplierName;
-
 
   /// Who entered it.
   final String authorName;
 
   /// True when the signed-in user entered it.
   final bool isMine;
-
-  /// A partner's money's partner; empty for any other entry.
-  final String partnerName;
 
   /// «الوصف», what it says; empty for nothing (redix-api #129).
   final String description;
@@ -121,12 +115,6 @@ class EntryRow {
   /// «قيد 312», what names an entry by its [number] in [words] (redix-api #128, AC-54.4): the one owner of how an entry is called by it, on its card and in Approvals alike,
   /// empty for 0, none yet.
   static String numberOf(int number, Words words) => number > 0 ? words.entriesNumberOf.fill(['$number']) : '';
-
-  /// What names it on a list: a partner's money's partner, otherwise its item.
-  String get title => titleOf(partnerName, itemName);
-
-  /// What an entry is called on a list: its partner's name for a partner's money, otherwise its item's.
-  static String titleOf(String partnerName, String itemName) => partnerName.isEmpty ? itemName : partnerName;
 
   /// True for a purchase or a contractor payment, which Add entry opens to change.
   bool get isExpense => kind.isExpense;

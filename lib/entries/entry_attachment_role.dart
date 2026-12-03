@@ -9,9 +9,6 @@ enum EntryAttachmentRole {
   /// A contractor payment's receipt voucher.
   receipt('entries.fileReceipt'),
 
-  /// A partner's money's transfer receipt.
-  bankReceipt('entries.fileBankReceipt'),
-
   /// Anything else: revenue's file, or one put on an entry whose table the project no longer offers.
   other('entries.fileOther');
 

@@ -158,9 +158,9 @@ void main() {
     });
   }
 
-  testWidgets('redix-api #193 R9: a set says how many columns it has and how many items use it, read again on coming back from its columns', (tester) async {
+  testWidgets('redix-api #193 R9: a set says how many columns it has and how many tables use it, read again on coming back from its columns', (tester) async {
     late Map<String, Object> set;
-    final api = await openSetting(tester, HomeScreen.columnSetsKey, (api) => set = api.addColumnSet('project-0', 'أعمدة المشتريات', columns: 7, items: 12));
+    final api = await openSetting(tester, HomeScreen.columnSetsKey, (api) => set = api.addColumnSet('project-0', 'أعمدة المشتريات', columns: 7, tables: 12));
     final row = NamedListScreen.rowKey('columnSets', set['id']! as String);
     expect(text(tester, row.subtitle), 'en columnSets.counts 7 12');
 

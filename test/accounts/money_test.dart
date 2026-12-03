@@ -10,10 +10,7 @@ import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/accounts/reconcile_screen.dart';
 import 'package:redix/accounts/reconciliation_card.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/movements_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
-import 'package:redix/ui/messages.dart';
 
 import '../app_harness.dart';
 
@@ -42,12 +39,6 @@ void main() {
 
   String details(WidgetTester tester, String id) => tester.widget<Text>(find.byKey(AccountsScreen.detailsKey(id))).data!;
 
-  Future<({FakeApi api, FakeCapture capture})> openPartners(WidgetTester tester, void Function(FakeApi api) arrange, {List<String> permissions = managerAndFinance}) async {
-    final opened = await openHome(tester, arrange, permissions: permissions);
-    await scrollAndTap(tester, opened.api, HomeScreen.partnersKey('project-0'));
-    return opened;
-  }
-
   Map<String, Object> reconciled(double surplus, double total, {List<Map<String, Object>> balances = const []}) => {
     'at': '2026-11-05T10:00:00Z',
     'surplus': surplus,
@@ -58,7 +49,7 @@ void main() {
 
   Map<String, Object> balanceRow(String id, double books, double actual, {bool wasChecked = true}) => {'accountId': id, 'accountName': id, 'type': 'bank', 'booksBalance': books, 'actualBalance': actual, 'wasChecked': wasChecked};
 
-  testWidgets('AC-N03: the money screens fit a phone 360 points wide, in long names', (tester) async {
+  testWidgets('AC-N03: the accounts screens fit a phone 360 points wide, in long names', (tester) async {
     const longName = 'حساب جارٍ باسم طويل جداً في بنك من البنوك المحلية في الرياض';
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
@@ -66,11 +57,7 @@ void main() {
     final api = FakeApi()..addProject('مشروع A السادس في شمال مدينة الرياض بالمملكة', permissions: managerAndFinance, units: ['الفلة']);
     api
       ..addAccount('project-0', longName, balance: 9999999.99)
-      ..reconciliationAnswer = reconciled(9999999.99, 8888888.88, balances: [balanceRow(longName, 9999999.99, 8888888.88)])
-      ..capitalTotal = 9999999.99
-      ..addMovement(attachmentId: 'attachment-1', amount: -9999999.99);
-    final partner = api.addPartner('project-0', 'A بن فلان بن علان Z الشريك المؤسس في المشروع', userId: 'user-1', userName: 'B بن فلان بن علان الفلاني');
-    api.addCapitalLine(partner['id']! as String, 9999999.99, 66.6666666667);
+      ..reconciliationAnswer = reconciled(9999999.99, 8888888.88, balances: [balanceRow(longName, 9999999.99, 8888888.88)]);
     await openProject(tester, api);
 
     await scrollAndTap(tester, api, HomeScreen.accountsKey('project-0'));
@@ -78,15 +65,6 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
     expect(find.byKey(ReconcileScreen.saveKey, skipOffstage: false), findsOneWidget);
-    await act(tester, api, () => tester.pageBack());
-
-    await act(tester, api, () => tester.pageBack());
-
-    await scrollAndTap(tester, api, HomeScreen.partnersKey('project-0'));
-    expect(find.byKey(PartnersScreen.totalKey), findsOneWidget);
-
-    await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.nameKey(partner['id']! as String))));
-    expect(find.byKey(MovementsScreen.rowKey('movement-0')), findsOneWidget);
     await act(tester, api, () => tester.pageBack());
     expect(tester.takeException(), isNull);
   });
@@ -277,100 +255,6 @@ void main() {
 
       expect(isEnabled(tester, AccountsScreen.transferKey), isFalse);
       expect(isEnabled(tester, AccountsScreen.updateKey), isTrue);
-    });
-  });
-
-  group('UC-042, UC-043, UC-044', () {
-    testWidgets('AC-27.1: each partner shows their balance and a share with ten decimals, under the total', (tester) async {
-      late String partner;
-      await openPartners(tester, (api) {
-        partner = api.addPartner('project-0', 'A')['id']! as String;
-        api
-          ..capitalTotal = 3000
-          ..addCapitalLine(partner, 2000, 66.6666666667);
-      });
-
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '3,000.00 ر.س');
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.shareKey(partner))).data, '66.6666666667%');
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.balanceKey(partner))).data, '2,000.00');
-    });
-
-    testWidgets('the owner, 9 Nov 2026: there is no Refresh button, and pulling the list down reads the capital above the partners again', (tester) async {
-      late String partner;
-      final (:api, capture: _) = await openPartners(tester, (api) {
-        partner = api.addPartner('project-0', 'A')['id']! as String;
-        api
-          ..capitalTotal = 3000
-          ..addCapitalLine(partner, 3000, 100);
-      });
-
-      api.capitalTotal = 4000;
-      expect(find.byIcon(Icons.refresh), findsNothing);
-      await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '4,000.00 ر.س');
-
-      api.capitalTotal = 5000;
-      await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
-      expect(tester.widget<Text>(find.byKey(PartnersScreen.totalKey)).data, '5,000.00 ر.س');
-    });
-
-    testWidgets('BR-31: a reader has a way in', (tester) async {
-      await openPartners(tester, (api) {
-        final partner = api.addPartner('project-0', 'نفسه');
-        api.addCapitalLine(partner['id']! as String, 100, 25);
-      }, permissions: const ['readProject']);
-
-      expect(find.byKey(PartnersScreen.totalKey), findsOneWidget);
-    });
-
-    testWidgets('a partner opens to their movements, each with its receipt', (tester) async {
-      late String partner;
-      final (:api, capture: _) = await openPartners(tester, (api) {
-        partner = api.addPartner('project-0', 'A')['id']! as String;
-        api
-          ..addMovement(attachmentId: 'attachment-1')
-          ..addMovement(movementName: 'سحب مبلغ', amount: -50, cashReason: 'نقداً');
-      });
-
-      await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.nameKey(partner))));
-
-      expect(find.byKey(MovementsScreen.rowKey('movement-0')), findsOneWidget);
-      expect(find.byKey(MovementsScreen.receiptKey('movement-0')), findsOneWidget);
-      expect(find.byKey(MovementsScreen.receiptKey('movement-1')), findsNothing);
-      expect(find.byKey(MovementsScreen.rowKey('movement-0').bar), findsNothing);
-      expect(tester.widget<Text>(find.byKey(MovementsScreen.rowKey('movement-1').trailing)).data, '(50.00)');
-    });
-
-    testWidgets('redix-api #119: a movement swiped away comes back from the bar, and the capital is read again', (tester) async {
-      late String partner;
-      final (:api, capture: _) = await openPartners(tester, (api) {
-        partner = api.addPartner('project-0', 'A')['id']! as String;
-        api.addMovement();
-      }, permissions: [...managerAndFinance, 'removeApprovedEntries']);
-      await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.nameKey(partner))));
-      await swipeToRemove(tester, api, MovementsScreen.rowKey('movement-0'));
-      api.sentReads.clear();
-
-      await act(tester, api, () => tester.tap(find.byKey(messageKeyOf('swipe.removed').icon)));
-
-      expect(api.sentEntryChanges.map((change) => (change.$1, change.$2)), [('movement-0', 'delete'), ('movement-0', 'restore')]);
-      expect(find.byKey(MovementsScreen.rowKey('movement-0')), findsOneWidget);
-      expect(api.sentReads, contains('/projects/project-0/capital'));
-    });
-
-    testWidgets('redix-api #119: whoever holds the removal swipes a movement away, and the capital is read again', (tester) async {
-      late String partner;
-      final (:api, capture: _) = await openPartners(tester, (api) {
-        partner = api.addPartner('project-0', 'A')['id']! as String;
-        api.addMovement();
-      }, permissions: [...managerAndFinance, 'removeApprovedEntries']);
-      await act(tester, api, () => tester.tap(find.byKey(PartnersScreen.nameKey(partner))));
-      api.sentReads.clear();
-
-      await swipeToRemove(tester, api, MovementsScreen.rowKey('movement-0'));
-
-      expect((api.sentEntryChanges.single.$1, api.sentEntryChanges.single.$2), ('movement-0', 'delete'));
-      expect(api.sentReads, contains('/projects/project-0/capital'));
     });
   });
 }

@@ -37,7 +37,7 @@ class ApprovalHistoryLine implements HistoryLine {
       at = momentOf(json['at'] as String),
       by = json['by'] as String,
       kind = ApprovalHistoryKind.values.byName(json['kind'] as String),
-      item = json['item'] as String,
+      table = json['table'] as String,
       party = json['party'] as String,
       amount = (json['amount'] as num).toDouble(),
       reason = json['reason'] as String;
@@ -56,8 +56,8 @@ class ApprovalHistoryLine implements HistoryLine {
   /// What was decided.
   final ApprovalHistoryKind kind;
 
-  /// The entry's item, or for a partner's money the partner.
-  final String item;
+  /// What names the entry, as its lists do (redix-api #193, R38).
+  final String table;
 
   /// The entry's supplier or contractor; empty for none.
   final String party;
@@ -73,7 +73,7 @@ class ApprovalHistoryLine implements HistoryLine {
 
   /// What it says, in [words]: what was decided on which entry, and a rejection's reason.
   @override
-  String textIn(Words words, Project project) => words.text(kind.wordKey).fill([partsLine([item, party, formatMoney(amount)]), reason]);
+  String textIn(Words words, Project project) => words.text(kind.wordKey).fill([partsLine([table, party, formatMoney(amount)]), reason]);
 
   /// Who decided it and when, in [words]: an approval says who approved it.
   @override

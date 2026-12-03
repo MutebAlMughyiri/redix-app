@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
@@ -124,25 +123,6 @@ void main() {
       final id = await $.idOf('projects.card.', () => Given.projectNamed(person, 'مشروع B'));
       await $.saysContaining(ProjectsScreen.detailsKey(id), 'الفلة الشمالية');
       await $.says(ProjectsScreen.statusKey(id).label, $.words.projectsPending);
-    });
-
-    phoneCase('redix-api #109: partners declared in the form, the last one still typed, go with the project', ($) async {
-      final person = await onTheForm($);
-      final project = 'Project ${Given.unique()}';
-      await $.fill(NewProjectScreen.nameKey, project);
-      await $.fill(NewProjectScreen.partnerNameKey, 'A');
-      await $.tapOn(NewProjectScreen.addPartnerKey);
-      await $.fill(NewProjectScreen.partnerNameKey, 'B');
-      await send($);
-      final id = await $.idOf('projects.card.', () => Given.projectNamed(person, project));
-      await Given.approved(id);
-      final starter = Person(id: person.id, email: person.email, displayName: person.displayName, projectId: id, projectName: project);
-      await $.restartApp();
-      await $.openProject(id);
-      await $.tapOn(HomeScreen.partnersKey(id));
-      await $.idOf('partners.name.', () => Given.partnerNamed(starter, 'A'));
-      await $.idOf('partners.name.', () => Given.partnerNamed(starter, 'B'));
-      expect($(PartnersScreen.addKey), findsOneWidget);
     });
 
     phoneCase('redix-api #102: a unit is swiped off the list before sending', ($) async {

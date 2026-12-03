@@ -15,14 +15,12 @@ import '../app_harness.dart';
 void main() {
   late String general, columns, finishing;
 
-  /// A project whose item الحديد has its general group and «الأعمدة», and whose item التشطيب has its own, with B in it.
+  /// A project whose item الحديد has the table named as it and «الأعمدة», and whose item الدهان has its own, with B in it.
   FakeApi project() {
     final api = FakeApi()..addProject('مشروع A');
     final skeleton = api.addCategory('project-0', 'العظم');
-    final subgroups = api.addItem(skeleton, 'الحديد', type: 'purchases', subgroups: ['الأعمدة'])['subgroups']! as List<Map<String, Object>>;
-    general = subgroups.first['id']! as String;
-    columns = subgroups.last['id']! as String;
-    finishing = (api.addItem(api.addCategory('project-0', 'التشطيب'), 'الدهان', type: 'purchases')['subgroups']! as List<Map<String, Object>>).single['id']! as String;
+    [general, columns] = FakeApi.tableIdsOf(api.addItem(skeleton, 'الحديد', tables: ['الأعمدة']));
+    finishing = FakeApi.firstTableOf(api.addItem(api.addCategory('project-0', 'التشطيب'), 'الدهان'));
     final manager = api.addUser('A', email: 'owner@example.com');
     final user = api.addUser('B', email: 'b@example.com');
     api

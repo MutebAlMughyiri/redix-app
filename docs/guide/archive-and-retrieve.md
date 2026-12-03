@@ -12,7 +12,7 @@
 | To | Do |
 | --- | --- |
 | Keep the project in a file | Tap **Archive the project**, then **Save to Download**, or **Share** to send it. The file is named after the project and the time it was taken, and the project's history says who took it. |
-| Put the project back to an archive | Tap **Retrieve the project** and choose the archive in the phone's files. The question says when and by whom it was taken, and counts the entries, accounts, items, contracts, partners, suppliers and files now and after. Confirm to go on. |
+| Put the project back to an archive | Tap **Retrieve the project** and choose the archive in the phone's files. The question says when and by whom it was taken, and counts the entries, accounts, items, contracts, suppliers and files now and after. Confirm to go on. |
 
 Everything in the project is replaced by the archive's. The history, the issued reports, the members and what they hold stay, and the history gains a line saying the project was retrieved.
 
@@ -35,7 +35,7 @@ Everything in the project is replaced by the archive's. The history, the issued 
 | لكي | افعل |
 | --- | --- |
 | تحفظ المشروع في ملف | اضغط **أرشفة المشروع**، ثم **حفظ في التنزيلات**، أو **مشاركة** لإرساله. يُسمّى الملف باسم المشروع ووقت أخذه، ويذكر سجل المشروع من أخذه. |
-| تعيد المشروع إلى أرشيف | اضغط **استرجاع المشروع** واختر الأرشيف من ملفات الجوال. يقول السؤال متى أُخذ ومن أخذه، ويعدّ القيود والحسابات والبنود والعقود والشركاء والموردين والملفات الآن وبعد الاسترجاع. أكّد لتمضي. |
+| تعيد المشروع إلى أرشيف | اضغط **استرجاع المشروع** واختر الأرشيف من ملفات الجوال. يقول السؤال متى أُخذ ومن أخذه، ويعدّ القيود والحسابات والبنود والعقود والموردين والملفات الآن وبعد الاسترجاع. أكّد لتمضي. |
 
 يُستبدل كل ما في المشروع بما في الأرشيف. ويبقى السجل والتقارير الصادرة والأعضاء وصلاحياتهم، ويُضاف إلى السجل سطر يقول إن المشروع استُرجع.
 

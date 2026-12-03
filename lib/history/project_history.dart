@@ -20,19 +20,16 @@ enum HistoryArea {
   /// The accounts, custodies, transfers, balance checks and payment methods.
   accounts,
 
-  /// The partners and their logins.
-  partners,
-
   /// The suppliers and the contracts.
   suppliers,
 
-  /// The categories, items, subgroups and columns.
+  /// The categories, items, tables and columns.
   structure,
 
   /// The project itself: its name, units, time zone, documents and periodic reports.
   project,
 
-  /// The people: their permissions, role names, partners in sight, and who is inactive.
+  /// The people: their permissions, role names, tables in sight, and who is inactive.
   people,
 
   /// One's sign-ins and sign-outs.
@@ -45,7 +42,7 @@ enum HistoryArea {
   details;
 
   /// The kinds of a project's history, as its kind chip offers them.
-  static const inAProject = [entries, accounts, partners, suppliers, structure, project, people];
+  static const inAProject = [entries, accounts, suppliers, structure, project, people];
 
   /// The kinds of one's own history, as its kind chip offers them.
   static const ofALogin = [signIn, biometrics, details];
@@ -95,10 +92,10 @@ enum HistoryAction {
   /// A file was attached.
   attached(Icons.attach_file),
 
-  /// A permission or a partner's sight was given.
+  /// A permission or the sight of a table was given.
   given(Icons.key_outlined),
 
-  /// A permission or a partner's sight was taken away.
+  /// A permission or the sight of a table was taken away.
   taken(Icons.key_off_outlined),
 
   /// A periodic report was issued.
@@ -145,12 +142,6 @@ enum HistoryThing {
   /// A payment method.
   paymentMethod,
 
-  /// A partner.
-  partner,
-
-  /// A partner's login in the app.
-  partnerLogin,
-
   /// A supplier.
   supplier,
 
@@ -166,8 +157,8 @@ enum HistoryThing {
   /// An item.
   item,
 
-  /// A subgroup of an item.
-  subgroup,
+  /// A table of an item.
+  table,
 
   /// A column of an item.
   column,
@@ -198,9 +189,6 @@ enum HistoryThing {
 
   /// A person's role name.
   roleName,
-
-  /// A partner a person sees.
-  partnerSight,
 
   /// A person's request to change their permissions (redix-api #112).
   permissionRequest,

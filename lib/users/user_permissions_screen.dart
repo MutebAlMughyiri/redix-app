@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
 import '../format/parts_line.dart';
-import '../partners/partners.dart';
 import '../ui/api_list_body.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
@@ -15,20 +14,16 @@ import 'table_ticks.dart';
 import 'user.dart';
 import 'users.dart';
 
-/// What one person may do in one project: a tick for each permission, saved at once, the partners whose capital they see, and under «الجداول» the tables they see
-/// (redix-api #106). Unticking See the project takes them out of it.
+/// What one person may do in one project: a tick for each permission, saved at once, and under «الجداول» the tables they see (redix-api #106). Unticking See the project takes them out of it.
 class UserPermissionsScreen extends StatefulWidget {
-  /// The screen for the person [userId] among [users], choosing among the project's [partners] and ticking its [tables].
-  const UserPermissionsScreen({super.key, required this.userId, required this.users, required this.partners, required this.tables, required this.projectName});
+  /// The screen for the person [userId] among [users], ticking the project's [tables].
+  const UserPermissionsScreen({super.key, required this.userId, required this.users, required this.tables, required this.projectName});
 
   /// The person.
   final String userId;
 
   /// The project's people, among them this one.
   final Users users;
-
-  /// The project's partners, to choose whose capital this person sees.
-  final Partners partners;
 
   /// The project's tables, to tick which this person sees.
   final ProjectTables tables;
@@ -59,7 +54,6 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
   @override
   void initState() {
     super.initState();
-    widget.partners.loadOnOpen();
     widget.tables.loadOnOpen();
   }
 
@@ -71,17 +65,15 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.permissionsTitle, subject: widget.projectName)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([users, widget.partners, widget.tables]),
+        listenable: Listenable.merge([users, widget.tables]),
         builder: (context, _) {
           final matching = users.all.where((user) => user.id == widget.userId);
           if (matching.isEmpty) {
             return const SizedBox.shrink();
           }
           final User user = matching.first;
-          final ownPartner = widget.partners.all.where((partner) => partner.userId == user.id).firstOrNull?.id ?? '';
+          // Whoever manages the users sees every table, whatever is ticked (redix-api #184 D2).
           final managesUsers = user.holds(Permission.manageUsers);
-          // The tables the person sees whatever is ticked: every one while they manage the users, and the partner they sign in as (redix-api #184 D2, D3).
-          bool alwaysSees(String tableId) => managesUsers || tableId == ownPartner;
           return RefreshIndicator(
             onRefresh: () => Future.wait([users.load(), widget.tables.load()]),
             child: ListView(
@@ -101,11 +93,10 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
                   hint: partsLine([
                     words.usersTablesHint,
                     if (managesUsers) words.permissionsManagerSeesEveryTable,
-                    if (ownPartner.isNotEmpty) words.permissionsPartnerSeesOwnTable,
                   ]),
                   categories: widget.tables.all,
                   sees: user.seesTable,
-                  onChangedOf: (tableIds) => tableIds.every(alwaysSees) ? null : (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
+                  onChangedOf: (tableIds) => managesUsers ? null : (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
                 ),
               ],
             ),

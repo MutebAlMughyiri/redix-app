@@ -15,11 +15,11 @@ import '../app_harness.dart';
 void main() {
   const project = 'project-0';
   final first = [HomeScreen.contractsKey(project), HomeScreen.reportsKey(project), HomeScreen.itemReportsKey(project, SummarySide.expenses), HomeScreen.itemReportsKey(project, SummarySide.revenue)];
-  final second = [HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project), HomeScreen.partnersKey(project), HomeScreen.vatKey(project)];
-  final third = [HomeScreen.approvalsKey(project), HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project), HomeScreen.myPermissionsKey(project)];
-  final fourth = [HomeScreen.usersKey(project), HomeScreen.permissionRequestsKey(project), HomeScreen.categoriesKey(project), HomeScreen.columnSetsKey(project)];
-  final fifth = [HomeScreen.listsKey(project), HomeScreen.paymentMethodsKey(project), HomeScreen.exportTablesKey(project), HomeScreen.importFileKey(project)];
-  final sixth = [HomeScreen.archiveKey(project), HomeScreen.retrieveKey(project)];
+  final second = [HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project), HomeScreen.vatKey(project), HomeScreen.approvalsKey(project)];
+  final third = [HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project)];
+  final fourth = [HomeScreen.permissionRequestsKey(project), HomeScreen.categoriesKey(project), HomeScreen.columnSetsKey(project), HomeScreen.listsKey(project)];
+  final fifth = [HomeScreen.paymentMethodsKey(project), HomeScreen.exportTablesKey(project), HomeScreen.importFileKey(project), HomeScreen.archiveKey(project)];
+  final sixth = [HomeScreen.retrieveKey(project)];
 
   /// The app started and the home of a project opened, in [locale], seen with [permissions].
   Future<FakeApi> openHome(WidgetTester tester, {List<String> permissions = managerAndFinance, Locale locale = const Locale('en')}) async {
@@ -96,9 +96,9 @@ void main() {
       expectPage(fifth, [first, second, third, fourth, sixth]);
       expect(isEnabled(tester, HomeScreen.exportTablesKey(project)), isTrue, reason: 'redix-api #193 R13: whoever holds «ملفات المشروع» exports the tables');
       expect(isEnabled(tester, HomeScreen.importFileKey(project)), isTrue, reason: 'redix-api #193 R13: and imports a file, whatever the project holds');
+      expect(isEnabled(tester, HomeScreen.archiveKey(project)), isTrue, reason: 'UC-073: whoever holds «ملفات المشروع» archives the project');
       await swipeProjectSettings(tester);
       expectPage(sixth, [first, second, third, fourth, fifth]);
-      expect(isEnabled(tester, HomeScreen.archiveKey(project)), isTrue, reason: 'UC-073: whoever holds «ملفات المشروع» archives the project');
       expect(isEnabled(tester, HomeScreen.retrieveKey(project)), isTrue, reason: 'UC-073: and retrieves an archive over it');
 
       await swipeProjectSettings(tester, back: true);

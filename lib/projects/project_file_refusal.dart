@@ -13,7 +13,7 @@ enum ProjectFileOwner {
   /// Add entry, which every row goes through (AC-57.4).
   entry('expenses'),
 
-  /// The structure: a category, an item or a subgroup.
+  /// The structure: a category, an item or a table.
   structure('categories'),
 
   /// A column set, or a column of one.
@@ -27,9 +27,6 @@ enum ProjectFileOwner {
 
   /// A contract.
   contract('contracts'),
-
-  /// A partner.
-  partner('partners'),
 
   /// A supplier of the register.
   supplier('suppliers'),

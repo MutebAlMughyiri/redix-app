@@ -29,21 +29,22 @@ void main() {
   late FakeApi apiOfDocuments;
 
   /// A project with a contract running, one overrun and one of open value, opened as far as its contracts; [arrange] adds to its category first.
-  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
+  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item, String set})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions, units: ['الفلة الغربية']);
     final contractor = api.addSupplier('project-0', 'شركة النخيل', vatNumber: '300000000000003');
+    final set = api.addColumnSet('project-0', 'أعمدة العقود', forContracts: true)['id']! as String;
     final category = api.addCategory('project-0', 'التشطيب');
     final item = api.addItem(category, 'البلاط');
     arrange(api, category);
-    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments);
-    final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000);
-    final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000);
+    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments, setId: set);
+    final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000, setId: set);
+    final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000, setId: set);
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.contractsKey('project-0'));
     await tester.ensureVisible(projectSettingPages);
     await tester.pumpAndSettle();
     await scrollAndTap(tester, api, HomeScreen.contractsKey('project-0'));
-    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, open: open['id'] as String, contractor: contractor['id'] as String, item: item['id'] as String);
+    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, open: open['id'] as String, contractor: contractor['id'] as String, item: item['id'] as String, set: set);
   }
 
   Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
@@ -267,6 +268,7 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {
       'supplierId': opened.contractor,
       'itemId': opened.item,
+      'setId': opened.set,
       'value': 34000.0,
       'isOpenValue': false,
       'unitPrice': 380.0,
@@ -276,20 +278,20 @@ void main() {
     expect(find.byKey(ContractsScreen.contractorKey), findsNothing);
   });
 
-  testWidgets("redix-api #107 step 6: the item picker offers the active items that take contractor payments alone, as the API offers them, so no other item is sent (itemNotOffered)", (tester) async {
-    late String purchasesOnly, disabled, contractorPayments;
+  testWidgets("redix-api #107 step 6: the item picker offers the active items of expenses alone, as the API offers them, so no other item is sent (itemNotOffered)", (tester) async {
+    late String revenue, disabled, another;
     final opened = await openContracts(tester, arrange: (api, category) {
-      purchasesOnly = api.addItem(category, 'المواد', type: 'purchases')['id'] as String;
-      disabled = api.addItem(category, 'الدهان', type: 'contractorPayments', isActive: false)['id'] as String;
-      contractorPayments = api.addItem(category, 'الكهرباء', type: 'contractorPayments')['id'] as String;
+      revenue = api.addItem(api.addCategory('project-0', 'الإيرادات', isRevenue: true), 'بيع الوحدات', isRevenue: true)['id'] as String;
+      disabled = api.addItem(category, 'الدهان', isActive: false)['id'] as String;
+      another = api.addItem(category, 'الكهرباء')['id'] as String;
     });
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
     await tapVisible(tester, opened.api, ContractsScreen.itemKey);
 
-    expect(find.byKey(ItemPicker.optionKey(opened.item)), findsOneWidget, reason: 'an item of both');
-    expect(find.byKey(ItemPicker.optionKey(contractorPayments)), findsOneWidget);
-    expect(find.byKey(ItemPicker.optionKey(purchasesOnly)), findsNothing, reason: 'purchases only');
+    expect(find.byKey(ItemPicker.optionKey(opened.item)), findsOneWidget);
+    expect(find.byKey(ItemPicker.optionKey(another)), findsOneWidget);
+    expect(find.byKey(ItemPicker.optionKey(revenue)), findsNothing, reason: 'redix-api #193 G25: revenue has no contracts');
     expect(find.byKey(ItemPicker.optionKey(disabled)), findsNothing, reason: 'disabled');
   });
 
@@ -418,7 +420,7 @@ void main() {
     await save(tester, opened.api);
 
     expect(opened.api.sentSettingsChanges.single.$1, 'PUT /projects/project-0/contracts/${opened.running}');
-    expect(opened.api.sentSettingsChanges.single.$2, {'value': 36000.0, 'isOpenValue': false, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
+    expect(opened.api.sentSettingsChanges.single.$2, {'setId': opened.set, 'value': 36000.0, 'isOpenValue': false, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
     expect(text(tester, ContractsScreen.valueOfKey(opened.running)), '36,000.00');
     expect(text(tester, ContractsScreen.contractNotesKey(opened.running)), 'زيادة بملحق');
   });
@@ -512,8 +514,8 @@ void main() {
     expect(opened.api.itemReportReads, isEmpty);
   });
 
-  testWidgets('the owner, 12 Nov 2026, redix-api #131: a contract\'s ⋮ holds its PDF and Excel for whoever holds «يُصدر التقارير», seeing all capital or not, and Contracts holds no file buttons of its own', (tester) async {
-    final opened = await openContracts(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'seeAllCapital') permission]);
+  testWidgets('the owner, 12 Nov 2026, redix-api #131: a contract\'s ⋮ holds its PDF and Excel for whoever holds «يُصدر التقارير», and Contracts holds no file buttons of its own', (tester) async {
+    final opened = await openContracts(tester, permissions: managerAndFinance);
     expect(find.byKey(ReportFileButtons.buttonKey('contracts', ReportFileKind.pdf)), findsNothing);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));

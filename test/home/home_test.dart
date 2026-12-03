@@ -200,7 +200,7 @@ void main() {
   });
 
   testWidgets('whoever only manages users has Users, and More info offers them no change', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['manageUsers', 'readProject', 'seeAllCapital']);
+    final api = FakeApi()..addProject('مشروع A', permissions: ['manageUsers', 'readProject']);
     await openHome(tester, api);
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
@@ -211,7 +211,7 @@ void main() {
   });
 
   testWidgets('whoever manages the project but not its users has Add unit and Close in More info, but no Users', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject', 'seeAllCapital', 'manageProject']);
+    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject', 'manageProject']);
     await openHome(tester, api);
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));

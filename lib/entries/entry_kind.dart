@@ -12,13 +12,7 @@ enum EntryKind {
   contractorPayment('entries.contractorPayments'),
 
   /// Revenue on a revenue item.
-  revenue('categories.tableRevenue'),
-
-  /// A partner's contribution.
-  capitalIn('capital.contribution'),
-
-  /// A partner's withdrawal.
-  capitalOut('capital.withdrawal');
+  revenue('categories.sideRevenue');
 
   const EntryKind(this.wordKey);
 
@@ -28,6 +22,6 @@ enum EntryKind {
   /// True for a purchase or a contractor payment, an expense.
   bool get isExpense => this == purchase || this == contractorPayment;
 
-  /// What its author holds to enter it, and so to change or fix it in Add entry: an expense, [Permission.recordEntries]; revenue and a partner's money, [Permission.moveMoney] (BR-30, redix-api #110).
+  /// What its author holds to enter it, and so to change or fix it in Add entry: an expense, [Permission.recordEntries]; revenue, [Permission.moveMoney] (BR-30, redix-api #110).
   Permission get recordedWith => isExpense ? Permission.recordEntries : Permission.moveMoney;
 }

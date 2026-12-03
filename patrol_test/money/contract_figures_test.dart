@@ -246,9 +246,9 @@ void main() {
       await $.openReportCategory(manager, category);
       await $.says(ItemReportsScreen.itemKey(contract.itemId).trailing, '300.00');
       await $.tapOn(ItemReportsScreen.itemKey(contract.itemId));
-      await $.goTo($(ItemReportScreen.contractCardKey(contract.id)));
+      await $.goTo($(ItemReportScreen.tableKey(contract.id)));
       await $.says(ItemReportScreen.contractKey(contract.id), '${$.words.reportsContractValue}: 1,000.00 · ${$.words.reportsPaid}: 300.00 · ${$.words.reportsRemaining}: 700.00');
-      await $.says(ItemReportScreen.contractTotalKey(contract.id), '${$.words.reportsGrandTotal}: 300.00');
+      await $.says(ItemReportScreen.tableTotalKey(contract.id), '300.00');
     });
   });
 }

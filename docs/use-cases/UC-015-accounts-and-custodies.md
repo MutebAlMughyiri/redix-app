@@ -3,7 +3,7 @@
 # UC-015: Manage accounts and custodies
 
 **What it is for:** defining a project's bank accounts and cash custodies, moving money between them, seeing what each holds against what was really counted in it, and tracing what was done to them (FR-22, FR-23, AC-22.1, redix-app #89).
-**Who uses it:** whoever holds `manageSettings` adds, changes, disables and deletes accounts; whoever holds `moveMoney` transfers and types the actual balances; everyone with access sees them and their history, a partner's money only with `seeAllCapital` (BR-31).
+**Who uses it:** whoever holds `manageSettings` adds, changes, disables and deletes accounts; whoever holds `moveMoney` transfers and types the actual balances; everyone with access sees them and their history, an entry's line only when its table is ticked for them (BR-31, redix-api #184).
 **Issue:** redix-app #34 and #89; the API side is redix-api #33.
 
 ## Screens

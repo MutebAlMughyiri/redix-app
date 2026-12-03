@@ -23,15 +23,15 @@ void main() {
   phoneClass('An account\'s balance (UC-015 and UC-040)', () {
     phoneCase('redix-app #89: a balance is what came in less what went out, from nothing', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
+      final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager);
       final contract = await Given.contract(manager, value: 1000);
       await Given.entriesApproved(manager, [
         await Given.revenue(manager, amount: 500, accountId: account),
         await Given.entry(manager, amount: 200, accountId: account),
         await Given.contractorPayment(manager, contract, amount: 100, accountId: account),
-        await Given.partnerMoney(manager, partner, amount: 300, accountId: account),
-        await Given.partnerMoney(manager, partner, amount: 50, withdrawal: true, accountId: account),
+        await Given.capitalMoney(manager, table, amount: 300, accountId: account),
+        await Given.capitalMoney(manager, table, amount: 50, withdrawal: true, accountId: account),
       ]);
       await onAccounts($, manager);
       await $.says(AccountsScreen.balanceKey(account), '450.00');
@@ -39,25 +39,25 @@ void main() {
 
     phoneCase('BR-10: nothing that waits moves it, whatever its kind', ($) async {
       final money = await aProjectWithMoney();
-      final partner = await Given.partner(money.manager, 'C');
+      final table = await Given.capitalTable(money.manager, 'C');
       final contract = await Given.contract(money.manager, value: 1000);
       await Given.entry(money.manager, amount: 100, accountId: money.account);
       await Given.revenue(money.manager, amount: 300, accountId: money.account);
       await Given.contractorPayment(money.manager, contract, amount: 50, accountId: money.account);
-      await Given.partnerMoney(money.manager, partner, amount: 500, accountId: money.account);
+      await Given.capitalMoney(money.manager, table, amount: 500, accountId: money.account);
       await onAccounts($, money.manager);
       await $.says(AccountsScreen.balanceKey(money.account), '(10.00)');
     });
 
     phoneCase('AC-50.1: a removal puts it back, whatever was removed', ($) async {
       final money = await aProjectWithMoney();
-      final partner = await Given.partner(money.manager, 'C');
+      final table = await Given.capitalTable(money.manager, 'C');
       final contract = await Given.contract(money.manager, value: 1000);
       final entries = [
         await Given.entry(money.manager, amount: 100, accountId: money.account),
         await Given.revenue(money.manager, amount: 300, accountId: money.account),
         await Given.contractorPayment(money.manager, contract, amount: 50, accountId: money.account),
-        await Given.partnerMoney(money.manager, partner, amount: 500, accountId: money.account),
+        await Given.capitalMoney(money.manager, table, amount: 500, accountId: money.account),
       ];
       await Given.entriesApproved(money.manager, entries);
       for (final entry in entries) {

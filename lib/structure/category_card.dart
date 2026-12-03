@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../projects/project.dart';
+import '../suppliers/suppliers.dart';
 import '../ui/app_color.dart';
 import '../ui/drag_handle.dart';
 import '../ui/messages.dart';
@@ -22,8 +23,9 @@ import 'item_row.dart';
 /// One line of a side (redix-api #193, R19). A category is its name, how many items it holds or that it is disabled, and a handle to drag it; opened, it shows what can be done to
 /// it, and its items; a swipe removes it, which the API refuses while it holds an item. An item standing alone is its row.
 class CategoryCard extends StatelessWidget {
-  /// The card of [category], at [index] of its side, in [project], changed through [categories], its items pointing at [sets].
-  const CategoryCard({super.key, required this.category, required this.index, required this.project, required this.categories, required this.sets});
+  /// The card of [category], at [index] of its side, in [project], changed through [categories], a new item of it on [sets] and with contractors among
+  /// [suppliers].
+  const CategoryCard({super.key, required this.category, required this.index, required this.project, required this.categories, required this.sets, required this.suppliers});
 
   /// The line this card shows.
   final Category category;
@@ -39,6 +41,9 @@ class CategoryCard extends StatelessWidget {
 
   /// The project's column sets.
   final ColumnSets sets;
+
+  /// The register a contractor comes from.
+  final Suppliers suppliers;
 
   void _askForName(BuildContext context) {
     final words = Words.of(context);
@@ -67,9 +72,11 @@ class CategoryCard extends StatelessWidget {
               context: context,
               builder: (_) => AddItemDialog(
                 categoryId: category.id,
-                type: category.isRevenue ? ItemType.otherRevenue : ItemType.both,
+                isRevenue: category.isRevenue,
+                project: project,
                 categories: categories,
                 sets: sets,
+                suppliers: suppliers,
               ),
             ),
             child: Text(words.categoriesAddItem, key: CategoriesScreen.addItemKey(category.id).label),
@@ -86,7 +93,7 @@ class CategoryCard extends StatelessWidget {
     );
   }
 
-  Widget _item(Item item, int itemIndex) => ItemRow(key: CategoriesScreen.itemKey(item.id), item: item, index: itemIndex, project: project, categories: categories, sets: sets);
+  Widget _item(Item item, int itemIndex) => ItemRow(key: CategoriesScreen.itemKey(item.id), item: item, index: itemIndex, project: project, categories: categories);
 
   Widget _category(BuildContext context) {
     final words = Words.of(context);

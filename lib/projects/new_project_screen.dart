@@ -16,10 +16,10 @@ import '../ui/picker_field.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 
-/// The form that registers a project (UC-006, UC-066), for whoever is signed in (redix-api #190 R15): its name, its start date, its units and its partners. The project then
-/// waits for the admin.
+/// The form that registers a project (UC-006, UC-066), for whoever is signed in (redix-api #190 R15): its name, its start date and its units. The project then waits for the
+/// admin.
 class NewProjectScreen extends StatefulWidget {
-  /// The form, adding to [projects], its structure from one of [templates].
+  /// The form, adding to [projects].
   const NewProjectScreen({super.key, required this.projects});
 
   /// The projects the new one joins.
@@ -52,22 +52,8 @@ class NewProjectScreen extends StatefulWidget {
   /// The unit added [number]th, from 0, which keeps its key when another is swiped off.
   static Key unitKey(int number) => Key('newProject.unit.$number');
 
-
   /// The heading over the units.
   static const unitsHeadingKey = Key('newProject.unitsHeading');
-
-  /// The next partner's name (redix-api #109).
-  static const partnerNameKey = Key('newProject.partnerName');
-
-  /// The button that adds the partner to the list.
-  static const addPartnerKey = Key('newProject.addPartner');
-
-  /// The partner added [number]th, from 0.
-  static Key partnerKey(int number) => Key('newProject.partner.$number');
-
-
-  /// The heading over the partners.
-  static const partnersHeadingKey = Key('newProject.partnersHeading');
 
   @override
   State<NewProjectScreen> createState() => _NewProjectScreenState();
@@ -77,7 +63,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _units = NameList();
-  final _partners = NameList();
   var _startDate = DateUtils.dateOnly(DateTime.now());
   var _message = '';
 
@@ -86,7 +71,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     _name.dispose();
     _description.dispose();
     _units.dispose();
-    _partners.dispose();
     super.dispose();
   }
 
@@ -99,7 +83,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
 
   Future<void> _create() async {
     setState(() => _message = '');
-    final refusal = await widget.projects.create(_name.text, _startDate, _units.all, _partners.all, _description.text);
+    final refusal = await widget.projects.create(_name.text, _startDate, _units.all, _description.text);
     if (!mounted) {
       return;
     }
@@ -148,18 +132,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 fieldKey: NewProjectScreen.unitNameKey,
                 addKey: NewProjectScreen.addUnitKey,
                 rowKey: NewProjectScreen.unitKey,
-                onChanged: () => setState(() {}),
-              ),
-              const SizedBox(height: 24),
-              TypedNames(
-                names: _partners,
-                heading: words.partnersTitle,
-                label: words.partnersName,
-                addLabel: words.partnersNew,
-                headingKey: NewProjectScreen.partnersHeadingKey,
-                fieldKey: NewProjectScreen.partnerNameKey,
-                addKey: NewProjectScreen.addPartnerKey,
-                rowKey: NewProjectScreen.partnerKey,
                 onChanged: () => setState(() {}),
               ),
               const SizedBox(height: 24),

@@ -59,31 +59,31 @@ void main() {
       await $.says(ItemReportScreen.totalKey, '150.00 ${$.words.accountsRiyal}');
     });
 
-    phoneCase('AC-30.1: an item report shows its total, a table per subgroup, and each contract with what remains', ($) async {
+    phoneCase('AC-30.1, redix-api #193 R32: an item report shows its total and each of its tables, a contract\'s with what remains', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager, value: 1000);
-      final subgroup = await Given.subgroup(manager, contract.itemId, 'الجلاي');
+      final table = await Given.table(manager, contract.itemId, 'الجلاي');
       final account = await Given.account(manager);
-      await Given.entriesApproved(manager, [await Given.entry(manager, amount: 50, accountId: account, itemId: contract.itemId, tableId: subgroup), await Given.contractorPayment(manager, contract, amount: 400, accountId: account)]);
+      await Given.entriesApproved(manager, [await Given.entry(manager, amount: 50, accountId: account, itemId: contract.itemId, tableId: table), await Given.contractorPayment(manager, contract, amount: 400, accountId: account)]);
       await $.onTheHome(manager);
       await $.tapOn(HomeScreen.itemReportsKey(manager.projectId, SummarySide.expenses));
       final categories = await Given.categoryOf(manager, contract.itemId);
       await openCategory($, manager, categories);
       await $.tapOn(ItemReportsScreen.itemKey(contract.itemId));
-      await $.reach($(ItemReportScreen.subgroupKey(subgroup)));
-      await $.goTo($(ItemReportScreen.contractCardKey(contract.id)));
-      await $.says(ItemReportScreen.contractorKey(contract.id), contract.contractor);
+      await $.reach($(ItemReportScreen.tableKey(table)));
+      await $.goTo($(ItemReportScreen.tableKey(contract.id)));
+      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.contractor);
+      await $.saysContaining(ItemReportScreen.contractKey(contract.id), '600.00');
     });
 
-    phoneCase('redix-api #109: رأس المال opens to its item, and its report holds a table per partner', ($) async {
+    phoneCase('redix-api #193 R33: رأس المال is a sheet of its own, and its report holds a table per partner', ($) async {
       final manager = await Given.manager();
-      final partner = await Given.partner(manager, 'C');
-      await Given.entriesApproved(manager, [await Given.partnerMoney(manager, partner, amount: 500)]);
+      final table = await Given.capitalTable(manager, 'C');
+      await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 500)]);
       await onReports($, manager, side: SummarySide.revenue);
-      await openCategory($, manager, 'رأس المال');
       final item = await $.idOf('itemReports.item.', () => Given.itemNamed(manager, 'رأس المال'));
       await $.tapOn(ItemReportsScreen.itemKey(item));
-      await $.reach($(ItemReportScreen.subgroupKey(partner)));
+      await $.reach($(ItemReportScreen.tableKey(table)));
     });
 
     phoneCase('AC-33.1: an item report hands on its PDF', ($) async {
@@ -121,19 +121,18 @@ void main() {
       expect($(ItemReportsScreen.itemKey(table.itemId)), findsNothing);
     });
 
-    phoneCase("BR-31, redix-api #184: with a partner unticked someone sees only the others' tables", ($) async {
+    phoneCase("BR-31, redix-api #184: with a table unticked someone sees only the others", ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.seeReports]);
-      final own = await Given.partner(manager, 'B');
-      final other = await Given.partner(manager, 'C');
+      final own = await Given.capitalTable(manager, 'B');
+      final other = await Given.capitalTable(manager, 'C');
       await Given.tableUnticked(manager, member, other);
-      await Given.entriesApproved(manager, [await Given.partnerMoney(manager, own), await Given.partnerMoney(manager, other)]);
+      await Given.entriesApproved(manager, [await Given.capitalMoney(manager, own), await Given.capitalMoney(manager, other)]);
       await onReports($, member, side: SummarySide.revenue);
-      await openCategory($, member, 'رأس المال');
       final item = await $.idOf('itemReports.item.', () => Given.itemNamed(member, 'رأس المال'));
       await $.tapOn(ItemReportsScreen.itemKey(item));
-      await $.reach($(ItemReportScreen.subgroupKey(own)));
-      expect($(ItemReportScreen.subgroupKey(other)), findsNothing);
+      await $.reach($(ItemReportScreen.tableKey(own)));
+      expect($(ItemReportScreen.tableKey(other)), findsNothing);
     });
   });
 }

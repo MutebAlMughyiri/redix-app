@@ -101,10 +101,10 @@ void main() {
       'itemName': 'تكلفة الأرض',
       'categoryName': 'الأرض',
       'total': 3000,
-      'subgroups': [
-        {'id': 'subgroup-1', 'name': '', 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
+      'showsTablePercentages': false,
+      'tables': [
+        {'id': 'table-1', 'name': 'تكلفة الأرض', 'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
       ],
-      'contracts': const <Object>[],
     };
 
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.itemKey('item-1'))));
@@ -113,6 +113,6 @@ void main() {
     expect(tileGround(tester, ItemReportScreen.rowKey('entry-a')), isNull);
     expect(tileGround(tester, ItemReportScreen.rowKey('entry-b')), scheme.surfaceContainerLow);
     expect(tileGround(tester, ItemReportScreen.rowKey('entry-c')), isNull);
-    expect(cardGround(tester, ItemReportScreen.subgroupKey('subgroup-1')), isNot(scheme.surfaceContainerLow));
+    expect(cardGround(tester, ItemReportScreen.tableKey('table-1')), isNot(scheme.surfaceContainerLow));
   });
 }

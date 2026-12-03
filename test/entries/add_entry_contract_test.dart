@@ -232,13 +232,13 @@ void main() {
     expect(isEnabled(tester, HomeScreen.addEntryKey('project-0')), isFalse);
   });
 
-  testWidgets('R10, R11: a contract\'s table takes a contractor payment, sent with its contract and no item or subgroup, even when its item has named ones', (tester) async {
+  testWidgets('R10, R11: a contract\'s table takes a contractor payment, sent with its contract alone, even when its item has named tables', (tester) async {
     var contractId = '';
     final opened = await openPayment(
       tester,
       arrange: (api) {
         api.entryAnswer = (status: 201, body: const {'isOverrun': false});
-        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد', subgroups: ['الدور الأرضي']);
+        final item = api.addItem(api.addCategory('project-0', 'العظم'), 'بند الحديد', tables: ['الدور الأرضي']);
         contractId = api.addContract('project-0', 'مقاول الحديد', value: 1000, itemId: item['id']! as String)['id']! as String;
       },
     );

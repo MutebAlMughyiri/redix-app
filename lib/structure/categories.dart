@@ -5,6 +5,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../naming.dart';
 import 'category.dart';
+import 'typed_table.dart';
 
 /// The lines of a project's summary, its categories with their items and the items standing alone, expenses first (UC-012, redix-api #193, R19), and the one way to change
 /// them. Each change returns an empty string once made, otherwise the word key of the refusal.
@@ -46,16 +47,18 @@ class Categories extends ApiList<Category> {
   /// Deletes [category], which holds no item.
   Future<String> deleteCategory(Category category) => deleteAt('/projects/$projectId/categories/${category.id}');
 
-  /// Adds an item named [name] of [type] with its [sets], at the end of the category [categoryId], or standing alone at the end of its side when that is empty.
-  Future<String> addItem(String name, ItemType type, {required String categoryId, required ItemSets sets}) async => isNamed(name)
-      ? await change('/projects/$projectId/items', {'name': name, 'type': type.name, if (categoryId.isNotEmpty) 'categoryId': categoryId, ..._sent(sets)})
-      : _invalidName;
-
-  /// The [sets] as the API takes them.
-  static Map<String, Object> _sent(ItemSets sets) => {
-    if (sets.setId.isNotEmpty) 'setId': sets.setId,
-    if (sets.contractsSetId.isNotEmpty) 'contractsSetId': sets.contractsSetId,
-  };
+  /// Adds an item named [name] of [type] with its [tables], in order, at the end of the category [categoryId], or standing alone at the end of its side when that is empty
+  /// (redix-api #193, R21).
+  Future<String> addItem(String name, ItemType type, {required String categoryId, required List<TypedTable> tables}) async {
+    final refused = [if (!isNamed(name)) _invalidName, for (final table in tables) table.refusal].where((refusal) => refusal.isNotEmpty);
+    return refused.firstOrNull ??
+        await change('/projects/$projectId/items', {
+          'name': name,
+          'type': type.name,
+          if (categoryId.isNotEmpty) 'categoryId': categoryId,
+          'tables': [for (final table in tables) table.body],
+        });
+  }
 
   /// Moves the item of [category] at [from] to [to], which is its place in the periodic report.
   Future<String> moveItem(Category category, int from, int to) {
@@ -77,17 +80,12 @@ class Categories extends ApiList<Category> {
   /// Sets whether [item]'s sheet in the report calculates each table's percentage of the grand total.
   Future<String> setTablePercentages(Item item, bool isOn) => put('/projects/$projectId/items/${item.id}/table-percentages', {'isOn': isOn});
 
-  /// Makes [item] for [type], pointing at those of [sets] it has none of, which the API refuses once it has entries.
-  Future<String> changeItemType(Item item, ItemType type, ItemSets sets) => put('/projects/$projectId/items/${item.id}/type', {'type': type.name, ..._sent(sets)});
+  /// Moves [item] to the other side, revenue when [isRevenue], which the API refuses once something is recorded in it.
+  Future<String> changeItemSide(Item item, {required bool isRevenue}) =>
+      put('/projects/$projectId/items/${item.id}/side', {'type': (isRevenue ? ItemType.revenue : ItemType.expenses).name});
 
   /// Puts [item] in the category [categoryId], or stands it alone when that is empty (redix-api #193, R19).
   Future<String> moveItemTo(Item item, String categoryId) => put('/projects/$projectId/items/${item.id}/category', {if (categoryId.isNotEmpty) 'categoryId': categoryId});
-
-  /// Points [item] at [sets]; its entries keep every value (redix-api #193, G3).
-  Future<String> chooseSets(Item item, ItemSets sets) => put('/projects/$projectId/items/${item.id}/column-sets', _sent(sets));
-
-  /// Gives [item] columns of its own, of its tables or [ofContracts]: a copy of the set it points at, under its name (AC-41.3).
-  Future<String> giveOwnColumns(Item item, {required bool ofContracts}) => change('/projects/$projectId/items/${item.id}/own-columns', {'ofContracts': ofContracts});
 
   /// The word a name the naming rule refuses is refused with here, before it is sent, as the API refuses it (redix-api #107 R2).
   static const _invalidName = 'categories.invalidName';

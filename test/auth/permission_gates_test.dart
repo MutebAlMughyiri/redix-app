@@ -22,8 +22,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
-import 'package:redix/partners/movements_screen.dart';
-import 'package:redix/partners/partners_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/reports/report_files.dart';
@@ -72,8 +70,8 @@ Future<void> _shareAPicture(WidgetTester tester, FakeApi api, FakeCapture captur
 
 void _nothing(FakeApi api) {}
 
-/// The general table of the one item of the project's one category.
-String _firstTable(FakeApi api) => _first((api.categories[_project]!.single['items']! as List<Map<String, Object>>).single['subgroups']! as List<Map<String, Object>>);
+/// The first table of the one item of the project's one category.
+String _firstTable(FakeApi api) => FakeApi.firstTableOf((api.categories[_project]!.single['items']! as List<Map<String, Object>>).single);
 
 Finder Function(FakeApi api) _key(Key key) => (_) => find.byKey(key);
 
@@ -155,14 +153,6 @@ final List<Gate> _gates = [
     arrange: (api) => api.addAccount(_project, 'حساب المؤسسة'),
     steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))],
     control: (api) => find.byKey(AccountsScreen.menuKey(_first(api.accounts[_project]))),
-  ),
-  (name: 'An enabled Add a partner', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.partnersKey(_project))], control: _enabled(PartnersScreen.addKey)),
-  (
-    name: 'Edit a partner',
-    permission: Permission.manageSettings,
-    arrange: (api) => api.addPartner(_project, 'A'),
-    steps: [_openProject, _tapKey(HomeScreen.partnersKey(_project))],
-    control: (api) => find.byKey(PartnersScreen.menuKey(_first(api.partners[_project]))),
   ),
   (name: 'An enabled Add a supplier', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.suppliersKey(_project))], control: _enabled(SuppliersScreen.addKey)),
   (
@@ -329,15 +319,6 @@ final List<Gate> _gates = [
     control: _key(EntriesScreen.rowKey('entry-0').bar),
   ),
   (
-    name: 'Swipe away a capital movement (redix-api #119)',
-    permission: Permission.removeApprovedEntries,
-    arrange: (api) => api
-      ..addPartner(_project, 'A')
-      ..addMovement(),
-    steps: [_openProject, _tapKey(HomeScreen.partnersKey(_project)), _tap((api) => find.byKey(PartnersScreen.nameKey(_first(api.partners[_project]))))],
-    control: _key(MovementsScreen.rowKey('movement-0').bar),
-  ),
-  (
     name: 'An enabled تحديث on Accounts (redix-app #89)',
     permission: Permission.moveMoney,
     arrange: (api) => api.addAccount(_project, 'البنك'),
@@ -354,16 +335,9 @@ final List<Gate> _gates = [
     control: _enabled(AccountsScreen.transferKey),
   ),
   (
-    name: 'A partner in Add entry\'s table list',
-    permission: Permission.moveMoney,
-    arrange: (api) => api.addPartner(_project, 'A'),
-    steps: [_openProject, _tapKey(HomeScreen.addEntryKey(_project)), _tapKey(AddEntryScreen.tableKey)],
-    control: (api) => find.byKey(TablePicker.optionKey(api.partners[_project]!.single['id']! as String)),
-  ),
-  (
     name: 'A revenue item in Add entry\'s table list',
     permission: Permission.moveMoney,
-    arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات'), 'إيرادات أخرى', type: 'otherRevenue'),
+    arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات', isRevenue: true), 'إيرادات أخرى', isRevenue: true),
     steps: [_openProject, _tapKey(HomeScreen.addEntryKey(_project)), _tapKey(AddEntryScreen.tableKey)],
     control: (api) => find.byKey(TablePicker.categoryKey('الإيرادات')),
   ),
@@ -386,7 +360,7 @@ void main() {
     return api;
   }
 
-  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, and chargeAnyAccount only widens the accounts offered (a partner is ticked as a table since redix-api #184)', () {
+  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, and chargeAnyAccount only widens the accounts offered', () {
     expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount}));
   });
 

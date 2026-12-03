@@ -68,7 +68,6 @@ void main() {
       'en projects.retrieve.part.contracts: en projects.retrieveNow 37 · en projects.retrieveAfter 35',
       'en projects.retrieve.part.accounts: en projects.retrieveNow 4 · en projects.retrieveAfter 4',
       'en projects.retrieve.part.suppliers: en projects.retrieveNow 35 · en projects.retrieveAfter 33',
-      'en projects.retrieve.part.partners: en projects.retrieveNow 7 · en projects.retrieveAfter 7',
       'en projects.retrieve.part.items: en projects.retrieveNow 34 · en projects.retrieveAfter 34',
       'en projects.retrieve.part.attachments: en projects.retrieveNow 6 · en projects.retrieveAfter 4',
       'en projects.retrieveWhat',
@@ -124,6 +123,7 @@ void main() {
     await onTheHome(tester, retrieve, status: 'finished');
 
     expect(isEnabled(tester, retrieve), isFalse);
+    await showProjectSetting(tester, archive);
     expect(isEnabled(tester, archive), isTrue);
   });
 

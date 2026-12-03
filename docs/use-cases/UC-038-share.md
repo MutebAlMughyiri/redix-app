@@ -8,7 +8,7 @@
 
 Android receives the share through an intent filter on the app's activity. **iPhone needs a Share Extension target, which is not added yet**, findings row 115 "UC-038, a share on an iPhone and on a real phone" says what is missing. No real WhatsApp share has run: the phone's share reaches the app through `InvoiceCapture.shared`, and the tests stand in for it there.
 
-The first screen after signing in continues with the file. The capital movement receipt of AC-49.4 comes with UC-042 "Record a capital movement".
+The first screen after signing in continues with the file.
 
 | Rule | Code | Test |
 | --- | --- | --- |

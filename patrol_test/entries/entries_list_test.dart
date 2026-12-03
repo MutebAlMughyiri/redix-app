@@ -51,18 +51,19 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(mine)));
     });
 
-    phoneCase('redix-api #110: القيود lists every kind: expenses, revenue and partners\' money, each saying what it is', ($) async {
+    phoneCase('redix-api #110: القيود lists every kind: expenses and revenue, each saying what it is, and redix-api #193 R38: named by its table and its sheet', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
-      final partner = await Given.partner(manager, 'C');
+      final table = await Given.capitalTable(manager, 'C');
       final purchase = await Given.entry(manager, accountId: account);
       final revenue = await Given.revenue(manager, accountId: account);
-      final money = await Given.partnerMoney(manager, partner, accountId: account);
+      final money = await Given.capitalMoney(manager, table, accountId: account);
       await onEntries($, manager);
       await $.reach($(EntriesScreen.rowKey(purchase)));
       await $.goTo($(EntriesScreen.detailsKey(revenue)));
       await $.goTo($(EntriesScreen.detailsKey(money)));
-      expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(money))).data, contains($.words.capitalContribution));
+      expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(money))).data, contains($.words.categoriesSideRevenue));
+      await $.says(EntriesScreen.rowKey(money).title, 'C (رأس المال)');
     });
 
     phoneCase('R8, R16, redix-app #104: the API searches the supplier and amount, Arabic spelling read as one, digits in either script', ($) async {

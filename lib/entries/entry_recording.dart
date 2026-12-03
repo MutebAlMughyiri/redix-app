@@ -9,7 +9,7 @@ import 'saved_entry.dart';
 import '../auth/session.dart';
 import '../offline/outbox.dart';
 
-/// Records a project's entries on the API, whatever their table (redix-api #110): a purchase, a contractor payment, revenue or a partner's money, all through one route, or
+/// Records a project's entries on the API, whatever their table (redix-api #110): a purchase, a contractor payment or revenue, all through one route, or
 /// kept in the outbox while there is no network. It sends what was typed; the API computes every figure.
 class EntryRecording {
   /// The entries of the project [projectId], recorded through [_session] and kept in [_outbox] while offline.

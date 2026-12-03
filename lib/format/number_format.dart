@@ -17,12 +17,12 @@ String formatMoney(double amount) {
   return amount < 0 ? '($money)' : money;
 }
 
-/// A headline figure in riyals, ر.س after it: the home's surplus, a custody's balance, a report's total and the partners' capital. An amount in a list or a table stays a bare
+/// A headline figure in riyals, ر.س after it: the home's surplus, a custody's balance, and a report's total. An amount in a list or a table stays a bare
 /// number (the owner, 24 Nov 2026, redix-api findings row 392).
 String formatHeadlineMoney(double amount, Words words) => '${formatMoney(amount)} ${words.accountsRiyal}';
 
-/// A partner's share as a percentage, with the ten decimals the current statement prints (BR-28).
-String formatShare(double percent) => percent.toStringAsFixed(10);
+/// The share [part] is of [whole] as the report files and the web print it: two decimals, rounded half up, 0.00% of nothing (redix-api #193, D34).
+String formatShare(double part, double whole) => '${(whole == 0 ? 0 : (part * 10000 / whole).round() / 100).toStringAsFixed(2)}%';
 
 /// What a person [typed], with any Arabic digits as Western ones, which is how the API keeps a number.
 String westernDigits(String typed) => typed.replaceAllMapped(RegExp('[$_easternDigits]'), (digit) => _easternDigits.indexOf(digit[0]!).toString());

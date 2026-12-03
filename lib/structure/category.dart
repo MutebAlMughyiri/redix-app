@@ -1,49 +1,17 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-/// What an item is for (FR-38), as the API names it, each knowing its word.
+/// What an item is for (FR-38), as the API names it: its side of the summary (redix-api #193, R21).
 enum ItemType {
-  /// Purchases only.
-  purchases('categories.typePurchases'),
+  /// What is spent.
+  expenses,
 
-  /// Contractor payments only.
-  contractorPayments('categories.typeContractorPayments'),
+  /// What comes in.
+  revenue;
 
-  /// Both purchases and contractor payments.
-  both('categories.typeBoth'),
-
-  /// Revenue: a unit sold, with its sales invoice.
-  sale('categories.typeSale'),
-
-  /// Revenue: VAT refunded, recorded like any other revenue (redix-api #96, D23).
-  vatRefund('categories.typeVatRefund'),
-
-  /// Revenue: anything else that comes in.
-  otherRevenue('categories.typeOtherRevenue'),
-
-  /// Revenue: what the partners put in, less what they took out; its tables are its partners, each a table as a contract is (redix-api #109).
-  capital('categories.typeCapital');
-
-  const ItemType(this.wordKey);
-
-  /// The key of the word that names this type.
-  final String wordKey;
-
-  /// True for a revenue type: its entries are money coming in, on the revenue side of the summary (FR-38).
-  bool get isRevenue => index >= sale.index;
-
-  /// True for a type that takes purchases, which alone has sub-tables (the owner, 7 Nov 2026).
-  bool get takesPurchases => this == purchases || this == both;
-
-  /// True for a type that takes contracts, whose payments have a column set of their own (redix-api #193, R11).
-  bool get takesContracts => this == contractorPayments || this == both;
-
-  /// True for a type with tables besides its contracts', which have a column set.
-  bool get hasTables => this != contractorPayments;
+  /// True on the revenue side of the summary.
+  bool get isRevenue => this == revenue;
 }
-
-/// The column sets of an item: one for its tables and one for its contracts, each empty for an item that has none (redix-api #193, R11).
-typedef ItemSets = ({String setId, String contractsSetId});
 
 /// An item (البند) under a category, as the API answers it.
 class Item {
@@ -54,10 +22,10 @@ class Item {
       type = ItemType.values.byName(json['type'] as String),
       isActive = json['isActive'] as bool,
       showsTablePercentages = json['showsTablePercentages'] as bool,
-      sets = (setId: json['setId'] as String? ?? '', contractsSetId: json['contractsSetId'] as String? ?? '');
+      tables = (json['tables'] as List<dynamic>).length;
 
   /// No item, for a screen whose list is not read yet.
-  Item.none() : id = '', name = '', type = ItemType.both, isActive = false, showsTablePercentages = false, sets = (setId: '', contractsSetId: '');
+  Item.none() : id = '', name = '', type = ItemType.expenses, isActive = false, showsTablePercentages = false, tables = 0;
 
   /// The item's id.
   final String id;
@@ -74,8 +42,8 @@ class Item {
   /// True when its sheet in the report calculates each table's percentage of the grand total.
   final bool showsTablePercentages;
 
-  /// The column sets it points at.
-  final ItemSets sets;
+  /// How many tables it has.
+  final int tables;
 }
 
 /// A line of a side of a project's summary, as the API answers it (redix-api #193, R18, R19): a category (التصنيف الرئيسي) with its items, or an item standing alone.

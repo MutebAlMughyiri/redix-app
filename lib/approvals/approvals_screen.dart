@@ -59,7 +59,7 @@ class ApprovalsScreen extends StatefulWidget {
   /// The choice among the filters, folded under the search line (redix-app #104).
   static const filterChoiceKey = Key('approvals.filterChoice');
 
-  /// What a capital movement or a revenue entry is, on the card of the entry [id] (redix-api #101).
+  /// That it is revenue, on the card of the entry [id] (redix-api #101).
   static Key kindKey(String id) => Key('approvals.kind.$id');
 
   /// The filter showing purchases.
@@ -296,7 +296,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   keeps: (entry) => (_focus.isEmpty || entry.id == _focus) && _filter.keeps(entry),
                   search: ListSearch(
                     hint: words.commonSearchIn.fill([words.approvalsTitle]),
-                    textOf: (entry) => partsLine([entry.itemName, entry.supplierName, entry.partnerName, entry.authorName, entry.accountName, entry.description, searchableAmount(entry.amount)]),
+                    textOf: (entry) => partsLine([entry.title, entry.supplierName, entry.authorName, entry.accountName, entry.description, searchableAmount(entry.amount)]),
                     filters: [
                       FilterLine.segmented(
                         key: ApprovalsScreen.filterChoiceKey,

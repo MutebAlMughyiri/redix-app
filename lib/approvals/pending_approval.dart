@@ -14,7 +14,7 @@ class PendingApproval {
       kind = EntryKind.values.byName(json['kind'] as String),
       date = DateTime.parse(json['entryDate'] as String),
       amount = (json['amount'] as num).toDouble(),
-      itemName = json['itemName'] as String,
+      title = json['tableName'] as String,
       supplierName = json['supplierName'] as String,
       accountName = json['accountName'] as String,
       description = json['description'] as String,
@@ -22,7 +22,6 @@ class PendingApproval {
       contentType = json['contentType'] as String,
       fileName = json['fileName'] as String,
       authorName = json['authorName'] as String,
-      partnerName = json['partnerName'] as String,
       accountBalance = (json['accountBalance'] as num).toDouble(),
       accountWaiting = (json['accountWaiting'] as num).toDouble(),
       accountShortBy = (json['accountShortBy'] as num).toDouble();
@@ -42,8 +41,8 @@ class PendingApproval {
   /// Its total.
   final double amount;
 
-  /// Its item.
-  final String itemName;
+  /// What names it on its card, as [EntryRow.title] does on the lists (redix-api #193, R38).
+  final String title;
 
   /// Its supplier, or the contract's contractor.
   final String supplierName;
@@ -66,9 +65,6 @@ class PendingApproval {
   /// Who entered it.
   final String authorName;
 
-  /// A capital movement's partner; empty for any other entry (redix-api #101).
-  final String partnerName;
-
   /// What its account holds now (redix-app #89).
   final double accountBalance;
 
@@ -81,10 +77,7 @@ class PendingApproval {
   /// «قيد 312», what leads its details line, as it leads the entry card's (redix-api #128, AC-54.4).
   String numberIn(Words words) => EntryRow.numberOf(number, words);
 
-  /// What names it on its card: a capital movement's partner, otherwise its item.
-  String get title => EntryRow.titleOf(partnerName, itemName);
-
-  /// The word key saying what a capital movement or a revenue entry is; empty for an expense, which its supplier explains.
+  /// The word key saying that it is revenue; empty for an expense, which its supplier explains.
   String get kindWordKey => kind.isExpense ? '' : kind.wordKey;
 
   /// True when it has a file to open.
