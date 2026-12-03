@@ -637,19 +637,33 @@ void main() {
   });
 
   testWidgets('FR-38: an item\'s side comes first, and revenue offers only revenue types', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance);
+    final alone = api.addStandingItem('project-0', 'مصروفات نثرية', type: 'purchases')['id']! as String;
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
+
+    await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(alone))));
+    await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.changeTypeKey)));
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.sale)), findsNothing);
+    await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.sideKey(isRevenue: true))));
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.both)), findsNothing);
+    await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.vatRefund))));
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+    expect(api.sentStructureChanges.single.$2['type'], 'vatRefund');
+    expect(text(tester, CategoriesScreen.itemDetailsKey(alone)), 'en categories.typeVatRefund');
+  });
+
+  testWidgets('redix-api #193 R19: an item in a category changes to a type of its side alone, so its dialog asks no side', (tester) async {
     final opened = await openCategories(tester);
     await open(tester, opened.api, opened.bone);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(opened.steel))));
     await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.changeTypeKey)));
-    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.sale)), findsNothing);
-    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.sideKey(isRevenue: true))));
-    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.both)), findsNothing);
-    await act(tester, opened.api, () => tester.tap(find.byKey(CategoriesScreen.itemTypeKey(ItemType.vatRefund))));
-    await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
-    expect(opened.api.sentStructureChanges.single.$2['type'], 'vatRefund');
-    expect(text(tester, CategoriesScreen.itemDetailsKey(opened.steel)), 'en categories.typeVatRefund');
+    expect(find.byKey(CategoriesScreen.sideKey(isRevenue: true)), findsNothing);
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.both)), findsOneWidget);
+    expect(find.byKey(CategoriesScreen.itemTypeKey(ItemType.sale)), findsNothing);
   });
 
   testWidgets('an item with entries keeps its type, and the dialog says why', (tester) async {

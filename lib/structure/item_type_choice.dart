@@ -11,7 +11,7 @@ import 'side_choice.dart';
 
 /// What an item is for (FR-38): its side first, expenses or revenue, then one of that side's types, for the dialogs that add an item and change its type.
 class ItemTypeChoice extends StatelessWidget {
-  /// The choice standing at [value], calling [onChanged] with another; of its side alone when [isOfOneSide], as an item added in a category is (redix-api #193, R19).
+  /// The choice standing at [value], calling [onChanged] with another; of its side alone when [isOfOneSide], as an item in a category is (redix-api #193, R19).
   const ItemTypeChoice({super.key, required this.value, required this.onChanged, this.isOfOneSide = false});
 
   /// The type chosen.

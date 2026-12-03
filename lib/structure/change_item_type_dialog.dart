@@ -11,7 +11,7 @@ import 'column_sets.dart';
 import 'item_sets_choice.dart';
 import 'item_type_choice.dart';
 
-/// Asks what an item is for now, starting from what it is, and the column sets that needs and the item has none of. The API refuses it once the item has entries, and the dialog
+/// Asks what an item is for now, starting from what it is, one in a main category of its side alone (redix-api #193, R19), and the column sets that needs and the item has none of. The API refuses it once the item has entries, and the dialog
 /// says so.
 class ChangeItemTypeDialog extends StatefulWidget {
   /// The dialog changing [item] through [categories], with [sets] to choose among.
@@ -45,6 +45,7 @@ class _ChangeItemTypeDialogState extends State<ChangeItemTypeDialog> {
       children: [
         ItemTypeChoice(
           value: _type,
+          isOfOneSide: widget.categories.categoryIdOf(widget.item.id).isNotEmpty,
           onChanged: (type) => setState(() {
             _type = type;
             _sets = widget.sets.firstFor(type);
