@@ -4,11 +4,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
+import 'package:redix/structure/set_choice.dart';
 import 'package:redix/structure/table_fields.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 
@@ -239,6 +241,87 @@ void main() {
       {'setId': opened.other, 'name': 'أجور'},
     ]);
     expect(text(tester, CategoriesScreen.itemDetailsKey(idNamed(itemsHeld(opened.api), 'بند الدرج'))), 'en reports.tablesCount 2');
+  });
+
+  group('a new column set where a table asks its columns (redix-api #193, R46)', () {
+    final choice = TableFields.setKey(0);
+
+    /// Add item open with [name] typed.
+    Future<void> addItemNamed(WidgetTester tester, FakeApi api, String category, String name) async {
+      await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.addItemKey(category))));
+      await tester.enterText(find.byKey(OneFieldDialog.fieldKey), name);
+      await tester.pumpAndSettle();
+    }
+
+    /// What the new set's name starts with.
+    String offered(WidgetTester tester) => tester.widget<TextField>(find.byKey(OneFieldDialog.fieldKey).last).controller!.text;
+
+    Future<void> saveSet(WidgetTester tester, FakeApi api, String name) async {
+      await tester.enterText(find.byKey(OneFieldDialog.fieldKey).last, name);
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey).last));
+    }
+
+    testWidgets('R46, R57: it is added there, its columns open, and on coming back it is the one chosen, with what was typed kept', (tester) async {
+      final opened = await openCategories(tester);
+      await open(tester, opened.api, opened.bone);
+      await addItemNamed(tester, opened.api, opened.bone, 'بند الدرج');
+      expect(text(tester, SetChoice.addKeyOf(choice).label), 'en columns.newSet');
+
+      await tapVisible(tester, opened.api, SetChoice.addKeyOf(choice));
+      await saveSet(tester, opened.api, 'أعمدة الدرج');
+      final set = idNamed(opened.api.columnSets['project-0']!, 'أعمدة الدرج');
+      expect((text(tester, ScreenTitle.titleKey), text(tester, ScreenTitle.subjectKey)), ('en columns.title', 'أعمدة الدرج'));
+
+      await pressBack(tester, opened.api);
+      expect(tester.widget<TextField>(find.byKey(OneFieldDialog.fieldKey)).controller!.text, 'بند الدرج');
+      await tapVisible(tester, opened.api, ChangeDialog.saveKey);
+
+      expect(opened.api.sentStructureChanges.last.$2['tables'], [
+        {'setId': set, 'name': ''},
+      ]);
+    });
+
+    testWidgets("R58: its name starts as the table's, else its item's", (tester) async {
+      final opened = await openCategories(tester);
+      await open(tester, opened.api, opened.bone);
+      await addItemNamed(tester, opened.api, opened.bone, 'بند الدرج');
+
+      await tapVisible(tester, opened.api, SetChoice.addKeyOf(choice));
+      expect(offered(tester), 'بند الدرج');
+      await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.cancelKey).last));
+
+      await tester.enterText(find.byKey(TableFields.nameKey(0)), 'مواد');
+      await tapVisible(tester, opened.api, SetChoice.addKeyOf(choice));
+      expect(offered(tester), 'مواد');
+    });
+
+    testWidgets('R46: in a project with no set the button says to add the columns here, in place of the choice', (tester) async {
+      final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance);
+      final bone = api.addCategory('project-0', 'العظم')['id']! as String;
+      await openProject(tester, api);
+      await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
+      await open(tester, api, bone);
+      await addItemNamed(tester, api, bone, 'بند الدرج');
+
+      expect(text(tester, SetChoice.addKeyOf(choice).label), 'en columns.addHere');
+      expect(find.byKey(choice.field), findsNothing);
+    });
+
+    testWidgets('a refused one stays in its dialog with why, and the choice stays as it was', (tester) async {
+      final opened = await openCategories(tester);
+      await open(tester, opened.api, opened.bone);
+      await addItemNamed(tester, opened.api, opened.bone, 'بند الدرج');
+      await tapVisible(tester, opened.api, SetChoice.addKeyOf(choice));
+
+      await saveSet(tester, opened.api, ' ');
+      expect(text(tester, ChangeDialog.messageKey), 'en columnSets.invalidName');
+      opened.api.structureAnswer = (status: 409, code: 'setNameTaken');
+      await saveSet(tester, opened.api, 'أعمدة المشتريات');
+      expect(text(tester, ChangeDialog.messageKey), 'en columnSets.setNameTaken');
+
+      await act(tester, opened.api, () => tester.tap(find.byKey(ChangeDialog.cancelKey).last));
+      expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(choice.field)).initialValue, opened.tables);
+    });
   });
 
   testWidgets('redix-api #193 R24: a table ticked «عقد» asks its contractor and value in place of its name, on the columns of the newest contract, and is sent so', (tester) async {
@@ -582,6 +665,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(added))));
 
     expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.label, 'الجلاي (دفعات العظم)');
+    await chooseMovement(tester, api, MovementType.plus);
     await tester.ensureVisible(find.byKey(AddEntryScreen.amountKey));
     await tester.enterText(find.byKey(AddEntryScreen.amountKey), '500');
     await tester.ensureVisible(find.byKey(PaymentMethodField.paymentMethodKey(method['id']! as String)));

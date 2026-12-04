@@ -18,7 +18,6 @@ import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/list_choices_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
-import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
@@ -55,13 +54,6 @@ final List<MainAction> _mainActions = [
     adds: true,
   ),
   (name: 'Column sets', arrange: _nothing, reach: [_card, HomeScreen.columnSetsKey(_project)], key: NamedListScreen.addKey('columnSets'), adds: true),
-  (
-    name: 'A set\'s columns',
-    arrange: (api) => api.addColumnSet(_project, 'أعمدة المشتريات'),
-    reach: [_card, HomeScreen.columnSetsKey(_project), NamedListScreen.rowKey('columnSets', 'set-0').body],
-    key: SetColumnsScreen.addKey,
-    adds: true,
-  ),
   (name: 'Lists', arrange: _nothing, reach: [_card, HomeScreen.listsKey(_project)], key: NamedListScreen.addKey('lists'), adds: true),
   (
     name: 'A list\'s choices',

@@ -2,19 +2,21 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
+import 'package:redix/structure/new_list_dialog.dart';
 import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/confirm_dialog.dart';
+import 'package:redix/ui/one_field_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/picker_field.dart';
 import 'package:redix/ui/screen_title.dart';
@@ -42,67 +44,91 @@ Future<void> openColumns(PatrolIntegrationTester $, Person manager, String set) 
   await $.reach($(SetColumnsScreen.hintKey));
 }
 
-/// Adds the column [name] holding [holds], a kind of value or a list's id, and saves.
-Future<void> addColumn(PatrolIntegrationTester $, String name, {String holds = 'text'}) async {
-  await $.tapOn(SetColumnsScreen.addKey);
-  await $(SetColumnsScreen.columnNameKey).enterText(name);
-  await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
-  await $.pumpAndSettle();
-  await $(SetColumnsScreen.holdsKey).tap();
-  await $.pumpAndSettle();
-  await $.tester.tap(find.byKey(SetColumnsScreen.holdsOptionKey(holds).label).hitTestable());
-  await $.pumpAndSettle();
-  await $(ChangeDialog.saveKey).tap();
+/// Adds a column of text named [name], and answers its id.
+Future<String> addText(PatrolIntegrationTester $, ({Person manager, String set, String setName}) made, String name) async {
+  await $.tapOn(SetColumnsScreen.addKey('text'));
+  await $.saveName(name);
+  await $.gone($(OneFieldDialog.fieldKey));
+  return $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, name));
 }
+
+/// Taps what adds [value], whose column is then named [name], and answers the column's id.
+Future<String> addPart(PatrolIntegrationTester $, Person manager, String set, String value, String name) async {
+  await $.tapOn(SetColumnsScreen.addKey(value));
+  return $.idOf('columns.name.', () => Given.columnNamed(manager, set, name));
+}
+
+/// Whether [value] may still be added.
+bool isOffered(PatrolIntegrationTester $, String value) => $.tester.widget<ActionChip>(find.byKey(SetColumnsScreen.addKey(value))).onPressed != null;
 
 /// The line under the column [id].
 String detailsOf(PatrolIntegrationTester $, String id) => $.tester.widget<Text>(find.byKey(SetColumnsScreen.detailsKey(id))).data!;
 
 void main() {
   phoneClass('A set\'s columns (UC-013, redix-api #193)', () {
-    phoneCase('AC-41.1: a required column is added to the set', ($) async {
+    phoneCase('AC-41.1, R52, R56: a value is added by its name alone, then made required by one tap', ($) async {
       final made = await onColumns($);
-      await $.tapOn(SetColumnsScreen.addKey);
-      await $(SetColumnsScreen.columnNameKey).enterText('المساحة م²');
-      await $(SetColumnsScreen.requiredKey).tap();
-      await $(ChangeDialog.saveKey).tap();
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'المساحة م²'));
-      await $.goTo($(SetColumnsScreen.nameKey(id)));
-      expect(detailsOf($, id), contains($.words.columnsRequired));
+      final id = await addText($, made, 'المساحة م²');
+      await $.tapOn(SetColumnsScreen.requiredKey(id));
+      await $.until(() => $.tester.widget<FilterChip>(find.byKey(SetColumnsScreen.requiredKey(id))).selected);
+      expect((await Given.columnsOfSet(made.manager, made.set)).singleWhere((column) => column['id'] == id)['isRequired'], isTrue);
       await $.picture('set-columns');
     });
 
-    phoneCase('R3, R14: a column offers one of the project\'s lists, and says which', ($) async {
+    phoneCase('R51: one tap adds each part of the entry with its name ready, and it turns gray', ($) async {
+      final made = await onColumns($);
+      for (final (part, name, word) in [
+        ('description', $.words.columnsTypeDescription, $.words.columnsTypeDescription),
+        ('supplier', $.words.columnsNameSupplier, $.words.columnsTypeSupplier),
+        ('paymentMethod', $.words.columnsNamePaymentMethod, $.words.columnsTypePaymentMethod),
+        ('file', $.words.columnsNameFile, $.words.columnsTypeFile),
+        ('agreement', $.words.columnsTypeAgreement, $.words.columnsTypeAgreement),
+      ]) {
+        final id = await addPart($, made.manager, made.set, part, name);
+        await $.goTo($(SetColumnsScreen.nameKey(id)));
+        expect(detailsOf($, id), word);
+        await $.goTo($(SetColumnsScreen.addKey(part)));
+        await $.until(() => !isOffered($, part));
+      }
+    });
+
+    phoneCase('R53: a list of the project is added by one tap, and says which', ($) async {
       final manager = await Given.manager();
       final list = await Given.list(manager, 'الجهة', choices: ['شرق', 'غرب']);
       final set = await Given.columnSet(manager, 'Set ${Given.unique()}');
       await openColumns($, manager, set);
-      await addColumn($, 'جهة التسليم', holds: list);
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(manager, set, 'جهة التسليم'));
-      expect(detailsOf($, id), contains('${$.words.columnsTypeList}: الجهة'));
-      await $.menuChoice(SetColumnsScreen.menuKey(id), SetColumnsScreen.editKey);
-      await $.saysContaining(SetColumnsScreen.choicesKey, 'شرق');
-      await $.saysContaining(SetColumnsScreen.choicesKey, 'غرب');
+      final id = await addPart($, manager, set, list, 'الجهة');
+      await $.goTo($(SetColumnsScreen.nameKey(id)));
+      expect(detailsOf($, id), '${$.words.columnsTypeList}: الجهة');
     });
 
-    phoneCase('R3: a column offers the project\'s suppliers, accounts and payment methods', ($) async {
+    phoneCase('R53: a new list is made with its choices on the page, and its column with it', ($) async {
       final made = await onColumns($);
-      for (final (name, holds, word) in [
-        ('المورد', 'supplier', $.words.columnsTypeSupplier),
-        ('الحساب', 'account', $.words.columnsTypeAccount),
-        ('طريقة الدفع', 'paymentMethod', $.words.columnsTypePaymentMethod),
-      ]) {
-        await addColumn($, name, holds: holds);
-        final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, name));
-        await $.goTo($(SetColumnsScreen.nameKey(id)));
-        expect(detailsOf($, id), contains(word));
-      }
+      await $.tapOn(SetColumnsScreen.addKey('list'));
+      await $(NewListDialog.choiceKey(0)).enterText('أرضي');
+      await $(NewListDialog.choiceKey(1)).enterText('أول');
+      await $.saveName('الدور');
+      await $.gone($(OneFieldDialog.fieldKey));
+      final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'الدور'));
+      await $.goTo($(SetColumnsScreen.nameKey(id)));
+      expect(detailsOf($, id), '${$.words.columnsTypeList}: الدور');
+      final list = await Given.listNamed(made.manager, 'الدور');
+      await Given.choiceNamed(made.manager, list, 'أرضي');
+      await Given.choiceNamed(made.manager, list, 'أول');
+    });
+
+    phoneCase('R55: the page shows the table as a report prints it, money added and money taken out', ($) async {
+      final made = await onColumns($);
+      final movement = await Given.columnNamed(made.manager, made.set, 'نوع الحركة');
+      final amount = await Given.columnNamed(made.manager, made.set, 'المبلغ');
+      await $.goTo($(SetColumnsScreen.printedCellKey(MovementType.minus, amount)));
+      await $.says(SetColumnsScreen.printedCellKey(MovementType.plus, movement), $.words.movementPlus);
+      await $.says(SetColumnsScreen.printedCellKey(MovementType.minus, amount), '(100.00)');
     });
 
     phoneCase('redix-api #102, #119: a swipe deletes a column once confirmed in its row', ($) async {
       final made = await onColumns($);
-      await addColumn($, 'رقم الأمر');
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'رقم الأمر'));
+      final id = await addText($, made, 'رقم الأمر');
       await $.swipeAway(SetColumnsScreen.rowKey(id));
       expect($(ConfirmDialog.dialogKey), findsNothing);
       await $.gone($(SetColumnsScreen.nameKey(id)));
@@ -113,37 +139,25 @@ void main() {
       await $.says(ScreenTitle.subjectKey, made.setName);
     });
 
-    phoneCase('R7: the date and the amount are fixed: no delete, no swipe, and only their names change', ($) async {
+    phoneCase('R7, R47, R60: the date, the movement type, the account and the amount are fixed: no swipe and no switch, and their names change', ($) async {
       final made = await onColumns($);
-      for (final name in ['التاريخ', 'المبلغ']) {
+      for (final name in ['التاريخ', 'نوع الحركة', 'الحساب', 'المبلغ']) {
         final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, name));
         await $.says(SetColumnsScreen.chipKey(id), $.words.columnsFixed);
-        expect($(SetColumnsScreen.rowKey(id).swipe), findsNothing);
-        expect($(SetColumnsScreen.rowKey(id).bar), findsNothing);
-        await $.menuChoice(SetColumnsScreen.menuKey(id), SetColumnsScreen.editKey);
-        await $.reach($(SetColumnsScreen.fixedColumnKey));
-        expect($.tester.widget<SwitchListTile>(find.byKey(SetColumnsScreen.requiredKey)).onChanged, isNull);
-        await $(ChangeDialog.cancelKey).tap();
-        await $.gone($(SetColumnsScreen.columnNameKey));
+        for (final none in [SetColumnsScreen.rowKey(id).swipe, SetColumnsScreen.rowKey(id).bar, SetColumnsScreen.requiredKey(id)]) {
+          expect($(none), findsNothing);
+        }
+        await $.tapOn(SetColumnsScreen.rowKey(id).body);
+        await $.saveName('$name ٢');
+        await $.gone($(OneFieldDialog.fieldKey));
+        await $.says(SetColumnsScreen.nameKey(id), '$name ٢');
       }
-    });
-
-    phoneCase('R7: a column every project once had, the account, is deleted as any other', ($) async {
-      final manager = await Given.manager();
-      final set = await Given.setNamed(manager, revenueSet);
-      await openColumns($, manager, set);
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(manager, set, 'الحساب'));
-      await $.goTo($(SetColumnsScreen.nameKey(id)));
-      await $.swipeAway(SetColumnsScreen.rowKey(id));
-      await $.gone($(SetColumnsScreen.nameKey(id)));
     });
 
     phoneCase('dragging sends the new order', ($) async {
       final made = await onColumns($);
-      await addColumn($, 'العمود الأول');
-      final first = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'العمود الأول'));
-      await addColumn($, 'العمود الثاني');
-      final second = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'العمود الثاني'));
+      final first = await addText($, made, 'العمود الأول');
+      final second = await addText($, made, 'العمود الثاني');
       await $.goTo($(SetColumnsScreen.nameKey(second)));
       expect($.topOf(SetColumnsScreen.nameKey(first)), lessThan($.topOf(SetColumnsScreen.nameKey(second))));
       await $.dragDown(SetColumnsScreen.handleKey(first), distance: 100);
@@ -164,47 +178,44 @@ void main() {
       await $.tapOn(HomeScreen.addEntryKey(manager.projectId));
       await $.pickTable(table.tableId);
       await $.goTo($(AddEntryScreen.dateKey));
-      expect($.tester.widget<PickerField>(find.byKey(AddEntryScreen.dateKey)).label, 'التاريخ');
+      expect($.tester.widget<PickerField>(find.byKey(AddEntryScreen.dateKey)).label, 'التاريخ *');
     });
 
     phoneCase('redix-api #102: a short swipe deletes nothing', ($) async {
       final made = await onColumns($);
-      await addColumn($, 'رقم الأمر');
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'رقم الأمر'));
+      final id = await addText($, made, 'رقم الأمر');
       await $.swipeToAsk(SetColumnsScreen.rowKey(id), share: 0.15);
       await Future<void>.delayed(const Duration(seconds: 1));
       await $.pumpAndSettle();
       expect($(SetColumnsScreen.nameKey(id)), findsOneWidget);
     });
 
-    phoneCase('AC-41.3: no dialog offers to change what a column holds', ($) async {
+    phoneCase('AC-41.3: a tap on a column asks its name alone', ($) async {
       final made = await onColumns($);
-      await addColumn($, 'رقم الأمر');
-      final id = await $.idOf('columns.name.', () => Given.columnNamed(made.manager, made.set, 'رقم الأمر'));
-      await $.menuChoice(SetColumnsScreen.menuKey(id), SetColumnsScreen.editKey);
-      await $.reach($(SetColumnsScreen.requiredKey));
-      expect($(SetColumnsScreen.holdsKey), findsNothing);
+      final id = await addText($, made, 'رقم الأمر');
+      await $.tapOn(SetColumnsScreen.rowKey(id).body);
+      await $.reach($(OneFieldDialog.fieldKey));
+      expect($.typed(OneFieldDialog.fieldKey), 'رقم الأمر');
+      expect($(TextField), findsOneWidget);
     });
 
-    phoneCase('R8: the date and the amount are not offered, and what the set holds once already is gray', ($) async {
+    phoneCase('R8: no fixed column is offered, and what the set holds once already is gray', ($) async {
       final manager = await Given.manager();
       final set = await Given.setNamed(manager, revenueSet);
       await openColumns($, manager, set);
-      await $.tapOn(SetColumnsScreen.addKey);
-      await $(SetColumnsScreen.holdsKey).tap();
-      await $.pumpAndSettle();
-      bool isOffered(String value) => $.tester.widgetList<DropdownMenuItem<String>>(find.byKey(SetColumnsScreen.holdsOptionKey(value), skipOffstage: false)).first.enabled;
-      expect((isOffered('account'), isOffered('file'), isOffered('supplier'), isOffered('text')), (false, false, true, true));
-      for (final never in ['entryDate', 'entryAmount']) {
-        expect(find.byKey(SetColumnsScreen.holdsOptionKey(never), skipOffstage: false), findsNothing);
+      await $.goTo($(SetColumnsScreen.addKey('agreement')));
+      expect([for (final part in ['description', 'file', 'supplier', 'text']) isOffered($, part)], [false, false, true, true]);
+      for (final never in ['entryDate', 'movement', 'account', 'entryAmount']) {
+        expect($(SetColumnsScreen.addKey(never)), findsNothing);
       }
     });
 
     phoneCase('a refused column stays in its dialog, with why', ($) async {
       await onColumns($);
-      await addColumn($, ' ');
+      await $.tapOn(SetColumnsScreen.addKey('text'));
+      await $.saveName(' ');
       await $.says(ChangeDialog.messageKey, $.words.columnsInvalidName);
-      expect($(SetColumnsScreen.columnNameKey), findsOneWidget);
+      expect($(OneFieldDialog.fieldKey), findsOneWidget);
     });
 
     phoneCase('R16: a column\'s change reaches every table pointing at its set, and a table\'s own copy of the set keeps its columns to itself', ($) async {

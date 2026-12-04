@@ -28,7 +28,7 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await pickRefund($, manager);
-      await $.fill(AddEntryScreen.amountKey, '300.75');
+      await $.fillAmount('300.75');
       await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');

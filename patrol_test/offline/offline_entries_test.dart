@@ -32,7 +32,7 @@ Future<void> keepOnPhone(PatrolIntegrationTester $, ({Person manager, String acc
   await $(HomeScreen.addEntryKey(made.manager.projectId)).tap();
   await $.pickTable(made.tableId);
   await $.chooseSupplier(made.supplier);
-  await $.fill(AddEntryScreen.amountKey, amount);
+  await $.fillAmount(amount);
   await $.choosePayment(made.manager, made.account, methodId: methods.first);
   await $.sendEntry();
   await $.messageShows('expenses.keptOnPhone');
@@ -182,7 +182,7 @@ void main() {
       await readyOnTheHome($, made);
       await $.tapOn(EntriesScreen.rowKey(entry));
       await $.tapOn(AddEntryScreen.changeKey);
-      await $.fill(AddEntryScreen.amountKey, '175');
+      await $.fillAmount('175');
       await Pc.cutNetwork();
       await $.sendEntry();
       await $.messageShows('expenses.keptOnPhone');

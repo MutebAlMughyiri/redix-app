@@ -31,7 +31,7 @@ Future<void> openQuickAdd(PatrolIntegrationTester $, String search) async {
 /// Someone who may enter expenses and add a supplier that then waits for approval, standing on Add entry.
 Future<Person> fieldOnAddEntry(PatrolIntegrationTester $) async {
   final field = await Given.member(await Given.manager(), permissions: [Permission.recordEntries, Permission.addSupplier]);
-  await $.onAddEntry(field);
+  await $.onAPurchase(field);
   return field;
 }
 
@@ -78,7 +78,7 @@ void main() {
 
     phoneCase('whoever keeps the settings adds it approved', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openQuickAdd($, 'مورد الإدارة');
       expect($(SupplierPicker.pendingHintKey), findsNothing);
       await saveOnTop($).tap();
@@ -99,7 +99,7 @@ void main() {
       final manager = await Given.manager();
       final vat = Given.vatNumber();
       await Given.supplier(manager, name: 'شركة النخيل', vatNumber: vat);
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openQuickAdd($, 'النخيل الجديدة');
       await $(SuppliersScreen.vatNumberKey).enterText(vat);
       await saveOnTop($).tap();
@@ -117,7 +117,7 @@ void main() {
 
     phoneCase('without addSupplier there is no quick add', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.recordEntries]);
-      await $.onAddEntry(member);
+      await $.onAPurchase(member);
       await $.tapOn(AddEntryScreen.supplierKey);
       await $.reach($(SupplierPicker.searchKey));
       await $(SupplierPicker.searchKey).enterText('لا يوجد ${Given.unique()}');

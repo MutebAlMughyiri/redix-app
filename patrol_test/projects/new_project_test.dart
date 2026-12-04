@@ -51,12 +51,13 @@ void main() {
       await $.says(ProjectsScreen.statusKey(id).label, $.words.projectsPending);
     });
 
-    phoneCase('redix-api #193 R12: a new project starts with رأس المال alone, standing on its revenue', ($) async {
+    phoneCase('redix-api #193 R43: a new project starts with no item and no column set', ($) async {
       final person = await Given.registered();
       await Given.approved(person.projectId);
       await $.fromTheHome(person, HomeScreen.categoriesKey(person.projectId));
-      await $.idOf('categories.itemName.', () => Given.itemNamed(person, 'رأس المال'));
       await $.reach($(CategoriesScreen.emptySideKey(isRevenue: false)));
+      await $.goTo($(CategoriesScreen.emptySideKey(isRevenue: true)));
+      expect(await Given.columnSets(person), isEmpty);
     });
 
     phoneCase('NFR-04: the start date is today until changed, and shows as dd.MM.yyyy', ($) async {

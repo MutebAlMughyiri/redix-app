@@ -26,7 +26,7 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
   final today = DateTime.now().toIso8601String().substring(0, 10);
   return utf8.encode(jsonEncode({
     'format': 'redix.project',
-    'version': 2,
+    'version': 4,
     'project': 'مشروع الاختبار',
     'report': {'number': 3, 'date': today, 'time': '00:00'},
     'lists': <Object>[],
@@ -36,7 +36,8 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
         'columns': [
           {'name': 'الوصف', 'holds': 'description', 'isRequired': false, 'showInReports': true},
           {'name': 'التاريخ', 'holds': 'entryDate', 'isRequired': true, 'showInReports': true},
-          {'name': 'الحساب', 'holds': 'account', 'isRequired': true, 'showInReports': false},
+          {'name': 'نوع الحركة', 'holds': 'movement', 'isRequired': true, 'showInReports': true},
+          {'name': 'الحساب', 'holds': 'account', 'isRequired': true, 'showInReports': true},
           {'name': 'طريقة الدفع', 'holds': 'paymentMethod', 'isRequired': false, 'showInReports': false},
           {'name': 'التكلفة', 'holds': 'entryAmount', 'isRequired': true, 'showInReports': true},
         ],
@@ -49,14 +50,13 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
         'items': [
           {
             'name': 'بند الاختبار',
-            'type': 'purchases',
-            'columnSet': 'أعمدة الاختبار',
+            'side': 'expenses',
             'tables': [
               {
                 'name': 'بند الاختبار',
-                'kind': 'purchases',
+                'columnSet': 'أعمدة الاختبار',
                 'rows': [
-                  {'الوصف': 'صنف', 'التاريخ': today, 'الحساب': rowAccount.isEmpty ? account : rowAccount, 'طريقة الدفع': 'شبكة', 'التكلفة': 125},
+                  {'الوصف': 'صنف', 'التاريخ': today, 'نوع الحركة': 'إضافة مبلغ', 'الحساب': rowAccount.isEmpty ? account : rowAccount, 'طريقة الدفع': 'شبكة', 'التكلفة': 125},
                 ],
               },
             ],

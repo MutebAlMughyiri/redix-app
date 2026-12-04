@@ -33,7 +33,9 @@ import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/app_language.dart';
 import 'package:redix/ui/app_color.dart';
+import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:redix/config/local_config.dart';
 
@@ -98,17 +100,18 @@ Map<String, String> wordsIn(String language) => {
     'users.noConnection', 'users.refused',
     'columns.title', 'columns.hint', 'columns.empty', 'columns.loadFailed', 'columns.noConnection', 'columns.refused', 'columns.projectFinished',
     'columns.invalidName', 'columns.invalidOrder', 'columns.new', 'columns.name', 'columns.typeText',
-    'columns.typeNumber', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.required', 'columns.optional', 'columns.showInReports',
+    'columns.typeNumber', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.required',
     'columns.inReports', 'columns.edit', 'columns.save',
     'categories.categoryHasItems', 'categories.itemHasContract', 'categories.itemOfOtherSide', 'categories.mainCategory',
     'categories.standsAlone', 'columnSets.invalidName', 'columnSets.loadFailed', 'columnSets.name', 'columnSets.new', 'columnSets.noConnection',
     'columnSets.open', 'columnSets.projectFinished', 'columnSets.refused', 'columnSets.setInUse',
-    'columnSets.setNameTaken', 'columnSets.title', 'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 'columns.holds', 'columns.holdsEntry', 'columns.holdsLists',
-    'columns.holdsTaken', 'columns.holdsValues', 'columns.invalidHolds', 'columns.removeAccount', 'columns.signedListExists', 'columns.typeAccount', 'columns.typeAgreement',
+    'columnSets.setNameTaken', 'columnSets.title', 'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 'columns.holdsEntry', 'columns.holdsLists',
+    'columns.holdsTaken', 'columns.holdsValues', 'columns.invalidHolds', 'columns.typeAccount', 'columns.typeAgreement',
     'columns.typeDescription', 'columns.typeEntryAmount', 'columns.typeEntryDate', 'columns.typeMoney', 'columns.typePaymentMethod', 'columns.typeSupplier', 'expenses.invalidDate',
     'expenses.none', 'lists.choiceName', 'lists.choiceNameTaken', 'lists.invalidName', 'lists.invalidOrder', 'lists.listInUse', 'lists.listNameTaken', 'lists.loadFailed',
-    'lists.minus', 'lists.name', 'lists.new', 'lists.newChoice', 'lists.noConnection', 'lists.none', 'lists.offer', 'lists.open', 'lists.plus', 'lists.projectFinished',
+    'lists.name', 'lists.new', 'lists.newChoice', 'lists.noConnection', 'lists.offer', 'lists.open', 'lists.projectFinished',
     'lists.refused', 'lists.stop', 'lists.stopped', 'lists.title', 'projects.exportTables', 'projects.importFile', 'projects.importNothing',
+    'columns.addHere', 'columns.asPrinted', 'columns.nameFile', 'columns.namePaymentMethod', 'columns.nameSupplier', 'columns.newSet', 'columns.typeMovement', 'expenses.movementNeeded', 'lists.anotherChoice', 'lists.columnNameTaken', 'movement.minus', 'movement.plus',
     'home.hideDetails', 'home.showDetails',
     'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
@@ -167,7 +170,7 @@ Map<String, String> wordsIn(String language) => {
   'columnSets.counts': '$language columnSets.counts {0} {1}',
   'columns.removeFact': '$language columns.removeFact {0} {1}',
   'columns.removeValues': '$language columns.removeValues {0} {1} {2}',
-  'lists.signedListExists': '$language lists.signedListExists {0}',
+  'columns.usedBy': '$language columns.usedBy {0}',
   'projects.importAdds': '$language projects.importAdds {0} {1}',
   'projects.importPart.accounts': '$language projects.importPart.accounts {0}',
   'projects.importPart.actualBalances': '$language projects.importPart.actualBalances {0}',
@@ -562,7 +565,7 @@ class FakeApi {
 
   /// Adds a column set named [name] to the project [projectId], holding [columns] columns and used by [tables] tables, offered first to a new table of an item of [forTables] and
   /// [forContracts].
-  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 2, int tables = 0, List<String> forTables = const [], bool forContracts = false}) {
+  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 4, int tables = 0, List<String> forTables = const [], bool forContracts = false}) {
     final set = <String, Object>{'id': 'set-${_nextStructureId++}', 'name': name, 'columns': columns, 'tables': tables, 'forTables': forTables, 'forContracts': forContracts};
     columnSets.putIfAbsent(projectId, () => []).add(set);
     return set;
@@ -592,21 +595,24 @@ class FakeApi {
       case ['column-sets']:
         addColumnSet(segments[1], body['name'] as String);
       case ['lists']:
-        addList(segments[1], body['name'] as String);
+        addList(segments[1], body['name'] as String, choices: _choicesOf(body));
       case [_, _] when request.method == 'DELETE':
         rows.remove(row);
       case [_, _]:
         row['name'] = body['name'] as String;
       case [_, _, 'choices']:
-        choices.add(choice('choice-${_nextStructureId++}', body['name'] as String, sign: body['sign'] as String));
+        choices.add(choice('choice-${_nextStructureId++}', body['name'] as String));
       case [_, _, 'choices', 'reorder']:
         final order = body['ids'] as List<dynamic>;
         choices.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
       case [_, _, 'choices', final id]:
         choices.singleWhere((choice) => choice['id'] == id).addAll(body.cast<String, Object>());
     }
-    return _json({}, 200);
+    return _json({'id': rows.lastOrNull?['id'] ?? ''}, 200);
   }
+
+  /// The choices a new list is sent with, as the API keeps them (redix-api #193, R53).
+  List<Map<String, Object>> _choicesOf(Map<String, dynamic> body) => [for (final name in body['choices'] as List<dynamic>) choice('choice-${_nextStructureId++}', name as String)];
 
   var _nextStructureId = 0;
 
@@ -1681,8 +1687,8 @@ class FakeApi {
   /// The table [tableId] of [item].
   static Map<String, Object> _tableOf(Map<String, Object> item, String tableId) => (item['tables']! as List<Map<String, Object>>).singleWhere((table) => table['id'] == tableId);
 
-  /// A choice of a list as the API answers it: its [id], its [name] and its [sign], offered unless it was stopped.
-  static Map<String, Object> choice(String id, String name, {String sign = 'none', bool isOffered = true}) => {'id': id, 'name': name, 'sign': sign, 'isOffered': isOffered};
+  /// A choice of a list as the API answers it: its [id] and its [name], offered unless it was stopped.
+  static Map<String, Object> choice(String id, String name, {bool isOffered = true}) => {'id': id, 'name': name, 'isOffered': isOffered};
 
   /// A column as the API answers it, its key [key], its name or else what it holds.
   Map<String, Object> _column(String name, {String key = '', String holds = 'text', bool isRequired = false, bool showInReports = false, String listId = '', List<Map<String, Object>> choices = const []}) => {
@@ -1696,14 +1702,15 @@ class FakeApi {
     'choices': choices,
   };
 
-  /// The columns at the address [path], as the API holds them: a set's start as the date, the amount and what an entry of its kind usually keeps, in fields of its own.
+  /// The columns at the address [path], as the API holds them: the fixed ones, and what an entry of its kind usually keeps, in fields of its own.
   List<Map<String, Object>> columnsAt(String path) => columns.putIfAbsent(path, () => [
     _column('التاريخ', key: 'date', holds: 'entryDate', isRequired: true, showInReports: true),
+    _column('نوع الحركة', key: 'movement', holds: 'movement', isRequired: true, showInReports: true),
     _column('المبلغ', key: 'amount', holds: 'entryAmount', isRequired: true, showInReports: true),
     if (path.contains('/contracts-set-of-')) _column('نوع الدفعة', key: 'agreement', holds: 'agreement'),
     if (path.contains('/set-of-')) _column('المورد', key: 'supplier', holds: 'supplier'),
     _column('الوصف', key: 'description', holds: 'description', showInReports: true),
-    _column('الحساب', key: 'account', holds: 'account', isRequired: true),
+    _column('الحساب', key: 'account', holds: 'account', isRequired: true, showInReports: true),
     if (!path.contains(capitalSet)) _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
     _column('المرفق', key: 'file', holds: 'file'),
   ]);
@@ -1748,6 +1755,9 @@ class FakeApi {
       rows.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
     } else if (request.method == 'DELETE') {
       rows.removeWhere((column) => column['id'] == segments[5]);
+    } else if (segments.last == 'list') {
+      final list = addList(segments[1], body['name'] as String, choices: _choicesOf(body));
+      addColumn(path, body['name'] as String, holds: 'list', showInReports: true, listId: list['id']! as String, choices: list['choices']! as List<Map<String, Object>>);
     } else if (segments.length == 5) {
       addColumn(
         path,
@@ -2421,6 +2431,13 @@ Future<void> actWhileWaiting(WidgetTester tester, FakeApi api, Future<void> Func
 /// Goes back with the phone's own back, as a person does in any language: it closes what is open, a sheet or a screen. tester.pageBack() taps the title bar's arrow,
 /// which it finds by its English tooltip alone.
 Future<void> pressBack(WidgetTester tester, FakeApi api) => act(tester, api, () => tester.binding.handlePopRoute());
+
+/// Chooses [movement] as the entry's movement type (redix-api #193, R47).
+Future<void> chooseMovement(WidgetTester tester, FakeApi api, MovementType movement) async {
+  await tester.ensureVisible(find.byKey(AddEntryScreen.movementChoiceKey(movement)));
+  await tester.pumpAndSettle();
+  await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.movementChoiceKey(movement))));
+}
 
 /// Runs [action] and lets the app settle, with the app's requests reaching [api].
 Future<void> act(WidgetTester tester, FakeApi api, Future<void> Function() action) => http.runWithClient(() async {

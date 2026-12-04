@@ -18,7 +18,7 @@ The project's settings on its home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| New set, New list | `NamedListScreen.addKey(kind)` | Opens the name dialog |
+| New set, New list | `NamedListScreen.addKey(kind)` | Opens the name dialog; a new list's asks its choices too, `NewListDialog.choiceKey(at)`, `anotherKey` (R53) |
 | One of them | `NamedListScreen.rowKey(kind, id)` | Its name, and how many columns it has and tables use it, or its choices; a tap opens it |
 | Its menu | `NamedListScreen.menuKey(kind, id)`, `renameKey(kind)` | Rename |
 | Its swipe | `NamedListScreen.rowKey(kind, id).swipe` | Deletes one nothing uses, once confirmed in its row; one in use comes back and says why |
@@ -28,26 +28,22 @@ A set's columns, `SetColumnsScreen` at `/projects/:projectId/column-sets/:setId`
 | Element | `Key` | Does |
 | --- | --- | --- |
 | Hint | `SetColumnsScreen.hintKey` | Says dragging sets the order |
-| Add column | `SetColumnsScreen.addKey` | Opens the Add column dialog |
-| A column | `SetColumnsScreen.rowKey(id)`, `nameKey(id)`, `detailsKey(id)` | Its name, what it holds, required or optional, in reports |
-| Fixed | `SetColumnsScreen.chipKey(id)` | On the date and the amount, which do not swipe (R7) |
+| How many tables use it | `SetColumnsScreen.usedByKey` | Shown while a table does (R59) |
+| A column | `SetColumnsScreen.rowKey(id)`, `nameKey(id)`, `detailsKey(id)` | Its name and what it holds; a tap renames it (`OneFieldDialog`) |
+| Required, In reports | `SetColumnsScreen.requiredKey(id)`, `reportsKey(id)` | One tap each, kept at once (R56) |
+| Fixed | `SetColumnsScreen.chipKey(id)` | On the date, the movement type, the account and the amount, which have neither switch and do not swipe (R7, R47, R60) |
 | Its handle | `SetColumnsScreen.handleKey(id)` | Drags it |
-| Its menu | `SetColumnsScreen.menuKey(id)`, `editKey(id)` | Edit column |
+| What adds a column | `SetColumnsScreen.addersTitleKey`, `partsKey`, `valuesKey`, `listsKey`, `addKey(value)` | A part of the entry or one of the project's lists by one tap, gray once the set has it; a value asks its name, and a new list its name and its choices (R51, R52, R53) |
+| The table as printed | `SetColumnsScreen.printedTitleKey`, `printedKey`, `printedHeadKey(id)`, `printedCellKey(movement, id)` | An amount added and one taken out (R55) |
 | Its swipe | `SetColumnsScreen.rowKey(id).swipe` | Any other column: asks, in its row, what goes with it (`Columns.useOf`, G1), then deletes it |
-| The name, in a dialog | `SetColumnsScreen.columnNameKey` | |
-| What it holds, in Add column | `SetColumnsScreen.holdsKey`, `holdsGroupKey(wordKey)`, `holdsOptionKey(value)` | Values, the project's lists, and facts of the entry; a fact the set holds already is gray, and `holdsTakenKey` says why |
-| Its choices, in Edit column | `SetColumnsScreen.choicesKey` | A list's, each with its sign |
-| Fixed, in Edit column | `SetColumnsScreen.fixedColumnKey` | Says the date and the amount stay |
-| Required, Shown in reports | `SetColumnsScreen.requiredKey`, `showInReportsKey` | Off and on for a new column |
 
 A list's choices, `ListChoicesScreen` at `/projects/:projectId/lists/:listId`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
 | New choice | `ListChoicesScreen.addKey` | Opens its dialog |
-| A choice | `ListChoicesScreen.rowKey(id)`, its handle `handleKey(id)` | Its name and the sign it gives the amount, or Stopped; dragged into the order an entry offers them |
+| A choice | `ListChoicesScreen.rowKey(id)`, its handle `handleKey(id)` | Its name, and Stopped once it is; dragged into the order an entry offers them |
 | Its menu | `ListChoicesScreen.menuKey(id)` | Edit `editKey`, and whichever applies of Stop `stopKey` and Offer again `offerKey` (D4) |
-| The sign, in its dialog | `ListChoicesScreen.signKey(sign)` | None, adds, or takes |
 | A list with none | `ListChoicesScreen.emptyKey` | |
 
 Save, Cancel and why refused, in a dialog, are `ChangeDialog`'s; a list not read, and Try again, are `ApiListBody`'s.
@@ -62,12 +58,16 @@ Save, Cancel and why refused, in a dialog, are `ChangeDialog`'s; a list not read
 | --- | --- | --- |
 | redix-api #193 R9, R11: sets and lists are added, renamed, and deleted by a swipe when nothing uses them; one in use stays and says why; a name taken stays in its dialog | `NamedList`, `NamedListScreen` | `named_lists_test.dart`: it shows every one of the project; a new one joins; one nothing uses; one in use; a name taken already |
 | A set says how many columns it has and tables use it, a list its choices (R9, R14) | `NamedRow.lineIn` | `named_lists_test.dart`: redix-api #193 R9; R14 |
-| R16: a choice gives no sign unless one is chosen; D4: one is stopped, says so, and is offered again; G4: a sign two lists of one set would give is refused, naming the set | `ChoiceDialog`, `ProjectLists.offerChoice`, `ProjectLists.refusedSet` | `named_lists_test.dart`: R16; D4; G4 |
+| redix-api #193 R49: a choice is its name alone; D4: one is stopped, says so, and is offered again | `ProjectLists.renameChoice`, `ProjectLists.offerChoice` | `named_lists_test.dart`: redix-api #193 R49; D4 |
+| redix-api #193 R53: a new list is asked its choices with its name, the empty ones left out; made where its column is added, it is kept with it or not at all | `NewListDialog`, `NamedList.add`, `Columns.addList` | `named_lists_test.dart`, `set_columns_test.dart`: redix-api #193 R53 |
 | AC-41.5: a set opens on its columns, in order, each saying what it holds | `SetColumnsScreen`, `ColumnRow` | `set_columns_test.dart`: AC-41.5; a row says; what each column holds has a word |
-| AC-41.2, R7: the date and the amount are fixed: renamed and dragged, never deleted or made optional; every other column swipes | `ColumnRow`, `EditColumnDialog`, `ColumnHolds.isFixed` | `set_columns_test.dart`: AC-41.2; redix-api #193 R7; `set_column_test.dart` |
-| AC-41.1, R3, R8: a column is added to the set with what was chosen: a value, one of the project's lists, or a fact of the entry, which a set holds once | `AddColumnDialog`, `Columns.add`, `Columns.holdFact` | `set_columns_test.dart`: AC-41.1; redix-api #193 R3, R14; R8 |
-| What a column holds never changes | `EditColumnDialog` | `set_columns_test.dart`: another column changes what entry asks |
-| G1: before a value's column goes the row names how many tables and entries lose it; a fact's says its entries keep it, and the account's that new entries move no money | `Columns.useOf`, `SwipeToRemove` | `set_columns_test.dart`: redix-api #193 R7, G1, twice; a column whose use the API could not count |
+| AC-41.2, R7, R47, R60: the date, the movement type, the account and the amount are fixed: renamed and dragged, never deleted, made optional or left out of the reports; every other column swipes | `ColumnRow`, `ColumnHolds.isFixed` | `set_columns_test.dart`: AC-41.2; redix-api #193 R7; `set_column_test.dart` |
+| AC-41.1, R51, R52: one tap adds a part of the entry with its name ready, or a list of the project, each once; a value asks its name | `ColumnAdders`, `Columns.add` | `set_columns_test.dart`: redix-api #193 R51, twice; AC-41.1; R53 |
+| R55, R59: the page shows the table as a report prints it, and how many tables use the set | `PrintedColumns`, `SetColumnsScreen` | `set_columns_test.dart`: R55; R59 |
+| R56: required and in reports are one tap on the row, each kept at once; a refused one stays as it was | `ColumnRow`, `Columns` | `set_columns_test.dart`: R56; a refused switch |
+| R46, R57, R58: a set is made where a table is asked its columns, named after the table, else its item; its columns open, and on coming back it is chosen and what was typed stays | `SetChoice` | `categories_test.dart`: a new column set where a table asks its columns |
+| What a column holds never changes | `ColumnRow`, which renames alone | `set_columns_test.dart`: redix-api #193 R7: every column is renamed |
+| G1: before a value's column goes the row names how many tables and entries lose it; a fact's says its entries keep it | `Columns.useOf`, `SwipeToRemove` | `set_columns_test.dart`: redix-api #193 R7, G1, twice; a column whose use the API could not count |
 | A refused column stays in its dialog, with why; redix-api #107 R2: a name the naming rule refuses is refused before anything is sent | `ChangeDialog`, `Columns`, `NamedList` | `set_columns_test.dart`: a refused column; `named_lists_test.dart`: the API's word |
 | Dragging sends the new order | `Columns.move`, `ProjectLists.moveChoice` | `set_columns_test.dart`, `named_lists_test.dart`: dragging |
 | A value is taken as its column holds it: a number or money not below zero with at most two decimals, a text of at most the API's `columnValueMaxLength` | `SetColumn.accepts` | `set_column_test.dart` |

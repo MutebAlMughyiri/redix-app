@@ -1,13 +1,12 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/list_choices_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
-import 'package:redix/structure/project_list.dart';
+import 'package:redix/structure/new_list_dialog.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/one_field_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -28,9 +27,6 @@ Future<({Person manager, String list, String listName})> onChoices(PatrolIntegra
   await $.reach($(ListChoicesScreen.addKey));
   return (manager: manager, list: list, listName: listName);
 }
-
-/// The line under the choice [id].
-String detailsOf(PatrolIntegrationTester $, String id) => $.tester.widget<Text>(find.byKey(ListChoicesScreen.rowKey(id).subtitle)).data!;
 
 void main() {
   phoneClass('Column sets and lists (UC-013, redix-api #193)', () {
@@ -60,25 +56,35 @@ void main() {
       await $.goTo($(NamedListScreen.rowKey('columnSets', set).title));
     });
 
-    phoneCase('R4: a list is added and opens on its choices, none yet', ($) async {
+    phoneCase('R53: a list is added with its choices, and opens on them', ($) async {
+      final manager = await Given.manager();
+      await $.fromTheHome(manager, HomeScreen.listsKey(manager.projectId));
+      await $.tapOn(NamedListScreen.addKey('lists'));
+      await $(NewListDialog.choiceKey(0)).enterText('شرق');
+      await $.saveName('الجهة');
+      final id = await $.idOf('lists.row.', () => Given.listNamed(manager, 'الجهة'));
+      await $.says(NamedListScreen.rowKey('lists', id).subtitle, 'شرق');
+      await $.tapOn(NamedListScreen.rowKey('lists', id).body);
+      await $.says(ScreenTitle.subjectKey, 'الجهة');
+      await $.reach($(ListChoicesScreen.rowKey(await Given.choiceNamed(manager, id, 'شرق')).title));
+    });
+
+    phoneCase('a list added with no choice opens on none', ($) async {
       final manager = await Given.manager();
       await $.fromTheHome(manager, HomeScreen.listsKey(manager.projectId));
       await $.tapOn(NamedListScreen.addKey('lists'));
       await $.saveName('الجهة');
       final id = await $.idOf('lists.row.', () => Given.listNamed(manager, 'الجهة'));
       await $.tapOn(NamedListScreen.rowKey('lists', id).body);
-      await $.says(ScreenTitle.subjectKey, 'الجهة');
       await $.reach($(ListChoicesScreen.emptyKey));
     });
 
-    phoneCase('R5: a choice is added with the sign it gives the amount, and its row says which', ($) async {
+    phoneCase('R5, R49: a choice is added by its name alone', ($) async {
       final made = await onChoices($);
       await $.tapOn(ListChoicesScreen.addKey);
-      await $(OneFieldDialog.fieldKey).enterText('سحب');
-      await $.tapOn(ListChoicesScreen.signKey(ChoiceSign.minus));
-      await $(ChangeDialog.saveKey).tap();
+      await $.saveName('سحب');
       final id = await $.idOf('choices.row.', () => Given.choiceNamed(made.manager, made.list, 'سحب'));
-      expect(detailsOf($, id), contains($.words.listsMinus));
+      await $.says(ListChoicesScreen.rowKey(id).title, 'سحب');
       await $.picture('list-choices');
     });
 
@@ -86,16 +92,9 @@ void main() {
       final made = await onChoices($, choices: ['شرق']);
       final id = await $.idOf('choices.row.', () => Given.choiceNamed(made.manager, made.list, 'شرق'));
       await $.menuChoice(ListChoicesScreen.menuKey(id), ListChoicesScreen.stopKey);
-      await $.until(() => detailsOf($, id).contains($.words.listsStopped));
+      await $.says(ListChoicesScreen.rowKey(id).subtitle, $.words.listsStopped);
       await $.menuChoice(ListChoicesScreen.menuKey(id), ListChoicesScreen.offerKey);
-      await $.until(() => !detailsOf($, id).contains($.words.listsStopped));
-    });
-
-    phoneCase('a choice no entry holds is deleted by a swipe', ($) async {
-      final made = await onChoices($, choices: ['شرق', 'غرب']);
-      final id = await $.idOf('choices.row.', () => Given.choiceNamed(made.manager, made.list, 'شرق'));
-      await $.swipeAway(ListChoicesScreen.rowKey(id));
-      await $.gone($(ListChoicesScreen.rowKey(id).title));
+      await $.gone($(ListChoicesScreen.rowKey(id).subtitle));
     });
 
     phoneCase('dragging a choice sends the new order', ($) async {

@@ -38,7 +38,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.fill(AddEntryScreen.amountKey, '250.50');
+      await $.fillAmount('250.50');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -101,7 +101,7 @@ void main() {
       await $.onTheEntry(money.manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);
       await $.reach($(AddEntryScreen.amountKey));
-      await $.fill(AddEntryScreen.amountKey, '175.25');
+      await $.fillAmount('175.25');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       await $.expensesWaiting(1, '175.25');

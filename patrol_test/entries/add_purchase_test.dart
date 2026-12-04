@@ -1,10 +1,12 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
@@ -43,7 +45,7 @@ void main() {
       final made = await onPurchase($);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.fill(AddEntryScreen.amountKey, '1075');
+      await $.fillAmount('1075');
       await $.picture('add-expense');
       await $.choosePayment(made.manager, made.account);
       await $.picture('add-expense-payment');
@@ -87,7 +89,7 @@ void main() {
 
     phoneCase('D3: an entry with no file is sent, with no reason asked', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -95,7 +97,7 @@ void main() {
 
     phoneCase('Arabic digits count as the amount', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '٢٥٠');
+      await $.fillAmount('٢٥٠');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -104,7 +106,7 @@ void main() {
 
     phoneCase('what was typed is what the entry holds, figure for figure', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '123.45');
+      await $.fillAmount('123.45');
       await $.fill(AddEntryScreen.descriptionKey, 'دفعة أولى');
       await $.choosePayment(made.manager, made.account);
       await $.saveDraft();
@@ -115,7 +117,7 @@ void main() {
 
     phoneCase('D10: the entry\'s one date is saved as its payment date', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -126,7 +128,7 @@ void main() {
       final made = await onPurchase($);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.fill(AddEntryScreen.amountKey, '1075');
+      await $.fillAmount('1075');
       await $.choosePayment(made.manager, made.account);
       await $.saveDraft();
       await $.messageShows('expenses.saved');
@@ -145,7 +147,7 @@ void main() {
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
       await $.fill(AddEntryScreen.columnKey(column['key'] as String), '77');
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -188,9 +190,9 @@ void main() {
       await $.goTo($(AccountField.accountKey(second)));
     });
 
-    phoneCase('AC-14.1: a deduction is a negative amount, sent with why in its notes', ($) async {
+    phoneCase('AC-14.1, redix-api #193 R48: a deduction is money taken out, sent with why in its notes', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '-50');
+      await $.fillAmount('50', movement: MovementType.minus);
       await $.fill(AddEntryScreen.descriptionKey, 'خصم جودة');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
@@ -218,7 +220,7 @@ void main() {
 
     phoneCase('an amount that is not a number is refused here', ($) async {
       await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, 'abc');
+      await $.fillAmount('abc');
       await $.sendEntry();
       await $.says(AddEntryScreen.messageKey, $.words.expensesInvalidAmount);
     });
@@ -239,15 +241,26 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.says(AddEntryScreen.messageKey, $.words.expensesRequiredColumnMissing);
     });
 
+    phoneCase('redix-api #193 R47: the movement type starts empty, and an entry without one is refused', ($) async {
+      final made = await onPurchase($);
+      await $.goTo($(AddEntryScreen.movementKey));
+      expect($.tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
+      await $.fill(AddEntryScreen.amountKey, '50');
+      await $.choosePayment(made.manager, made.account);
+      await $.sendEntry();
+      await $.says(AddEntryScreen.movementErrorKey, $.words.expensesMovementNeeded);
+      expect(await Given.entries(made.manager), isEmpty);
+    });
+
     phoneCase('D14: a deduction with no notes is refused', ($) async {
       final made = await onPurchase($);
-      await $.fill(AddEntryScreen.amountKey, '-50');
+      await $.fillAmount('50', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.says(AddEntryScreen.messageKey, $.words.expensesDeductionNeedsDescription);

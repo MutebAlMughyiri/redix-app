@@ -30,8 +30,15 @@ abstract class NamedList<T extends NamedRow> extends ApiList<T> {
   /// What the words and keys of these rows start with.
   final String kind;
 
-  /// Adds one named [name], a name the naming rule refuses refused here first (redix-api #107 R2).
-  Future<String> add(String name) async => isNamed(name) ? await change(path, {'name': name}) : invalidName;
+  /// Whether one is added with the choices it starts with, as a list is (redix-api #193, R53).
+  bool get startsWithChoices => false;
+
+  /// Adds one named [name], with [choices] where it starts with them, a name the naming rule refuses refused here first (redix-api #107 R2).
+  Future<String> add(String name, [List<String> choices = const []]) async =>
+      [name, ...choices].every(isNamed) ? await change(path, {'name': name, if (startsWithChoices) 'choices': choices}) : invalidName;
+
+  /// The id of the one [add] added last.
+  String get addedId => lastAnswer['id'] as String? ?? '';
 
   /// Names [row] [name].
   Future<String> rename(T row, String name) async => isNamed(name) ? await put('$path/${row.id}', {'name': name}) : invalidName;

@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 
 import '../support/entry_steps.dart';
@@ -30,7 +31,7 @@ void main() {
   phoneClass('Add a contractor payment (UC-027)', () {
     phoneCase('R10: a contract\'s table takes the payment, sent with its contract', ($) async {
       final made = await onPayment($);
-      await $.fill(AddEntryScreen.amountKey, '35000');
+      await $.fillAmount('35000');
       await $.reach($(AddEntryScreen.overrunKey));
       await $.picture('contractor-payment');
       await $.choosePayment(made.manager, made.account);
@@ -46,7 +47,7 @@ void main() {
       await paid(manager, contract, 400);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.contractor);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.valueKey, '1,000.00');
       await $.says(AddEntryScreen.paidKey, '400.00');
@@ -55,7 +56,7 @@ void main() {
 
     phoneCase('AC-07.1: an overrun alerts with its amount in brackets, and is still saved', ($) async {
       final made = await onPayment($, value: 1000);
-      await $.fill(AddEntryScreen.amountKey, '1500');
+      await $.fillAmount('1500');
       await $.pumpAndSettle();
       await $.reach($(AddEntryScreen.overrunKey));
       await $.says(AddEntryScreen.remainingKey, '(500.00)');
@@ -76,7 +77,7 @@ void main() {
 
     phoneCase('AC-07.2: an open value shows no remaining, bar or alert', ($) async {
       await onPayment($, openValue: true);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '—');
       expect($(AddEntryScreen.progressKey), findsNothing);
@@ -85,16 +86,16 @@ void main() {
 
     phoneCase('AC-13.1: a payment outside the contract leaves what remains unchanged', ($) async {
       await onPayment($, value: 1000);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.tapOn(AddEntryScreen.outsideKey);
       await $.pumpAndSettle();
       await $.goTo($(AddEntryScreen.remainingKey));
       await $.says(AddEntryScreen.remainingKey, '1,000.00');
     });
 
-    phoneCase('AC-14.1: a deduction is negative, raises what remains, and says why in its notes', ($) async {
+    phoneCase('AC-14.1, redix-api #193 R48: a deduction is money taken out, raises what remains, and says why in its notes', ($) async {
       final made = await onPayment($, value: 1000);
-      await $.fill(AddEntryScreen.amountKey, '-100');
+      await $.fillAmount('100', movement: MovementType.minus);
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '1,100.00');
       await $.fill(AddEntryScreen.descriptionKey, 'خصم جودة');
@@ -105,7 +106,7 @@ void main() {
 
     phoneCase('D16: a receipt taken is kept and sent', ($) async {
       final made = await onPayment($);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
       await $.choosePayment(made.manager, made.account);
@@ -115,7 +116,7 @@ void main() {
 
     phoneCase('D16: a payment is sent with no receipt', ($) async {
       final made = await onPayment($);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -130,7 +131,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.contractor);
       await $.fill(AddEntryScreen.columnKey(column['key'] as String), '5');
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -148,7 +149,7 @@ void main() {
 
     phoneCase('D14: a deduction with no notes is refused', ($) async {
       final made = await onPayment($);
-      await $.fill(AddEntryScreen.amountKey, '-100');
+      await $.fillAmount('100', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.says(AddEntryScreen.messageKey, $.words.expensesDeductionNeedsDescription);

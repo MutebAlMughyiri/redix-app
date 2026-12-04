@@ -4,7 +4,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
@@ -104,7 +103,7 @@ void main() {
       await $.onAddEntry(made.manager);
       await $.pickTable(table, search: 'الجلاي');
       await $.chooseANewSupplier(made.manager);
-      await $.fill(AddEntryScreen.amountKey, '250');
+      await $.fillAmount('250');
       await $.choosePayment(made.manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');

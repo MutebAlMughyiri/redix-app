@@ -63,7 +63,7 @@ void main() {
       await $.pickTable(table.tableId);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.fill(AddEntryScreen.amountKey, '1075');
+      await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.saveDraft();
       await $.messageShows('expenses.saved');
@@ -92,7 +92,7 @@ void main() {
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);
-      await $.fill(AddEntryScreen.amountKey, '175');
+      await $.fillAmount('175');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       final entries = await Given.entries(manager);

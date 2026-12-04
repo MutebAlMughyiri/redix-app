@@ -12,6 +12,7 @@ import 'package:redix/structure/table_fields.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/one_field_dialog.dart';
+import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
@@ -51,7 +52,7 @@ void main() {
       await $(OneFieldDialog.fieldKey).enterText('الدهان');
       await $.fill(TableFields.nameKey(0), 'مواد');
       await $.tapOn(TableFields.setKey(0));
-      await $.tester.tap(find.byKey(TableFields.setOptionKey(0, revenueColumns)).hitTestable());
+      await $.tester.tap(find.byKey(TableFields.setOptionKey(0, revenueColumns).label).hitTestable());
       await $.pumpAndSettle();
       await $.tapOn(CategoriesScreen.addTableKey);
       await $.tapOn(TableFields.contractKey(1));

@@ -57,7 +57,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $(messageKeyOf('expenses.sent').icon).waitUntilExists();
@@ -103,7 +103,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await Pc.cutNetwork();
       await $.sendEntry();

@@ -4,6 +4,7 @@
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
 import 'package:redix/expenses/payment_method_field.dart';
@@ -19,6 +20,13 @@ extension EntrySteps on PatrolIntegrationTester {
   Future<void> onAddEntry(Person person) async {
     await fromTheHome(person, HomeScreen.addEntryKey(person.projectId));
     await reach(this(AddEntryScreen.tableKey));
+  }
+
+  /// Signs [person] in and opens Add entry on the first table a purchase goes to, whose columns ask a supplier.
+  Future<void> onAPurchase(Person person) async {
+    final table = await Given.firstPurchaseTable(person);
+    await onAddEntry(person);
+    await pickTable(table.tableId);
   }
 
   /// Signs [person] in and opens the entry [entry] from the home of their project.
@@ -38,6 +46,12 @@ extension EntrySteps on PatrolIntegrationTester {
     await this(TablePicker.optionKey(tableId)).waitUntilExists();
     await tapOn(TablePicker.optionKey(tableId));
     await pumpAndSettle();
+  }
+
+  /// Chooses [movement] as the movement type (redix-api #193, R47), and types [amount].
+  Future<void> fillAmount(String amount, {MovementType movement = MovementType.plus}) async {
+    await tapOn(AddEntryScreen.movementChoiceKey(movement));
+    await fill(AddEntryScreen.amountKey, amount);
   }
 
   /// Picks the supplier [supplierId] in Add entry.

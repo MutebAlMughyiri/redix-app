@@ -8,26 +8,25 @@
 
 ## Screens
 
-No screen of its own. On `AddEntryScreen`, «نوع القيد», the purchase's list column of «شراء» (+) and «مرتجع» (−), whose sign decides the total's direction (redix-api #129): choosing «مرتجع» makes the purchase a credit note. It is typed as a plain amount, and the API keeps it negative: its own row with a minus amount, naming no bill (the owner, 12 Nov 2026, redix-api #119 D4), so nothing is asked about a bill and nothing caps it. A saved purchase whose «نوع القيد» is «مرتجع» opens with it chosen and its plain amount.
+No screen of its own. On `AddEntryScreen`, «سحب مبلغ» of «نوع الحركة» makes the purchase a credit note (redix-api #193 R47). It is typed as a plain amount, and the API keeps it negative: its own row with a minus amount, naming no bill (the owner, 12 Nov 2026, redix-api #119 D4), so nothing is asked about a bill and nothing caps it. A saved one opens with «سحب مبلغ» chosen and its amount above zero.
 
-A deduction needs no switch of its own: it is a negative amount, and it says why in its description, «الوصف» (D14, redix-api #129). The amount's keyboard offers the minus sign, and `parseNumber` reads it with either digits.
+A deduction is the same, money taken out, and says why in its description, «الوصف», where its table has one (D14).
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| نوع القيد | `AddEntryScreen.columnKey(key)`, `columnOptionKey(key, choiceId)` | The dropdown of its choices |
+| نوع الحركة | `AddEntryScreen.movementKey`, `movementChoiceKey(movement)` | Its two choices |
 
 ## API calls
 
-`POST /projects/{id}/entries` with the id of «مرتجع» under its column's key in `columnValues`, and a plain `amount`, or a negative `amount` for a deduction.
+`POST /projects/{id}/entries` with `movement` `minus` and a plain `amount`.
 
 ## Rules
 
-Tests are in `test/entries/add_entry_test.dart`. «نوع القيد» shows while a purchase's table whose item has it is chosen (UC-022).
+Tests are in `test/entries/add_entry_test.dart`. Every table asks «نوع الحركة» (UC-022).
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-14.2, D4: a credit note is «مرتجع» of «نوع القيد», sends a plain amount and names no bill (redix-api #129) | `_body`, `_body` | AC-14.2, redix-api #119 D4, #129: a credit note is «مرتجع» of «نوع القيد» |
-| A saved purchase whose «نوع القيد» is «مرتجع» opens with it chosen and its plain amount, and is sent again as one | `_openEntry`, `SetColumn.signOf` | `entries_test.dart`: redix-api #119 D4, #129 |
-| AC-14.1, D14: a deduction is a negative amount, sent with why in its description | `parseNumber`, `_body` | AC-14.1, D14: a deduction is a negative amount |
+| AC-14.1, AC-14.2, D4, D14: money taken out sends a plain amount with why in its description, and names no bill (redix-api #193 R48) | `_body` | `add_entry_test.dart`: AC-14.1, AC-14.2, redix-api #193 R48 |
+| A saved entry of money taken out opens with «سحب مبلغ» chosen and its amount above zero, and is sent again as one | `_openEntry`, `MovementType.of` | `entries_test.dart`: redix-api #119 D4, #193 R48 |
 | D14: a deduction with no description is refused with the API's reason | The API's `deductionNeedsDescription` | D14: a deduction with no notes is refused |
 | Fits 360 points wide, in both languages | The screen | `test/settings/account_test.dart`: AC-N03 |

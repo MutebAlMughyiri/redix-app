@@ -3,7 +3,6 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/structure/project_list.dart';
 import 'package:redix/structure/set_column.dart';
 
 import '../app_harness.dart';
@@ -45,8 +44,8 @@ void main() {
     expect(columnOf('text').accepts('أحمر داكن'), isFalse);
   });
 
-  test('redix-api #193 R7, R8: the date and the amount alone are fixed, and a value is what a set may hold more than once', () {
-    expect([for (final holds in ColumnHolds.values) if (holds.isFixed) holds], [ColumnHolds.entryDate, ColumnHolds.entryAmount]);
+  test('redix-api #193 R7, R8, R47, R60: the date, the movement type, the account and the amount alone are fixed, and a value is what a set may hold more than once', () {
+    expect([for (final holds in ColumnHolds.values) if (holds.isFixed) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
     expect([for (final holds in ColumnHolds.values) if (holds.isValue) holds], [ColumnHolds.text, ColumnHolds.number, ColumnHolds.money, ColumnHolds.date, ColumnHolds.list]);
   });
 
@@ -55,15 +54,5 @@ void main() {
 
     expect([for (final choice in column.offeredTo('')) choice.name], ['شرق']);
     expect([for (final choice in column.offeredTo('choice-west')) choice.name], ['شرق', 'غرب']);
-  });
-
-  test('redix-api #193 R16: the sign is that of the choice made in the list that gives signs; none when nothing was chosen', () {
-    final columns = [
-      columnOf('text'),
-      columnOf('list', choices: [FakeApi.choice('choice-add', 'إضافة مبلغ', sign: 'plus'), FakeApi.choice('choice-take', 'سحب مبلغ', sign: 'minus')]),
-    ];
-
-    expect(SetColumn.signOf(columns, {'custom.area': 'choice-take'}), ChoiceSign.minus);
-    expect(SetColumn.signOf(columns, {}), ChoiceSign.none);
   });
 }

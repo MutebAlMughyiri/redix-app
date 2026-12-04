@@ -47,7 +47,7 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.contractor);
-      await $.fill(AddEntryScreen.amountKey, '300');
+      await $.fillAmount('300');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '700.00');
       await $.choosePayment(manager, account);
@@ -58,7 +58,7 @@ void main() {
       await $.pickTable(contract.id, search: contract.contractor);
       await $.says(AddEntryScreen.paidKey, '0.00');
       await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 300.00');
-      await $.fill(AddEntryScreen.amountKey, '100');
+      await $.fillAmount('100');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '600.00');
     });
@@ -210,7 +210,7 @@ void main() {
       await $.onTheEntry(manager, payment);
       await $.tapOn(AddEntryScreen.changeKey);
       await $.reach($(AddEntryScreen.amountKey));
-      await $.fill(AddEntryScreen.amountKey, '700');
+      await $.fillAmount('700');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '300.00');
       await $.sendEntry();

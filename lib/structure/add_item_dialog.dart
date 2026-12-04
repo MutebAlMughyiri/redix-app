@@ -90,15 +90,11 @@ class _AddItemDialogState extends State<AddItemDialog> {
               ),
             ],
           ),
-          TableFields(
+          ListenableBuilder(
             key: ObjectKey(_tables[at]),
-            at: at,
-            table: _tables[at],
-            type: _type,
-            itemName: '',
-            project: widget.project,
-            sets: widget.sets,
-            suppliers: widget.suppliers,
+            listenable: _name,
+            builder: (context, _) =>
+                TableFields(at: at, table: _tables[at], type: _type, itemName: _name.text.trim(), project: widget.project, sets: widget.sets, suppliers: widget.suppliers),
           ),
         ],
       ),

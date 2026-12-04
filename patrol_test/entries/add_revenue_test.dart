@@ -30,7 +30,7 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await pickRefund($, manager);
-      await $.fill(AddEntryScreen.amountKey, '300');
+      await $.fillAmount('300');
       await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -52,7 +52,7 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await pickRefund($, manager);
-      await $.fill(AddEntryScreen.amountKey, '300');
+      await $.fillAmount('300');
       await $.tapOn(AccountField.accountKey(account));
       await $.saveDraft();
       await $.messageShows('expenses.saved');
@@ -64,7 +64,7 @@ void main() {
       final manager = await Given.manager();
       await $.onAddEntry(manager);
       await pickRefund($, manager);
-      await $.fill(AddEntryScreen.amountKey, 'abc');
+      await $.fillAmount('abc');
       await $.sendEntry();
       await $.says(AddEntryScreen.messageKey, $.words.expensesInvalidAmount);
     });

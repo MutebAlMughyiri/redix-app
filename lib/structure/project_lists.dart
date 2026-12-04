@@ -15,19 +15,20 @@ class ProjectLists extends NamedList<ProjectList> {
   /// The list [id]; none until the lists are read, or when the project has none of it.
   ProjectList byId(String id) => all.where((list) => list.id == id).firstOrNull ?? ProjectList.none();
 
-  /// Adds a choice named [name], giving [sign], at the end of [list].
-  Future<String> addChoice(ProjectList list, String name, ChoiceSign sign) async =>
-      isNamed(name) ? await change('$path/${list.id}/choices', {'name': name, 'sign': sign.name}) : invalidName;
+  @override
+  bool get startsWithChoices => true;
 
-  /// Names [choice] of [list] [name] and gives it [sign].
-  Future<String> editChoice(ProjectList list, ListChoice choice, String name, ChoiceSign sign) async =>
-      isNamed(name) ? await _keep(list, choice, name, sign, isOffered: choice.isOffered) : invalidName;
+  /// Adds a choice named [name] at the end of [list].
+  Future<String> addChoice(ProjectList list, String name) async => isNamed(name) ? await change('$path/${list.id}/choices', {'name': name}) : invalidName;
+
+  /// Names [choice] of [list] [name].
+  Future<String> renameChoice(ProjectList list, ListChoice choice, String name) async => isNamed(name) ? await _keep(list, choice, name, isOffered: choice.isOffered) : invalidName;
 
   /// Stops [choice] of [list], or offers it again when [isOffered] (D4).
-  Future<String> offerChoice(ProjectList list, ListChoice choice, {required bool isOffered}) => _keep(list, choice, choice.name, choice.sign, isOffered: isOffered);
+  Future<String> offerChoice(ProjectList list, ListChoice choice, {required bool isOffered}) => _keep(list, choice, choice.name, isOffered: isOffered);
 
-  Future<String> _keep(ProjectList list, ListChoice choice, String name, ChoiceSign sign, {required bool isOffered}) =>
-      put('$path/${list.id}/choices/${choice.id}', {'name': name, 'sign': sign.name, 'isOffered': isOffered});
+  Future<String> _keep(ProjectList list, ListChoice choice, String name, {required bool isOffered}) =>
+      put('$path/${list.id}/choices/${choice.id}', {'name': name, 'isOffered': isOffered});
 
   /// Moves the choice of [list] at [from] to [to], which is its place among what an entry is offered.
   Future<String> moveChoice(ProjectList list, int from, int to) {
@@ -36,7 +37,4 @@ class ProjectLists extends NamedList<ProjectList> {
       for (final each in all) each.id == list.id ? each.withChoices(choices) : each,
     ]);
   }
-
-  /// The column set the last refusal is over: the one that has a list with signs already (redix-api #193, G4); empty when it names none.
-  String get refusedSet => lastAnswer['set'] as String? ?? '';
 }

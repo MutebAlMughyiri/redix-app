@@ -256,32 +256,12 @@ class Given {
     await _post(await _columnsOf(manager, itemId, ofContracts: ofContracts), {'name': name, 'holds': 'text', 'isRequired': required, 'showInReports': false}, await _tokenOf(manager));
   }
 
-  /// The key of the column named [column] of the tables of the item [itemId], and the id of its choice named [choice], as an entry's values hold them.
-  static Future<({String key, String id})> choice(Person person, String itemId, String column, String choice) async {
-    final row = (await columns(person, itemId)).singleWhere((row) => row['name'] == column);
-    final chosen = (row['choices'] as List<dynamic>).cast<Map<String, dynamic>>().singleWhere((row) => row['name'] == choice);
-    return (key: row['key'] as String, id: chosen['id'] as String);
-  }
-
-  /// «مرتجع» of «نوع القيد» of the item [itemId], which makes its purchase a credit note (redix-api #129).
-  static Future<({String key, String id})> creditNote(Person person, String itemId) => choice(person, itemId, 'نوع القيد', 'مرتجع');
-
-  /// «سحب مبلغ» of «نوع الحركة» of رأس المال, which takes a partner's money out, or «إضافة مبلغ», which puts it in (redix-api #129).
-  static Future<({String key, String id})> movement(Person person, {required bool withdrawal}) async =>
-      choice(person, await itemNamed(person, 'رأس المال'), 'نوع الحركة', withdrawal ? 'سحب مبلغ' : 'إضافة مبلغ');
-
   /// [manager] adds the column set [name], and its id is answered.
   static Future<String> columnSet(Person manager, String name) async => (await _post('${manager.project}/column-sets', {'name': name}, await _tokenOf(manager)))['id'] as String;
 
-  /// [manager] adds the list [name] with [choices], each giving no sign, and its id is answered.
-  static Future<String> list(Person manager, String name, {List<String> choices = const []}) async {
-    final token = await _tokenOf(manager);
-    final id = (await _post('${manager.project}/lists', {'name': name}, token))['id'] as String;
-    for (final choice in choices) {
-      await _post('${manager.project}/lists/$id/choices', {'name': choice, 'sign': 'none'}, token);
-    }
-    return id;
-  }
+  /// [manager] adds the list [name] with [choices], and its id is answered.
+  static Future<String> list(Person manager, String name, {List<String> choices = const []}) async =>
+      (await _post('${manager.project}/lists', {'name': name, 'choices': choices}, await _tokenOf(manager)))['id'] as String;
 
   /// [manager] disables the item [itemId].
   static Future<void> itemDisabled(Person manager, String itemId) async {
@@ -421,11 +401,10 @@ class Given {
   }
 
   /// A purchase by [by] on the first table a purchase can go to, sent for approval or, when [sent] is false, kept as a draft; a credit note when [creditNote], its
-  /// «نوع القيد» «مرتجع». Its id is answered.
+  /// money taken out (redix-api #193, R47). Its id is answered.
   static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false}) async {
     final token = await _tokenOf(by);
     final table = await firstPurchaseTable(by);
-    final note = creditNote ? await Given.creditNote(by, table.itemId) : (key: '', id: '');
     return _record(by, token, {
       'itemId': itemId.isEmpty ? table.itemId : itemId,
       'tableId': tableId.isEmpty ? table.tableId : tableId,
@@ -434,9 +413,9 @@ class Given {
       'paymentMethodId': await _firstIdOf('${by.project}/payment-methods', token),
       'supplierId': supplierId.isEmpty ? await _firstIdOf('${by.project}/suppliers', token) : supplierId,
       'submit': sent,
-      'description': notes,
+      'description': creditNote && notes.isEmpty ? 'مرتجع' : notes,
       if (date.isNotEmpty) 'date': date,
-      if (creditNote) 'columnValues': {note.key: note.id},
+      if (creditNote) 'movement': 'minus',
     });
   }
 
@@ -465,11 +444,10 @@ class Given {
     return _record(manager, token, {'itemId': item['id'] as String, 'tableId': table['id'] as String, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'submit': sent});
   }
 
-  /// Money put into the table [tableId] of رأس المال, or taken out of it with [withdrawal], as «نوع الحركة» says (redix-api #129), entered by [manager]. Its id is answered.
+  /// Money put into the table [tableId] of رأس المال, or taken out of it with [withdrawal], entered by [manager]. Its id is answered.
   static Future<String> capitalMoney(Person manager, String tableId, {bool sent = true, num amount = 500, bool withdrawal = false, String accountId = ''}) async {
     final token = await _tokenOf(manager);
-    final movement = await Given.movement(manager, withdrawal: withdrawal);
-    return _record(manager, token, {'itemId': await itemNamed(manager, 'رأس المال'), 'tableId': tableId, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'columnValues': {movement.key: movement.id}, 'submit': sent});
+    return _record(manager, token, {'itemId': await itemNamed(manager, 'رأس المال'), 'tableId': tableId, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, if (withdrawal) 'movement': 'minus', 'submit': sent});
   }
 
   /// [person] deletes the entry [entryId], which was never approved.
@@ -584,8 +562,15 @@ class Given {
   /// The id of the payment method named [name] in [person]'s project.
   static Future<String> paymentMethodNamed(Person person, String name) => idNamed(person, '${person.project}/payment-methods', name);
 
+  /// The column sets of [person]'s project.
+  static Future<List<dynamic>> columnSets(Person person) async => _getList('${person.project}/column-sets', await _tokenOf(person));
+
   /// The id of the column set named [name] of [person]'s project.
   static Future<String> setNamed(Person person, String name) => idNamed(person, '${person.project}/column-sets', name);
+
+  /// The columns of the set [setId].
+  static Future<List<Map<String, dynamic>>> columnsOfSet(Person person, String setId) async =>
+      (await _getList(Columns.pathOf(person.projectId, setId), await _tokenOf(person))).cast<Map<String, dynamic>>();
 
   /// The id of the column named [name] of the set [setId].
   static Future<String> columnNamed(Person person, String setId, String name) => idNamed(person, Columns.pathOf(person.projectId, setId), name);
@@ -608,7 +593,7 @@ class Given {
 
   static Future<String> _record(Person by, String token, Map<String, Object> body) async {
     final id = const Uuid().v7();
-    await _post('${by.project}/entries', {'id': id, 'date': _today, ...body}, token);
+    await _post('${by.project}/entries', {'id': id, 'date': _today, 'movement': 'plus', ...body}, token);
     return id;
   }
 

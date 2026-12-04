@@ -14,6 +14,7 @@ import '../ui/screen_title.dart';
 import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'named_list.dart';
+import 'new_list_dialog.dart';
 
 /// A project's Column sets or Lists (redix-api #193, R9, R11): each one with what it holds, opening into its columns or its choices, renamed from its ⋮ and removed by a swipe
 /// while nothing uses it, by whoever shapes the structure.
@@ -65,10 +66,11 @@ class _NamedListScreenState<T extends NamedRow> extends State<NamedListScreen<T>
     widget.rows.loadOnOpen();
   }
 
-  void _ask({required String title, required String saveLabel, String name = '', required Future<String> Function(String name) onSave}) => showDialog<void>(
-    context: context,
-    builder: (_) => OneFieldDialog(title: title, label: Words.of(context).text('${widget.rows.kind}.name'), saveLabel: saveLabel, name: name, onSave: onSave),
-  );
+  /// The dialog [title] asking a name, starting from [name], which [saveLabel] sends to [onSave].
+  Widget _asked(String title, String saveLabel, Future<String> Function(String name) onSave, {String name = ''}) =>
+      OneFieldDialog(title: title, label: Words.of(context).text('${widget.rows.kind}.name'), saveLabel: saveLabel, name: name, onSave: onSave);
+
+  void _ask(Widget dialog) => showDialog<void>(context: context, builder: (_) => dialog);
 
   /// Opens [row], and on coming back reads the rows again, whose lines count what may have changed there.
   Future<void> _open(T row) async {
@@ -95,7 +97,7 @@ class _NamedListScreenState<T extends NamedRow> extends State<NamedListScreen<T>
                 rowMenuItem(
                   NamedListScreen.renameKey(rows.kind),
                   words.categoriesRename,
-                  () => _ask(title: words.categoriesRename, saveLabel: words.categoriesSave, name: row.name, onSave: (name) => rows.rename(row, name)),
+                  () => _ask(_asked(words.categoriesRename, words.categoriesSave, (name) => rows.rename(row, name), name: row.name)),
                 ),
               ])
             : null,
@@ -114,7 +116,7 @@ class _NamedListScreenState<T extends NamedRow> extends State<NamedListScreen<T>
       bottomNavigationBar: BottomButton.add(
         buttonKey: NamedListScreen.addKey(rows.kind),
         label: newWord,
-        onPressed: widget.project.mayChangeStructure ? () => _ask(title: newWord, saveLabel: newWord, onSave: rows.add) : null,
+        onPressed: widget.project.mayChangeStructure ? () => _ask(rows.startsWithChoices ? NewListDialog(onSave: rows.add) : _asked(newWord, newWord, rows.add)) : null,
       ),
       body: ApiListBody(list: rows, emptyText: words.columnsEmpty, itemBuilder: _row),
     );

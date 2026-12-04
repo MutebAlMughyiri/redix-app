@@ -26,7 +26,7 @@ void main() {
       await $(TablePicker.searchKey).enterText('C');
       await $.tapOn(TablePicker.optionKey(table));
       await $.pumpAndSettle();
-      await $.fill(AddEntryScreen.amountKey, '700');
+      await $.fillAmount('700');
       await $.tapOn(AccountField.accountKey(account));
       await $.saveDraft();
       final id = await $.idOf('entries.row.', () => Given.entryOf(manager, 700));
@@ -41,7 +41,7 @@ void main() {
       await $.onTheHome(manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
       await $.tapOn(AddEntryScreen.changeKey);
-      await $.fill(AddEntryScreen.amountKey, '150');
+      await $.fillAmount('150');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       expect((await Given.entries(manager)).single['amount'], 150);

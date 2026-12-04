@@ -42,7 +42,7 @@ The project's home, `HomeScreen`:
 | The contract tick, in a table | `TableFields.contractKey(at)` | An expense item's only (G25); gray without `manageSettings` (D29) |
 | The name, in a table | `TableFields.nameKey(at)` | Empty shows the item's name (R30) |
 | The contractor, value and open value, in a contract | `TableFields.contractorKey(at)`, `valueKey(at)`, `openValueKey(at)` | In place of the name |
-| The columns, in a table | `TableFields.setKey(at)`, `setOptionKey(at, id)` | Those the newest table of its kind uses, unless changed (D25) |
+| The columns, in a table | `TableFields.setKey(at)`, `setOptionKey(at, id)` | Those the newest table of its kind uses, unless changed (D25); `SetChoice.addKeyOf` makes a new set there (redix-api #193 R46) |
 | The category, in Main category | `CategoriesScreen.categoryChoiceKey`, `categoryOptionKey(id)` | The categories of its side, and none |
 | Save, Cancel, in a dialog | `ChangeDialog.saveKey`, `ChangeDialog.cancelKey` | |
 | Why refused, in a dialog | `ChangeDialog.messageKey` | |

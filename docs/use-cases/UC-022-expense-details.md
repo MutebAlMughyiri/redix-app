@@ -21,12 +21,13 @@ An entry is asked its table's columns, in the order of its item's set, each unde
 | Searching the tables, and nothing matching | `TablePicker.searchKey`, `noMatchKey` | Keeps every table of an item whose name holds what was typed, and any table whose own name does, in one spelling |
 | Date | `AddEntryScreen.dateKey` | Starts at today and picks within the project's period; sent as `date` |
 | Supplier, and what is known of it | `AddEntryScreen.supplierKey`, `supplierDetailsKey` | Where the set has it: opens `SupplierPicker`, with its quick add (UC-018, UC-019) |
-| A list's column | `AddEntryScreen.columnKey(key)`, `columnOptionKey(key, choiceId)` | A dropdown of the list's choices still offered; a choice's sign decides the amount's direction, as «مرتجع» makes a credit note (UC-026) |
+| A list's column | `AddEntryScreen.columnKey(key)`, `columnOptionKey(key, choiceId)` | A dropdown of the list's choices still offered |
+| The movement type | `AddEntryScreen.movementKey`, `movementChoiceKey(movement)`, why refused `movementErrorKey` | «إضافة مبلغ» or «سحب مبلغ», neither chosen on a new entry; labelled by its column (redix-api #193 R47) |
 | The contract's figures, inside or outside | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey`, `insideKey`, `outsideKey` | A payment's (UC-027) |
-| Amount | `AddEntryScreen.amountKey` | Labelled by its column; a negative one on the expense side is a deduction |
+| Amount | `AddEntryScreen.amountKey` | Labelled by its column; typed above zero (R48) |
 | Any other value's column | `AddEntryScreen.columnKey(key)` | `ColumnValueField`, by what it holds; marked `*` when required, and in red when refused |
 | A column list not read | `AddEntryScreen.messageKey` | |
-| An account | `AccountField.accountKey(id)`, its heading `headingKey`, why refused `errorKey` | The offered accounts; the only one is already chosen, and where the account is optional «بدون» takes it back |
+| An account | `AccountField.accountKey(id)`, its heading `headingKey`, why refused `errorKey` | The offered accounts, in every table (redix-api #193 R60); the only one is already chosen |
 | Holds nothing, or none the method pays from | `AccountField.noAccountKey`, `noAccountForMethodKey` | |
 | A payment method | `PaymentMethodField.paymentMethodKey(id)` | The active ones; where it is optional «بدون» takes it back |
 | Send for approval, Save draft | `AddEntryScreen.sendKey`, `draftKey` | |
@@ -63,13 +64,14 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | Arabic digits count | `parseNumber` | what a person types in Arabic digits counts |
 | What was typed is sent, never a figure, with an id made here | `_body` | saving a draft sends what was typed and chosen, never a figure |
 | What is not a number is refused here | `_whatIsWrong` | what is not a number is refused here |
-| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); a total of zero, revenue below zero, or below zero on a choice that takes; a column's value `SetColumn.accepts` refuses, its field marked. A deduction's reason is asked of the expense side alone, as the API asks it | `_whatIsWrong`, `_isDeduction`, `isMoney`, `SetColumn.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `set_column_test.dart` |
+| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); no movement type (redix-api #193 R47); an amount not above zero (R48); a column's value `SetColumn.accepts` refuses, its field marked. A deduction's reason is asked of the expense side alone, as the API asks it | `_whatIsWrong`, `_isDeduction`, `isMoney`, `SetColumn.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `set_column_test.dart` |
 | redix-app #109 R8, redix-api #107 D7, AC-40.4: a payment method paying from no account the person may use says so in the API's word, «اختر حساباً يحق لك الدفع منه» (`expenses.accountNotOffered`), Send stands gray, and a draft is refused with the same word | `AccountField`, `_whatIsWrong` | `add_entry_test.dart`: redix-app #109 R8, redix-api #107 D7 |
 | AC-40.3: only the accounts the chosen method pays from are offered; one left is chosen already (redix-app #109 R5). Retired: the method asked before any account (#109 R1), and one account named on a line (#109 D2) (redix-api #193 R8) | `AccountField` | `add_entry_test.dart`: AC-40.3, twice |
-| D14: a deduction, on either kind, is refused here until its notes say why | `_whatIsWrong` | `add_entry_test.dart`: AC-14.1, D14: a deduction is a negative amount, typed in either digits; `add_entry_contract_test.dart`: AC-14.1, D14: a deduction is a negative amount, which raises what remains |
+| redix-api #193 R47: the movement type starts empty, an entry without one is refused, draft or sent, and one chosen is changed for the other, never taken back | `_movementField`, `_whatIsWrong` | `add_entry_test.dart`: redix-api #193 R47, twice |
+| D14: a deduction, on either kind, is refused here until its description says why | `_whatIsWrong` | `add_entry_test.dart`: AC-14.1, AC-14.2, redix-api #193 R48; `add_entry_contract_test.dart`: AC-14.1, D14, redix-api #193 R48 |
 | FR-09: a file is kept first and named | `_record` | FR-09; a refusal stays on the screen; a picture taken again; a file the API refuses |
 | AC-41.1, FR-41, redix-api #193 R15: the columns are drawn in their set's order, marked and sent, a list's choice by its id; none before a table is chosen | `ColumnValueField`, `SetColumn.valueToSend` | AC-41.1; FR-41; choosing another item; redix-api #193 R15, three times |
-| redix-api #193 D2: where the account is optional none is sent unless chosen, and «بدون» takes one back; D4: a stopped choice is not offered | `AccountField`, `SetColumn.offeredTo` | redix-api #193 D2; D4 |
+| redix-api #193 R60: every table asks the account; D4: a stopped choice is not offered | `AccountField`, `SetColumn.offeredTo` | redix-api #193 R60; D4 |
 | redix-api #193 R11: another table of the same set keeps what was typed | `_chooseTable` | redix-api #193 R11 |
 | FR-41, redix-api #107 R2: sent for approval, a required column of any kind left empty is refused here with the API's word, its field marked; a draft is kept with it empty | `_whatIsWrong` | AC-41.1, redix-api #107 R2: a required custom column; FR-41, redix-api #107 R2: a draft is kept with a required column empty |
 | BR-11, redix-api #107 R2, R8: a description longer than the API's `entryDescriptionMaxLength`, read from `GET /config`, is refused here with the API's word | `_whatIsWrong`, `AppConfig.isTooLong` | BR-11, redix-api #107 R2, R8: a description longer than |

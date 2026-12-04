@@ -3,20 +3,18 @@
 
 import 'package:flutter/material.dart';
 
-import '../format/parts_line.dart';
 import '../ui/app_color.dart';
 import '../ui/drag_handle.dart';
 import '../ui/part_keys.dart';
-import '../ui/row_menu.dart';
 import '../words/words.dart';
 import 'set_column.dart';
 import 'set_columns_screen.dart';
 
-/// One column on the list: its name, what it holds, a handle to drag it and a way to change it; the date and the amount are marked fixed, and any other is removed by a swipe
-/// (redix-api #102, #193).
+/// One column on the list (redix-api #193): its name, a tap renaming it, what it holds, a handle to drag it, and, but for a fixed one, its two switches, one tap each (R56).
 class ColumnRow extends StatelessWidget {
-  /// The row of [column], offering the list named [listName] when it offers one, at [index] of the list, with its controls when [mayChange], calling [onEdit].
-  const ColumnRow({super.key, required this.column, required this.listName, required this.index, required this.mayChange, required this.onEdit});
+  /// The row of [column], offering the list named [listName] when it offers one, at [index] of the list, with its controls when [mayChange], calling [onRename], and [onSwitch] with
+  /// its two switches as they become.
+  const ColumnRow({super.key, required this.column, required this.listName, required this.index, required this.mayChange, required this.onRename, required this.onSwitch});
 
   /// The column this row shows.
   final SetColumn column;
@@ -30,31 +28,53 @@ class ColumnRow extends StatelessWidget {
   /// Whether the signed-in user may change it now.
   final bool mayChange;
 
-  /// Called when Edit is tapped.
-  final VoidCallback onEdit;
+  /// Called when the row is tapped.
+  final VoidCallback onRename;
+
+  /// Called when a switch is tapped.
+  final void Function({required bool isRequired, required bool showInReports}) onSwitch;
+
+  Widget _switch(Key key, String label, {required bool isOn, required ValueChanged<bool> onChanged}) =>
+      FilterChip(key: key, label: Text(label, key: key.label), selected: isOn, onSelected: mayChange ? onChanged : null);
 
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final held = words.text(column.holds.wordKey);
-    final details = [
-      if (listName.isEmpty) held else '$held: $listName',
-      if (column.isRequired) words.columnsRequired else words.columnsOptional,
-      if (column.showInReports) words.columnsInReports,
-    ];
-    return ListTile(
-      key: SetColumnsScreen.rowKey(column.id).body,
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 0),
-      leading: mayChange ? DragHandle(key: SetColumnsScreen.handleKey(column.id), index: index) : null,
-      title: Text(column.name, key: SetColumnsScreen.nameKey(column.id)),
-      subtitle: Text(partsLine(details), key: SetColumnsScreen.detailsKey(column.id)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (column.holds.isFixed) Text(words.columnsFixed, key: SetColumnsScreen.chipKey(column.id), style: TextStyle(color: AppColor.quiet.of(context))),
-          if (mayChange) rowMenu(SetColumnsScreen.menuKey(column.id), [rowMenuItem(SetColumnsScreen.editKey, words.columnsEdit, onEdit)]),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          key: SetColumnsScreen.rowKey(column.id).body,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          leading: mayChange ? DragHandle(key: SetColumnsScreen.handleKey(column.id), index: index) : null,
+          title: Text(column.name, key: SetColumnsScreen.nameKey(column.id)),
+          subtitle: Text(listName.isEmpty ? held : '$held: $listName', key: SetColumnsScreen.detailsKey(column.id)),
+          trailing: column.holds.isFixed ? Text(words.columnsFixed, key: SetColumnsScreen.chipKey(column.id), style: TextStyle(color: AppColor.quiet.of(context))) : null,
+          onTap: mayChange ? onRename : null,
+        ),
+        if (!column.holds.isFixed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                _switch(
+                  SetColumnsScreen.requiredKey(column.id),
+                  words.columnsRequired,
+                  isOn: column.isRequired,
+                  onChanged: (isOn) => onSwitch(isRequired: isOn, showInReports: column.showInReports),
+                ),
+                _switch(
+                  SetColumnsScreen.reportsKey(column.id),
+                  words.columnsInReports,
+                  isOn: column.showInReports,
+                  onChanged: (isOn) => onSwitch(isRequired: column.isRequired, showInReports: isOn),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

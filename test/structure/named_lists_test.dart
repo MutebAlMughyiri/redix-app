@@ -7,7 +7,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/columns.dart';
 import 'package:redix/structure/list_choices_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
-import 'package:redix/structure/project_list.dart';
+import 'package:redix/structure/new_list_dialog.dart';
 import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -74,7 +74,7 @@ void main() {
         await save(tester, api, 'الثانية');
 
         expect(api.sentStructureChanges.single.$1, '/projects/project-0/$path');
-        expect(api.sentStructureChanges.single.$2, {'name': 'الثانية'});
+        expect(api.sentStructureChanges.single.$2, {'name': 'الثانية', if (kind == 'lists') 'choices': <String>[]});
         expect(text(tester, NamedListScreen.rowKey(kind, of(api).single['id']! as String).title), 'الثانية');
       });
 
@@ -179,6 +179,17 @@ void main() {
     expect(text(tester, NamedListScreen.rowKey('lists', id).subtitle), 'شرق · غرب');
   });
 
+  testWidgets('redix-api #193 R53: a new list is asked its choices with its name, the empty ones left out', (tester) async {
+    final api = await openSetting(tester, HomeScreen.listsKey, (_) {});
+
+    await act(tester, api, () => tester.tap(find.byKey(NamedListScreen.addKey('lists'))));
+    await tester.enterText(find.byKey(NewListDialog.choiceKey(1)), 'شرق');
+    await save(tester, api, 'الجهة');
+
+    expect(api.sentStructureChanges.single.$2, {'name': 'الجهة', 'choices': ['شرق']});
+    expect(text(tester, NamedListScreen.rowKey('lists', api.lists['project-0']!.single['id']! as String).subtitle), 'شرق');
+  });
+
   group('the choices of a list', () {
     /// The list نوع القيد of a project, شراء and مرتجع its choices, opened as far as them.
     Future<({FakeApi api, String path, String list})> openChoices(WidgetTester tester, {String status = 'active'}) async {
@@ -186,7 +197,7 @@ void main() {
       final api = await openSetting(
         tester,
         HomeScreen.listsKey,
-        (api) => list = api.addList('project-0', 'نوع القيد', choices: [FakeApi.choice('choice-buy', 'شراء', sign: 'plus'), FakeApi.choice('choice-back', 'مرتجع', sign: 'minus')])['id']! as String,
+        (api) => list = api.addList('project-0', 'نوع القيد', choices: [FakeApi.choice('choice-buy', 'شراء'), FakeApi.choice('choice-back', 'مرتجع')])['id']! as String,
         status: status,
       );
       await act(tester, api, () => tester.tap(find.byKey(NamedListScreen.rowKey('lists', list).body)));
@@ -195,27 +206,21 @@ void main() {
 
     String idNamed(FakeApi api, String name) => (api.lists['project-0']!.single['choices']! as List<Map<String, Object>>).singleWhere((choice) => choice['name'] == name)['id']! as String;
 
-    testWidgets('each shows its name and the sign it gives the amount, under the list\'s name', (tester) async {
+    testWidgets('each shows its name under the list\'s name', (tester) async {
       await openChoices(tester);
 
       expect((text(tester, ScreenTitle.titleKey), text(tester, ScreenTitle.subjectKey)), ('en lists.title', 'نوع القيد'));
-      expect((text(tester, ListChoicesScreen.rowKey('choice-buy').title), text(tester, ListChoicesScreen.rowKey('choice-buy').subtitle)), ('شراء', 'en lists.plus'));
-      expect(text(tester, ListChoicesScreen.rowKey('choice-back').subtitle), 'en lists.minus');
+      expect((text(tester, ListChoicesScreen.rowKey('choice-buy').title), text(tester, ListChoicesScreen.rowKey('choice-back').title)), ('شراء', 'مرتجع'));
     });
 
-    testWidgets('R16: a new one gives no sign unless one is chosen', (tester) async {
+    testWidgets('redix-api #193 R49: a new one is asked its name alone', (tester) async {
       final opened = await openChoices(tester);
 
       await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.addKey)));
       await save(tester, opened.api, 'تسوية');
       expect(opened.api.sentStructureChanges.single.$1, opened.path);
-      expect(opened.api.sentStructureChanges.single.$2, {'name': 'تسوية', 'sign': 'none'});
+      expect(opened.api.sentStructureChanges.single.$2, {'name': 'تسوية'});
       expect(text(tester, ListChoicesScreen.rowKey(idNamed(opened.api, 'تسوية')).title), 'تسوية');
-
-      await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.addKey)));
-      await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.signKey(ChoiceSign.minus))));
-      await save(tester, opened.api, 'خصم');
-      expect(opened.api.sentStructureChanges.last.$2, {'name': 'خصم', 'sign': 'minus'});
     });
 
     testWidgets("a name the naming rule refuses stays in the dialog with the API's word, new or changed, and nothing is sent", (tester) async {
@@ -232,45 +237,30 @@ void main() {
       expect(opened.api.sentStructureChanges, isEmpty);
     });
 
-    testWidgets('one changes its name and its sign, from what it has', (tester) async {
+    testWidgets('one changes its name, from what it has', (tester) async {
       final opened = await openChoices(tester);
 
       await chooseFromMenu(tester, opened.api, ListChoicesScreen.menuKey('choice-buy'), ListChoicesScreen.editKey);
       expect(tester.widget<TextField>(find.byKey(OneFieldDialog.fieldKey)).controller!.text, 'شراء');
-      expect(RadioGroup.maybeOf<ChoiceSign>(tester.element(find.byKey(ListChoicesScreen.signKey(ChoiceSign.plus))))!.groupValue, ChoiceSign.plus);
-      await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.signKey(ChoiceSign.none))));
       await save(tester, opened.api, 'مشتريات');
 
       expect(opened.api.sentStructureChanges.single.$1, 'PUT ${opened.path}/choice-buy');
-      expect(opened.api.sentStructureChanges.single.$2, {'name': 'مشتريات', 'sign': 'none', 'isOffered': true});
-      expect((text(tester, ListChoicesScreen.rowKey('choice-buy').title), text(tester, ListChoicesScreen.rowKey('choice-buy').subtitle)), ('مشتريات', 'en lists.none'));
+      expect(opened.api.sentStructureChanges.single.$2, {'name': 'مشتريات', 'isOffered': true});
+      expect(text(tester, ListChoicesScreen.rowKey('choice-buy').title), 'مشتريات');
     });
 
     testWidgets('D4: one is stopped, says so, and is offered again', (tester) async {
       final opened = await openChoices(tester);
 
       await chooseFromMenu(tester, opened.api, ListChoicesScreen.menuKey('choice-back'), ListChoicesScreen.stopKey);
-      expect(opened.api.sentStructureChanges.single.$2, {'name': 'مرتجع', 'sign': 'minus', 'isOffered': false});
-      expect(text(tester, ListChoicesScreen.rowKey('choice-back').subtitle), 'en lists.stopped · en lists.minus');
+      expect(opened.api.sentStructureChanges.single.$2, {'name': 'مرتجع', 'isOffered': false});
+      expect(text(tester, ListChoicesScreen.rowKey('choice-back').subtitle), 'en lists.stopped');
 
       await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.menuKey('choice-back'))));
       expect(find.byKey(ListChoicesScreen.stopKey), findsNothing);
       await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.offerKey)));
       expect(opened.api.sentStructureChanges.last.$2['isOffered'], isTrue);
-      expect(text(tester, ListChoicesScreen.rowKey('choice-back').subtitle), 'en lists.minus');
-    });
-
-    testWidgets('G4: a sign refused because a set would have two lists with signs names the set', (tester) async {
-      final opened = await openChoices(tester);
-      opened.api
-        ..structureAnswer = (status: 409, code: 'signedListExists')
-        ..structureAnswerExtra = {'set': 'أعمدة المشتريات'};
-
-      await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.addKey)));
-      await act(tester, opened.api, () => tester.tap(find.byKey(ListChoicesScreen.signKey(ChoiceSign.plus))));
-      await save(tester, opened.api, 'تسوية');
-
-      expect(text(tester, ChangeDialog.messageKey), 'en lists.signedListExists أعمدة المشتريات');
+      expect(find.byKey(ListChoicesScreen.rowKey('choice-back').subtitle), findsNothing);
     });
 
     testWidgets('dragging one sends the new order and it stays', (tester) async {

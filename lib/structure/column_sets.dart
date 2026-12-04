@@ -45,6 +45,9 @@ class ColumnSets extends NamedList<ColumnSet> {
   /// The name of the set [id]; empty until the sets are read.
   String nameOf(String id) => all.where((set) => set.id == id).map((set) => set.name).join();
 
+  /// How many tables use the set [id]; none until the sets are read.
+  int tablesOf(String id) => all.where((set) => set.id == id).map((set) => set.tables).firstOrNull ?? 0;
+
   /// The set a new table of an item of [type] is offered first, a contract's when [isContract]: the one the newest of its kind uses, else the project's first (D25).
   String firstFor(ItemType type, {required bool isContract}) =>
       all.where((set) => isContract ? set.forContracts : set.forTables.contains(type)).followedBy(all).map((set) => set.id).firstOrNull ?? '';

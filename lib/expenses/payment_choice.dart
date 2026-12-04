@@ -19,11 +19,11 @@ class PaymentChoice {
     return accounts.where((account) => account.isActive && (paymentMethodId.isEmpty || method.paysFrom(account.id))).toList();
   }
 
-  /// The account it is paid from: the one chosen while [accounts] offer it, or the only one there is when it [isRequired]; empty for none.
-  String chosenAccountIn(List<Account> accounts, {required bool isRequired}) {
+  /// The account it is paid from: the one chosen while [accounts] offer it, or the only one there is; empty for none.
+  String chosenAccountIn(List<Account> accounts) {
     if (accounts.any((account) => account.id == accountId)) {
       return accountId;
     }
-    return isRequired && accounts.length == 1 ? accounts.single.id : '';
+    return accounts.length == 1 ? accounts.single.id : '';
   }
 }

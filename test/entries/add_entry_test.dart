@@ -18,6 +18,8 @@ import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
 
+import 'package:redix/entries/movement_type.dart';
+
 import '../app_harness.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -39,8 +41,7 @@ void main() {
       final path = FakeApi.columnsPathOf('project-0', added['id']! as String);
       api
         ..addColumn(path, 'سعر الوحدة', key: 'unitPrice', holds: 'money')
-        ..addColumn(path, 'العدد', key: 'quantity', holds: 'number')
-        ..addColumn(path, 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء', sign: 'plus'), FakeApi.choice('choice-creditNote', 'مرتجع', sign: 'minus')]);
+        ..addColumn(path, 'العدد', key: 'quantity', holds: 'number');
     }
     final supplier = api.addSupplier('project-0', 'شركة النخيل', vatNumber: '300000000000003');
     final cash = api.addSupplier('project-0', 'مورد نقدي عام');
@@ -114,6 +115,7 @@ void main() {
   Future<void> fill(WidgetTester tester, ({FakeApi api, FakeCapture capture, String item, String otherItem, String supplier, String cash, String method, String custody, String bank}) opened) async {
     await pickItem(tester, opened.api, opened.item);
     await pickSupplier(tester, opened.api, opened.supplier);
+    await chooseMovement(tester, opened.api, MovementType.plus);
     await type(tester, AddEntryScreen.amountKey, '6000');
     await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
   }
@@ -426,30 +428,31 @@ void main() {
     expect(values['custom.day'], DateTime.now().toIso8601String().substring(0, 10));
   });
 
-  testWidgets('redix-api #193 R7: a column made required is marked, and one deleted is asked no more, whatever it holds but the date and the amount', (tester) async {
+  testWidgets('redix-api #193 R7: a column made required is marked, and one deleted is asked no more, whatever it holds but the fixed ones', (tester) async {
     final opened = await openExpense(tester);
     final columns = opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item));
     columns.singleWhere((column) => column['key'] == 'unitPrice')['isRequired'] = true;
-    columns.removeWhere((column) => !const ['entryDate', 'entryAmount'].contains(column['holds']) && column['key'] != 'unitPrice');
+    columns.removeWhere((column) => !const ['entryDate', 'movement', 'entryAmount', 'account'].contains(column['holds']) && column['key'] != 'unitPrice');
 
     await pickItem(tester, opened.api, opened.item);
 
     expect(find.descendant(of: find.byKey(AddEntryScreen.columnKey('unitPrice')), matching: find.text('سعر الوحدة *')), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.dateKey), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.amountKey), findsOneWidget);
+    for (final fixed in [AddEntryScreen.dateKey, AddEntryScreen.movementKey, AddEntryScreen.amountKey, AccountField.headingKey]) {
+      expect(find.byKey(fixed), findsOneWidget, reason: '$fixed');
+    }
     for (final gone in [
       AddEntryScreen.columnKey('quantity'),
       AddEntryScreen.descriptionKey,
       AddEntryScreen.supplierKey,
-      AccountField.headingKey,
       PaymentMethodField.choiceKey,
       AddEntryScreen.cameraKey,
     ]) {
       expect(find.byKey(gone), findsNothing, reason: '$gone');
     }
+    await chooseMovement(tester, opened.api, MovementType.plus);
     await type(tester, AddEntryScreen.amountKey, '6000');
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
-    expect(opened.api.sentEntries.single.keys, isNot(anyOf(contains('supplierId'), contains('accountId'), contains('paymentMethodId'), contains('description'), contains('attachmentId'))),
+    expect(opened.api.sentEntries.single.keys, isNot(anyOf(contains('supplierId'), contains('paymentMethodId'), contains('description'), contains('attachmentId'))),
         reason: 'a fact no column asks is not sent, which the API refuses (unknownColumn)');
   });
 
@@ -461,7 +464,7 @@ void main() {
 
     await pickItem(tester, opened.api, opened.item);
 
-    final order = [AddEntryScreen.descriptionKey, AddEntryScreen.dateKey, AddEntryScreen.amountKey, AddEntryScreen.supplierKey, AccountField.headingKey, PaymentMethodField.choiceKey];
+    final order = [AddEntryScreen.descriptionKey, AddEntryScreen.dateKey, AddEntryScreen.movementKey, AddEntryScreen.amountKey, AddEntryScreen.supplierKey, AccountField.headingKey, PaymentMethodField.choiceKey];
     final tops = [for (final key in order) tester.getTopLeft(find.byKey(key)).dy];
     expect(tops, [...tops]..sort());
     expect(find.descendant(of: find.byKey(AddEntryScreen.descriptionKey), matching: find.text('البيان')), findsOneWidget);
@@ -487,6 +490,7 @@ void main() {
       }
       await pickItem(tester, opened.api, opened.otherItem);
       await pickItem(tester, opened.api, opened.item);
+      await chooseMovement(tester, opened.api, MovementType.plus);
       await type(tester, AddEntryScreen.amountKey, '6000');
       await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
       expect(shown(tester, error), 'en expenses.requiredColumnMissing', reason: holds);
@@ -494,16 +498,45 @@ void main() {
     expect(opened.api.sentEntries, isEmpty);
   });
 
-  testWidgets('redix-api #193 D2: where the account is optional none is sent unless chosen, and "None" takes one back', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.columnOf(FakeApi.columnsPathOf('project-0', opened.item), 'account')['isRequired'] = false;
+  testWidgets('redix-api #193 R60: an entry sent with no account is refused, its field marked', (tester) async {
+    final opened = await openExpense(tester, permissions: managerAndFinance);
     await fill(tester, opened);
-    await tapVisible(tester, opened.api, AccountField.accountKey(opened.custody));
-    await tapVisible(tester, opened.api, AccountField.accountKey(''));
 
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
 
-    expect(opened.api.sentEntries.single.containsKey('accountId'), isFalse);
+    expect(shown(tester, AccountField.errorKey), 'en expenses.requiredColumnMissing');
+    expect(opened.api.sentEntries, isEmpty);
+  });
+
+  testWidgets('redix-api #193 R47: the movement type starts empty, and an entry without one is refused, draft or sent, its field marked', (tester) async {
+    final opened = await openExpense(tester);
+    await pickItem(tester, opened.api, opened.item);
+    await type(tester, AddEntryScreen.amountKey, '6000');
+    expect(tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
+    expect(shown(tester, AddEntryScreen.movementKey.label), 'نوع الحركة *');
+
+    for (final button in [AddEntryScreen.draftKey, AddEntryScreen.sendKey]) {
+      await tapVisible(tester, opened.api, button);
+      expect(shown(tester, AddEntryScreen.movementErrorKey), 'en expenses.movementNeeded', reason: '$button');
+    }
+    expect(opened.api.sentEntries, isEmpty);
+
+    await chooseMovement(tester, opened.api, MovementType.plus);
+    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    expect(opened.api.sentEntries.single['movement'], 'plus');
+  });
+
+  testWidgets('redix-api #193 R47: a movement type chosen is changed for the other, never taken back', (tester) async {
+    final opened = await openExpense(tester);
+    await pickItem(tester, opened.api, opened.item);
+    Set<MovementType> chosen() => tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected;
+
+    await chooseMovement(tester, opened.api, MovementType.plus);
+    await chooseMovement(tester, opened.api, MovementType.plus);
+    expect(chosen(), {MovementType.plus});
+
+    await chooseMovement(tester, opened.api, MovementType.minus);
+    expect(chosen(), {MovementType.minus});
   });
 
   testWidgets('redix-api #193 D4: a stopped choice is not offered', (tester) async {
@@ -521,6 +554,7 @@ void main() {
     final opened = await openExpense(tester);
     opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item)).removeWhere((column) => column['key'] == 'unitPrice' || column['key'] == 'quantity');
     await pickItem(tester, opened.api, opened.item);
+    await chooseMovement(tester, opened.api, MovementType.plus);
     await type(tester, AddEntryScreen.amountKey, '6000');
     await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
 
@@ -668,7 +702,7 @@ void main() {
 
     expect(find.byKey(AccountField.accountKey(opened.custody)), findsOneWidget);
     expect(find.byKey(AccountField.accountKey(opened.bank)), findsNothing);
-    expect(find.byKey(AccountField.accountKey('')), findsNothing, reason: 'redix-api #193 D2: an account that must be given offers no "None"');
+    expect(find.byKey(AccountField.accountKey('')), findsNothing, reason: 'redix-api #193 R60: every entry has an account, so "None" is not offered');
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
     expect(opened.api.sentEntries.single['accountId'], opened.custody);
@@ -776,55 +810,45 @@ void main() {
     expect(shown(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
   });
 
-  testWidgets('AC-14.2, redix-api #119 D4, #129: a credit note is «مرتجع» of «نوع القيد», sent with a plain amount and naming no bill', (tester) async {
+  testWidgets('AC-14.1, AC-14.2, redix-api #193 R48: money taken out is sent with its amount as typed, above zero, and why, naming no bill', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
-    await tapVisible(tester, opened.api, AddEntryScreen.columnKey('entryType'));
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.columnOptionKey('entryType', 'choice-creditNote').label).hitTestable()));
-    await type(tester, AddEntryScreen.amountKey, '320');
+    await chooseMovement(tester, opened.api, MovementType.minus);
+    await type(tester, AddEntryScreen.amountKey, '٣٢٠');
+    await type(tester, AddEntryScreen.descriptionKey, 'مرتجع البلاط');
+    expect(tester.widget<TextField>(find.byKey(AddEntryScreen.amountKey)).keyboardType, const TextInputType.numberWithOptions(decimal: true));
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
 
     final sent = opened.api.sentEntries.single;
-    expect(((sent['columnValues'] as Map<String, dynamic>)['entryType'], sent['amount']), ('choice-creditNote', 320));
-    expect(sent.containsKey('isCreditNote'), isFalse);
+    expect((sent['movement'], sent['amount'], sent['description']), ('minus', 320, 'مرتجع البلاط'));
     expect(sent.containsKey('originalEntryId'), isFalse);
   });
 
-  testWidgets("AC-14.2, redix-api #107 R2: a credit note's amount below zero is refused here with the API's word, and nothing is sent", (tester) async {
+  testWidgets("redix-api #193 R48: an amount below zero is refused here with the API's word, added or taken out, and nothing is sent", (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
-    await tapVisible(tester, opened.api, AddEntryScreen.columnKey('entryType'));
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.columnOptionKey('entryType', 'choice-creditNote').label).hitTestable()));
     await type(tester, AddEntryScreen.amountKey, '-320');
     await type(tester, AddEntryScreen.descriptionKey, 'مرتجع البلاط');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
-
-    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+    for (final movement in MovementType.choices) {
+      await chooseMovement(tester, opened.api, movement);
+      await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+      expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount', reason: movement.name);
+    }
     expect(opened.api.sentEntries, isEmpty);
-  });
-
-  testWidgets('AC-14.1, D14: a deduction is a negative amount, typed in either digits, sent as it is with why in its notes', (tester) async {
-    final opened = await openExpense(tester);
-    await fill(tester, opened);
-    await type(tester, AddEntryScreen.descriptionKey, 'خصم من المورد');
-
-    await type(tester, AddEntryScreen.amountKey, '-١٣٦');
-
-    expect(tester.widget<TextField>(find.byKey(AddEntryScreen.amountKey)).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: true));
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
-    expect((opened.api.sentEntries.single['amount'], opened.api.sentEntries.single['description']), (-136, 'خصم من المورد'));
   });
 
   testWidgets("D14: a deduction that does not say why is refused here with the API's word, where its table asks a description", (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
-    await type(tester, AddEntryScreen.amountKey, '-136');
+    await chooseMovement(tester, opened.api, MovementType.minus);
+    await type(tester, AddEntryScreen.amountKey, '136');
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
     expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.deductionNeedsDescription');
+    expect(opened.api.sentEntries, isEmpty);
   });
 
   testWidgets('who holds no recordEntries has no way in', (tester) async {

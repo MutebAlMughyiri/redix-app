@@ -19,10 +19,18 @@ class Columns extends ApiList<SetColumn> {
   /// Whether a column of the set holds the fact [holds] already, which one of a set's columns does at most (redix-api #193, R8).
   bool holdFact(ColumnHolds holds) => !holds.isValue && all.any((column) => column.holds == holds);
 
-  /// Adds a column named [name] at the end, holding [holds], of the list [listId] when it offers one. A name the naming rule refuses is refused here first (redix-api #107 R2).
-  Future<String> add(String name, ColumnHolds holds, {required String listId, required bool isRequired, required bool showInReports}) async => isNamed(name)
-      ? await change(_path, {'name': name, 'holds': holds.name, if (listId.isNotEmpty) 'listId': listId, 'isRequired': isRequired, 'showInReports': showInReports})
+  /// Whether a column of the set offers the list [listId] already.
+  bool offers(String listId) => all.any((column) => column.listId == listId);
+
+  /// Adds a column named [name], holding [holds], of the list [listId] when it offers one; printed, and not required until it is made so (R51, R52). A name the naming rule
+  /// refuses is refused here first (redix-api #107 R2).
+  Future<String> add(String name, ColumnHolds holds, {String listId = ''}) async => isNamed(name)
+      ? await change(_path, {'name': name, 'holds': holds.name, if (listId.isNotEmpty) 'listId': listId, 'isRequired': false, 'showInReports': true})
       : 'columns.invalidName';
+
+  /// Adds a list named [name] with [choices] and a column of it, named as it, all of it or nothing (R53).
+  Future<String> addList(String name, List<String> choices) async =>
+      [name, ...choices].every(isNamed) ? await change('$_path/list', {'name': name, 'choices': choices}, wordPrefix: 'lists') : 'lists.invalidName';
 
   /// Changes [column]; what it holds never changes.
   Future<String> edit(SetColumn column, String name, {required bool isRequired, required bool showInReports}) async =>

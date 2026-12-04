@@ -4,9 +4,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
-import 'package:redix/ui/part_keys.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';
@@ -24,7 +24,7 @@ void main() {
       await $(TablePicker.searchKey).enterText('C');
       await $.tapOn(TablePicker.optionKey(table));
       await $.pumpAndSettle();
-      await $.fill(AddEntryScreen.amountKey, '5000');
+      await $.fillAmount('5000');
       await $.tapOn(AccountField.accountKey(account));
       await $.goTo($(AddEntryScreen.sendKey));
       await $.picture('add-entry-capital');
@@ -32,16 +32,13 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('redix-api #110, #129: with «سحب مبلغ» chosen in «نوع الحركة», it takes out (redix-api #193, R36)', ($) async {
+    phoneCase('redix-api #110, #193 R36, R47: with «سحب مبلغ» chosen in «نوع الحركة», it takes out', ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table, search: 'C');
-      await $.fill(AddEntryScreen.amountKey, '700');
-      final movement = await Given.movement(manager, withdrawal: true);
-      await $.tapOn(AddEntryScreen.columnKey(movement.key));
-      await $.tapOn(AddEntryScreen.columnOptionKey(movement.key, movement.id).label);
+      await $.fillAmount('700', movement: MovementType.minus);
       await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -64,7 +61,7 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table, search: 'C');
-      await $.fill(AddEntryScreen.amountKey, '700');
+      await $.fillAmount('700');
       await $.tapOn(AccountField.accountKey(account));
       await $.sendEntry();
       await $.messageShows('expenses.sent');

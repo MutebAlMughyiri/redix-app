@@ -65,7 +65,7 @@ void main() {
       await $.pickTable(table.tableId);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.fill(AddEntryScreen.amountKey, '1075');
+      await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -75,7 +75,7 @@ void main() {
       await $.pickTable(table.tableId);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.fill(AddEntryScreen.amountKey, '1075');
+      await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.reach($(AddEntryScreen.messageKey));

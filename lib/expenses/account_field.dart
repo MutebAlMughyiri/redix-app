@@ -11,21 +11,18 @@ import '../ui/refusal_text.dart';
 import '../words/words.dart';
 import 'payment_choice.dart';
 
-/// The account an entry moves money through, where a column holds it (redix-api #193). The accounts on offer are the table's to say: for an expense only what the signed-in
+/// The account an entry moves money through (redix-api #193, R60). The accounts on offer are the table's to say: for an expense only what the signed-in
 /// user may pay from (BRS open question 4), and of those only what the payment method chosen pays from (redix-app #109); none says so.
 class AccountField extends StatelessWidget {
-  /// The choice kept in [choice] under [label], among the active ones of [accounts] that its payment method of [paymentMethods] pays from, or none unless it [isRequired], calling
+  /// The choice kept in [choice] under [label], among the active ones of [accounts] that its payment method of [paymentMethods] pays from, calling
   /// [onChanged] after it changes, with [error] saying what is wrong.
-  const AccountField({super.key, required this.choice, required this.label, required this.isRequired, required this.accounts, required this.paymentMethods, required this.error, required this.onChanged});
+  const AccountField({super.key, required this.choice, required this.label, required this.accounts, required this.paymentMethods, required this.error, required this.onChanged});
 
   /// What was chosen.
   final PaymentChoice choice;
 
   /// The column's name, marked when it must be given.
   final String label;
-
-  /// Whether an account must be chosen.
-  final bool isRequired;
 
   /// The accounts the entry may use.
   final ApiList<Account> accounts;
@@ -39,7 +36,7 @@ class AccountField extends StatelessWidget {
   /// Called after the choice changes.
   final VoidCallback onChanged;
 
-  /// The choice of the account [id]; that of none when it is empty.
+  /// The choice of the account [id].
   static Key accountKey(String id) => Key('payment.account.$id');
 
   /// The heading over the accounts.
@@ -79,14 +76,13 @@ class AccountField extends StatelessWidget {
             else if (offered.isEmpty && accounts.all.isNotEmpty)
               Text(words.expensesAccountNotOffered, key: noAccountForMethodKey),
             RadioGroup<String>(
-              groupValue: choice.chosenAccountIn(offered, isRequired: isRequired),
+              groupValue: choice.chosenAccountIn(offered),
               onChanged: (accountId) {
                 choice.accountId = accountId ?? choice.accountId;
                 onChanged();
               },
               child: Column(
                 children: [
-                  if (!isRequired) _option('', words.expensesNone),
                   for (final account in offered) _option(account.id, account.name),
                 ],
               ),

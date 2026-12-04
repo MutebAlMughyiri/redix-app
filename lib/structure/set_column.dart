@@ -25,6 +25,9 @@ enum ColumnHolds {
   /// The entry's date, which every set has (R7).
   entryDate('columns.typeEntryDate'),
 
+  /// «نوع الحركة», whether the entry adds its amount or takes it out, which every set has (R47).
+  movement('columns.typeMovement'),
+
   /// The entry's amount, which every set has (R7).
   entryAmount('columns.typeEntryAmount'),
 
@@ -34,7 +37,7 @@ enum ColumnHolds {
   /// The entry's supplier.
   supplier('columns.typeSupplier'),
 
-  /// The account the entry moves money in.
+  /// The account the entry moves money in, which every set has (R60).
   account('columns.typeAccount'),
 
   /// How the entry was paid.
@@ -51,8 +54,16 @@ enum ColumnHolds {
   /// The key of the word that names what it holds.
   final String wordKey;
 
-  /// True for the date and the amount, which no set is without (R7).
-  bool get isFixed => this == entryDate || this == entryAmount;
+  /// The key of the word a column is called once a tap adds it for a part of the entry (R51).
+  String get nameKey => switch (this) {
+    supplier => 'columns.nameSupplier',
+    paymentMethod => 'columns.namePaymentMethod',
+    file => 'columns.nameFile',
+    _ => wordKey,
+  };
+
+  /// True for the date, the movement type, the account and the amount, which no set is without (R7, R47, R60).
+  bool get isFixed => this == entryDate || this == movement || this == account || this == entryAmount;
 
   /// True for what an entry keeps under the column's key, which a set may hold more than once; false for a fact with a place of its own in the entry.
   bool get isValue => index <= list.index;
@@ -86,7 +97,7 @@ class SetColumn {
   /// The project's list it offers; empty for anything but a list.
   final String listId;
 
-  /// The choices of its list, each with its id and sign, a stopped one included; empty for anything but a list.
+  /// The choices of its list, a stopped one included; empty for anything but a list.
   final List<ListChoice> choices;
 
   /// Whether entry asks for it.
@@ -97,13 +108,6 @@ class SetColumn {
 
   /// What its field of Add entry is called: its name, marked when it must be given.
   String get label => isRequired ? '$name *' : name;
-
-  /// The sign of what [values] chose in the one list of [columns], a table's, whose choices carry a sign (redix-api #129); none when there is none or nothing was chosen. It says
-  /// whether a total kept negative was typed as a plain amount, as a credit note's is.
-  static ChoiceSign signOf(List<SetColumn> columns, Map<String, String> values) => columns
-      .expand((column) => column.choices.where((choice) => choice.id == values[column.key]))
-      .map((choice) => choice.sign)
-      .firstWhere((sign) => sign != ChoiceSign.none, orElse: () => ChoiceSign.none);
 
   /// The choices an entry is offered, its own [chosen] one among them though it is stopped (redix-api #193, D4).
   List<ListChoice> offeredTo(String chosen) => choices.where((choice) => choice.isOffered || choice.id == chosen).toList();

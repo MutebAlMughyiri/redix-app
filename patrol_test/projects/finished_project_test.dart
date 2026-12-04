@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/accounts/accounts_screen.dart';
@@ -84,10 +85,9 @@ void main() {
       expect($.isEnabled(NamedListScreen.addKey('columnSets')), isFalse);
       expect($(NamedListScreen.menuKey('columnSets', set)), findsNothing);
       await $.tapOn(NamedListScreen.rowKey('columnSets', set).body);
-      await $.reach($(SetColumnsScreen.addKey));
-      expect($.isEnabled(SetColumnsScreen.addKey), isFalse);
+      await $.goTo($(SetColumnsScreen.addKey('supplier')));
+      expect($.tester.widget<ActionChip>(find.byKey(SetColumnsScreen.addKey('supplier'))).onPressed, isNull);
       expect($(keyedBy(SetColumnsScreen.handleKey)), findsNothing);
-      expect($(keyedBy(SetColumnsScreen.menuKey)), findsNothing);
     });
 
     phoneCase('lists and their choices offer nothing to change', ($) async {

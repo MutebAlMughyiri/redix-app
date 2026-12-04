@@ -25,7 +25,7 @@ void main() {
       final manager = await Given.manager();
       final found = await Given.supplier(manager, name: 'شركة النخيل', vatNumber: Given.vatNumber());
       final other = await Given.supplier(manager, name: 'مؤسسة الأفق');
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $.reach($(SupplierPicker.rowKey(found)));
       await $.picture('supplier-picker');
@@ -37,7 +37,7 @@ void main() {
     phoneCase('FR-43: picking closes the sheet and answers the supplier', ($) async {
       final manager = await Given.manager();
       final found = await Given.supplier(manager, name: 'شركة النخيل');
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $.tapOn(SupplierPicker.rowKey(found));
       await $.gone($(SupplierPicker.searchKey));
@@ -49,7 +49,7 @@ void main() {
       final table = await Given.firstPurchaseTable(manager);
       final vat = Given.vatNumber();
       final found = await Given.supplier(manager, vatNumber: vat, defaultItemId: table.itemId);
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $.goTo($(SupplierPicker.detailsKey(found)));
       await $.says(SupplierPicker.detailsKey(found), '$vat · ${table.itemName}');
@@ -59,7 +59,7 @@ void main() {
       final manager = await Given.manager();
       final vat = Given.vatNumber();
       final found = await Given.supplier(manager, vatNumber: vat);
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $(SupplierPicker.searchKey).enterText(String.fromCharCodes(vat.substring(0, 12).codeUnits.map((unit) => 0x0660 + unit - 0x30)));
       await $.reach($(SupplierPicker.rowKey(found)));
@@ -67,7 +67,7 @@ void main() {
 
     phoneCase('opening again starts with nothing typed', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $(SupplierPicker.searchKey).enterText('النخيل');
       await $.tapOn(SupplierPicker.closeKey);
@@ -78,7 +78,7 @@ void main() {
 
     phoneCase('a search that finds nothing says so', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $(SupplierPicker.searchKey).enterText('لا يوجد ${Given.unique()}');
       await $.says(ApiListBody.emptyKey, $.words.suppliersNoMatch);
@@ -87,7 +87,7 @@ void main() {
     phoneCase('closing answers no supplier', ($) async {
       final manager = await Given.manager();
       await Given.supplier(manager, name: 'شركة النخيل');
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await openSheet($);
       await $.tapOn(SupplierPicker.closeKey);
       await $.gone($(SupplierPicker.searchKey));

@@ -9,6 +9,7 @@ import 'package:redix/format/date_format.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/messages.dart';
@@ -50,6 +51,7 @@ void main() {
   Future<void> pickContract(WidgetTester tester, FakeApi api, String id) async {
     await tapVisible(tester, api, AddEntryScreen.tableKey);
     await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(id))));
+    await chooseMovement(tester, api, MovementType.plus);
   }
 
   testWidgets('AC-12.1: choosing a contract shows its value, what was paid and what remains after this payment, before saving', (tester) async {
@@ -116,14 +118,14 @@ void main() {
     expect(opened.api.sentEntries.single['isOutsideContract'], isTrue);
   });
 
-  testWidgets('AC-14.1, D14: a deduction is a negative amount, which raises what remains and says why in its notes', (tester) async {
+  testWidgets('AC-14.1, D14, redix-api #193 R48: a deduction is money taken out, which raises what remains and says why in its notes', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
 
-    await type(tester, AddEntryScreen.amountKey, '-136');
+    await chooseMovement(tester, opened.api, MovementType.minus);
+    await type(tester, AddEntryScreen.amountKey, '136');
 
     expect(shown(tester, AddEntryScreen.remainingKey), '4,136.00');
-    expect(tester.widget<TextField>(find.byKey(AddEntryScreen.amountKey)).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: true));
 
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
     expect(opened.api.sentEntries, isEmpty);
@@ -133,7 +135,7 @@ void main() {
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
 
     final sent = opened.api.sentEntries.single;
-    expect(sent['amount'], -136);
+    expect((sent['movement'], sent['amount']), ('minus', 136));
     expect(sent['description'], 'خصم من المبلط');
     expect(sent.containsKey('attachmentId'), isFalse);
   });

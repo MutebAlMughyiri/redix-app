@@ -12,6 +12,7 @@ import 'package:redix/attachments/attachment_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/entries/entries_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/entries/table_picker.dart';
@@ -560,7 +561,6 @@ void main() {
     Future<FakeApi> openRejected(WidgetTester tester, {bool change = true, String attachmentId = 'attachment-1', List<Map<String, Object>> moreFiles = const [], num amount = 1150, MemoryStore? store}) async {
       final api = await openEntries(tester, store: store, (api) {
         final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'بند اللياسة', tables: ['مواد']);
-        api.addColumn(FakeApi.columnsPathOf('project-0', item['id']! as String), 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء', sign: 'plus'), FakeApi.choice('choice-creditNote', 'مرتجع', sign: 'minus')]);
         final supplier = api.addSupplier('project-0', 'شركة A', vatNumber: '300000000000003');
         final method = api.addPaymentMethod('project-0', 'شبكة');
         final account = api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
@@ -568,7 +568,7 @@ void main() {
           ..addEntry(status: 'rejected', rejectionReason: 'الصورة غير واضحة')
           ..entryDetails['entry-0'] = {
             'tableId': FakeApi.firstTableOf(item),
-            'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': jsonEncode({'entryType': amount < 0 ? 'choice-creditNote' : 'choice-purchase'}), 'paymentMethodId': method['id']!, 'supplierId': supplier['id']!},
+            'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': '{}', 'paymentMethodId': method['id']!, 'supplierId': supplier['id']!},
             'isOutsideContract': false,
             'attachments': [fileOf(attachmentId), ...moreFiles],
           };
@@ -624,16 +624,16 @@ void main() {
       expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
     });
 
-    testWidgets('redix-api #119 D4, #129: a saved purchase whose «نوع القيد» is «مرتجع» opens with it chosen and its plain amount typed, and is sent again as one', (tester) async {
+    testWidgets('redix-api #119 D4, #193 R48: a saved entry of money taken out opens with «سحب مبلغ» chosen and its amount typed above zero, and is sent again as one', (tester) async {
       final api = await openRejected(tester, amount: -320);
 
-      expect(tester.widget<DropdownButtonFormField<String>>(find.byKey(AddEntryScreen.columnKey('entryType'))).initialValue, 'choice-creditNote');
+      expect(tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, {MovementType.minus});
       expect(typed(tester, AddEntryScreen.amountKey), '320');
       await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
       await tester.pumpAndSettle();
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
       final sent = api.sentEntries.single;
-      expect(((sent['columnValues'] as Map<String, dynamic>)['entryType'], sent['amount']), ('choice-creditNote', 320));
+      expect((sent['movement'], sent['amount']), ('minus', 320));
     });
 
     testWidgets('redix-api #129 D1: a saved entry opens with its description in «الوصف»', (tester) async {

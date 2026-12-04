@@ -16,7 +16,7 @@ Tap a category to open it.
 | To | Do this |
 | --- | --- |
 | Add a category | Tap **New category**, choose its side and type its name. The side never changes. |
-| Add an item | Tap **Add item** for one that stands alone, or open a category and tap **Add item** in it. Type its name, and choose its side. Each of its tables has a name and the columns it uses; **Add table** adds another. A table with no name shows the item's. |
+| Add an item | Tap **Add item** for one that stands alone, or open a category and tap **Add item** in it. Type its name, and choose its side. Each of its tables has a name and the columns it uses; **Add table** adds another. A table with no name shows the item's. With no columns yet, tap **Add columns**, or **New columns** for another set: you add them, come back, and the form is as you left it ([Columns](columns.md)). |
 | Make a table a contract | Tick **Contract** on it, in an expense item, then choose the contractor and type the contract's value. |
 | Change the order | Drag the handle beside a category or an item. It is saved as you drop it, and it is the order of the periodic report. |
 | Rename a category | Open it, tap the three dots, then **Rename**. |
@@ -53,7 +53,7 @@ Tap the three dots on an item, then **Tables**, to see every table its sheet pri
 | لكي | افعل هذا |
 | --- | --- |
 | تضيف تصنيفاً | اضغط **تصنيف رئيسي جديد**، واختر جانبه، واكتب اسمه. ولا يتغير الجانب بعد ذلك. |
-| تضيف بنداً | اضغط **إضافة بند** لبند بلا تصنيف رئيسي، أو افتح تصنيفاً واضغط **إضافة بند** فيه. اكتب اسمه، واختر جانبه. ولكل جدول من جداوله اسم وأعمدة؛ و**إضافة جدول** يضيف غيره. والجدول بلا اسم يظهر باسم البند. |
+| تضيف بنداً | اضغط **إضافة بند** لبند بلا تصنيف رئيسي، أو افتح تصنيفاً واضغط **إضافة بند** فيه. اكتب اسمه، واختر جانبه. ولكل جدول من جداوله اسم وأعمدة؛ و**إضافة جدول** يضيف غيره. والجدول بلا اسم يظهر باسم البند. وإن لم تكن هناك أعمدة فاضغط **أضف الأعمدة**، أو **أعمدة جديدة** لمجموعة أخرى: تضيفها ثم تعود، فتجد النموذج كما تركته ([الأعمدة](columns.md)). |
 | تجعل جدولاً عقداً | ضع علامة **عقد** عليه في بند مصروفات، ثم اختر المقاول واكتب قيمة العقد. |
 | تغيّر جانب بند | اضغط النقاط الثلاث في صفه، ثم **تغيير الجانب**. ولا يتغير جانب بند عليه قيود أو في تصنيف رئيسي. |
 | تغيّر الترتيب | اسحب المقبض بجانب التصنيف أو البند. يُحفظ عند الإفلات، وهو ترتيب التقرير الدوري. |

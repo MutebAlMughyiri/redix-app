@@ -34,7 +34,7 @@ Future<String> sentWithFile(PatrolIntegrationTester $, Person manager, String na
   await $.pickTable(table.tableId);
   await $.chooseANewSupplier(manager);
   await $.pickFromThePhone(AddEntryScreen.filesKey, name, bytes);
-  await $.fill(AddEntryScreen.amountKey, '100');
+  await $.fillAmount('100');
   await $.choosePayment(manager, account);
   await $.sendEntry();
   await $.messageShows('expenses.sent');

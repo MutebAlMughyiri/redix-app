@@ -15,6 +15,7 @@ import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -31,7 +32,7 @@ import 'package:redix/structure/columns.dart';
 import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/structure/list_choices_screen.dart';
 import 'package:redix/structure/named_list_screen.dart';
-import 'package:redix/structure/project_list.dart';
+import 'package:redix/structure/new_list_dialog.dart';
 import 'package:redix/structure/set_columns_screen.dart';
 import 'package:redix/structure/table_fields.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
@@ -364,7 +365,7 @@ void main() {
       await pressBack(tester, api);
 
       final setId = api.addColumnSet(runningId, 'أعمدة المشتريات والمصروفات النثرية كلها في المشروع')['id']! as String;
-      final listId = api.addList(runningId, 'نوع القيد', choices: [FakeApi.choice('choice-long', 'مرتجع من المشتريات السابقة على هذا البند', sign: 'minus')])['id']! as String;
+      final listId = api.addList(runningId, 'نوع القيد', choices: [FakeApi.choice('choice-long', 'مرتجع من المشتريات السابقة على هذا البند')])['id']! as String;
       final bone = api.addCategory(runningId, 'العظم');
       final tiles = api.addItem(bone, 'بند الدرابزين والألمنيوم مع التركيب الكامل', tables: ['مواد']);
       (tiles['tables']! as List<Map<String, Object>>).last['setId'] = setId;
@@ -436,17 +437,19 @@ void main() {
       [
         ScreenTitle.subjectKey,
         SetColumnsScreen.hintKey,
-        SetColumnsScreen.addKey,
         SetColumnsScreen.handleKey(dateColumn),
         SetColumnsScreen.nameKey(dateColumn),
         SetColumnsScreen.detailsKey(dateColumn),
         SetColumnsScreen.chipKey(dateColumn),
-        SetColumnsScreen.menuKey(dateColumn),
       ].forEach(expectFits);
-      await tester.dragUntilVisible(find.byKey(SetColumnsScreen.menuKey(areaColumn)), listRows, const Offset(0, -80));
-      [SetColumnsScreen.nameKey(areaColumn), SetColumnsScreen.detailsKey(areaColumn), SetColumnsScreen.menuKey(areaColumn)].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(SetColumnsScreen.addKey)));
-      [SetColumnsScreen.columnNameKey, SetColumnsScreen.holdsKey, SetColumnsScreen.holdsTakenKey, SetColumnsScreen.requiredKey, SetColumnsScreen.showInReportsKey, ChangeDialog.saveKey].forEach(expectFits);
+      await tester.dragUntilVisible(find.byKey(SetColumnsScreen.requiredKey(areaColumn)), listRows, const Offset(0, -80));
+      [SetColumnsScreen.nameKey(areaColumn), SetColumnsScreen.detailsKey(areaColumn), SetColumnsScreen.requiredKey(areaColumn), SetColumnsScreen.reportsKey(areaColumn)].forEach(expectFits);
+      await tester.dragUntilVisible(find.byKey(SetColumnsScreen.printedTitleKey), listRows, const Offset(0, -80));
+      [SetColumnsScreen.addKey('agreement'), SetColumnsScreen.addKey(listId), SetColumnsScreen.addKey('list'), SetColumnsScreen.printedTitleKey].forEach(expectFits);
+      await tester.ensureVisible(find.byKey(SetColumnsScreen.addKey('list')));
+      await tester.pumpAndSettle();
+      await act(tester, api, () => tester.tap(find.byKey(SetColumnsScreen.addKey('list'))));
+      [OneFieldDialog.fieldKey, NewListDialog.choicesKey, NewListDialog.choiceKey(0), NewListDialog.anotherKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await pressBack(tester, api);
       await pressBack(tester, api);
@@ -456,9 +459,9 @@ void main() {
       [NamedListScreen.addKey('lists'), listRow.title, listRow.subtitle, NamedListScreen.menuKey('lists', listId)].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(listRow.body)));
       final choiceRow = ListChoicesScreen.rowKey('choice-long');
-      [ListChoicesScreen.addKey, ListChoicesScreen.handleKey('choice-long'), choiceRow.title, choiceRow.subtitle, ListChoicesScreen.menuKey('choice-long')].forEach(expectFits);
+      [ListChoicesScreen.addKey, ListChoicesScreen.handleKey('choice-long'), choiceRow.title, ListChoicesScreen.menuKey('choice-long')].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ListChoicesScreen.addKey)));
-      [OneFieldDialog.fieldKey, for (final sign in ChoiceSign.values) ListChoicesScreen.signKey(sign), ChangeDialog.saveKey].forEach(expectFits);
+      [OneFieldDialog.fieldKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await pressBack(tester, api);
       await pressBack(tester, api);
@@ -590,7 +593,7 @@ void main() {
         ScreenTitle.subjectKey,
         AddEntryScreen.tableKey,
       ].forEach(expectFits);
-      api.addColumn(FakeApi.columnsPathOf(runningId, tilesId), 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء', sign: 'plus'), FakeApi.choice('choice-creditNote', 'مرتجع', sign: 'minus')]);
+      api.addColumn(FakeApi.columnsPathOf(runningId, tilesId), 'نوع القيد', key: 'entryType', holds: 'list', choices: [FakeApi.choice('choice-purchase', 'شراء'), FakeApi.choice('choice-creditNote', 'مرتجع')]);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
       await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(tiles)))));
       for (final key in [
@@ -599,6 +602,9 @@ void main() {
         AddEntryScreen.invoiceNameKey,
         AddEntryScreen.supplierKey,
         AddEntryScreen.dateKey,
+        AddEntryScreen.movementKey.label,
+        AddEntryScreen.movementChoiceKey(MovementType.plus),
+        AddEntryScreen.movementChoiceKey(MovementType.minus),
         AddEntryScreen.amountKey,
         AddEntryScreen.descriptionKey,
         AddEntryScreen.columnKey('entryType'),

@@ -117,8 +117,10 @@ class _TableFieldsState extends State<TableFields> {
         SetChoice(
           key: TableFields.setKey(widget.at),
           optionKey: (id) => TableFields.setOptionKey(widget.at, id),
+          project: widget.project,
           sets: widget.sets,
           chosen: table.setId,
+          offeredName: () => table.isContract || table.name.text.trim().isEmpty ? widget.itemName : table.name.text,
           onChanged: (id) => setState(() => table.setId = id),
         ),
       ],

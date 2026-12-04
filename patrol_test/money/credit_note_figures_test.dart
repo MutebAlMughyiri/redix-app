@@ -3,6 +3,7 @@
 
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
@@ -36,11 +37,8 @@ Future<void> fillNote(PatrolIntegrationTester $, ({Person manager, String accoun
   await $.tapOn(AddEntryScreen.supplierKey);
   await $.tapOn(SupplierPicker.rowKey(made.supplier));
   await $.pumpAndSettle();
-  final note = await Given.creditNote(made.manager, table.itemId);
-  await $.tapOn(AddEntryScreen.columnKey(note.key));
-  await $.tapOn(AddEntryScreen.columnOptionKey(note.key, note.id).label);
-  await $.pumpAndSettle();
-  await $.fill(AddEntryScreen.amountKey, amount);
+  await $.fill(AddEntryScreen.descriptionKey, 'مرتجع');
+  await $.fillAmount(amount, movement: MovementType.minus);
   await $.choosePayment(made.manager, made.account);
 }
 
