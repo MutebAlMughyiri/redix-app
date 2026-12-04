@@ -37,8 +37,8 @@ Tap the three dots on an item, then **Tables**, to see every table its sheet pri
 | Enter a name of 1 to 100 characters. | The name is empty or too long. |
 | This project is finished, so nothing in it changes. | It was closed; you can still read its structure. |
 | Move its items out first. | The category you swiped still holds items. |
-| This table has entries, so it is not removed, does not become a contract and does not stop being one. | Remove or move its entries first. |
-| This item has entries, so its side cannot change. | Its entries count on the side they were entered on. |
+| This table has entries, or entries removed after their approval, so it is not removed, does not become a contract and does not stop being one. | A table that ever held an approved entry stays, even after that entry is removed and no list shows it. Otherwise, remove its entries first. |
+| This item has entries, or entries removed after their approval, so its side cannot change. | Its entries count on the side they were entered on. |
 | The list has changed. Try again. | Someone else changed the list while you dragged. |
 
 ## العربية
@@ -74,6 +74,6 @@ Tap the three dots on an item, then **Tables**, to see every table its sheet pri
 | أدخل اسماً من 1 إلى 100 حرف. | الاسم فارغ أو طويل جداً. |
 | هذا المشروع منتهٍ، فلا يتغير فيه شيء. | أُغلق المشروع؛ ويمكنك قراءة تصنيفاته وبنوده. |
 | انقل بنوده منه أولًا. | في التصنيف الذي سحبته بنود. |
-| في هذا الجدول قيود، فلا يُحذف ولا يتحوّل إلى عقد أو العكس. | احذف قيوده أو انقلها أولاً. |
-| هذا البند عليه قيود، فلا يتغيّر جانبه. | تُحسب قيوده في الجانب الذي أُدخلت فيه. |
+| في هذا الجدول قيود، أو قيود حُذفت بعد اعتمادها، فلا يُحذف ولا يتحوّل إلى عقد أو العكس. | الجدول الذي كان فيه قيد معتمد يبقى، ولو حُذف القيد بعد ذلك ولم يعد يظهر في أي قائمة. وفي غير ذلك احذف قيوده أولاً. |
+| هذا البند عليه قيود، أو قيود حُذفت بعد اعتمادها، فلا يتغيّر جانبه. | تُحسب قيوده في الجانب الذي أُدخلت فيه. |
 | تغيّرت القائمة. حاول مرة أخرى. | غيّر شخص آخر القائمة أثناء السحب. |
