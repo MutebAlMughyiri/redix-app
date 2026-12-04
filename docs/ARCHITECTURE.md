@@ -10,17 +10,18 @@ lib/
   api_list.dart             A list the API owns, as it last answered, and the way to change it
   api_object.dart           Something the API owns, as it last answered, and the way to change it
   main.dart                 The app: its theme, its languages, and its screens
-  account/
+  naming.dart               Whether what was typed may name something of a project, as the API's naming rule takes it (redix-api #107)
   accounts/
     account.dart            What kind of account holds a project's money, as the API names it, each knowing its word
     account_dialog.dart     Asks for an account's name and who holds it, and for a new account its type, which is set once; no balance (redix-app #89)
+    account_menu.dart       What can be done to an account, in its ⋮ menu; Delete is gray, saying why, once something names the account (BR-15)
     transfer_dialog.dart    Moves money from one active account to another (FR-23)
     account_history*.dart   The account history: its lines, their words and icons, the filters and the next page
     account_row.dart        One account: its type and who holds it, or that it is disabled, what it holds and, for whoever keeps the settings, a menu of what can be done to it
     accounts.dart           A project's accounts and cash custodies, and the one way to change them
     accounts_screen.dart    A project's bank accounts and cash custodies: everyone with access sees them, and whoever keeps the settings adds, changes and disables them
-    actual_balances_screen.dart The actual balances against the books, from the home, and تحديث to enter them again
     custody_card.dart         What the signed-in user holds, on the project's home: one card per account, and nothing for someone who holds none
+    difference_band.dart    The reconciliation difference as a band, red while it is not zero (BR-08), on the summary and on Accounts
     offered_accounts.dart   What the signed-in user's entry may be paid from
     reconcile_screen.dart   What each account and custody really holds, with the total and the difference as they are typed
     reconciliation.dart     One account against the books
@@ -36,6 +37,7 @@ lib/
     attachment.dart         A picture or a PDF the API keeps for a project, as it answers it
     attachment_screen.dart  Opens a file a project keeps: a picture to zoom into, or any other file, a PDF included, handed to the phone by its name to open
     attachments.dart        Keeps a project's files on the API, for an entry or a contract to name
+    entry_file.dart         The file picked for an entry, why it could not be, and its id once the API keeps it, so it is kept once however often the entry is sent
     file_kind.dart          What a kept file is, by its content type, and the icon that shows it: the one owner of "is it a picture or a PDF" for whatever opens or lists a file
     invoice_capture.dart    The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have
     picked_file.dart        What the camera or the files gave: a file, nothing when the person went back, or why neither
@@ -46,10 +48,13 @@ lib/
     email_code_screen.dart  The sign-in code: where it went, its four digits, another code after a minute
     google_signed_in_screen.dart Where REDIX's page after Google sends the phone back, on the build's own link: trades the code it brought for a session, then sign-in (redix-api #188)
     permission.dart         What the API says a user may do, named as the API names it
+    server_clock.dart       The server's clock as the phone knows it, so a phone whose clock is wrong still dates an entry by the server's day (redix-app #107)
     session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
     sign_in_screen.dart     The sign-in screen: an email or a mobile, the code asked for, the fingerprint beside it, Google under it, with the language choice at the top so it can be read before signing in
   config/
     app_config.dart         The configurable values the API keeps: how long a request waits for its answer, and later anything else made configurable
+    local_config.dart       What this phone keeps of its own choices, one key each, read once at start (redix-app #91)
+    network_inspector.dart  Whether this build keeps every call to the API in Netoscope, as its config file says: qa's does, dev's and prod's do not (redix-app #119)
   contractor_payments/
     contract_figures.dart   What the chosen contract stands at with this payment, before it is saved: its value, what was paid, what waits, what remains after it, and the alert of an overrun
   contracts/
@@ -61,10 +66,12 @@ lib/
   documents/
     documents.dart          A document kept for the project: any file under a name, in a group when one was given
     documents_screen.dart   A project's documents: each group under its name, those in none first
+    document_dialog.dart    Adds a document to the project: its name, its group and its file (UC-064)
   entries/
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
+    entries_count.dart      How many entries a search keeps of those the person sees, «عدد القيود: 12 من 48», read apart so the list never waits for it
     entry_filter.dart       What the search of a project's entries asks the API to keep: what was typed, whose, which kinds, where they stand and when
     entry_link_screen.dart  Where a shared entry's link, or a notification about an entry, lands: Approvals on it for whoever may decide it, otherwise its sheet
     entry_share.dart        An entry as text for any app the phone shares to, ending in its link
@@ -75,20 +82,21 @@ lib/
     entry_attachment_role.dart What a file is to its entry, with the word that names it on the entry's page
     entry_status.dart       Where an entry stands, named as the API names it, and the color that marks it (redix-app #90)
     entry_tables.dart       One table an entry may go into, and what it asks beyond every entry
-    entry_card.dart         An entry on a list of project's entries: tapping it opens its actions, and swiping it removes it where the user may delete it
+    entry_card.dart         An entry on a list: what it was for, how much, who entered it when someone else did, and its number
+    swipeable_entry_card.dart An entry on the project's list: tapping it opens it read only, and swiping it removes it where the person may
     latest_entries.dart     The project's entries on its home: the newest by anyone, as many at a time as Settings chooses, a search beside the heading, and Show more for as many again
     movement_type.dart      Whether an entry's amount is added to its table or taken out (redix-api #193 R47)
     newest_entries.dart     The one owner of reading entries a page at a time: the home's newest, each Show more reading as many again
-    opened_entry.dart       The entry a page opened, read by its id as the lists show it, whichever list opened it: where it stands, sending and reversing it (findings row 201)
+    opened_entry.dart       The entry a page opened, read by its id as the lists show it, whichever list opened it: where it stands, sending, removing and restoring it (findings row 201)
     project_entries.dart    A project's entries, newest first: everyone who reads the project sees them all, and only their own drafts
     searched_entries.dart   The Entries screen's search: the newest entries with what was typed and chosen sent to the API, a page at a time
     saved_entry.dart        An entry as the API keeps it, whatever its table, with every file it holds, read to fill Add entry when it is changed and to list its files
     table_picker.dart       The field that chooses the table an expense goes into, opening a sheet of every table on offer: by category, each item with its tables and contracts, with a search over the items' and the tables' names
+    table_sheet.dart        The sheet TablePicker opens: the tables an entry may go to, searched by what is typed
   expenses/
     column_value_field.dart The field of one value's column, drawn from what the column holds: a required one is marked
     entry_date.dart         Asks for an entry's date in project, from current: within its period and not in the future
     invoice_section.dart    The file of a new expense, its invoice or its receipt: its picture, and the ways to take it again or pick it from the phone's files
-    original_invoice_picker.dart The field that links a credit note to the bill it returns, which it needs (D13), opening a sheet of what that supplier's bills have left to return
     payment_choice.dart     What a person chose to pay an entry from, and how
     payment_method_field.dart How an entry was paid, where a column holds it: the active payment methods
     account_field.dart      The account an entry moves money through, where a column holds it: an expense offers only what the signed-in user may pay from, and its method pays from
@@ -108,6 +116,8 @@ lib/
     home_screen.dart        The home of the open project: the project, with what the user's permissions allow in it
   launcher/
     launcher_add_entry.dart REDIX outside the app: «إضافة قيد» on the icon's menu and the home-screen widget, with the latest entries under its button, whose every tap opens the one link /add-entry (redix-app #86); the widget itself is android/app/src/main/kotlin/redix/AddEntryWidget.kt, drawing what this saves
+  legal/
+    legal_page.dart         The two pages the API serves to anyone, opened in the phone's browser so the app keeps no second copy (redix-api #143)
   notifications/
     notification_row.dart   Something a person was told: its words come from kind, in their language
     notifications.dart      What the signed-in person was told
@@ -128,6 +138,8 @@ lib/
     members.dart            The active people of one project, for choosing who holds something in it
     new_project_screen.dart The form that registers a project: its name, its start date and its units
     project.dart            Where a project stands, as the API says it, each knowing its word so no reader needs to tell them apart
+    project_archive.dart    What a retrieve's preview counts, now and after, and what the API answered a retrieve (UC-073)
+    project_rules.dart      Why a project as typed cannot be started, as the API's newProject answers it, so the form refuses before it sends (redix-api #107)
     project_settings_card.dart The open project's buttons, four to a page, swiped sideways and going round, with a dot for each page; the four used most first
     project_file_import.dart What importing a project file brings, as the API answers it
     project_file_loading.dart Exports a project's tables and imports a project file (UC-071): pick the .json, say yes to what it adds, then the bar says what was brought in or the refused list opens
@@ -136,13 +148,13 @@ lib/
     project_choice.dart     One project on the list: its name, units and its status
     project_status_chip.dart Where a project stands, as a chip: the project list and More info draw the same one
     project_info_screen.dart More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description
-    project_registration.dart Registers a project from the sign-in page, with its description, no session, and a new login as its manager
     projects.dart           The projects, and the one way to change them
     projects_screen.dart    The project list, the first screen after sign-in: the projects the user has access to, one to open, and the default project
     registered_project.dart A project waiting for the admin, as the API answers it: what is needed to decide, and nothing more
     registered_projects.dart What is waiting for the admin, and the one way to decide it
     registered_projects_screen.dart Registered projects: what is waiting for the admin, with the manager's details and a decision
     unit_row.dart           One unit on More info: its name and, for whoever manages the open project, a menu to rename it and a swipe that removes it
+    time_zones.dart         The time zones a project may be in, as the API offers them, Saudi Arabia first (redix-app #107)
   reports/
     summary.dart          One item's total, one category's, and the project's figures
     item_report.dart        An item's report: its tables' columns and each purchase or payment under them, as the API prints them (redix-api #129)
@@ -162,7 +174,10 @@ lib/
     default_project_sheet.dart The choice of the default project, from Settings: every project the user may open with a tick, the default one ticked
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email
+    my_details_dialog.dart  «اسمي وجوالي»: the person's own name and mobile (redix-api #190)
     payment_method.dart     A way a project pays, such as شبكة, as the API answers it
+    payment_method_dialog.dart A payment method's name and a tick for each account it pays from (redix-app #109)
+    account_ticks.dart      The accounts a payment method pays from, a tick each
     payment_method_row.dart One payment method: its name, whether it is disabled and, for whoever keeps the settings, a menu of what can be done to it
     payment_methods.dart    A project's payment methods, and the one way to change them
     payment_methods_screen.dart A project's payment methods: whoever keeps its settings adds, renames, disables and deletes them; one an expense was paid with is only disabled
@@ -213,6 +228,9 @@ lib/
     vat_number_field.dart   Asks for a supplier's VAT number, which may stay empty, and names the supplier already holding a number that was refused
   ui/
     app_color.dart          Every color the app shows, named for what it is for (a refusal, something quiet, a card's frame, an entry waiting) and taken from the theme; the one place a color is chosen
+    act_once.dart           One action at a time: a button stays gray until its action ends, so a double tap cannot act twice
+    app_theme.dart          The app's look, light and dark, grown from AppColor.seed (redix-app #87)
+    app_version.dart        The installed app's version, at the foot of the sign-in screen and of Shared settings (redix-app #124)
     amount_line.dart        A label with its amount at the end of the line, each in the style the screen wants
     api_list_body.dart      The body of a screen that shows an ApiList: why it could not load with a way to try again, loading, empty, or its items, which are read again when pulled down
     api_object_body.dart    What shows something the API owns: why it could not load with a way to try again, or what builder draws from it
@@ -223,31 +241,42 @@ lib/
     confirm_dialog.dart     Asks before a change that deserves a second thought: what it applies to, what it means, and a red button to go ahead
     drag_handle.dart        The one drag handle of a row put in order, grayed and still while a search narrows its list
     filter_line.dart        The one line of filters under a search line: a segmented choice, a chip on or off, a chip opening a list of many or of one, an action chip
-    entry_field.dart        One typed field of an entry's form, the same on every kind of entry: text, or a number on the phone's number keyboard, which has a minus sign when it isSigned
+    entry_field.dart        One typed field of an entry's form, the same on every kind of entry: text, or a number on the phone's number keyboard
     form_error.dart    A form's error: the line above its first field, brought to the top of the view when it appears (redix-app #98)
     form_button_style.dart  The one style of a form's full-width main button, which stays inside the form
     form_section.dart       One section of a long form: its children on a card, evenly spaced
     labelled_chips.dart     A choice among a few, drawn as chips under what is being chosen
+    labelled_figure.dart    A figure with its label above it, sharing a row with others
     list_search.dart        What a list is searched by, on the phone or on the API, what its search line says and its filters, and how the phone matches what was typed
-    name_dialog.dart        Asks for one name, for adding or renaming anything in a project, or one «رقم القيد» for the entries' filter
+    load_failure.dart       Why something could not be read, and a way to try again: the one look a list and an object both show
     part_keys.dart          The keys of the parts inside a keyed element: its label, icon, title, subtitle and the field it is drawn as
     picker_field.dart       A field whose value is chosen elsewhere: it looks like a text field, shows what was chosen, and opens the choice when tapped
     picker_sheet.dart       Opens a sheet of choices, the same for every picker
     refusal_text.dart       A refusal or failure said in words, in the one refusal color
+    reason_sheet.dart       Asks why, then does what needs a reason: its quick reasons, its saving, and the refusal it keeps on screen
     row_menu.dart           A row's ⋮ menu and its choices; each row lists its own
     row_stripe.dart         Rows one under another a shade apart: an odd row takes the scheme's next tone
     messages.dart           The key of the SnackBar saying the word wordKey: every message has its own key, made from what it says, so a test finds it by key
+    notice_box.dart         A short notice in the screen's flow: the one look of a notice box
+    one_field_dialog.dart   Asks for one field: a name, for adding or renaming anything in a project, or a number, such as «رقم القيد»
     screen_title.dart       A screen's title in the app bar, with what it belongs to on a line beneath, so a long title on a narrow phone never cuts the name to a letter
     search_line.dart        The one search line, shown while its screen's search is open, ready to type, handing what is typed on once typing pauses for a list the API searches, its ✕ closing it and clearing what was typed; the filter line under it while open
     search_icons.dart       The search icon in a screen's title bar, and the filter icon beside it (redix-app #104, redix-api #148)
     search_scope.dart       One screen's search (redix-app #104, version 3): SearchScope over its Scaffold holds whether the line and the filters show and what is typed; SearchIcons in the title bar opens them, the filter icon filled while a filter is in use
+    show_more.dart          Show more under a list that may hold more: one button for every list, saying why when refused
     swipe_to_remove.dart    The one way a row is removed, and the one frame of a row that can be: an outlined card with a red bar inside its end edge where it may be removed, swiped from that edge toward its start past 40% of its width, once confirmed in its row (redix-api #119)
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
+    typed_names.dart        Names typed one at a time under a heading, each added by its button and taken off by a swipe
   users/
     edit_user_dialog.dart   Corrects a user's name, mobile and email
     new_user_screen.dart    The new user form: their email, and their name, role name and mobile if known
     permission_tick.dart    One permission as a tick: its name and what it allows
     permission_ticks.dart   Every permission of a project as a tick: the one list Permissions, صلاحياتي and the new-person form draw
+    permission_request_screen.dart «طلب تغيير صلاحياتي»: a person ticks what they ask for and unticks what they give up, and says why (redix-api #112)
+    permission_requests.dart A person's request to change their own permissions, and where it stands
+    permission_requests_screen.dart «طلبات الصلاحيات»: every request waiting, to approve or to refuse saying why
+    person_rules.dart       A person's details as the API's users rules keep them, so a form refuses before it sends (redix-api #107)
+    table_ticks.dart        The project's tables as «الجداول» ticks them, in the order of the report (redix-api #106)
     my_permissions_screen.dart صلاحياتي, from the home: what the signed-in user may do in the project, ticked, read only
     user.dart               A person in a project, as the API answers them
     user_permissions_screen.dart What one person may do in one project: a tick for each permission, saved at once
@@ -260,6 +289,7 @@ lib/
     no_words_screen.dart    Shown on a first start without a network, when the app has no words yet; it needs none, only an icon and a retry button
     word_getters.g.dart     generated by tool/sync_translations.dart from the API's words; never edited by hand
     words.dart              The words of the language in use, fetched from the API. The app's code names a word by its key; WordGetters gives one typed getter per key
+    word_fill.dart          A word with places for values: the one way to fill them (redix-app #89)
 test/                       widget tests, mirroring lib/; app_harness.dart owns the fake API and storage
 patrol_test/                end-to-end tests on a real emulator, against the real API
 config/                     one file per environment, naming the API's address

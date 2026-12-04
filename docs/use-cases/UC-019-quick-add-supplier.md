@@ -51,5 +51,4 @@ The real app runs on a real phone against the real API in `patrol_test/suppliers
 | What | Use case |
 | --- | --- |
 | The expense that opens the sheet, for Field | UC-022 "Record a purchase expense" |
-| Filling the name and number from a QR code | UC-024 "Fill the expense from the e-invoice QR" |
 | A pending supplier approved with its first expense (AC-44.1) | UC-032 "Approve or reject entries" |

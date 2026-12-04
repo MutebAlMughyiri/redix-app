@@ -23,7 +23,7 @@ The first screen after signing in continues with the file.
 | **Retired 23 Nov 2026** with the invoice QR (the owner, redix-api findings row 303): AC-49.3: choosing shows what differs from the QR code, its amount or its supplier's VAT number | `ShareScreen._differences`, `EntryRow.supplierVatNumber` | `AC-49.3: choosing an entry from the list shows what differs from the QR code` |
 | AC-49.5, D15: attaching keeps the file, puts it on the entry, an approved one too, names the entry in the bar (`share.attached`), and lets go of the file | `ShareScreen._attach`, `AttachableEntries.attach` | `AC-49.5, D15: attaching to an approved entry` |
 | BR-22, G1: a file already on another entry is refused, and the person stays | `ShareScreen._attach` | `BR-22, G1: a file already on another entry is refused` |
-| UC-046: a new entry opens with the shared file and its QR code | `AddEntryScreen._start` | `UC-046: a new expense opens with the shared file and its QR code, not the camera` |
+| UC-046: a new entry opens with the shared file | `AddEntryScreen._start` | `UC-046: a new expense opens with the shared file, not the camera` |
 
 Who may attach, which entries take a file, and that an entry with files takes another beside them (AC-49.8, AC-49.9) are the API's: `InvoiceAttachEndpoints.AttachableBy` and `EntryChanges.MayHandle`, proved by redix-api's `InvoiceAttachTests`. `patrol_test/sharing/shared_file_test.dart` shares a made-up invoice into the app on the HUAWEI (written for redix-app #115, not yet run).
 

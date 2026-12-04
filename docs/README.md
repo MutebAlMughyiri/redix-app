@@ -70,7 +70,7 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-020](use-cases/UC-020-contracts.md) | Record and follow what each contractor was promised | Whoever does a project's finance changes; everyone with access reads |
 | [UC-021](use-cases/UC-021-capture-invoice.md) | Photograph an invoice, cropped and under 1 MB, and keep a contract's document | Whoever may enter an expense; Finance for a contract |
 | [UC-022](use-cases/UC-022-expense-details.md) | Add an entry to any table, a purchase or a contractor payment, and send it or save it as a draft (redix-app #84) | Finance and Field |
-| [UC-024](use-cases/UC-024-invoice-qr.md) | Fill an expense from the e-invoice's QR code in its picture | Whoever enters an expense |
+| [UC-024](use-cases/UC-024-invoice-qr.md) | Retired: an invoice's date, total and supplier are typed (redix-api findings row 303) | Nobody |
 | [UC-025](use-cases/UC-025-expense-without-invoice.md) | Retired: every expense's file is optional (redix-api #96) | Nobody |
 | [UC-026](use-cases/UC-026-credit-note.md) | Record money coming back: a credit note, or a deduction | Whoever enters an expense |
 | [UC-027](use-cases/UC-027-contractor-payment.md) | Pay a contractor from a contract's table and see the effect before saving | Whoever enters an expense |
