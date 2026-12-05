@@ -75,7 +75,7 @@ void main() {
       await onTheForm($);
       await fillForm($, 'b');
       await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersEmailInvalid);
+      await $.says(NewUserScreen.messageKey, $.words.usersEmailRequired);
       await $.goTo($(NewUserScreen.emailKey));
       expect($.typed(NewUserScreen.emailKey), 'b');
     });
@@ -115,7 +115,7 @@ void main() {
     phoneCase('empty required fields are refused, and the form stays', ($) async {
       await onTheForm($);
       await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersEmailInvalid);
+      await $.says(NewUserScreen.messageKey, $.words.usersEmailRequired);
       expect($(NewUserScreen.submitKey), findsOneWidget);
     });
 
