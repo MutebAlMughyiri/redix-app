@@ -271,6 +271,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> saysContaining(Key key, String part) async {
     final finder = find.byKey(key);
     await until(() => finder.evaluate().isNotEmpty && (tester.widget<Text>(finder).data ?? '').contains(part));
+    _expectBuilt(finder, key);
     expect(tester.widget<Text>(finder).data, contains(part));
   }
 
@@ -278,8 +279,12 @@ extension Steps on PatrolIntegrationTester {
   Future<void> says(Key key, String text) async {
     final finder = find.byKey(key);
     await until(() => finder.evaluate().isNotEmpty && tester.widget<Text>(finder).data == text);
+    _expectBuilt(finder, key);
     expect(tester.widget<Text>(finder).data, text);
   }
+
+  /// Fails naming [key] when [finder] finds nothing, rather than with the bare "No element" reading its text would throw.
+  void _expectBuilt(Finder finder, Key key) => expect(finder, findsOneWidget, reason: '$key is not on the screen, or not built because the list scrolled past it');
 
   /// Waits until [finder] finds nothing, because a row leaves only once the API has answered.
   Future<void> gone(PatrolFinder finder) async {
