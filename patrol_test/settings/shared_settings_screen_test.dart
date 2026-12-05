@@ -95,6 +95,8 @@ void main() {
       await $.says(ChangeDialog.messageKey, $.words.usersMobileTaken);
       await $.fill(SharedSettingsScreen.myMobileKey, Given.mobile());
       await $(ChangeDialog.saveKey).tap();
+      await $.gone($(ChangeDialog.saveKey));
+      await $.goUpTo($(SharedSettingsScreen.whoKey.title));
       await $.says(SharedSettingsScreen.whoKey.title, 'ريم');
     });
 
