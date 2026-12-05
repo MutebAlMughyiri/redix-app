@@ -47,6 +47,7 @@
 | Rule | Code | Test |
 | --- | --- | --- |
 | Without a session every screen leads to sign-in | `RedixApp` router redirect | `sign_in_test.dart`: without a session |
+| The phone keeps the email or mobile it asked a code for, and when; reopened while that code may still be typed (the API's `codeLifetimeMinutes`, 15), the app opens at the code screen over sign-in, the email under it as typed; the right code forgets them, a wrong one keeps them (redix-api findings row 445, the owner, 5 Dec 2026) | `LocalConfig.keepCodeAskedFor`, `LocalConfig.loginWaitingForCode`, `LocalConfig.forgetCodeAsked`, `SignInScreen`, `AppConfig.codeLifetime` | `sign_in_test.dart`: redix-api findings row 445 (four); `patrol_test/auth/sign_in_test.dart`: redix-api findings row 445 |
 | One line under Send code, for everyone, says signing in agrees to the terms of use and the privacy policy, each name a link that opens its page; signed in, it is gone (redix-api findings row 441, the owner, 5 Dec 2026) | `SignInScreen`, `LegalPage` | `sign_in_test.dart`: redix-api findings row 441 (both); `patrol_test/auth/sign_in_test.dart`: redix-api findings row 441 |
 | The right code opens home (FR-01, R1) | `Session.signIn`, router redirect | `sign_in_test.dart`: FR-01, NFR-09; `patrol_test/auth/sign_in_test.dart` against the real API |
 | The session is kept only in the Keychain or Keystore (NFR-09) | `Session`, `flutter_secure_storage` | `sign_in_test.dart`: FR-01, NFR-09 |

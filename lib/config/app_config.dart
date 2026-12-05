@@ -78,6 +78,7 @@ class AppConfig extends ChangeNotifier {
   var _fileLimitBytes = 0;
   var _limits = const <Limit, int>{};
   var _codeDigits = 0;
+  var _codeLifetime = Duration.zero;
   var _historyPageSize = 0;
   var _googleSignIn = 0;
 
@@ -113,6 +114,10 @@ class AppConfig extends ChangeNotifier {
   /// the config was first read.
   bool isCodeShaped(String code) => _codeDigits == 0 || RegExp('^[0-9]{$_codeDigits}\$').hasMatch(code);
 
+  /// How long a code may be typed, the API's codeLifetimeMinutes (redix-api #190 R6): the app reopens at the code screen only within it (redix-api findings row
+  /// 445). Zero until it is first read, when it never does.
+  Duration get codeLifetime => _codeLifetime;
+
   /// Takes the values kept from the last start.
   Future<void> restore() async {
     final kept = (await SharedPreferences.getInstance()).getString(_keptKey) ?? '';
@@ -143,6 +148,7 @@ class AppConfig extends ChangeNotifier {
     _fileLimitBytes = _wholeOf(values, 'fileLimitBytes');
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
     _codeDigits = _wholeOf(values, 'codeDigits');
+    _codeLifetime = Duration(minutes: _wholeOf(values, 'codeLifetimeMinutes'));
     _historyPageSize = _wholeOf(values, 'historyPageSize');
     _googleSignIn = _wholeOf(values, 'googleSignIn');
     notifyListeners();

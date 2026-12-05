@@ -87,6 +87,9 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
 
   Future<void> _signIn() async {
     final refusal = await widget.session.signIn(widget.login, widget.localConfig.install, _code.text);
+    if (refusal.isEmpty) {
+      await widget.localConfig.forgetCodeAsked();
+    }
     if (mounted) {
       setState(() => _message = refusal);
     }
@@ -96,6 +99,9 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     final refusal = await widget.session.askForCode(widget.login, widget.localConfig.install, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
+    }
+    if (refusal.isEmpty) {
+      unawaited(widget.localConfig.keepCodeAskedFor(widget.login));
     }
     setState(() {
       _message = refusal;

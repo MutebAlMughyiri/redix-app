@@ -39,6 +39,16 @@ void main() {
       await $.onTheList(manager);
     });
 
+    phoneCase('redix-api findings row 445: the app closed while the mail is read reopens at the code screen, and the code still signs in', ($) async {
+      final manager = await Given.manager();
+      await $.startApp();
+      await $.askForCode(manager.email);
+      await $.restartApp();
+      await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
+      await $.enterCode(await Pc.codeFor(manager.email));
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+    });
+
     phoneCase('a kept session opens the app at the next start, with no sign-in', ($) async {
       final manager = await Given.manager();
       await $.onTheList(manager);

@@ -52,11 +52,13 @@ extension Steps on PatrolIntegrationTester {
   bool get canGoBack => GoRouter.of(tester.element(find.byType(Scaffold).first)).canPop();
 
   /// Leaves the app on the sign-in screen, ready for the next case: the first case of a class opens the app, and every other one signs out of the one already open.
+  /// A code an earlier case asked for and left unspent is forgotten first, or sign-in would open its screen again (redix-api findings row 445).
   Future<void> startApp() async {
     if (_appIsOpen) {
+      await _localConfig.forgetCodeAsked();
       await _backToSignIn();
     } else {
-      await _open();
+      await _open(forgetsCodeAsked: true);
     }
     if (!_localConfig.showsHomeDetails) {
       await _localConfig.toggleHomeDetails();
@@ -79,7 +81,7 @@ extension Steps on PatrolIntegrationTester {
     await (await SharedPreferences.getInstance()).clear();
   }
 
-  Future<void> _open() async {
+  Future<void> _open({bool forgetsCodeAsked = false}) async {
     if (_appIsOpen) {
       await pumpWidget(const SizedBox());
       _session.dispose();
@@ -94,6 +96,9 @@ extension Steps on PatrolIntegrationTester {
     await language.restore();
     _localConfig = LocalConfig();
     await _localConfig.restore();
+    if (forgetsCodeAsked) {
+      await _localConfig.forgetCodeAsked();
+    }
     await pumpWidgetAndSettle(RedixApp(session: _session, language: language, localConfig: _localConfig, capture: CameraWithAPicture()));
     _appIsOpen = true;
   }

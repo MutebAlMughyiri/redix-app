@@ -20,11 +20,15 @@ class LocalConfig extends ChangeNotifier {
   static const entriesShownChoices = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   static const _entriesShownKey = 'entriesShown_count';
   static const _installKey = 'install_id';
+  static const _codeLoginKey = 'codeLogin';
+  static const _codeAskedAtKey = 'codeAskedAt_ms';
 
   var _homeDetails = _expanded;
   var _themeMode = ThemeMode.system;
   var _entriesShown = entriesShownChoices.first;
   var _install = '';
+  var _codeLogin = '';
+  var _codeAskedAt = 0;
 
   /// Reads what was kept before the first frame, so the home never flashes open and the app never flashes light. A key not found yet is set to its default and kept.
   /// A number no build kept reads as the phone's appearance, or as the fewest entries shown.
@@ -37,6 +41,27 @@ class LocalConfig extends ChangeNotifier {
     _entriesShown = entriesShownChoices.contains(shown) ? shown : entriesShownChoices.first;
     _install = preferences.getString(_installKey) ?? const Uuid().v4();
     await preferences.setString(_installKey, _install);
+    _codeLogin = preferences.getString(_codeLoginKey) ?? '';
+    _codeAskedAt = await preferences.restoreOrDefault(_codeAskedAtKey, 0);
+  }
+
+  /// The email or mobile the newest code was asked for on this phone, while that code may still be typed: [lifetime] from when it was asked, so a phone that
+  /// closed the app while the person read the mail reopens at the code screen (redix-api findings row 445). Empty once that time is past, or once the code
+  /// signed in.
+  String loginWaitingForCode(Duration lifetime) => DateTime.now().millisecondsSinceEpoch < _codeAskedAt + lifetime.inMilliseconds ? _codeLogin : '';
+
+  /// Keeps [login] as the one a code was just asked for, now: only the newest code counts.
+  Future<void> keepCodeAskedFor(String login) => _keepCodeAsked(login, DateTime.now().millisecondsSinceEpoch);
+
+  /// Forgets the code asked for, once it signed in: a spent code waits for nothing.
+  Future<void> forgetCodeAsked() => _keepCodeAsked('', 0);
+
+  Future<void> _keepCodeAsked(String login, int askedAt) async {
+    _codeLogin = login;
+    _codeAskedAt = askedAt;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_codeLoginKey, login);
+    await preferences.setInt(_codeAskedAtKey, askedAt);
   }
 
   /// What names this install of the app, made at its first start: a code to sign in with is asked for with it, so one device asking for many logins is told from many

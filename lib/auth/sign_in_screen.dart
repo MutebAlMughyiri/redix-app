@@ -77,10 +77,20 @@ class _SignInScreenState extends State<SignInScreen> {
   final _login = TextEditingController();
   var _message = '';
 
+  /// A code asked for on this phone that may still be typed opens its screen again, over this one with its email or mobile as typed, so the arrow comes back
+  /// to it (redix-api findings row 445); otherwise a phone that keeps a session asks for the fingerprint or face.
   @override
   void initState() {
     super.initState();
-    if (widget.session.canUnlock) {
+    final waiting = widget.localConfig.loginWaitingForCode(config.codeLifetime);
+    if (waiting.isNotEmpty) {
+      _login.text = waiting;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(context.push(EmailCodeScreen.path, extra: waiting));
+        }
+      });
+    } else if (widget.session.canUnlock) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
     }
   }
@@ -107,6 +117,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     setState(() => _message = refusal);
     if (refusal.isEmpty) {
+      unawaited(widget.localConfig.keepCodeAskedFor(_login.text));
       unawaited(context.push(EmailCodeScreen.path, extra: _login.text));
     }
   }
