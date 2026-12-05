@@ -18,6 +18,7 @@
 | Email or mobile number | `SignInScreen.loginKey` | The email, or the mobile an account keeps |
 | Fingerprint | `SignInScreen.unlockKey` | An icon beside the field, on a phone that keeps a session (UC-011) |
 | Send sign-in code | `SignInScreen.sendCodeKey`, `.label` | Asks for the code, in the phone's language; opens the code screen |
+| The agreement line: signing in agrees to the terms of use and the privacy policy, each name a link | `SignInScreen.agreementKey`, the links `LegalPage.terms.key` and `LegalPage.privacy.key` with `.label` | For everyone, under Send code; a link opens its page in the phone's browser (redix-api findings row 441) |
 | «أو» and Google | `SignInScreen.orKey`, `SignInScreen.googleKey` | Where the instance offers Google (redix-api #188 R7) |
 | Message | `SignInScreen.messageKey` | One line: why no code was sent, or why the last session ended |
 
@@ -46,6 +47,7 @@
 | Rule | Code | Test |
 | --- | --- | --- |
 | Without a session every screen leads to sign-in | `RedixApp` router redirect | `sign_in_test.dart`: without a session |
+| One line under Send code, for everyone, says signing in agrees to the terms of use and the privacy policy, each name a link that opens its page; signed in, it is gone (redix-api findings row 441, the owner, 5 Dec 2026) | `SignInScreen`, `LegalPage` | `sign_in_test.dart`: redix-api findings row 441 (both); `patrol_test/auth/sign_in_test.dart`: redix-api findings row 441 |
 | The right code opens home (FR-01, R1) | `Session.signIn`, router redirect | `sign_in_test.dart`: FR-01, NFR-09; `patrol_test/auth/sign_in_test.dart` against the real API |
 | The session is kept only in the Keychain or Keystore (NFR-09) | `Session`, `flutter_secure_storage` | `sign_in_test.dart`: FR-01, NFR-09 |
 | One field takes an email or a mobile; what is neither is refused here before anything is sent, with the API's word (R16, redix-api #107 R2) | `Session.askForCode`, `person_rules.dart` | `sign_in_test.dart`: redix-api #190 R1, R16; `person_rules_test.dart`: redix-api #190 R16 |

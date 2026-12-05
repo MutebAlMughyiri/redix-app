@@ -2426,6 +2426,9 @@ mixin WordGetters {
   /// The word `sharedSettings.title`.
   String get sharedSettingsTitle => text('sharedSettings.title');
 
+  /// The word `signIn.agreement`.
+  String get signInAgreement => text('signIn.agreement');
+
   /// The word `signIn.anotherCode`.
   String get signInAnotherCode => text('signIn.anotherCode');
 
@@ -2525,9 +2528,6 @@ mixin WordGetters {
   /// The word `suppliers.addAndPick`.
   String get suppliersAddAndPick => text('suppliers.addAndPick');
 
-  /// The word `suppliers.defaultItem`.
-  String get suppliersDefaultItem => text('suppliers.defaultItem');
-
   /// The word `suppliers.disable`.
   String get suppliersDisable => text('suppliers.disable');
 
@@ -2573,9 +2573,6 @@ mixin WordGetters {
   /// The word `suppliers.noConnection`.
   String get suppliersNoConnection => text('suppliers.noConnection');
 
-  /// The word `suppliers.noDefaultItem`.
-  String get suppliersNoDefaultItem => text('suppliers.noDefaultItem');
-
   /// The word `suppliers.noMatch`.
   String get suppliersNoMatch => text('suppliers.noMatch');
 
@@ -2605,9 +2602,6 @@ mixin WordGetters {
 
   /// The word `suppliers.title`.
   String get suppliersTitle => text('suppliers.title');
-
-  /// The word `suppliers.unknownItem`.
-  String get suppliersUnknownItem => text('suppliers.unknownItem');
 
   /// The word `suppliers.vatNumber`.
   String get suppliersVatNumber => text('suppliers.vatNumber');

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/legal/legal_page.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -23,6 +24,14 @@ void main() {
       await $.pumpAndSettle();
       expect($.tester.widget<RawImage>(find.descendant(of: logo, matching: find.byType(RawImage))).image, isNotNull);
       await $.picture('sign-in');
+    });
+
+    phoneCase('redix-api findings row 441: under Send code one line says signing in agrees to the terms of use and the privacy policy, each a link', ($) async {
+      await $.startApp();
+      await $.reach($(SignInScreen.agreementKey));
+      await $.says(LegalPage.terms.key.label, $.words.legalTerms);
+      await $.says(LegalPage.privacy.key.label, $.words.legalPrivacy);
+      expect($.tester.getTopLeft(find.byKey(SignInScreen.agreementKey)).dy, greaterThan($.tester.getBottomLeft(find.byKey(SignInScreen.sendCodeKey)).dy));
     });
 
     phoneCase('redix-api #190 R1: the code mailed to the email opens the app', ($) async {

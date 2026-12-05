@@ -167,6 +167,7 @@ Map<String, String> wordsIn(String language) => {
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
   'signIn.codeSent': '$language signIn.codeSent {0}',
   'signIn.anotherCodeIn': '$language signIn.anotherCodeIn {0}',
+  'signIn.agreement': '$language signIn.agreement {0} {1}',
   'columnSets.counts': '$language columnSets.counts {0} {1}',
   'columns.removeFact': '$language columns.removeFact {0} {1}',
   'columns.removeValues': '$language columns.removeValues {0} {1} {2}',

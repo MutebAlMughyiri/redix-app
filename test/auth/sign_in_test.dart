@@ -5,14 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:redix/api.dart';
 import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
+import 'package:redix/legal/legal_page.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/screen_title.dart';
 import 'package:redix/words/language_switch.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../app_harness.dart';
 
@@ -38,6 +41,30 @@ void main() {
     expect(tester.widget<RawImage>(find.descendant(of: logo, matching: find.byType(RawImage))).image, isNotNull);
     expect(tester.widget<Text>(find.byKey(SignInScreen.titleKey)).data, 'en app.title');
     expect(tester.getBottomLeft(logo).dy, lessThan(tester.getTopLeft(find.byKey(SignInScreen.titleKey)).dy));
+  });
+
+  testWidgets('redix-api findings row 441: under Send code one line says signing in agrees to the terms of use and the privacy policy, each a link that opens its page', (tester) async {
+    final browser = FakeBrowser();
+    UrlLauncherPlatform.instance = browser;
+    final api = FakeApi();
+    await pumpRedix(tester, api);
+
+    final line = tester.widget<Text>(find.byKey(SignInScreen.agreementKey));
+    expect(line.textSpan!.toPlainText(), startsWith('en signIn.agreement '));
+    expect(tester.getTopLeft(find.byKey(SignInScreen.agreementKey)).dy, greaterThan(tester.getBottomLeft(find.byKey(SignInScreen.sendCodeKey)).dy));
+    expect(tester.widget<Text>(find.byKey(LegalPage.terms.key.label)).data, 'en legal.terms');
+    expect(tester.widget<Text>(find.byKey(LegalPage.privacy.key.label)).data, 'en legal.privacy');
+    await scrollAndTap(tester, api, LegalPage.terms.key);
+    await scrollAndTap(tester, api, LegalPage.privacy.key);
+
+    expect(browser.opened, ['$apiBaseUrl/terms externalApplication', '$apiBaseUrl/privacy externalApplication']);
+  });
+
+  testWidgets('redix-api findings row 441: once signed in, the agreement line is gone', (tester) async {
+    await pumpRedix(tester, FakeApi(), stored: {'session': keptSession});
+
+    expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
+    expect(find.byKey(SignInScreen.agreementKey), findsNothing);
   });
 
   testWidgets('UC-004: the language is chosen before signing in, and kept for after', (tester) async {

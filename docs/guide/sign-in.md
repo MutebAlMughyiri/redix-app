@@ -13,6 +13,8 @@
 2. Tap **Send sign-in code**. A code of four digits goes to your email.
 3. Type the code and tap **Sign in**. You land on your [projects](projects.md), or directly on your default project if you chose that.
 
+Signing in agrees to REDIX's terms of use and privacy policy, as the line under **Send sign-in code** says; tap either name to read it in the phone's browser.
+
 New to REDIX? Type your email the same way: your account is made as you type the code. Your project list opens empty, with **Register new project**.
 
 You stay signed in on this phone, even without a network, until you are away for 12 hours in a row; then the app asks you to sign in again. With fingerprint or face on, being away does not end it.
@@ -44,6 +46,8 @@ At the foot of the screen, **Version 1.0.0 (abc1234)** says which version of RED
 1. اكتب بريدك، أو رقم الجوال المسجّل في حسابك.
 2. اضغط **أرسل رمز الدخول**، فيصل رمز من أربعة أرقام إلى بريدك.
 3. اكتب الرمز واضغط **دخول**، فتنتقل إلى [مشاريعك](projects.md)، أو مباشرة إلى مشروعك الافتراضي إن اخترت ذلك.
+
+تسجيل الدخول موافقة على شروط استخدام REDIX وسياسة الخصوصية، كما يقول السطر تحت **أرسل رمز الدخول**؛ اضغط أيّ الاسمين لتقرأه في متصفح الجوال.
 
 جديد في REDIX؟ اكتب بريدك بالطريقة نفسها: يُنشأ حسابك عند كتابة الرمز، وتُفتح قائمة مشاريعك فارغة وفيها **تسجيل مشروع جديد**.
 

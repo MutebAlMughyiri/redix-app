@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/local_config.dart';
+import '../legal/legal_page.dart';
 import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
@@ -48,6 +49,10 @@ class SignInScreen extends StatefulWidget {
 
   /// The button that sends the code.
   static const sendCodeKey = Key('signIn.sendCode');
+
+  /// The line under the code's button, for everyone: signing in agrees to the terms of use and the privacy policy, each name a link to its page
+  /// (redix-api findings row 441).
+  static const agreementKey = Key('signIn.agreement');
 
   /// The line between the code's button and Google's.
   static const orKey = Key('signIn.or');
@@ -105,6 +110,31 @@ class _SignInScreenState extends State<SignInScreen> {
       unawaited(context.push(EmailCodeScreen.path, extra: _login.text));
     }
   }
+
+  /// The agreement line: its word cut at its places, the terms of use in {0} and the privacy policy in {1}, each a link that opens its page.
+  Widget _agreement(Words words, ThemeData theme) {
+    final pieces = words.signInAgreement.split(RegExp(r'\{\d\}'));
+    const pages = [LegalPage.terms, LegalPage.privacy];
+    return Text.rich(
+      key: SignInScreen.agreementKey,
+      style: theme.textTheme.bodySmall,
+      TextSpan(
+        children: [
+          for (final (index, piece) in pieces.indexed) ...[
+            TextSpan(text: piece),
+            if (index < pieces.length - 1 && index < pages.length)
+              WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: _link(words, theme, pages[index])),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _link(Words words, ThemeData theme, LegalPage page) => InkWell(
+    key: page.key,
+    onTap: page.open,
+    child: Text(page.nameIn(words), key: page.key.label, style: theme.textTheme.bodySmall?.copyWith(color: AppColor.link.of(context))),
+  );
 
   /// «أو» and Google's button, where the instance offers it.
   List<Widget> _google(Words words, ThemeData theme) => [
@@ -194,6 +224,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 style: formButtonStyle,
                 child: Text(words.signInSendCode, key: SignInScreen.sendCodeKey.label),
               ),
+              const SizedBox(height: 12),
+              _agreement(words, theme),
               ListenableBuilder(
                 listenable: config,
                 builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (config.offersGoogleSignIn) ..._google(words, theme)]),

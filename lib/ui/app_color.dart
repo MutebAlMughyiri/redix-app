@@ -46,6 +46,9 @@ enum AppColor {
   /// The app's own color: the star of the default project.
   brand(_primary),
 
+  /// A link to a page: the terms of use and the privacy policy under Send code (redix-api findings row 441).
+  link(_primary),
+
   /// An entry waiting for a decision: its frame and its status words (redix-app #90).
   waiting(_orange),
 
