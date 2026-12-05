@@ -158,7 +158,8 @@ void main() {
       final made = await onColumns($);
       final first = await addText($, made, 'العمود الأول');
       final second = await addText($, made, 'العمود الثاني');
-      await $.goTo($(SetColumnsScreen.nameKey(second)));
+      await $.goUpTo($(SetColumnsScreen.nameKey(first)));
+      await $.goTo($(SetColumnsScreen.nameKey(first)));
       expect($.topOf(SetColumnsScreen.nameKey(first)), lessThan($.topOf(SetColumnsScreen.nameKey(second))));
       await $.dragDown(SetColumnsScreen.handleKey(first), distance: 100);
       await $.until(() => $.topOf(SetColumnsScreen.nameKey(first)) > $.topOf(SetColumnsScreen.nameKey(second)));
