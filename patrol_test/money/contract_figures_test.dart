@@ -30,8 +30,8 @@ Future<void> reopenContracts(PatrolIntegrationTester $, Person person) async {
 }
 
 /// A payment of [amount] on [contract], approved. Its id is answered.
-Future<String> approvedPayment(Person manager, MadeContract contract, num amount, {String accountId = '', bool outside = false, String notes = ''}) async {
-  final payment = await Given.contractorPayment(manager, contract, amount: amount, accountId: accountId, outside: outside, notes: notes);
+Future<String> approvedPayment(Person manager, MadeContract contract, num amount, {String accountId = '', bool outside = false, String notes = '', bool deduction = false}) async {
+  final payment = await Given.contractorPayment(manager, contract, amount: amount, accountId: accountId, outside: outside, notes: notes, deduction: deduction);
   await Given.entriesApproved(manager, [payment]);
   return payment;
 }
@@ -148,7 +148,7 @@ void main() {
       final account = await Given.account(manager);
       final contract = await Given.contract(manager, value: 1000);
       await approvedPayment(manager, contract, 500, accountId: account);
-      await approvedPayment(manager, contract, -100, accountId: account, notes: 'خصم تأخير');
+      await approvedPayment(manager, contract, 100, accountId: account, notes: 'خصم تأخير', deduction: true);
       await onContracts($, manager);
       await $.contractStands(contract.id, paid: '400.00', remaining: '600.00');
       await $.back();

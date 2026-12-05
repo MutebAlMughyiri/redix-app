@@ -419,8 +419,9 @@ class Given {
     });
   }
 
-  /// A payment by [manager] on [contract], sent for approval unless [sent] is false. Its id is answered.
-  static Future<String> contractorPayment(Person manager, MadeContract contract, {bool sent = true, num amount = 100, String accountId = '', bool outside = false, String notes = ''}) async {
+  /// A payment by [manager] on [contract], sent for approval unless [sent] is false, or a deduction from it when [deduction] is true (#193 R47). Its id is
+  /// answered.
+  static Future<String> contractorPayment(Person manager, MadeContract contract, {bool sent = true, num amount = 100, String accountId = '', bool outside = false, String notes = '', bool deduction = false}) async {
     final token = await _tokenOf(manager);
     return _record(manager, token, {
       'itemId': contract.itemId,
@@ -431,6 +432,7 @@ class Given {
       'submit': sent,
       'isOutsideContract': outside,
       'description': notes,
+      if (deduction) 'movement': 'minus',
     });
   }
 
