@@ -49,7 +49,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| All accounts, one account, What I did | `AccountHistoryScreen.allKey`, `accountKey(id)`, `mineKey` | Read the history again with that filter, from the newest |
+| Every account or one, everyone or one person | `AccountHistoryScreen.accountChoiceKey`, `allKey`, `accountKey(id)`, `personChoiceKey`, `personKey(id)` | Read the history again with that filter, from the newest |
 | A line | `AccountHistoryScreen.lineKey(id)` | What, how much and which accounts; who and when under it |
 | More | `AccountHistoryScreen.moreKey` | Shown while the last page was full; adds the next page below |
 
@@ -82,7 +82,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | A transfer moves money between two active accounts at once; To never offers From nor a disabled account; a refusal stays in the dialog in the transfer's words (FR-23, AC-23.1, AC-23.2, R14, R26) | `TransferDialog`, `Accounts.transfer` | `transfers_history_test.dart`: the Transfer group |
 | Notes longer than the API's `transferNotesMaxLength` are refused in the dialog with the API's word, before anything is sent (FR-23, redix-api #107 R2, R8) | `TransferDialog._save`, `AppConfig.isTooLong` | `transfers_history_test.dart`: FR-23, redix-api #107 R2, R8 |
 | FR-23, FR-24, redix-api #107 R2: a transfer's amount not above zero or with more than two decimals, and a balance typed with more than two decimals, are refused before anything is sent, in the API's words; a balance below zero is taken | `TransferDialog._save`, `ReconcileScreen._save`, `isMoney` | `transfers_history_test.dart`, `money_test.dart`: redix-api #107 R2 |
-| History reads by its project alone, every account or one, everyone or What I did, a page at a time (R17-R22) | `AccountHistory`, `AccountHistoryScreen` | `transfers_history_test.dart`: the History group; the isolation cases H1-H15 in redix-api `AccountHistoryTests` |
+| History reads by its project alone, every account or one, everyone or What I did, a page at a time (R17-R22) | `AccountHistory`, `AccountHistoryScreen` | `transfers_history_test.dart`: the History group; the isolation cases H1-H15 in redix-api `internal/entries/account_history_test.go` |
 | Without `manageSettings` the accounts show with nothing to change (AC-22.1) | `Project.mayManageSettings` | `accounts_test.dart`: `without manageSettings the accounts show with nothing to change (AC-22.1)` |
 | A finished project shows them with nothing to change (AC-04.1) | `Project.mayManageSettings` | `accounts_test.dart`: `a finished project shows its accounts with nothing to change` |
 | A custodian sees their custody on the home, and nobody else does (AC-22.1) | `CustodyCard`, `Accounts.mine` | `accounts_test.dart`: `a custodian sees their custody on the home, and nobody else does (AC-22.1)` |

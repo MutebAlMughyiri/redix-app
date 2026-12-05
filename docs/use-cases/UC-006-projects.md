@@ -30,26 +30,26 @@ More info opens from a project's home (`HomeScreen.projectInfoKey`), for everyon
 | Status | `ProjectInfoScreen.statusKey` | Active or Finished |
 | Units | `ProjectInfoScreen.unitsKey` | The heading of the units |
 | Add unit | `ProjectInfoScreen.addUnitKey` | Active projects, with `manageProject`: asks for a name and adds the unit at the end |
-| Unit name | `ProjectInfoScreen.unitNameKey` | In the Add unit dialog |
-| Add unit, in the dialog | `ProjectInfoScreen.saveUnitKey` | Sends the unit; disabled while waiting |
-| Message, in the dialog | `ProjectInfoScreen.unitMessageKey` | One line saying why the unit was refused |
+| Unit name, in the Add unit dialog | `OneFieldDialog.fieldKey` | |
+| Add unit, in the dialog | `ChangeDialog.saveKey` | Sends the unit; disabled while waiting |
+| Message, in the dialog | `ChangeDialog.messageKey` | One line saying why the unit was refused |
 | A unit | `ProjectInfoScreen.unitKey(id)` | The project's units, in order |
 | No units yet | `ProjectInfoScreen.noUnitsKey` | Shown while the project has no units |
 | A unit's menu | `ProjectInfoScreen.unitMenuKey(id)` | Active projects, with `manageProject`; the shared unit is not on the list |
 | Rename unit, in the menu | `ProjectInfoScreen.renameUnitKey` | Asks for the name, starting from the current one |
 | A unit's swipe | `ProjectInfoScreen.unitRowKey(id).swipe` | Active projects, with `manageProject`: swiped from its end toward its start, it is deleted once confirmed in its row (redix-api #119); one in use comes back and the refusal says why (redix-api #102) |
 | The red bar | `ProjectInfoScreen.unitRowKey(id).bar` | Inside each unit's card, for whoever may delete it (redix-app #88) |
-| The name, in the rename dialogs | `NameDialog.nameKey` | |
+| The name, in the rename dialogs | `OneFieldDialog.fieldKey` | |
 | Save, in the rename dialogs | `ChangeDialog.saveKey` | Sends the name; a refusal stays in the dialog (`ChangeDialog.messageKey`) |
 | Description | `ProjectInfoScreen.descriptionHeadingKey` | The heading of the description |
 | The description's field | `ProjectInfoScreen.descriptionKey` | Active projects, with `manageProject`: up to 2,000 characters, counted; starts from the kept description, and reading the project again never replaces what is typed |
 | Save description | `ProjectInfoScreen.saveDescriptionKey` | Sends it; says "Description saved." (`messageKeyOf('projectInfo.saved')`), or why it was refused, keeping what was typed |
 | The description, to read | `ProjectInfoScreen.descriptionTextKey` | For everyone else and in a finished project: the description, or "No description yet." |
 | Close project | `ProjectInfoScreen.closeKey` | Active projects, with `manageProject`: asks first |
-| The project's name, in the question | `ProjectInfoScreen.closeNameKey` | Which project is being closed |
-| What closing means, in the question | `ProjectInfoScreen.closeExplainKey` | It becomes read-only, and this cannot be undone |
-| Close project, in the question | `ProjectInfoScreen.confirmCloseKey` | Closes the project; the page turns read-only |
-| Cancel, in the question | `ProjectInfoScreen.cancelCloseKey` | Changes nothing |
+| The project's name, in the question | `ConfirmDialog.subjectKey` | Which project is being closed |
+| What closing means, in the question | `ConfirmDialog.explanationKey` | It becomes read-only, and this cannot be undone |
+| Close project, in the question | `ConfirmDialog.confirmKey` | Closes the project; the page turns read-only |
+| Cancel, in the question | `ConfirmDialog.cancelKey` | Changes nothing |
 
 [Home](../guide/home.md), `HomeScreen` at `/projects/:projectId`, and the elements of the list, `ProjectsScreen` at `/` (UC-010):
 
@@ -59,9 +59,9 @@ More info opens from a project's home (`HomeScreen.projectInfoKey`), for everyon
 | A project's card | `HomeScreen.cardKey(id)` | The project's buttons; its start date, status and units are on More info |
 | Name | `HomeScreen.titleKey` | The project's name, in the top bar |
 | Finished · Read-only | `HomeScreen.finishedKey(id)` | Only on a finished project, one line at the top of the card |
-| No projects yet | `ProjectsScreen.emptyKey` | Shown while there are no projects |
-| Could not load | `ProjectsScreen.messageKey` | Shown when the list cannot be read |
-| Try again | `ProjectsScreen.retryKey` | Reads the list again |
+| No projects yet | `ApiListBody.emptyKey` | Shown while there are no projects |
+| Could not load | `ApiListBody.messageKey` | Shown when the list cannot be read |
+| Try again | `ApiListBody.retryKey` | Reads the list again |
 
 New project, `NewProjectScreen` at `/projects/new`:
 
@@ -103,7 +103,7 @@ All go through `Session`, which renews an expired access token once and sends ag
 | A finished project's home says in one line that it is finished and read-only (R13) | `ProjectSettingsCard` | `home_test.dart`: R13; `project_info_test.dart`: closing makes it finished |
 | Everyone in the project reads More info and its description; only `manageProject` changes it, and only while it is open (R8, AC-04.1) | `Project.mayManageProject`, `ProjectInfoScreen` | `project_info_test.dart`: R8; a finished project shows read-only; whoever manages an open project has Rename, Add unit…; `permission_gates_test.dart`: More info's five gates |
 | The description is kept, empty clears it, and saving says "Description saved." (R3, R12) | `Projects.describe`, `ProjectInfoScreen` | `project_info_test.dart`: R3, R12; the description kept starts the field |
-| A description has at most 2,000 characters, counted, on More info and New project (R10) | `Project.descriptionMaxLength` | `project_info_test.dart`: R10; `new_project_test.dart`: R10 |
+| A description has at most 2,000 characters, counted, on More info and New project (R10) | `Limit.projectDescription`, from `GET /config` | `project_info_test.dart`: R10; `new_project_test.dart`: R10 |
 | A refused or unsent description says why and keeps what was typed; reading the project again never replaces it (R14) | `ProjectInfoScreen` | `project_info_test.dart`: R14, three tests |
 | A description can be written when the project is made, and none is needed (R5) | `Projects.create` | `new_project_test.dart`: R5, two tests |
 | The admin reads the description before deciding; a project with none shows no line (R11) | `RegisteredProjectsScreen` | `registered_projects_test.dart`: R11, two tests |
@@ -115,15 +115,15 @@ All go through `Session`, which renews an expired access token once and sends ag
 | Without a network the form and the close say so, and nothing changes | `ApiList.change` | `new_project_test.dart`: without a network; `project_info_test.dart`: closing without a network |
 | A refusal with no code shows the general word | `ApiList.change` | `project_info_test.dart`: a refusal with no code |
 | A read waits for the changes sent before it, so going back while a permission is being saved still shows it on the home | `Session.get`, `Session._remember` | `user_permissions_test.dart`: going back while a permission is being saved |
-| An expired access token is renewed once for each read, one renewal after another, so reads at once keep the session open | `Session._send`, `Session._renew` | `projects_test.dart`: an expired access token |
+| An expired access token is renewed once for each read, one renewal after another, so reads at once keep the session open | `Session._send`, `Session.renew` | `projects_test.dart`: an expired access token |
 | A unit is swiped off the list until the project is created (redix-api #102) | `NewProjectScreen` | `new_project_test.dart`: redix-api #102: a unit is swiped off the list until the project is created |
 | The start date is today until changed, and shows as dd.MM.yyyy (NFR-04) | `NewProjectScreen`, `formatDate` | `new_project_test.dart`: the start date; `date_format_test.dart` |
 | Closing asks first and says what it means; Cancel changes nothing | `ProjectInfoScreen`, `ConfirmDialog` | `project_info_test.dart`: closing asks first |
-| A finished project is read-only and stays listed (AC-04.1) | `Project.isFinished`, `ProjectInfoScreen`; `Project.IsReadOnly` in the API | `project_info_test.dart`: a finished project shows read-only; `home_test.dart`: R13; Patrol |
+| A finished project is read-only and stays listed (AC-04.1) | `Project.isFinished`, `ProjectInfoScreen`; `Gate.Changes` in the API | `project_info_test.dart`: a finished project shows read-only; `home_test.dart`: R13; Patrol |
 | The list says when it is empty, and when it cannot load | `ApiList.load`, `ApiListBody` | `projects_test.dart`: with no projects yet; without a network |
 | The list is read again after every answer, so someone else's change shows | `ApiList.change` | `project_info_test.dart`: a project someone else closed |
 | A unit's name that repeats is refused with its own word, on the form and in Add unit (BR-37) | The API; the words `projects.unitNameTaken`, `register.unitNameTaken` | `new_project_test.dart`: a unit name the project already has; `project_info_test.dart`: BR-37, two tests |
-| Whoever holds `manageProject` renames the open project and its units, each starting from the current name; More info and the home follow (BR-38) | `Projects.rename`, `Projects.renameUnit`, `NameDialog` | `project_info_test.dart`: whoever manages the project renames it; a unit is renamed from its menu |
+| Whoever holds `manageProject` renames the open project and its units, each starting from the current name; More info and the home follow (BR-38) | `Projects.rename`, `Projects.renameUnit`, `OneFieldDialog` | `project_info_test.dart`: whoever manages the project renames it; a unit is renamed from its menu |
 | A unit is deleted by a swipe once confirmed in its row (redix-api #119); a refused one comes back and the refusal says why (BR-38, redix-api #102) | `Projects.deleteUnit`, `SwipeToRemove` | `project_info_test.dart`: a unit is removed by a swipe; a refused unit comes back |
 | Nothing offers a unit change without `manageProject` or in a finished project | `UnitRow` | `project_info_test.dart`: without manageProject; a finished project shows read-only |
 | More info shows the project it was opened from | `Projects.latest` | `project_info_test.dart`: More info of a second project |

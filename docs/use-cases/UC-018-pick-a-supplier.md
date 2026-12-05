@@ -16,7 +16,7 @@
 | Close | `SupplierPicker.closeKey` | Closes without picking |
 | A supplier | `SupplierPicker.rowKey(id)` | Picks it |
 | That it is pending approval, its VAT number or that it has none, and its default item | `SupplierPicker.detailsKey(id)` | |
-| The list's states | `SupplierPicker.messageKey`, `emptyKey` | Could not read; nothing matches |
+| The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; nothing matches |
 
 The canvas (`SupplierPicker.dc.html`) heads the list "most used"; the API cannot say that until the ledger exists, so the sheet does not claim it. The canvas's new-supplier form is UC-019's quick add.
 

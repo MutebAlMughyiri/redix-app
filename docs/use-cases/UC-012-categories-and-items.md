@@ -36,7 +36,7 @@ The project's home, `HomeScreen`:
 | Its name | `CategoriesScreen.itemNameKey(id)` | |
 | How many tables it has, or Disabled | `CategoriesScreen.itemDetailsKey(id)` | |
 | Its menu | `CategoriesScreen.itemMenuKey(id)` | Rename `renameItemKey`, Tables `tablesKey`, Change side `changeSideKey`, Main category `moveItemKey`, the percentage of each table `tablePercentagesKey`, Disable `disableItemKey` or Enable `enableItemKey`; hidden when nothing may change |
-| The name, in a dialog | `NameDialog.nameKey` | |
+| The name, in a dialog | `OneFieldDialog.fieldKey` | |
 | The side, in New category and Add item | `CategoriesScreen.sideChoiceKey`, `sideKey(isRevenue: …)` | Not asked in a category, which has its own |
 | The tables, in Add item | `CategoriesScreen.tablesHeadingKey`, `newTableKey(at)`, `addTableKey`, `removeTableKey(at)` | One to begin with; the fields of each are below |
 | The contract tick, in a table | `TableFields.contractKey(at)` | An expense item's only (G25); gray without `manageSettings` (D29) |
@@ -78,7 +78,7 @@ The project's home, `HomeScreen`:
 | redix-api #193 R21, R22, R23, D25: an item is added with its side and any number of tables, each with its name and its columns, those of the newest table of its kind offered first | `AddItemDialog`, `TableFields`, `TypedTable.first` | `categories_test.dart`: redix-api #193 R21; R22, R23 |
 | redix-api #193 R24, G25, D29: a table ticked «عقد» asks its contractor and value; the tick is an expense item's, gray without `manageSettings`; a value missing or zero is refused before anything is sent | `TableFields`, `TypedTable` | `categories_test.dart`: redix-api #193 R24, four tests; D29, two tests; R19, G25 |
 | redix-api #193 R30: a table without a name shows its item's | `TypedTable`, `ItemTables` | `categories_test.dart`: redix-api #193 R30 |
-| AC-46.9: an item chooses whether its sheet calculates a percentage for each table | `Categories.showTablePercentages` | `categories_test.dart`: AC-46.9 |
+| AC-46.9: an item chooses whether its sheet calculates a percentage for each table | `Categories.setTablePercentages`, `CategoriesScreen.tablePercentagesKey` | `categories_test.dart`: AC-46.9 |
 | AC-41.3, redix-api #193 R23: a table's menu opens its columns, and gives it columns of its own, a copy of its set under its name | `ItemTables.giveOwnColumns` | `categories_test.dart`: AC-41.3, redix-api #193 R23 |
 | AC-39.1: dragging a line sends the order, and it stays where it was dropped | `Categories.moveLine`, `ApiList.reorder`, `SliverReorderableList` | `categories_test.dart`: AC-39.1 |
 | Dragging an item orders its category | `Categories.moveItem` | `categories_test.dart`: dragging an item |

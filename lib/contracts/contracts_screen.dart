@@ -87,7 +87,7 @@ class ContractsScreen extends StatefulWidget {
   /// The item, in the dialog that adds.
   static const itemKey = Key('contracts.item');
 
-  /// The contractor, item and unit, in the dialog that amends.
+  /// The contractor and item, in the dialog that amends.
   static const partiesKey = Key('contracts.parties');
 
   /// The switch that makes it open-value, in the dialog.
@@ -123,7 +123,7 @@ class ContractsScreen extends StatefulWidget {
   /// The contractor of the contract [id].
   static Key nameKey(String id) => Key('contracts.name.$id');
 
-  /// The item, unit, and unit price and quantity of the contract [id].
+  /// The item, and unit price and quantity of the contract [id].
   static Key termsKey(String id) => Key('contracts.terms.$id');
 
   /// The notes of the contract [id].

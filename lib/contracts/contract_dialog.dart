@@ -37,7 +37,7 @@ class ContractDialog extends StatefulWidget {
   /// The contract this dialog amends.
   final Contract contract;
 
-  /// The project it belongs to, whose units it can be for.
+  /// The project it belongs to, whose suppliers, items and documents it offers.
   final Project project;
 
   /// The way to change it.

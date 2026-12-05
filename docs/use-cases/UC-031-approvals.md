@@ -15,7 +15,7 @@
 | Why it could not be approved | `ApprovalsScreen.failedKey` |
 | Show everything waiting, when a shared link opened one entry (redix-app #83) | `ApprovalsScreen.showAllKey` |
 | Approve selected | `ApprovalsScreen.approveSelectedKey` |
-| The rejection's quick reasons, reason, send and refusal | `ApprovalsScreen.quickReasonKey`, `reasonKey`, `rejectSendKey`, `rejectMessageKey` |
+| The rejection's quick reasons, reason, send and refusal | `ApprovalsScreen.quickReasonKey`, `ReasonSheet.reasonKey`, `sendKey`, `messageKey` |
 | A file: picture, any other file, or failure | `AttachmentScreen.pictureKey`, zoomed in `zoomKey`; `openFileKey`, `failedKey` |
 
 | Rule | Code | Test |

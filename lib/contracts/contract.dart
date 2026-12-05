@@ -45,7 +45,7 @@ class Contract {
   /// The contractor.
   final String supplierId;
 
-  /// Whether any payment names it: its contractor, item and unit then stay as they are.
+  /// Whether any payment names it: its contractor and item then stay as they are.
   final bool hasPayments;
 
   /// The contractor's name.

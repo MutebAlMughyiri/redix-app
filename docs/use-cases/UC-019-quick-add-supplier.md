@@ -15,17 +15,15 @@
 | New supplier, on the sheet | `SupplierPicker.quickAddKey` | Opens the dialog, starting from what the search held; shown while the project runs, with `addSupplier` |
 | The name, in the dialog | `SuppliersScreen.supplierNameKey` | |
 | The VAT number, in the dialog | `SuppliersScreen.vatNumberKey` | |
-| Who holds a refused number, in the dialog | `SuppliersScreen.holderKey` | |
-| Use this supplier, in the dialog | `SupplierPicker.useExistingKey` | Goes on with that supplier; shown unless it is disabled |
 | That a new supplier waits for approval, in the dialog | `SupplierPicker.pendingHintKey` | Shown without `manageSettings` |
-| Add and choose, in the dialog | `SuppliersScreen.saveKey` | |
-| Why refused, in the dialog | `SuppliersScreen.dialogMessageKey` | |
+| Add and choose, in the dialog | `ChangeDialog.saveKey` | |
+| Why refused, in the dialog | `ChangeDialog.messageKey` | |
 
 ## API calls
 
 | Call | When |
 | --- | --- |
-| `POST /projects/{id}/suppliers` with `{ name, vatNumber }`, the number empty when it has none | Add and choose; it answers the supplier, or names the one holding the number as `existing` |
+| `POST /projects/{id}/suppliers` with `{ name, vatNumber }`, the number empty when it has none | Add and choose; it answers the supplier |
 
 ## Rules and where they live
 
@@ -36,9 +34,8 @@
 | What Field adds is picked, and shows pending approval (AC-44.1) | `Suppliers.added`, `SupplierPicker` | `AC-44.1: what Field adds is picked, and shows to them pending approval` |
 | It says a new supplier waits, to whoever does not keep the settings | `QuickAddSupplierDialog` | `the quick add says a new supplier waits for approval to whoever does not keep the settings` |
 | Whoever keeps the settings adds it approved | The API | `whoever keeps the settings adds an approved supplier, and is told nothing of waiting` |
-| An invalid number is blocked with the rule shown (AC-06.1) | `ChangeDialog` | `an invalid VAT number is blocked with the rule shown` |
-| A number already used names the supplier and offers it instead | `Suppliers.holder`, `QuickAddSupplierDialog` | `a VAT number already used names the existing supplier and offers it instead` |
-| A disabled supplier holding it is named and not offered (BR-15) | `QuickAddSupplierDialog` | `a disabled supplier holding the number is named and not offered` |
+| An invalid number is blocked with the rule shown (AC-06.1) | `ChangeDialog` | `AC-06.1: an invalid VAT number is blocked with the rule shown` |
+| A number already used names the supplier and offers it instead, unless it is disabled (BR-15). **Retired 24 Nov 2026:** two suppliers may share a VAT number (the owner, redix-api #107 D1) | - | - |
 | Closing goes back to the search | `SupplierPicker` | `closing the quick add goes back to the search` |
 | Without `addSupplier` there is no quick add | `Project.mayAddSupplier` | `without a way to add a supplier there is no quick add` |
 | A finished project offers none (AC-04.1) | `Project.mayAddSupplier` | `a finished project offers no quick add` |

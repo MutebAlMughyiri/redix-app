@@ -32,7 +32,7 @@ An entry is asked its table's columns, in the order of its item's set, each unde
 | A payment method | `PaymentMethodField.paymentMethodKey(id)` | The active ones; where it is optional «بدون» takes it back |
 | Send for approval, Save draft | `AddEntryScreen.sendKey`, `draftKey` | |
 | Why refused, and what was saved | `AddEntryScreen.messageKey`, a message | |
-| A list not read, and try again | `AddEntryScreen.listMessageKey`, `retryKey` | |
+| A list not read, and try again | `PaymentChoices.listMessageKey`, `retryKey` | |
 
 `SupplierPicker` gains its title, `SupplierPicker.mostUsedKey`, while nothing is typed and once something was used.
 
@@ -54,9 +54,9 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | --- | --- | --- |
 | R5: one إضافة قيد button at the bottom of the home opens the screen | `HomeScreen` | `entries_test`: R5 |
 | R10: the table decides the kind: an item's table takes the purchase, and the field names it as the table and then its item, مواد (البلاط) | `TablePicker`, `EntryTable.label` | R10: an item's named table |
-| R10, R11: a contract's table takes a contractor payment, sent with its contract's table | `_body`, `EntryTable.route` | `add_entry_contract_test`: R10, R11 |
+| R10, R11: a contract's table takes a contractor payment, sent with its contract's table | `_body`, `EntryTable.id` | `add_entry_contract_test`: R10, R11 |
 | R7: only tables taking a purchase or a contractor payment are offered | `GET /entry-tables` | redix-api's UC-022 |
-| The table sheet searches the items' and the tables' names, Arabic spelling read as one, and says when nothing matches | `TablePicker._keptOf` | the table sheet searches the items' and the tables' names |
+| The table sheet searches the items' and the tables' names, Arabic spelling read as one, and says when nothing matches | `TableSheet._keptOf` | the table sheet searches the items' and the tables' names |
 | R12, D10: an entry opens to change in its own table, under the title تعديل | `_openEntry` | `entries_test`: R12, D10; the reason shows at the top |
 | Retired: choosing a supplier fills its usual item's general table while none is chosen; a table is chosen before a supplier is asked (redix-api #193 R15) | - | - |
 | D10: an entry has one date, sent as its payment date | `_body` | D10: an expense has one date |

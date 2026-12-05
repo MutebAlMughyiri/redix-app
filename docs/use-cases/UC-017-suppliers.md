@@ -27,12 +27,11 @@ The project's home, `HomeScreen`:
 | Edit, Disable, Enable, in the menu | `SuppliersScreen.editKey`, `disableKey`, `enableKey` | |
 | The name, in the dialog | `SuppliersScreen.supplierNameKey` | |
 | The VAT number, in the dialog | `SuppliersScreen.vatNumberKey` | Arabic digits are sent as Western ones |
-| Who holds a refused number, in the dialog | `SuppliersScreen.holderKey` | |
 | The mobile, in the dialog | `SuppliersScreen.mobileKey` | |
 | The default item, in the dialog | `SuppliersScreen.defaultItemKey` | An `ItemPicker`: a sheet of what a purchase is offered, with `ItemPicker.optionKey(id)`, and `ItemPicker.optionKey('')` for none |
-| Save, in the dialog | `SuppliersScreen.saveKey` | |
-| Why refused, in the dialog | `SuppliersScreen.dialogMessageKey` | |
-| The list's states | `SuppliersScreen.messageKey`, `emptyKey` | Could not read; no suppliers |
+| Save, in the dialog | `ChangeDialog.saveKey` | |
+| Why refused, in the dialog | `ChangeDialog.messageKey` | |
+| The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; no suppliers |
 
 ## API calls
 

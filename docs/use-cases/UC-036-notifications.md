@@ -18,6 +18,6 @@
 | --- | --- | --- |
 | The bell counts what was not seen | `Notifications.unread`, `NotificationsBell` | `the bell counts what was not seen` |
 | The list says what happened and where, in the phone's language | `NotificationsScreen` | `the list says what happened, in which project, in the words of the phone` |
-| AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationsScreen._open`, `EntriesScreen.openEntryId` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
+| AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationsScreen._open`, `EntryLinkScreen` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
 | Tapping what waits opens the inbox | `NotificationsScreen._open` | `tapping what waits for a decision opens the inbox` |
 | Tapping a decided project goes to the project list | `NotificationsScreen._open` | `tapping a decided project goes to the project list, which says why` |

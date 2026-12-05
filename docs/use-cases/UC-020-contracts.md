@@ -23,7 +23,7 @@ The project's home, `HomeScreen`:
 | Add contract | `ContractsScreen.addKey` | Opens the dialog; shown with `manageSettings` while the project runs |
 | A filter, with its count | `ContractsScreen.filterKey(filter)` | Keeps all contracts, those overrun, or those of open value |
 | The contractor | `ContractsScreen.nameKey(id)` | |
-| The item, unit, and unit price and quantity | `ContractsScreen.termsKey(id)` | |
+| The item, and unit price and quantity | `ContractsScreen.termsKey(id)` | |
 | The notes | `ContractsScreen.contractNotesKey(id)` | Shown when there are any |
 | How it stands | `ContractsScreen.standingKey(id)` | Disabled, contract overrun, open value, not started, or in progress |
 | Value, Paid, Remaining | `ContractsScreen.valueOfKey(id)`, `paidKey(id)`, `remainingKey(id)` | An overrun shows in brackets, in red; an open value shows no remaining |
@@ -34,13 +34,12 @@ The project's home, `HomeScreen`:
 | PDF, Excel, in the menu | `ContractsScreen.fileKey(kind)` | Hand on the contract's file with `generateReports`; gray without it, saying why under its name (redix-api #131) |
 | The contractor, in the dialog that adds | `ContractsScreen.contractorKey` | Opens `SupplierPicker` (UC-018), with its quick add (UC-019) |
 | The item, in the dialog that adds | `ContractsScreen.itemKey` | An `ItemPicker` of what takes contractor payments |
-| A unit, in the dialog that adds | `ContractsScreen.unitKey(id)` | The project's units, and the shared one last |
-| The contractor, item and unit, in the dialog that amends | `ContractsScreen.contractorKey`, `itemKey`, `unitKey(id)` while no payment names the contract, starting from what it has; `partiesKey`, read only, once one does | |
+| The contractor and item, in the dialog that amends | `ContractsScreen.contractorKey`, `itemKey` while no payment names the contract, starting from what it has; `partiesKey`, read only, once one does | |
 | Open-value contract, in the dialog | `ContractsScreen.openValueKey` | Hides the value |
 | The value, unit price, quantity and notes, in the dialog | `ContractsScreen.valueKey`, `unitPriceKey`, `quantityKey`, `notesKey` | |
-| Save, in the dialog | `ContractsScreen.saveKey` | |
-| Why refused, in the dialog | `ContractsScreen.dialogMessageKey` | |
-| The list's states | `ContractsScreen.messageKey`, `emptyKey` | Could not read; no contracts |
+| Save, in the dialog | `ChangeDialog.saveKey` | |
+| Why refused, in the dialog | `ChangeDialog.messageKey` | |
+| The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; no contracts |
 
 ## API calls
 
@@ -70,7 +69,7 @@ The project's home, `HomeScreen`:
 | Figures that are not numbers are refused before sending | `ContractDialog` | `figures that are not numbers are refused before anything is sent` |
 | UC-020, redix-api #107 R2: a value not above zero unless open, a unit price or a quantity below zero, any with more than two decimals, are refused before anything is sent, each in the API's word | `ContractDialog._save`, `isMoney` | `contracts_test.dart`: UC-020, redix-api #107 R2 |
 | redix-api #107 R2, R8: notes longer than the API's `contractNotesMaxLength` are refused before anything is sent, with the API's word | `Contracts._refusalOf` | `contracts_test.dart`: UC-020, redix-api #107 R2 |
-| A contract with no payments offers its contractor, item and unit, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend`, `Contract.hasPayments` | `a contract with no payments offers its contractor, item and unit, starting from what it has, and sends them`, `another unit chosen is what is sent`, `a refused change of contractor stays in the dialog and says why` |
+| A contract with no payments offers its contractor and item, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend`, `Contract.hasPayments` | `a contract with no payments offers its contractor, item and unit, starting from what it has, and sends them`, `another unit chosen is what is sent`, `a refused change of contractor stays in the dialog and says why` |
 | Amending a contract with payments starts from it, whose contractor and item stay and are not sent | `ContractDialog`, `Contracts.amend` | `amending a contract with payments starts from it, whose contractor and item stay` |
 | Saving with the keyboard up closes it with the dialog | `ChangeDialog` | `saving with the keyboard up closes it with the dialog` |
 | Disabled, it stays on the list, marked, and can be enabled | `ContractCard` | `a disabled contract stays on the list, marked, and can be enabled` |
