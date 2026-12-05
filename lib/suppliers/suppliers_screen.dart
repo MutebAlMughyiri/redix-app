@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 
 import '../projects/project.dart';
-import '../structure/offered_items.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
 import '../ui/screen_title.dart';
@@ -21,17 +20,14 @@ import '../format/parts_line.dart';
 
 /// A project's supplier register (UC-017): everyone with access sees it, and whoever keeps the settings adds, changes and disables its suppliers.
 class SuppliersScreen extends StatefulWidget {
-  /// The screen, showing and changing the [suppliers] of [project], choosing a default item among [items].
-  const SuppliersScreen({super.key, required this.project, required this.suppliers, required this.items});
+  /// The screen, showing and changing the [suppliers] of [project].
+  const SuppliersScreen({super.key, required this.project, required this.suppliers});
 
   /// The project they belong to.
   final Project project;
 
   /// The register this screen shows and changes.
   final Suppliers suppliers;
-
-  /// The items a supplier can default to.
-  final OfferedItems items;
 
   /// The screen's route.
   static const path = '/projects/:projectId/suppliers';
@@ -60,9 +56,6 @@ class SuppliersScreen extends StatefulWidget {
   /// The mobile, in the dialog.
   static const mobileKey = Key('suppliers.mobile');
 
-  /// The default item, in the dialog.
-  static const defaultItemKey = Key('suppliers.defaultItem');
-
   /// The name of the supplier [id].
   static Key nameKey(String id) => Key('suppliers.name.$id');
 
@@ -84,9 +77,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   void initState() {
     super.initState();
     widget.suppliers.loadOnOpen();
-    if (widget.project.mayManageSettings) {
-      widget.items.loadOnOpen();
-    }
   }
 
   @override
@@ -100,16 +90,16 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         bottomNavigationBar: BottomButton.add(
           buttonKey: SuppliersScreen.addKey,
           label: words.suppliersNew,
-          onPressed: project.mayManageSettings ? () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: Supplier.none(), suppliers: suppliers, items: widget.items)) : null,
+          onPressed: project.mayManageSettings ? () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: Supplier.none(), suppliers: suppliers)) : null,
         ),
         body: ApiListBody<Supplier>(
           list: suppliers,
           emptyText: words.suppliersEmpty,
           search: ListSearch(
             hint: words.commonSearchIn.fill([words.suppliersTitle]),
-            textOf: (supplier) => partsLine([supplier.name, supplier.vatNumber, supplier.mobile, supplier.defaultItemName]),
+            textOf: (supplier) => partsLine([supplier.name, supplier.vatNumber, supplier.mobile]),
           ),
-          itemBuilder: (supplier) => SupplierRow(supplier: supplier, suppliers: suppliers, items: widget.items, mayChange: project.mayManageSettings),
+          itemBuilder: (supplier) => SupplierRow(supplier: supplier, suppliers: suppliers, mayChange: project.mayManageSettings),
         ),
       ),
     );

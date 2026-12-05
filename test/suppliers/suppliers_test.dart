@@ -22,9 +22,7 @@ void main() {
   /// A project with one approved supplier and one pending, opened as far as its register.
   Future<({FakeApi api, String approved, String pending})> openSuppliers(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);
-    final tiling = api.addCategory('project-0', 'التشطيب');
-    api.addItem(tiling, 'البلاط');
-    final approved = api.addSupplier('project-0', 'شركة النخيل', vatNumber: vatNumber, defaultItemName: 'اللياسة');
+    final approved = api.addSupplier('project-0', 'شركة النخيل', vatNumber: vatNumber);
     final pending = api.addSupplier('project-0', 'بقالة الحي', status: 'pendingApproval');
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.suppliersKey('project-0'));
@@ -37,11 +35,11 @@ void main() {
 
   Future<void> save(WidgetTester tester, FakeApi api) => act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
-  testWidgets('each supplier shows its VAT number and default item', (tester) async {
+  testWidgets('each supplier shows its VAT number', (tester) async {
     final opened = await openSuppliers(tester);
 
     expect(text(tester, SuppliersScreen.nameKey(opened.approved)), 'شركة النخيل');
-    expect(text(tester, SuppliersScreen.detailsKey(opened.approved)), '$vatNumber · اللياسة');
+    expect(text(tester, SuppliersScreen.detailsKey(opened.approved)), vatNumber);
   });
 
   testWidgets('a supplier pending approval is marked, and one with no number shows none', (tester) async {
@@ -152,28 +150,18 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(SuppliersScreen.vatNumberKey)).controller!.text, '');
   });
 
-  testWidgets('a default item is chosen among what a purchase is offered, and can be taken away', (tester) async {
+  testWidgets('a supplier has no usual item: the dialog asks none and sends none (findings row 446)', (tester) async {
     final opened = await openSuppliers(tester);
-    final item = (opened.api.categories['project-0']!.first['items']! as List<Map<String, Object>>).first['id']! as String;
 
     await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
+    expect(find.byType(ItemPicker), findsNothing);
     await tester.enterText(find.byKey(SuppliersScreen.supplierNameKey), 'مورد');
     await tester.enterText(find.byKey(SuppliersScreen.vatNumberKey), '311111111111113');
-    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.defaultItemKey)));
-    await act(tester, opened.api, () => tester.tap(find.byKey(ItemPicker.optionKey(item))));
     await save(tester, opened.api);
 
-    expect(opened.api.sentSettingsChanges.single.$2['defaultItemId'], item);
+    expect(opened.api.sentSettingsChanges.single.$2.keys, unorderedEquals(['name', 'vatNumber']));
     final added = opened.api.suppliers['project-0']!.last['id']! as String;
-    expect(text(tester, SuppliersScreen.detailsKey(added)), '311111111111113 · البلاط');
-
-    await openMenu(tester, opened.api, added);
-    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.editKey)));
-    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.defaultItemKey)));
-    await act(tester, opened.api, () => tester.tap(find.byKey(ItemPicker.optionKey(''))));
-    await save(tester, opened.api);
-
-    expect(opened.api.sentSettingsChanges.last.$2.containsKey('defaultItemId'), isFalse);
+    expect(text(tester, SuppliersScreen.detailsKey(added)), '311111111111113');
   });
 
   testWidgets('the general cash supplier stays active, and the refusal says why', (tester) async {

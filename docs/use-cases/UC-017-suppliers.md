@@ -22,13 +22,12 @@ The project's home, `HomeScreen`:
 | --- | --- | --- |
 | Add supplier | `SuppliersScreen.addKey` | Opens the dialog; shown with `manageSettings` |
 | A supplier's name | `SuppliersScreen.nameKey(id)` | |
-| That it is disabled or pending approval, its VAT number or that it has none, and its default item | `SuppliersScreen.detailsKey(id)` | |
+| That it is disabled or pending approval, and its VAT number or that it has none | `SuppliersScreen.detailsKey(id)` | |
 | A supplier's menu | `SuppliersScreen.menuKey(id)` | Shown with `manageSettings` |
 | Edit, Disable, Enable, in the menu | `SuppliersScreen.editKey`, `disableKey`, `enableKey` | |
 | The name, in the dialog | `SuppliersScreen.supplierNameKey` | |
 | The VAT number, in the dialog | `SuppliersScreen.vatNumberKey` | Arabic digits are sent as Western ones |
 | The mobile, in the dialog | `SuppliersScreen.mobileKey` | |
-| The default item, in the dialog | `SuppliersScreen.defaultItemKey` | An `ItemPicker`: a sheet of what a purchase is offered, with `ItemPicker.optionKey(id)`, and `ItemPicker.optionKey('')` for none |
 | Save, in the dialog | `ChangeDialog.saveKey` | |
 | Why refused, in the dialog | `ChangeDialog.messageKey` | |
 | The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; no suppliers |
@@ -45,7 +44,7 @@ The project's home, `HomeScreen`:
 
 | Rule | Code | Test in `test/suppliers/suppliers_test.dart` |
 | --- | --- | --- |
-| Each supplier shows its VAT number and default item | `Supplier.detailsIn` | `each supplier shows its VAT number and default item` |
+| Each supplier shows its VAT number | `Supplier.detailsIn` | `each supplier shows its VAT number` |
 | A supplier pending approval is marked, and one with no number shows none | `Supplier.detailsIn` | `a supplier pending approval is marked, and one with no number shows none` |
 | Adding sends only what was filled in | `Suppliers.add` | `adding sends the name and the VAT number, and only what was filled in` |
 | Arabic digits are sent as Western ones | `westernDigits`, `Suppliers` | `a VAT number and a mobile typed in Arabic digits are sent in Western ones` |
@@ -55,7 +54,7 @@ The project's home, `HomeScreen`:
 | A number another supplier holds is refused, naming it (AC-06.1). **Retired 24 Nov 2026:** two suppliers may share a VAT number (the owner, redix-api #107 D1) | - | - |
 | Editing starts from the supplier and changes it | `SupplierDialog`, `Suppliers.edit` | `editing starts from the supplier and changes it` |
 | Editing a supplier with no number shows it empty | `SupplierDialog` | `editing a supplier with no number shows its VAT number empty` |
-| A default item is chosen among what a purchase is offered, and can be taken away | `ItemPicker`, `OfferedItems` | `a default item is chosen among what a purchase is offered, and can be taken away` |
+| A supplier has no usual item: the dialog asks none and sends none (redix-api findings row 446, the owner, 5 Dec 2026) | `SupplierDialog`, `Suppliers` | `a supplier has no usual item: the dialog asks none and sends none (findings row 446)` |
 | Disabled, it stays on the list, marked, and can be enabled (BR-15) | `SupplierRow` | `a disabled supplier stays on the list, marked, and can be enabled` |
 | The general cash supplier stays active, and the refusal says why; no menu in the app has a disabled entry with a reason, so the refusal is what shows | `showRefusalOf`, the word `suppliers.generalCashSupplier` | `the general cash supplier stays active, and the refusal says why` |
 | A project with no suppliers says so | `ApiListBody` | `a project with no suppliers says so` |

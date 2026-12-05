@@ -356,8 +356,8 @@ class Given {
   }
 
   /// [by] adds a supplier, and its id is answered: approved when [by] keeps the settings, otherwise waiting for approval.
-  static Future<String> supplier(Person by, {String name = '', String vatNumber = '', String defaultItemId = ''}) async {
-    final made = await _post('${by.project}/suppliers', {'name': name.isEmpty ? 'Supplier ${unique()}' : name, 'vatNumber': vatNumber, if (defaultItemId.isNotEmpty) 'defaultItemId': defaultItemId}, await _tokenOf(by));
+  static Future<String> supplier(Person by, {String name = '', String vatNumber = ''}) async {
+    final made = await _post('${by.project}/suppliers', {'name': name.isEmpty ? 'Supplier ${unique()}' : name, 'vatNumber': vatNumber}, await _tokenOf(by));
     return made['id'] as String;
   }
 

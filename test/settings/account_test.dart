@@ -531,7 +531,7 @@ void main() {
       expectFits(HomeScreen.custodyKey(custody));
       expectFits(HomeScreen.custodyBalanceKey(custody));
 
-      final supplier = api.addSupplier(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', vatNumber: '322222222222223', defaultItemName: 'البلاط والرخام')['id'] as String;
+      final supplier = api.addSupplier(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', vatNumber: '322222222222223')['id'] as String;
       await showProjectSetting(tester, HomeScreen.suppliersKey(runningId));
       await tester.ensureVisible(projectSettingPages);
       await tester.pumpAndSettle();
@@ -539,7 +539,7 @@ void main() {
       await scrollAndTap(tester, api, HomeScreen.suppliersKey(runningId));
       [SuppliersScreen.addKey, SuppliersScreen.nameKey(supplier), SuppliersScreen.detailsKey(supplier), SuppliersScreen.menuKey(supplier)].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(SuppliersScreen.addKey)));
-      [SuppliersScreen.supplierNameKey, SuppliersScreen.vatNumberKey, SuppliersScreen.mobileKey, SuppliersScreen.defaultItemKey, ChangeDialog.saveKey].forEach(expectFits);
+      [SuppliersScreen.supplierNameKey, SuppliersScreen.vatNumberKey, SuppliersScreen.mobileKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       final project = Project.fromJson(jsonDecode(jsonEncode(running)) as Map<String, dynamic>);
       await act(tester, api, () async => unawaited(SupplierPicker.show(tester.element(find.byKey(SuppliersScreen.addKey)), project, Suppliers(session, runningId))));

@@ -219,7 +219,7 @@ lib/
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it
-    supplier_dialog.dart    Asks for a supplier's name, VAT number or that it has none, mobile and default item
+    supplier_dialog.dart    Asks for a supplier's name, VAT number or that it has none, and mobile
     supplier_picker.dart    Picks a supplier from a project's register: a sheet that searches by name or VAT number, so free text never names a supplier, and adds a missing one without leaving what is being entered
     supplier_row.dart       One supplier: its name, what the register says about it and, for whoever keeps the settings, a menu of what can be done to it
     supplier_search.dart    What an entry may pick from a project's register: what the API finds for what was typed

@@ -44,15 +44,14 @@ void main() {
       await $.says(AddEntryScreen.supplierKey.label, 'شركة النخيل');
     });
 
-    phoneCase('opening shows what is on offer, each with its VAT number and default item', ($) async {
+    phoneCase('opening shows what is on offer, each with its VAT number', ($) async {
       final manager = await Given.manager();
-      final table = await Given.firstPurchaseTable(manager);
       final vat = Given.vatNumber();
-      final found = await Given.supplier(manager, vatNumber: vat, defaultItemId: table.itemId);
+      final found = await Given.supplier(manager, vatNumber: vat);
       await $.onAPurchase(manager);
       await openSheet($);
       await $.goTo($(SupplierPicker.detailsKey(found)));
-      await $.says(SupplierPicker.detailsKey(found), '$vat · ${table.itemName}');
+      await $.says(SupplierPicker.detailsKey(found), vat);
     });
 
     phoneCase('Arabic digits are asked in Western ones', ($) async {

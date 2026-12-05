@@ -50,7 +50,7 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
 
   Future<String> _save() async {
     final suppliers = widget.suppliers;
-    final refusal = await suppliers.add((name: _name.text, vatNumber: _vatNumber.text, mobile: '', defaultItemId: ''));
+    final refusal = await suppliers.add((name: _name.text, vatNumber: _vatNumber.text, mobile: ''));
     if (refusal.isEmpty) {
       widget.onPicked(suppliers.added);
     }

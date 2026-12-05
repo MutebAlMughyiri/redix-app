@@ -56,7 +56,7 @@ void main() {
   Future<({FakeApi api, Project project, Suppliers suppliers, String palm, String oasis, List<Supplier> picked})> openPicker(WidgetTester tester, {List<String> permissions = managerAndFinance, String status = 'active'}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, status: status);
     final project = Project.fromJson(jsonDecode(jsonEncode(api.projects.single)) as Map<String, dynamic>);
-    final palm = api.addSupplier('project-0', 'شركة النخيل', vatNumber: vatNumber, defaultItemName: 'البلاط');
+    final palm = api.addSupplier('project-0', 'شركة النخيل', vatNumber: vatNumber);
     final oasis = api.addSupplier('project-0', 'مؤسسة الواحة');
     final session = await pumpRedix(tester, api, stored: {'session': keptSession});
     final suppliers = Suppliers(session, 'project-0');
@@ -65,12 +65,12 @@ void main() {
     return (api: api, project: project, suppliers: suppliers, palm: palm['id'] as String, oasis: oasis['id'] as String, picked: picked);
   }
 
-  testWidgets('opening shows what is on offer, each with its VAT number and default item', (tester) async {
+  testWidgets('opening shows what is on offer, each with its VAT number', (tester) async {
     final opened = await openPicker(tester);
 
     expect(find.byKey(SupplierPicker.rowKey(opened.palm)), findsOneWidget);
     expect(find.byKey(SupplierPicker.rowKey(opened.oasis)), findsOneWidget);
-    expect(text(tester, SupplierPicker.detailsKey(opened.palm)), '$vatNumber · البلاط');
+    expect(text(tester, SupplierPicker.detailsKey(opened.palm)), vatNumber);
   });
 
   testWidgets('typing shows what the API finds', (tester) async {

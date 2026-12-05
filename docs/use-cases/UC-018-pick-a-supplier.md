@@ -15,7 +15,7 @@
 | Search | `SupplierPicker.searchKey` | Asks the API at every change; Arabic digits are sent as Western ones |
 | Close | `SupplierPicker.closeKey` | Closes without picking |
 | A supplier | `SupplierPicker.rowKey(id)` | Picks it |
-| That it is pending approval, its VAT number or that it has none, and its default item | `SupplierPicker.detailsKey(id)` | |
+| That it is pending approval, and its VAT number or that it has none | `SupplierPicker.detailsKey(id)` | |
 | The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; nothing matches |
 
 The canvas (`SupplierPicker.dc.html`) heads the list "most used"; the API cannot say that until the ledger exists, so the sheet does not claim it. The canvas's new-supplier form is UC-019's quick add.
@@ -32,7 +32,7 @@ UC-020 opens the sheet from the contract's dialog, and UC-022 will open it from 
 
 | Rule | Code | Test in `test/suppliers/supplier_picker_test.dart` |
 | --- | --- | --- |
-| Opening shows what is on offer, each with its VAT number and default item | `SupplierPicker`, `Supplier.detailsIn` | `opening shows what is on offer, each with its VAT number and default item` |
+| Opening shows what is on offer, each with its VAT number | `SupplierPicker`, `Supplier.detailsIn` | `opening shows what is on offer, each with its VAT number` |
 | Typing shows what the API finds (AC-43.1) | `SupplierSearch.find` | `typing shows what the API finds` |
 | Arabic digits are asked in Western ones | `SupplierSearch`, `westernDigits` | `part of a VAT number typed in Arabic digits is asked in Western ones` |
 | Picking closes the sheet and answers the supplier, with its VAT number (FR-43) | `SupplierPicker` | `picking closes the sheet and answers the supplier, with its VAT number` |

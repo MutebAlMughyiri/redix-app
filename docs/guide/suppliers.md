@@ -13,7 +13,7 @@ The list starts with مورد نقدي عام, the general cash supplier, for ex
 
 | To | Do this |
 | --- | --- |
-| Add a supplier | Tap **Add supplier**, type its name and VAT number, and add its mobile and default item if you know them. |
+| Add a supplier | Tap **Add supplier**, type its name and VAT number, and add its mobile if you know it. |
 | Add a supplier with no VAT number | Leave **VAT number** empty. It means nothing more than that none was given. |
 | Change a supplier | Open the menu on its row and tap **Edit supplier**. |
 | Stop using a supplier | Open the menu on its row and tap **Disable**. It disappears from entry and stays in the reports. Nothing is ever deleted. |

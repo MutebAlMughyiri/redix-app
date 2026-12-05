@@ -126,8 +126,8 @@ Map<String, String> wordsIn(String language) => {
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
     
     'suppliers.title', 'suppliers.empty', 'suppliers.loadFailed', 'suppliers.noConnection', 'suppliers.refused', 'suppliers.projectFinished', 'suppliers.invalidName', 'suppliers.invalidVatNumber',
-    'suppliers.invalidMobile', 'suppliers.generalCashSupplier', 'suppliers.unknownItem', 'suppliers.new', 'suppliers.edit', 'suppliers.save', 'suppliers.name', 'suppliers.vatNumber',
-    'suppliers.mobile', 'suppliers.defaultItem', 'suppliers.noDefaultItem', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
+    'suppliers.invalidMobile', 'suppliers.generalCashSupplier', 'suppliers.new', 'suppliers.edit', 'suppliers.save', 'suppliers.name', 'suppliers.vatNumber',
+    'suppliers.mobile', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
     'suppliers.pick', 'suppliers.searchHint', 'suppliers.noMatch', 'categories.noTableMatch', 'suppliers.quickAdd', 'suppliers.addAndPick', 'suppliers.pendingHint',
     'contracts.title', 'contracts.empty', 'contracts.loadFailed', 'contracts.noConnection', 'contracts.refused', 'contracts.projectFinished', 'contracts.unknownSupplier', 'contracts.itemNotOffered',
     'contracts.contractHasPayments', 'contracts.invalidValue', 'contracts.invalidUnitPrice', 'contracts.invalidQuantity', 'contracts.invalidNotes', 'contracts.new', 'contracts.edit', 'contracts.save',
@@ -1317,8 +1317,6 @@ class FakeApi {
     String name, {
     String vatNumber = '',
     String mobile = '',
-    String defaultItemId = '',
-    String defaultItemName = '',
     String status = 'approved',
     bool isActive = true,
     int timesUsed = 0,
@@ -1328,8 +1326,6 @@ class FakeApi {
       'name': name,
       'vatNumber': vatNumber,
       'mobile': mobile,
-      'defaultItemId': defaultItemId,
-      'defaultItemName': defaultItemName,
       'status': status,
       'isActive': isActive,
       'timesUsed': timesUsed,
@@ -1364,12 +1360,10 @@ class FakeApi {
     }
     final vatNumber = body['vatNumber'] as String? ?? '';
     final mobile = body['mobile'] as String? ?? '';
-    final defaultItemId = body['defaultItemId'] as String? ?? '';
-    final itemName = [for (final category in categories[segments[1]] ?? const <Map<String, Object>>[]) ...category['items']! as List<Map<String, Object>>].where((item) => item['id'] == defaultItemId).map((item) => item['name']! as String).join();
     switch (segments.sublist(3)) {
       case []:
         final keepsSettings = (projects.singleWhere((project) => project['id'] == segments[1])['permissions']! as List<String>).contains('manageSettings');
-        return _json(addSupplier(segments[1], body['name'] as String, vatNumber: vatNumber, mobile: mobile, defaultItemId: defaultItemId, defaultItemName: itemName, status: keepsSettings ? 'approved' : 'pendingApproval'), 201);
+        return _json(addSupplier(segments[1], body['name'] as String, vatNumber: vatNumber, mobile: mobile, status: keepsSettings ? 'approved' : 'pendingApproval'), 201);
       case [final id, 'disable']:
         list.singleWhere((row) => row['id'] == id)['isActive'] = false;
       case [final id, 'enable']:
@@ -1378,9 +1372,7 @@ class FakeApi {
         list.singleWhere((row) => row['id'] == id)
           ..['name'] = body['name'] as String
           ..['vatNumber'] = vatNumber
-          ..['mobile'] = mobile
-          ..['defaultItemId'] = defaultItemId
-          ..['defaultItemName'] = itemName;
+          ..['mobile'] = mobile;
     }
     return _json({}, 200);
   }

@@ -3,8 +3,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../structure/item_picker.dart';
-import '../structure/offered_items.dart';
 import '../ui/change_dialog.dart';
 import '../words/words.dart';
 import 'supplier.dart';
@@ -12,19 +10,16 @@ import 'suppliers.dart';
 import 'suppliers_screen.dart';
 import 'vat_number_field.dart';
 
-/// Asks for a supplier's name, VAT number or that it has none, mobile and default item.
+/// Asks for a supplier's name, VAT number or that it has none, and mobile.
 class SupplierDialog extends StatefulWidget {
-  /// The dialog changing [supplier], or adding one when it is [Supplier.none], through [suppliers], choosing the default item among [items].
-  const SupplierDialog({super.key, required this.supplier, required this.suppliers, required this.items});
+  /// The dialog changing [supplier], or adding one when it is [Supplier.none], through [suppliers].
+  const SupplierDialog({super.key, required this.supplier, required this.suppliers});
 
   /// The supplier this dialog changes.
   final Supplier supplier;
 
   /// The way to change it.
   final Suppliers suppliers;
-
-  /// The items it can default to.
-  final OfferedItems items;
 
   @override
   State<SupplierDialog> createState() => _SupplierDialogState();
@@ -34,8 +29,6 @@ class _SupplierDialogState extends State<SupplierDialog> {
   late final _name = TextEditingController(text: widget.supplier.name);
   late final _vatNumber = TextEditingController(text: widget.supplier.vatNumber);
   late final _mobile = TextEditingController(text: widget.supplier.mobile);
-  late var _defaultItemId = widget.supplier.defaultItemId;
-  late var _defaultItemName = widget.supplier.defaultItemName;
 
   bool get _isNew => widget.supplier.id.isEmpty;
 
@@ -48,7 +41,7 @@ class _SupplierDialogState extends State<SupplierDialog> {
   }
 
   Future<String> _save() async {
-    final fields = (name: _name.text, vatNumber: _vatNumber.text, mobile: _mobile.text, defaultItemId: _defaultItemId);
+    final fields = (name: _name.text, vatNumber: _vatNumber.text, mobile: _mobile.text);
     return _isNew ? widget.suppliers.add(fields) : widget.suppliers.edit(widget.supplier, fields);
   }
 
@@ -74,18 +67,6 @@ class _SupplierDialogState extends State<SupplierDialog> {
           controller: _mobile,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(labelText: words.suppliersMobile),
-        ),
-        const SizedBox(height: 16),
-        ItemPicker(
-          key: SuppliersScreen.defaultItemKey,
-          items: widget.items,
-          label: words.suppliersDefaultItem,
-          none: words.suppliersNoDefaultItem,
-          itemName: _defaultItemName,
-          onChanged: (item) => setState(() {
-            _defaultItemId = item.id;
-            _defaultItemName = item.name;
-          }),
         ),
       ],
     );

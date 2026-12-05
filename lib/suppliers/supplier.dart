@@ -21,14 +21,12 @@ class Supplier {
       name = json['name'] as String,
       vatNumber = json['vatNumber'] as String,
       mobile = json['mobile'] as String,
-      defaultItemId = json['defaultItemId'] as String,
-      defaultItemName = json['defaultItemName'] as String,
       status = SupplierStatus.values.byName(json['status'] as String),
       isActive = json['isActive'] as bool,
       timesUsed = json['timesUsed'] as int;
 
   /// No supplier, for the dialog that adds one and for a choice not made yet.
-  Supplier.none() : id = '', name = '', vatNumber = '', mobile = '', defaultItemId = '', defaultItemName = '', status = SupplierStatus.approved, isActive = true, timesUsed = 0;
+  Supplier.none() : id = '', name = '', vatNumber = '', mobile = '', status = SupplierStatus.approved, isActive = true, timesUsed = 0;
 
   /// The supplier's id; empty for no supplier.
   final String id;
@@ -42,12 +40,6 @@ class Supplier {
   /// Its mobile; empty when none.
   final String mobile;
 
-  /// The item its expenses usually go to; empty when none.
-  final String defaultItemId;
-
-  /// That item's name; empty when none.
-  final String defaultItemName;
-
   /// Where it stands.
   final SupplierStatus status;
 
@@ -57,10 +49,9 @@ class Supplier {
   /// How many of the signed-in user's purchases name it, in a search; 0 otherwise.
   final int timesUsed;
 
-  /// What a list says about it, in [words]: that it is disabled or pending approval, its VAT number when it has one, and its default item.
+  /// What a list says about it, in [words]: that it is disabled or pending approval, and its VAT number when it has one.
   String detailsIn(Words words) => partsLine([
     if (!isActive) words.suppliersDisabled else if (status == SupplierStatus.pendingApproval) words.suppliersPendingApproval,
     if (vatNumber.isNotEmpty) vatNumber,
-    if (defaultItemName.isNotEmpty) defaultItemName,
   ]);
 }

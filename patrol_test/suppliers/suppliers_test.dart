@@ -38,30 +38,26 @@ Future<String> saveAndFind(PatrolIntegrationTester $, Person person, String name
 
 void main() {
   phoneClass('Suppliers (UC-017)', () {
-    phoneCase('a supplier is added with its VAT number and default item', ($) async {
+    phoneCase('a supplier is added with its VAT number', ($) async {
       final manager = await Given.manager(project: 'مشروع B');
-      final table = await Given.firstPurchaseTable(manager);
       await Given.supplier(manager, name: 'مؤسسة الأفق', vatNumber: Given.vatNumber());
       await onSuppliers($, manager);
       await openNew($, 'شركة النخيل');
       await $(SuppliersScreen.vatNumberKey).enterText(Given.vatNumber());
-      await $.tapOn(SuppliersScreen.defaultItemKey);
-      await $.tapOn(ItemPicker.optionKey(table.itemId));
       await $.pumpAndSettle();
       await $.picture('supplier-dialog');
       await saveAndFind($, manager, 'شركة النخيل');
       await $.picture('suppliers');
     });
 
-    phoneCase('each supplier shows its VAT number and default item, and one with no number shows none', ($) async {
+    phoneCase('each supplier shows its VAT number, and one with no number shows none', ($) async {
       final manager = await Given.manager();
-      final table = await Given.firstPurchaseTable(manager);
       final vat = Given.vatNumber();
-      final withNumber = await Given.supplier(manager, vatNumber: vat, defaultItemId: table.itemId);
-      final without = await Given.supplier(manager, defaultItemId: table.itemId);
+      final withNumber = await Given.supplier(manager, vatNumber: vat);
+      final without = await Given.supplier(manager);
       await onSuppliers($, manager);
-      await $.says(SuppliersScreen.detailsKey(withNumber), '$vat · ${table.itemName}');
-      await $.says(SuppliersScreen.detailsKey(without), table.itemName);
+      await $.says(SuppliersScreen.detailsKey(withNumber), vat);
+      await $.says(SuppliersScreen.detailsKey(without), '');
     });
 
     phoneCase('adding sends only what was filled in', ($) async {
@@ -113,17 +109,13 @@ void main() {
       expect($.typed(SuppliersScreen.vatNumberKey), '');
     });
 
-    phoneCase('a default item is chosen among what a purchase is offered', ($) async {
+    phoneCase('a supplier has no usual item: editing asks none (findings row 446)', ($) async {
       final manager = await Given.manager();
-      final table = await Given.firstPurchaseTable(manager);
       final id = await Given.supplier(manager);
       await onSuppliers($, manager);
       await $.menuChoice(SuppliersScreen.menuKey(id), SuppliersScreen.editKey);
-      await $.tapOn(SuppliersScreen.defaultItemKey);
-      await $.tapOn(ItemPicker.optionKey(table.itemId));
-      await $.pumpAndSettle();
-      await $(ChangeDialog.saveKey).tap();
-      await $.says(SuppliersScreen.detailsKey(id), table.itemName);
+      await $.reach($(SuppliersScreen.mobileKey));
+      expect(find.byType(ItemPicker), findsNothing);
     });
 
     phoneCase('a supplier pending approval is marked', ($) async {

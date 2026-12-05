@@ -10,8 +10,8 @@ import '../users/person_rules.dart';
 import 'supplier.dart';
 import 'supplier_search.dart';
 
-/// What a person fills in about a supplier: its [name], its [vatNumber] and [mobile], each empty for none, and the id of its default item, empty for none.
-typedef SupplierFields = ({String name, String vatNumber, String mobile, String defaultItemId});
+/// What a person fills in about a supplier: its [name], and its [vatNumber] and [mobile], each empty for none.
+typedef SupplierFields = ({String name, String vatNumber, String mobile});
 
 /// A project's supplier register (UC-017), and the one way to change it. Each change returns an empty string once made, otherwise the word key of the refusal.
 class Suppliers extends ApiList<Supplier> {
@@ -31,7 +31,6 @@ class Suppliers extends ApiList<Supplier> {
     'name': fields.name,
     'vatNumber': westernDigits(fields.vatNumber.trim()),
     if (fields.mobile.isNotEmpty) 'mobile': westernDigits(fields.mobile),
-    if (fields.defaultItemId.isNotEmpty) 'defaultItemId': fields.defaultItemId,
   };
 
   /// Adds a supplier with [fields], what the API would refuse refused here first ([_refusalOf]).

@@ -439,7 +439,6 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => SuppliersScreen(
           project: _projectOf(state),
           suppliers: _suppliersOf(state.projectId),
-          items: _offeredItemsOf(state.projectId, ItemType.expenses),
         ),
       ),
       GoRoute(
