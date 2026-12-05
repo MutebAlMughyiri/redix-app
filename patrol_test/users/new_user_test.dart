@@ -75,7 +75,7 @@ void main() {
       await onTheForm($);
       await fillForm($, 'b');
       await send($);
-      await $.says(NewUserScreen.messageKey, $.words.usersEmailRequired);
+      await $.says(NewUserScreen.messageKey, $.words.usersEmailInvalid);
       await $.goTo($(NewUserScreen.emailKey));
       expect($.typed(NewUserScreen.emailKey), 'b');
     });

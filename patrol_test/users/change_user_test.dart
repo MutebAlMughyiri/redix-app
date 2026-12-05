@@ -94,10 +94,11 @@ void main() {
     phoneCase('a refused change stays in its dialog with what was typed', ($) async {
       final people = await onThePeople($);
       await $.menuChoice(UsersScreen.menuKey(people.member.id), UsersScreen.editKey);
-      await $.fill(UsersScreen.editNameKey, ' ');
+      final tooLong = 'ب' * 101;
+      await $.fill(UsersScreen.editNameKey, tooLong);
       await $(ChangeDialog.saveKey).tap();
       await $.says(ChangeDialog.messageKey, $.words.usersInvalidName);
-      expect($(UsersScreen.editNameKey), findsOneWidget);
+      expect($.typed(UsersScreen.editNameKey), tooLong);
     });
   });
 }
