@@ -144,7 +144,6 @@ final List<Gate> _gates = [
     steps: [_openProject, _tapKey(HomeScreen.documentsKey(_project))],
     control: _key(DocumentsScreen.documentKey('permit').swipe),
   ),
-  (name: 'Categories and items on the home', permission: Permission.manageStructure, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.categoriesKey(_project))], control: _key(HomeScreen.categoriesKey(_project))),
   (name: 'Payment methods on the home', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.paymentMethodsKey(_project))], control: _key(HomeScreen.paymentMethodsKey(_project))),
   (name: 'An enabled Add an account', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))], control: _enabled(AccountsScreen.addKey)),
   (
@@ -360,8 +359,8 @@ void main() {
     return api;
   }
 
-  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, and chargeAnyAccount only widens the accounts offered', () {
-    expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount}));
+  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, chargeAnyAccount only widens the accounts offered, and manageStructure gates the setup on the web alone (the owner, 7 Dec 2026)', () {
+    expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.manageStructure}));
   });
 
   for (final gate in _gates) {

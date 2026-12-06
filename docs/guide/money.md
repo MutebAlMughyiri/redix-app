@@ -12,7 +12,7 @@
 
 **Update** asks what each account really holds, and shows the difference as you type.
 
-**Partners.** «رأس المال» is a sheet like any other, on the revenue's side, with one table for each partner, named after them; the app shows it in [Items](categories.md#items). A new project has no such sheet: it is set up on REDIX's web site, with the columns its tables need and, ticked there, a percentage for each table, so its report shows each partner's share of the total.
+**Partners.** «رأس المال» is a sheet like any other, on the revenue's side, with one table for each partner, named after them. A new project has no such sheet: it is set up on REDIX's web site, with the columns its tables need and, ticked there, a percentage for each table, so its report shows each partner's share of the total.
 
 **A partner's money in or out** is entered from **Add entry**: pick the partner's table, under **رأس المال**. In the movement type, choose **Money added** for money the partner put in, or **Money taken out** for money they took out, and type the amount above zero. Every table asks its movement type this way. Attach the bank receipt when there is one, as for any entry. It waits for approval like an expense, and counts once approved.
 
@@ -32,7 +32,7 @@ To correct one once approved, whoever holds **Remove approved entries** removes 
 
 **تحديث** يسأل عما يحويه كل حساب فعلاً، ويعرض الفرق أثناء الكتابة.
 
-**الشركاء.** «رأس المال» ورقة كغيرها من أوراق الإيرادات، بجدول لكل شريك يحمل اسمه؛ ويعرضها التطبيق في [البنود](categories.md#البنود). لا يبدأ المشروع الجديد بهذه الورقة: فهي تُعدّ في موقع REDIX على الويب، مع الأعمدة التي تحتاجها جداولها، وبحساب النسبة لكل جدول مفعّلاً هناك، فيعرض تقريرها نسبة كل شريك من الإجمالي.
+**الشركاء.** «رأس المال» ورقة كغيرها من أوراق الإيرادات، بجدول لكل شريك يحمل اسمه. لا يبدأ المشروع الجديد بهذه الورقة: فهي تُعدّ في موقع REDIX على الويب، مع الأعمدة التي تحتاجها جداولها، وبحساب النسبة لكل جدول مفعّلاً هناك، فيعرض تقريرها نسبة كل شريك من الإجمالي.
 
 **مال الشريك الداخل أو الخارج** يُدخل من **إضافة قيد**: اختر جدول الشريك تحت **رأس المال**. واختر في نوع الحركة **إضافة مبلغ** لمال أضافه الشريك، أو **سحب مبلغ** لمال سحبه، واكتب المبلغ أكبر من صفر. وكل جدول يسأل عن نوع الحركة هكذا. وأرفق الإيصال البنكي إن وُجد، كأي قيد. وينتظر الاعتماد كالمصروف، ولا يُحسب إلا بعد اعتماده.
 

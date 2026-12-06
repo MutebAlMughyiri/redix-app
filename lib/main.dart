@@ -72,11 +72,7 @@ import 'settings/payment_methods.dart';
 import 'settings/payment_methods_screen.dart';
 import 'settings/shared_settings_screen.dart';
 import 'sharing/share_screen.dart';
-import 'structure/categories.dart';
-import 'structure/categories_screen.dart';
 import 'structure/category.dart';
-import 'structure/columns_screen.dart';
-import 'structure/items_screen.dart';
 import 'structure/offered_items.dart';
 import 'structure/project_columns.dart';
 import 'suppliers/suppliers.dart';
@@ -169,7 +165,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
   late final _myPermissionRequestOf = _kept((projectId) => MyPermissionRequest(widget.session, projectId));
-  late final _categoriesOf = _kept((projectId) => Categories(widget.session, projectId));
   late final _columnsOf = _kept((projectId) => ProjectColumns(widget.session, projectId));
   late final _paymentMethodsOf = _kept((projectId) => PaymentMethods(widget.session, projectId));
   late final _accountsOf = _kept((projectId) => Accounts(widget.session, projectId));
@@ -320,18 +315,6 @@ class _RedixAppState extends State<RedixApp> {
           tables: _projectTablesOf(state.projectId),
           projectName: state.extra as String? ?? '',
         ),
-      ),
-      GoRoute(
-        path: CategoriesScreen.path,
-        builder: (context, state) => CategoriesScreen(categories: _categoriesOf(state.projectId), project: _projectOf(state)),
-      ),
-      GoRoute(
-        path: ItemsScreen.path,
-        builder: (context, state) => ItemsScreen(project: _projectOf(state), categories: _categoriesOf(state.projectId)),
-      ),
-      GoRoute(
-        path: ColumnsScreen.path,
-        builder: (context, state) => ColumnsScreen(project: _projectOf(state), columns: _columnsOf(state.projectId), categories: _categoriesOf(state.projectId)),
       ),
       GoRoute(
         path: PaymentMethodsScreen.path,

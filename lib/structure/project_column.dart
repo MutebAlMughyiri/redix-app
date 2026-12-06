@@ -4,58 +4,49 @@
 import '../config/app_config.dart';
 import '../format/number_format.dart';
 
-/// What a column holds (redix-api #193, R3), as the API names it, each knowing its word.
+/// What a column holds (redix-api #193, R3), as the API names it.
 enum ColumnHolds {
   /// Free text.
-  text('columns.typeText'),
+  text,
 
   /// A number, such as an area.
-  number('columns.typeNumber'),
+  number,
 
   /// An amount of money.
-  money('columns.typeMoney'),
+  money,
 
   /// A date.
-  date('columns.typeDate'),
+  date,
 
   /// One of the column's own choices (redix-api #196, D4).
-  list('columns.typeList'),
+  list,
 
   /// The entry's date, which every table has (R7).
-  entryDate('columns.typeEntryDate'),
+  entryDate,
 
   /// «نوع الحركة», whether the entry adds its amount or takes it out, which every table has (R7).
-  movement('columns.typeMovement'),
+  movement,
 
   /// The entry's amount, which every table has (R7).
-  entryAmount('columns.typeEntryAmount'),
+  entryAmount,
 
   /// «الوصف», what the entry says, which every table has (R7).
-  description('columns.typeDescription'),
+  description,
 
   /// The entry's supplier.
-  supplier('columns.typeSupplier'),
+  supplier,
 
   /// The account the entry moves money in, which every table has (R7).
-  account('columns.typeAccount'),
+  account,
 
   /// How the entry was paid.
-  paymentMethod('columns.typePaymentMethod'),
+  paymentMethod,
 
   /// Inside its contract or outside it.
-  agreement('columns.typeAgreement'),
+  agreement,
 
   /// The entry's file.
-  file('columns.typeFile');
-
-  const ColumnHolds(this.wordKey);
-
-  /// The key of the word that names what it holds.
-  final String wordKey;
-
-  /// True for the five columns every table ticks: the date, the description, the movement type, the account and the amount (redix-api #196 R7).
-  bool get isFixed => this == entryDate || this == description || this == movement || this == account || this == entryAmount;
-
+  file;
 
   /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
   /// column of each per project (G4).
@@ -91,12 +82,11 @@ class ProjectColumn {
         json['key'] as String,
         json['name'] as String,
         ColumnHolds.values.byName(json['holds'] as String),
-        json['showInReports'] as bool,
         [for (final choice in json['choices'] as List<dynamic>? ?? const []) ColumnChoice.fromJson(choice as Map<String, dynamic>)],
       );
 
 
-  ProjectColumn._(this.id, this.key, this.name, this.holds, this.showInReports, this.choices);
+  ProjectColumn._(this.id, this.key, this.name, this.holds, this.choices);
 
   /// The column's id.
   final String id;
@@ -109,9 +99,6 @@ class ProjectColumn {
 
   /// What it holds, which never changes (D6).
   final ColumnHolds holds;
-
-  /// Whether it prints in the reports.
-  final bool showInReports;
 
   /// A list column's choices, a stopped one included, in order; empty for any other.
   final List<ColumnChoice> choices;

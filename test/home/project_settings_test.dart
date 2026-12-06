@@ -17,9 +17,8 @@ void main() {
   final first = [HomeScreen.contractsKey(project), HomeScreen.reportsKey(project), HomeScreen.itemReportsKey(project, SummarySide.expenses), HomeScreen.itemReportsKey(project, SummarySide.revenue)];
   final second = [HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project), HomeScreen.vatKey(project), HomeScreen.approvalsKey(project)];
   final third = [HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project)];
-  final fourth = [HomeScreen.permissionRequestsKey(project), HomeScreen.categoriesKey(project), HomeScreen.itemsKey(project), HomeScreen.columnsKey(project)];
-  final fifth = [HomeScreen.paymentMethodsKey(project), HomeScreen.exportTablesKey(project), HomeScreen.importFileKey(project), HomeScreen.archiveKey(project)];
-  final sixth = [HomeScreen.retrieveKey(project)];
+  final fourth = [HomeScreen.permissionRequestsKey(project), HomeScreen.paymentMethodsKey(project), HomeScreen.exportTablesKey(project), HomeScreen.importFileKey(project)];
+  final fifth = [HomeScreen.archiveKey(project), HomeScreen.retrieveKey(project)];
 
   /// The app started and the home of a project opened, in [locale], seen with [permissions].
   Future<FakeApi> openHome(WidgetTester tester, {List<String> permissions = managerAndFinance, Locale locale = const Locale('en')}) async {
@@ -45,7 +44,7 @@ void main() {
   testWidgets('redix-api #131: without «يرى التقارير» Reports, المصروفات and الإيرادات show gray, never hidden, and Contracts still opens', (tester) async {
     await openHome(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'seeReports') permission]);
 
-    expectPage(first, [second, third, fourth, fifth, sixth]);
+    expectPage(first, [second, third, fourth, fifth]);
     expect(isEnabled(tester, HomeScreen.reportsKey(project)), isFalse);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.expenses)), isFalse);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.revenue)), isFalse);
@@ -70,12 +69,12 @@ void main() {
   testWidgets('the card opens on its first page: the four used most, two by two, with a dot per page and the first one wide', (tester) async {
     await openHome(tester);
 
-    expectPage(first, [second, third, fourth, fifth, sixth]);
+    expectPage(first, [second, third, fourth, fifth]);
     expect(tester.getTopLeft(find.byKey(first[0])).dy, tester.getTopLeft(find.byKey(first[1])).dy);
     expect(tester.getTopLeft(find.byKey(first[2])).dy, greaterThan(tester.getTopLeft(find.byKey(first[0])).dy));
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 5)), findsOneWidget);
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 6)), findsNothing);
-    expect(pageShown(tester, 6), 0);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 4)), findsOneWidget);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 5)), findsNothing);
+    expect(pageShown(tester, 5), 0);
   });
 
   for (final language in ['en', 'ar']) {
@@ -83,27 +82,25 @@ void main() {
       await openHome(tester, locale: Locale(language));
 
       await swipeProjectSettings(tester);
-      expectPage(second, [first, third, fourth, fifth, sixth]);
-      expect(pageShown(tester, 6), 1);
+      expectPage(second, [first, third, fourth, fifth]);
+      expect(pageShown(tester, 5), 1);
       expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse, reason: 'the owner, 12 Nov 2026: grayed until the next release');
 
       await swipeProjectSettings(tester);
-      expectPage(third, [first, second, fourth, fifth, sixth]);
+      expectPage(third, [first, second, fourth, fifth]);
       await swipeProjectSettings(tester);
-      expectPage(fourth, [first, second, third, fifth, sixth]);
+      expectPage(fourth, [first, second, third, fifth]);
       expect(isEnabled(tester, HomeScreen.permissionRequestsKey(project)), isTrue, reason: 'redix-api #112: whoever manages the users decides the requests');
-      await swipeProjectSettings(tester);
-      expectPage(fifth, [first, second, third, fourth, sixth]);
       expect(isEnabled(tester, HomeScreen.exportTablesKey(project)), isTrue, reason: 'redix-api #193 R13: whoever holds «ملفات المشروع» exports the tables');
       expect(isEnabled(tester, HomeScreen.importFileKey(project)), isTrue, reason: 'redix-api #193 R13: and imports a file, whatever the project holds');
-      expect(isEnabled(tester, HomeScreen.archiveKey(project)), isTrue, reason: 'UC-073: whoever holds «ملفات المشروع» archives the project');
       await swipeProjectSettings(tester);
-      expectPage(sixth, [first, second, third, fourth, fifth]);
+      expectPage(fifth, [first, second, third, fourth]);
+      expect(isEnabled(tester, HomeScreen.archiveKey(project)), isTrue, reason: 'UC-073: whoever holds «ملفات المشروع» archives the project');
       expect(isEnabled(tester, HomeScreen.retrieveKey(project)), isTrue, reason: 'UC-073: and retrieves an archive over it');
 
       await swipeProjectSettings(tester, back: true);
-      expectPage(fifth, [first, second, third, fourth, sixth]);
-      expect(pageShown(tester, 6), 4);
+      expectPage(fourth, [first, second, third, fifth]);
+      expect(pageShown(tester, 5), 3);
     });
   }
 
@@ -120,12 +117,12 @@ void main() {
     await openHome(tester);
 
     await swipeProjectSettings(tester, back: true);
-    expectPage(sixth, [first, second, third, fourth, fifth]);
-    expect(pageShown(tester, 6), 5);
+    expectPage(fifth, [first, second, third, fourth]);
+    expect(pageShown(tester, 5), 4);
 
     await swipeProjectSettings(tester);
-    expectPage(first, [second, third, fourth, fifth, sixth]);
-    expect(pageShown(tester, 6), 0);
+    expectPage(first, [second, third, fourth, fifth]);
+    expect(pageShown(tester, 5), 0);
   });
 
   testWidgets('a page swiped to stays on coming back from a screen it opened, and the next start opens on the first page', (tester) async {
@@ -140,15 +137,12 @@ void main() {
     expect(find.byKey(HomeScreen.contractsKey(project)), findsOneWidget);
   });
 
-  testWidgets('the pages keep the permissions: a field supervisor\'s hold no Approvals, Users, Main categories, Items, Columns, Payment methods or project files, and so three pages fewer', (tester) async {
+  testWidgets('the pages keep the permissions: a field supervisor\'s hold no Approvals, Users, Payment methods or project files, and so two pages fewer', (tester) async {
     await openHome(tester, permissions: field);
 
     for (final key in [
       HomeScreen.approvalsKey(project),
       HomeScreen.usersKey(project),
-      HomeScreen.categoriesKey(project),
-      HomeScreen.itemsKey(project),
-      HomeScreen.columnsKey(project),
       HomeScreen.paymentMethodsKey(project),
       HomeScreen.exportTablesKey(project),
       HomeScreen.importFileKey(project),

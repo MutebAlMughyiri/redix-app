@@ -185,18 +185,12 @@ lib/
   sharing/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it
   structure/
-    categories.dart         A project's main categories and items, read only: the web sets them up (redix-app #126)
-    categories_screen.dart  Main categories, the expenses then the revenue, read only; none shows its items (redix-api #196 R4)
-    category.dart           A line of a side: a main category with its items, or an item standing alone; and what an item is for, as the API names it
-    category_card.dart      One main category on the list: its name, and how many items it holds or that it is disabled
-    columns_screen.dart     The project's columns in their one order, read only, each saying what it holds and how many tables tick it; the five fixed ones are marked (redix-api #196 R2)
+    category.dart           A line of a side as the item picker offers it: a main category with its items, or an item standing alone; and what an item is for, as the API names it
     item_picker.dart        The field that chooses an item, opening a sheet of what is on offer, by category, with every name in full
-    item_row.dart           One item: its name, and how many tables it has or that it is disabled
     item_table_kind.dart    What a table of an item is, as the API names it: a table or a contract
-    items_screen.dart       Items, each side's under their main category in the report's order, read only, each with a chip per table (redix-api #196 R5)
     offered_items.dart      What an entry of one side may choose from, by category
-    project_column.dart     A column of the project, what it holds as the API names it, each knowing its word, and the values it takes
-    project_columns.dart    The project's columns, read only: the web sets them up (redix-app #126)
+    project_column.dart     A column of the project, what it holds as the API names it, and the values it takes
+    project_columns.dart    The project's columns, which Add entry asks as a table ticks them: the web sets them up and shows them (the owner, 7 Dec 2026)
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it

@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/format/date_format.dart';
-import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/new_project_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
@@ -49,15 +47,6 @@ void main() {
       final id = await $.idOf('projects.card.', () => Given.projectNamed(person, project));
       await $.says(ProjectsScreen.detailsKey(id), 'الفلة الغربية');
       await $.says(ProjectsScreen.statusKey(id).label, $.words.projectsPending);
-    });
-
-    phoneCase('redix-api #193 R43, #196 R7: a new project starts with no item and the five fixed columns alone', ($) async {
-      final person = await Given.registered();
-      await Given.approved(person.projectId);
-      await $.fromTheHome(person, HomeScreen.categoriesKey(person.projectId));
-      await $.reach($(CategoriesScreen.emptySideKey(isRevenue: false)));
-      await $.goTo($(CategoriesScreen.emptySideKey(isRevenue: true)));
-      expect([for (final column in await Given.columns(person)) column['holds']], ['entryDate', 'description', 'movement', 'account', 'entryAmount']);
     });
 
     phoneCase('NFR-04: the start date is today until changed, and shows as dd.MM.yyyy', ($) async {

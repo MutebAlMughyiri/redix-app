@@ -36,7 +36,7 @@ import 'package:redix/config/local_config.dart';
 import '../../test/support/ui_checks.dart' as checks;
 import '../../test/support/ui_checks.dart' show keyedBy;
 
-export '../../test/support/ui_checks.dart' show expectNothingToChange, holdsFocus, keyStartingWith, keyedBy;
+export '../../test/support/ui_checks.dart' show holdsFocus, keyStartingWith, keyedBy;
 
 /// The app's session while it is open, and whether it is open: every case of a class shares the one open app.
 var _session = Session();

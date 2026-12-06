@@ -14,9 +14,6 @@ import '../reports/item_reports_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
 import '../settings/payment_methods_screen.dart';
-import '../structure/categories_screen.dart';
-import '../structure/columns_screen.dart';
-import '../structure/items_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
@@ -29,7 +26,7 @@ import 'project_info_screen.dart';
 
 /// The open project's buttons, with what the signed-in user's permissions allow, four to a page, two by two, swiped sideways page by page with dots under them (the owner,
 /// 11 Nov 2026), going round: on from the last page comes the first, and back from the first the last. The first page holds the four used most: Contracts, Reports, the item reports and Suppliers; then Accounts, the VAT refund, Approvals and
-/// Documents, then the project's own: More info, the user's own permissions, its users, its main categories, items and columns (redix-api #196), its payment methods, exporting
+/// Documents, then the project's own: More info, the user's own permissions, its users, its payment methods, exporting
 /// its tables and importing a project file (UC-071), archiving it and retrieving an archive over it (UC-073). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
 /// says first, in one line, that it is read-only (redix-api 93).
 class ProjectSettingsCard extends StatefulWidget {
@@ -136,11 +133,6 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
       if (project.may(Permission.manageUsers))
         _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
-      if (project.may(Permission.manageStructure)) ...[
-        _button(HomeScreen.categoriesKey(id), words.categoriesTitle, CategoriesScreen.pathOf(id)),
-        _button(HomeScreen.itemsKey(id), words.categoriesItems, ItemsScreen.pathOf(id)),
-        _button(HomeScreen.columnsKey(id), words.columnsTitle, ColumnsScreen.pathOf(id)),
-      ],
       if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
       if (project.mayHandFiles) ...[
         _doing(HomeScreen.exportTablesKey(id), words.projectsExportTables, widget.onExportTables),

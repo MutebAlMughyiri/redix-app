@@ -290,5 +290,15 @@ void main() {
       await $.goTo($(PaymentMethodField.paymentMethodKey(methods.last['id'] as String)));
       expect($(PaymentMethodField.paymentMethodKey(methods.first['id'] as String)), findsNothing);
     });
+
+    phoneCase('AC-05.3: a disabled item is not offered in Add entry', ($) async {
+      final manager = await Given.manager();
+      final table = await Given.firstPurchaseTable(manager);
+      await Given.itemDisabled(manager, table.itemId);
+      await $.fromTheHome(manager, HomeScreen.addEntryKey(manager.projectId));
+      await $.tapOn(AddEntryScreen.tableKey);
+      await $.reach($(TablePicker.searchKey));
+      expect($(TablePicker.optionKey(table.tableId)), findsNothing);
+    });
   });
 }

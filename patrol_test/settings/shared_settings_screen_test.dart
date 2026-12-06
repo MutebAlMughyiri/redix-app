@@ -118,7 +118,7 @@ void main() {
       await $.onTheHome(manager);
       await $(HomeScreen.sharedSettingsKey(manager.projectId)).tap();
       await $.reach($(SharedSettingsScreen.whoKey));
-      for (final key in [HomeScreen.projectInfoKey(manager.projectId), HomeScreen.usersKey(manager.projectId), HomeScreen.categoriesKey(manager.projectId), HomeScreen.paymentMethodsKey(manager.projectId)]) {
+      for (final key in [HomeScreen.projectInfoKey(manager.projectId), HomeScreen.usersKey(manager.projectId), HomeScreen.paymentMethodsKey(manager.projectId)]) {
         expect($(key), findsNothing);
       }
     });

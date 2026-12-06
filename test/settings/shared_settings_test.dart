@@ -175,11 +175,11 @@ void main() {
     expect((isTicked(tester, 'project-0'), isTicked(tester, 'project-1')), (false, false));
   });
 
-  testWidgets("the owner, 9 Nov 2026: a project's More info, permissions, users, categories and items, and payment methods open from its home, beside loading its project file (redix-api #132), and Settings holds none of them", (tester) async {
+  testWidgets("the owner, 9 Nov 2026: a project's More info, permissions, users and payment methods open from its home, beside loading its project file (redix-api #132), and Settings holds none of them", (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await openProject(tester, api);
 
-    for (final key in [HomeScreen.projectInfoKey('project-0'), HomeScreen.myPermissionsKey('project-0'), HomeScreen.usersKey('project-0'), HomeScreen.categoriesKey('project-0'), HomeScreen.paymentMethodsKey('project-0')]) {
+    for (final key in [HomeScreen.projectInfoKey('project-0'), HomeScreen.myPermissionsKey('project-0'), HomeScreen.usersKey('project-0'), HomeScreen.paymentMethodsKey('project-0')]) {
       await showProjectSetting(tester, key);
       expect(isEnabled(tester, key), isTrue, reason: '$key');
     }

@@ -27,9 +27,6 @@ import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/columns_screen.dart';
-import 'package:redix/structure/items_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
@@ -361,43 +358,19 @@ void main() {
 
       final bone = api.addCategory(runningId, 'العظم');
       final tiles = api.addItem(bone, 'بند الدرابزين والألمنيوم مع التركيب الكامل', tables: ['مواد']);
-      final disabledItem = api.addItem(bone, 'بند الحديد', isActive: false);
-      final boneId = bone['id'] as String;
       final tilesId = tiles['id'] as String;
-      final tableId = FakeApi.tableIdsOf(tiles).last;
-      final areaColumn = api.addColumn(
+      api.addColumn(
         FakeApi.columnsPathOf(runningId, tilesId),
         'المساحة بالمتر المربع في الطابق الأرضي',
         holds: 'list',
         isRequired: true,
         showInReports: true,
         choices: [FakeApi.choice('choice-long', 'مرتجع من المشتريات السابقة على هذا البند')],
-      )['id']! as String;
-      await scrollAndTap(tester, api, HomeScreen.categoriesKey(runningId));
-      [CategoriesScreen.sideTitleKey(isRevenue: false), CategoriesScreen.categoryNameKey(boneId), CategoriesScreen.categoryDetailsKey(boneId)].forEach(expectFits);
-      await pressBack(tester, api);
-
-      await scrollAndTap(tester, api, HomeScreen.itemsKey(runningId));
-      [
-        ItemsScreen.sideTitleKey(isRevenue: false),
-        ItemsScreen.groupNameKey(boneId),
-        CategoriesScreen.itemNameKey(tilesId),
-        CategoriesScreen.itemDetailsKey(tilesId),
-        ItemsScreen.chipKey(tableId),
-        CategoriesScreen.itemDetailsKey(disabledItem['id'] as String),
-      ].forEach(expectFits);
-      await pressBack(tester, api);
-
-      await scrollAndTap(tester, api, HomeScreen.columnsKey(runningId));
-      final dateColumn = api.projectColumnsOf(runningId).first['id']! as String;
-      [ScreenTitle.subjectKey, ColumnsScreen.nameKey(dateColumn), ColumnsScreen.detailsKey(dateColumn), ColumnsScreen.fixedKey(dateColumn)].forEach(expectFits);
-      await tester.dragUntilVisible(find.byKey(ColumnsScreen.nameKey(areaColumn)), listRows, const Offset(0, -80));
-      [ColumnsScreen.nameKey(areaColumn), ColumnsScreen.detailsKey(areaColumn)].forEach(expectFits);
-      await pressBack(tester, api);
+      );
 
       final cardMethod = api.addPaymentMethod(runningId, 'شبكة')['id'] as String;
       final longMethod = api.addPaymentMethod(runningId, 'تحويل بنكي عن طريق الحساب الجاري للمؤسسة', isActive: false)['id'] as String;
-      for (final key in [HomeScreen.myPermissionsKey(runningId), HomeScreen.usersKey(runningId), HomeScreen.categoriesKey(runningId), HomeScreen.exportTablesKey(runningId), HomeScreen.importFileKey(runningId), HomeScreen.paymentMethodsKey(runningId)]) {
+      for (final key in [HomeScreen.myPermissionsKey(runningId), HomeScreen.usersKey(runningId), HomeScreen.exportTablesKey(runningId), HomeScreen.importFileKey(runningId), HomeScreen.paymentMethodsKey(runningId)]) {
         await showProjectSetting(tester, key);
         await bringIntoView(tester, find.byKey(key));
         expectFits(key);

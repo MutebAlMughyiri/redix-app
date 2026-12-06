@@ -62,7 +62,7 @@ void main() {
     await act(tester, api, () => tester.pageBack());
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-1'))));
 
-    for (final (key, shown) in [(HomeScreen.projectInfoKey('project-1'), findsOneWidget), (HomeScreen.usersKey('project-1'), findsNothing), (HomeScreen.categoriesKey('project-1'), findsNothing)]) {
+    for (final (key, shown) in [(HomeScreen.projectInfoKey('project-1'), findsOneWidget), (HomeScreen.usersKey('project-1'), findsNothing)]) {
       await showProjectSetting(tester, key);
       expect(find.byKey(key), shown);
     }
@@ -193,8 +193,6 @@ void main() {
     expect(find.byKey(HomeScreen.myPermissionsKey('project-0')), findsOneWidget);
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
     expect(find.byKey(HomeScreen.usersKey('project-0')), findsNothing);
-    await showProjectSetting(tester, HomeScreen.categoriesKey('project-0'));
-    expect(find.byKey(HomeScreen.categoriesKey('project-0')), findsNothing);
     await showProjectSetting(tester, HomeScreen.paymentMethodsKey('project-0'));
     expect(find.byKey(HomeScreen.paymentMethodsKey('project-0')), findsNothing);
   });

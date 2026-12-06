@@ -191,17 +191,8 @@ class HomeScreen extends StatefulWidget {
   /// «طلبات الصلاحيات» of the project [id], beside its users, for whoever manages them (redix-api #112 R3).
   static Key permissionRequestsKey(String id) => Key('home.permissionRequests.$id');
 
-  /// The way into the main categories of the project [id], moved from Settings (the owner, 9 Nov 2026).
-  static Key categoriesKey(String id) => Key('home.categories.$id');
-
-  /// The way into the items of the project [id] and their tables (redix-api #196 R1).
-  static Key itemsKey(String id) => Key('home.items.$id');
-
   /// The way into the payment methods of the project [id], moved from Settings (the owner, 9 Nov 2026).
   static Key paymentMethodsKey(String id) => Key('home.paymentMethods.$id');
-
-  /// The way into the columns of the project [id] (redix-api #196 R2).
-  static Key columnsKey(String id) => Key('home.columns.$id');
 
   /// «تصدير الجداول» in the project [id]'s settings, for whoever holds «ملفات المشروع» (redix-api #193 R13).
   static Key exportTablesKey(String id) => Key('home.exportTables.$id');

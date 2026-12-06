@@ -11,9 +11,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/columns_screen.dart';
-import 'package:redix/structure/items_screen.dart';
 import 'package:redix/users/users_screen.dart';
 
 import '../support/given.dart';
@@ -39,18 +36,6 @@ void main() {
       final member = await onTheHomeHolding($, [Permission.manageUsers]);
       await $.tapOn(HomeScreen.usersKey(member.projectId));
       await $.reach($(UsersScreen.newUserKey));
-    });
-
-    phoneCase('redix-api #196 R1: with manageStructure, Main categories, Items and Columns open', ($) async {
-      final member = await onTheHomeHolding($, [Permission.manageStructure]);
-      await $.tapOn(HomeScreen.categoriesKey(member.projectId));
-      await $.reach($(CategoriesScreen.sideTitleKey(isRevenue: false)));
-      await $.back();
-      await $.tapOn(HomeScreen.itemsKey(member.projectId));
-      await $.reach($(ItemsScreen.sideTitleKey(isRevenue: false)));
-      await $.back();
-      await $.tapOn(HomeScreen.columnsKey(member.projectId));
-      await $.reach($(keyedBy(ColumnsScreen.nameKey)));
     });
 
     phoneCase('with manageSettings, Payment methods opens', ($) async {
@@ -115,13 +100,6 @@ void main() {
     phoneCase('without manageUsers there is no Users', ($) async {
       final member = await onTheHomeHolding($, []);
       await noButton($, member, HomeScreen.usersKey(member.projectId));
-    });
-
-    phoneCase('redix-api #196 R1: without manageStructure there is no Main categories, Items or Columns', ($) async {
-      final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.categoriesKey(member.projectId));
-      await noButton($, member, HomeScreen.itemsKey(member.projectId));
-      await noButton($, member, HomeScreen.columnsKey(member.projectId));
     });
 
     phoneCase('without manageSettings there is no Payment methods', ($) async {

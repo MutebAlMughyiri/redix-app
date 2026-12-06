@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/ui/bottom_button.dart';
 
 // The checks both test folders make of what a screen shows, in one copy (findings row 226, the owner, 16 Nov 2026): the widget tests reach them through app_harness.dart, and the
 // phone's cases through patrol_test/support/steps.dart, so a fix to one check reaches both.
@@ -34,11 +33,3 @@ Finder keyStartingWith(String start) => find.byWidgetPredicate((widget) => widge
 
 /// Every widget keyed by [keyOf] for any id, such as the rows of a list whose ids a test does not know: the widgets whose key starts as [keyOf] keys an empty id.
 Finder keyedBy(Key Function(String id) keyOf) => keyStartingWith((keyOf('') as ValueKey<String>).value);
-
-/// That the screen in front changes nothing, as setup on the phone (redix-app #126): no bottom button, no handle, no menu and no swipe.
-void expectNothingToChange() {
-  expect(find.byKey(BottomButton.barKey), findsNothing);
-  expect(find.byType(ReorderableDragStartListener), findsNothing);
-  expect(find.byType(PopupMenuButton<VoidCallback>), findsNothing);
-  expect(find.byType(Dismissible), findsNothing);
-}
