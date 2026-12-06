@@ -7,7 +7,7 @@ import '../words/words.dart';
 
 /// Whose rule refused a part of a project file, as the API names it, each knowing the start of its words' keys: a refusal shows its owner's own word (redix-api #132 D14).
 enum ProjectFileOwner {
-  /// The file itself, read as a project: an account the project lacks, a file named in a row, a choice the lists do not hold, a report the project issued already.
+  /// The file itself, read as a project: an account the project lacks, a file named in a row, a choice no list column holds, a report the project issued already.
   file('projects.loadFile'),
 
   /// Add entry, which every row goes through (AC-57.4).
@@ -16,11 +16,8 @@ enum ProjectFileOwner {
   /// The structure: a category, an item or a table.
   structure('categories'),
 
-  /// A column set, or a column of one.
+  /// A column of the project, or a choice of a list column (redix-api #196).
   column('columns'),
-
-  /// A list, or a choice of one.
-  list('lists'),
 
   /// An account.
   account('accounts'),

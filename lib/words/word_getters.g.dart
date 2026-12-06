@@ -671,9 +671,6 @@ mixin WordGetters {
   /// The word `contracts.save`.
   String get contractsSave => text('contracts.save');
 
-  /// The word `contracts.setNeeded`.
-  String get contractsSetNeeded => text('contracts.setNeeded');
-
   /// The word `contracts.title`.
   String get contractsTitle => text('contracts.title');
 
