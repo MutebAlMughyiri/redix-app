@@ -9,7 +9,7 @@ import 'app_color.dart';
 /// next tone, a shade darker in light and a shade lighter in dark, grown from the one seed so it suits every theme. Every card and list tile of an odd row takes it, so the
 /// row reads as one; its frame, its colored words and its borders stay as they are.
 class RowStripe extends StatelessWidget {
-  /// The [index]th row, from 0, of its list: [child]. Its key is drawn from the row's own, so a list whose rows are dragged still tells them apart and the row is still
+  /// The [index]th row, from 0, of its list: [child]. Its key is drawn from the row's own, so a list whose rows move still tells them apart and the row is still
   /// found by its key, once.
   RowStripe({required this.index, required this.child}) : super(key: ValueKey((RowStripe, child.key ?? index)));
 

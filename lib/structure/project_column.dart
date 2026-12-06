@@ -56,8 +56,6 @@ enum ColumnHolds {
   /// True for the five columns every table ticks: the date, the description, the movement type, the account and the amount (redix-api #196 R7).
   bool get isFixed => this == entryDate || this == description || this == movement || this == account || this == entryAmount;
 
-  /// True for the four fixed columns every entry gives, whatever its table says; the description is required where its table says (R8).
-  bool get isAlwaysRequired => isFixed && this != description;
 
   /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
   /// column of each per project (G4).
@@ -82,8 +80,6 @@ class ColumnChoice {
   final bool isOffered;
 }
 
-/// A list column's choice as its dialog has it typed (redix-api #196 D4): the [id] of one held, empty for a new one, its [name], and whether entries are [isOffered] it.
-typedef TypedChoice = ({String id, String name, bool isOffered});
 
 /// A column (العمود) of the project, made once on Columns and ticked by its tables (redix-api #196, R2, R3), as the API answers it. Whether an entry must give it is
 /// each table's own (R8). The rules live in the API; the app only draws what it is told.
@@ -99,8 +95,6 @@ class ProjectColumn {
         [for (final choice in json['choices'] as List<dynamic>? ?? const []) ColumnChoice.fromJson(choice as Map<String, dynamic>)],
       );
 
-  /// No column, which a new one starts from: text, printed in the reports, as the web's popup starts it.
-  ProjectColumn.none() : this._('', '', '', ColumnHolds.text, true, const []);
 
   ProjectColumn._(this.id, this.key, this.name, this.holds, this.showInReports, this.choices);
 
@@ -122,8 +116,6 @@ class ProjectColumn {
   /// A list column's choices, a stopped one included, in order; empty for any other.
   final List<ColumnChoice> choices;
 
-  /// The same column holding [choices], for showing a new order at once.
-  ProjectColumn withChoices(List<ColumnChoice> choices) => ProjectColumn._(id, key, name, holds, showInReports, choices);
 
   /// The choices an entry is offered, its own [chosen] one among them though it is stopped (redix-api #193, D4).
   List<ColumnChoice> offeredTo(String chosen) => choices.where((choice) => choice.isOffered || choice.id == chosen).toList();

@@ -56,18 +56,3 @@ class ListSearch<T> {
 
   static String _nothing(Object? item) => '';
 }
-
-/// Tells the rows of a list whether a search narrows it, so what works only on the whole list, such as dragging rows into order, waits until it is cleared.
-class ListNarrowed extends InheritedWidget {
-  /// [child], the rows of a list that [isNarrowed] while a search holds text.
-  const ListNarrowed({super.key, required this.isNarrowed, required super.child});
-
-  /// True while a search narrows the list.
-  final bool isNarrowed;
-
-  /// Whether a search narrows the list [context] is in; false outside any list.
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ListNarrowed>()?.isNarrowed ?? false;
-
-  @override
-  bool updateShouldNotify(ListNarrowed oldWidget) => oldWidget.isNarrowed != isNarrowed;
-}

@@ -28,11 +28,8 @@ import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/column_dialog.dart';
 import 'package:redix/structure/columns_screen.dart';
-import 'package:redix/structure/item_tables_screen.dart';
 import 'package:redix/structure/items_screen.dart';
-import 'package:redix/structure/table_dialog.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
@@ -377,76 +374,25 @@ void main() {
         choices: [FakeApi.choice('choice-long', 'مرتجع من المشتريات السابقة على هذا البند')],
       )['id']! as String;
       await scrollAndTap(tester, api, HomeScreen.categoriesKey(runningId));
-      [
-        CategoriesScreen.hintKey,
-        CategoriesScreen.sideTitleKey(isRevenue: false),
-        CategoriesScreen.addCategoryKey,
-        CategoriesScreen.categoryHandleKey(boneId),
-        CategoriesScreen.categoryNameKey(boneId),
-        CategoriesScreen.categoryDetailsKey(boneId),
-        CategoriesScreen.categoryMenuKey(boneId),
-      ].forEach(expectFits);
+      [CategoriesScreen.sideTitleKey(isRevenue: false), CategoriesScreen.categoryNameKey(boneId), CategoriesScreen.categoryDetailsKey(boneId)].forEach(expectFits);
       await pressBack(tester, api);
 
       await scrollAndTap(tester, api, HomeScreen.itemsKey(runningId));
       [
-        ItemsScreen.addKey,
         ItemsScreen.sideTitleKey(isRevenue: false),
         ItemsScreen.groupNameKey(boneId),
-        CategoriesScreen.itemHandleKey(tilesId),
         CategoriesScreen.itemNameKey(tilesId),
         CategoriesScreen.itemDetailsKey(tilesId),
-        CategoriesScreen.itemMenuKey(tilesId),
         ItemsScreen.chipKey(tableId),
-        ItemsScreen.newTableKey(tilesId),
         CategoriesScreen.itemDetailsKey(disabledItem['id'] as String),
       ].forEach(expectFits);
-
-      await act(tester, api, () => tester.tap(find.byKey(ItemsScreen.addKey)));
-      [OneFieldDialog.fieldKey, CategoriesScreen.sideChoiceKey, CategoriesScreen.categoryChoiceKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-
-      await bringIntoView(tester, find.byKey(ItemsScreen.chipKey(tableId)));
-      await act(tester, api, () => tester.tap(find.byKey(ItemsScreen.chipKey(tableId))));
-      [TableDialog.nameKey, TableDialog.contractKey, TableDialog.columnsKey, TableDialog.columnKey(areaColumn), TableDialog.inTableKey(areaColumn), TableDialog.requiredKey(areaColumn)]
-          .forEach(expectFits);
-      await bringIntoView(tester, find.byKey(TableDialog.missingColumnKey));
-      [TableDialog.missingColumnKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-
-      await bringIntoView(tester, find.byKey(CategoriesScreen.itemMenuKey(tilesId)));
-      await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.itemMenuKey(tilesId))));
-      [
-        CategoriesScreen.renameItemKey,
-        CategoriesScreen.tablesKey,
-        CategoriesScreen.moveItemKey,
-        CategoriesScreen.changeSideKey,
-        CategoriesScreen.tablePercentagesKey,
-        CategoriesScreen.disableItemKey,
-      ].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(CategoriesScreen.tablesKey)));
-      [ItemTablesScreen.hintKey, ItemTablesScreen.addKey, ItemTablesScreen.handleKey(tableId), ItemTablesScreen.tableNameKey(tableId), ItemTablesScreen.detailsKey(tableId), ItemTablesScreen.menuKey(tableId)].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ItemTablesScreen.menuKey(tableId))));
-      expectFits(ItemTablesScreen.editKey);
-      await act(tester, api, () => tester.tap(find.byKey(ItemTablesScreen.editKey)));
-      [TableDialog.nameKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
-      await pressBack(tester, api);
       await pressBack(tester, api);
 
       await scrollAndTap(tester, api, HomeScreen.columnsKey(runningId));
       final dateColumn = api.projectColumnsOf(runningId).first['id']! as String;
-      [ScreenTitle.subjectKey, ColumnsScreen.hintKey, ColumnsScreen.handleKey(dateColumn), ColumnsScreen.nameKey(dateColumn), ColumnsScreen.detailsKey(dateColumn), ColumnsScreen.fixedKey(dateColumn), ColumnsScreen.addKey]
-          .forEach(expectFits);
+      [ScreenTitle.subjectKey, ColumnsScreen.nameKey(dateColumn), ColumnsScreen.detailsKey(dateColumn), ColumnsScreen.fixedKey(dateColumn)].forEach(expectFits);
       await tester.dragUntilVisible(find.byKey(ColumnsScreen.nameKey(areaColumn)), listRows, const Offset(0, -80));
       [ColumnsScreen.nameKey(areaColumn), ColumnsScreen.detailsKey(areaColumn)].forEach(expectFits);
-      await bringIntoView(tester, find.byKey(ColumnsScreen.rowKey(areaColumn).body));
-      await act(tester, api, () => tester.tap(find.byKey(ColumnsScreen.rowKey(areaColumn).body)));
-      [ColumnDialog.nameKey, ColumnDialog.usedByKey, ColumnDialog.holdsKey, ColumnDialog.choicesKey, ColumnDialog.choiceHandleKey(0), ColumnDialog.choiceNameKey(0), ColumnDialog.choiceOfferedKey(0)]
-          .forEach(expectFits);
-      await bringIntoView(tester, find.byKey(ColumnDialog.reportsKey));
-      [ColumnDialog.addChoiceKey, ColumnDialog.reportsKey, ChangeDialog.saveKey].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await pressBack(tester, api);
 
       final cardMethod = api.addPaymentMethod(runningId, 'شبكة')['id'] as String;

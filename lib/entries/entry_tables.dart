@@ -3,7 +3,7 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
-import '../structure/item_tables.dart';
+import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,

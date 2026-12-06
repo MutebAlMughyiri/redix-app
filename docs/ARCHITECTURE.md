@@ -185,29 +185,18 @@ lib/
   sharing/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it
   structure/
-    add_category_dialog.dart Asks for a new main category's name and side
-    add_item_dialog.dart    Asks for a new item's name, side and main category, with no table (redix-api #196 R1)
-    categories.dart         A project's main categories and items, and the one way to change them
-    categories_screen.dart  Main categories, the expenses then the revenue: whoever shapes the structure adds, renames, drags, disables and deletes them; none shows its items (redix-api #196 R4)
+    categories.dart         A project's main categories and items, read only: the web sets them up (redix-app #126)
+    categories_screen.dart  Main categories, the expenses then the revenue, read only; none shows its items (redix-api #196 R4)
     category.dart           A line of a side: a main category with its items, or an item standing alone; and what an item is for, as the API names it
-    category_card.dart      One main category on the list: its name, how many items it holds or that it is disabled, and a handle to drag it
-    category_choice.dart    The main category of an item, of its side, or none, for the dialogs that ask it
-    change_item_side_dialog.dart Asks which side an item is on
-    column_dialog.dart      Asks one column, to add it or change it: its name, what it holds, chosen once, whether reports print it and a list's choices; a change names the tables it reaches
-    columns_screen.dart     The project's columns in their one order: each added, opened, dragged and removed by a swipe that says first what goes; the five fixed ones are marked (redix-api #196 R2)
-    item_category_dialog.dart Asks which main category an item is in, or none
+    category_card.dart      One main category on the list: its name, and how many items it holds or that it is disabled
+    columns_screen.dart     The project's columns in their one order, read only, each saying what it holds and how many tables tick it; the five fixed ones are marked (redix-api #196 R2)
     item_picker.dart        The field that chooses an item, opening a sheet of what is on offer, by category, with every name in full
-    item_row.dart           One item: its name and how many tables it has, or that it is disabled, a handle to drag it, and a menu of what can be done to it, the way into its tables among them
-    item_tables.dart        The tables of one item's sheet, and the one way to change them
-    item_tables_screen.dart An item's tables, in the order its sheet prints them, contracts among them, each with how many approved entries it holds
-    items_screen.dart       Items, each side's under their main category in the report's order: each with a chip per table opening its dialog, and New table (redix-api #196 R5)
+    item_row.dart           One item: its name, and how many tables it has or that it is disabled
+    item_table_kind.dart    What a table of an item is, as the API names it: a table or a contract
+    items_screen.dart       Items, each side's under their main category in the report's order, read only, each with a chip per table (redix-api #196 R5)
     offered_items.dart      What an entry of one side may choose from, by category
     project_column.dart     A column of the project, what it holds as the API names it, each knowing its word, and the values it takes
-    project_columns.dart    The project's columns, and the one way to change them and a list column's choices
-    side_choice.dart        Expenses or revenue, for the dialogs that ask it
-    table_dialog.dart       Asks one table, to add it or change it: its name, the project's columns it ticks, each required or not, and, ticked «عقد», its contractor and value
-    ticked_column.dart      A column a table ticks, and whether its entries must give it
-    typed_table.dart        A table as it is typed, and what is sent for it
+    project_columns.dart    The project's columns, read only: the web sets them up (redix-app #126)
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it
@@ -231,7 +220,6 @@ lib/
     bottom_button.dart      A screen's main action: one full-width filled button at its bottom, the same on every screen
     change_dialog.dart      A dialog that sends a change: it closes once saved, and a refusal stays in it with what was typed
     confirm_dialog.dart     Asks before a change that deserves a second thought: what it applies to, what it means, and a red button to go ahead
-    drag_handle.dart        The one drag handle of a row put in order, grayed and still while a search narrows its list
     filter_line.dart        The one line of filters under a search line: a segmented choice, a chip on or off, a chip opening a list of many or of one, an action chip
     entry_field.dart        One typed field of an entry's form, the same on every kind of entry: text, or a number on the phone's number keyboard
     form_error.dart    A form's error: the line above its first field, brought to the top of the view when it appears (redix-app #98)
@@ -311,7 +299,7 @@ The code holds a word's key, never its value. `Words.of(context).appTitle` reads
 
 ## Data the API owns
 
-Settings such as projects keep nothing on the phone: the API owns every rule, the app sends the change and draws what the API answers. `ApiList` reads the list again after every answer, so its order and each status have one source. A screen with two lists reads them at once. `Projects` and `Users` extend it, and hold only their own calls; `ApiListBody` draws its states on every such screen; a screen that filters its list hands it `keeps`, so a filter that keeps nothing says so in the list's own empty line. Every refusal becomes a word key in one place, `refusalOf` in `lib/api.dart`: the code the API names, or `refused` when it names none. Every answer becomes what the app holds in one place too, `madeFrom` in `lib/api.dart`: one in a shape this version no longer reads, as a copy an earlier version kept on the phone may be, fails as nothing kept would (redix-api #126). A dragged row is the one thing shown before the API answers: `ApiList.reorder` keeps it where it was dropped, and a refused or lost order goes back to what the API holds. A change whose answer says more than a code reads `ApiList.lastAnswer`. A list whose address follows what is asked, like a search, moves with `ApiList.pointAt`, and an answer from the old address never shows.
+Settings such as projects keep nothing on the phone: the API owns every rule, the app sends the change and draws what the API answers. `ApiList` reads the list again after every answer, so its order and each status have one source. A screen with two lists reads them at once. `Projects` and `Users` extend it, and hold only their own calls; `ApiListBody` draws its states on every such screen; a screen that filters its list hands it `keeps`, so a filter that keeps nothing says so in the list's own empty line. Every refusal becomes a word key in one place, `refusalOf` in `lib/api.dart`: the code the API names, or `refused` when it names none. Every answer becomes what the app holds in one place too, `madeFrom` in `lib/api.dart`: one in a shape this version no longer reads, as a copy an earlier version kept on the phone may be, fails as nothing kept would (redix-api #126). A change whose answer says more than a code reads `ApiList.lastAnswer`. A list whose address follows what is asked, like a search, moves with `ApiList.pointAt`, and an answer from the old address never shows.
 
 ## Rules every part follows
 

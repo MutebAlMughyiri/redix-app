@@ -136,9 +136,6 @@ class Project {
   /// file with entries needs more, which the API decides once it reads the file (redix-api #193, R13).
   bool get mayBringIn => !isFinished && mayHandFiles;
 
-  /// Whether the signed-in user may change the project's structure now.
-  bool get mayChangeStructure => !isFinished && may(Permission.manageStructure);
-
   /// Whether the signed-in user may add a supplier to the project's register now.
   bool get mayAddSupplier => !isFinished && may(Permission.addSupplier);
 

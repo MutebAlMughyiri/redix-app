@@ -46,9 +46,8 @@ void main() {
     expect(columnOf('text').accepts('أحمر داكن'), isFalse);
   });
 
-  test('redix-api #196 R7, R8: the date, the description, the movement type, the account and the amount alone are fixed, all but the description always required, and a value is what a project may hold more than once', () {
+  test('redix-api #196 R7, R8: the date, the description, the movement type, the account and the amount alone are fixed, and a value is what a project may hold more than once', () {
     expect([for (final holds in ColumnHolds.values) if (holds.isFixed) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.description, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
-    expect([for (final holds in ColumnHolds.values) if (holds.isAlwaysRequired) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
     expect([for (final holds in ColumnHolds.values) if (holds.isValue) holds], [ColumnHolds.text, ColumnHolds.number, ColumnHolds.money, ColumnHolds.date, ColumnHolds.list]);
   });
 

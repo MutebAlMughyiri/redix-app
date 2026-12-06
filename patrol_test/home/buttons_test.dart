@@ -44,13 +44,13 @@ void main() {
     phoneCase('redix-api #196 R1: with manageStructure, Main categories, Items and Columns open', ($) async {
       final member = await onTheHomeHolding($, [Permission.manageStructure]);
       await $.tapOn(HomeScreen.categoriesKey(member.projectId));
-      await $.reach($(CategoriesScreen.addCategoryKey));
+      await $.reach($(CategoriesScreen.sideTitleKey(isRevenue: false)));
       await $.back();
       await $.tapOn(HomeScreen.itemsKey(member.projectId));
-      await $.reach($(ItemsScreen.addKey));
+      await $.reach($(ItemsScreen.sideTitleKey(isRevenue: false)));
       await $.back();
       await $.tapOn(HomeScreen.columnsKey(member.projectId));
-      await $.reach($(ColumnsScreen.addKey));
+      await $.reach($(keyedBy(ColumnsScreen.nameKey)));
     });
 
     phoneCase('with manageSettings, Payment methods opens', ($) async {

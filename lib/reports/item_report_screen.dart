@@ -16,7 +16,7 @@ import '../ui/screen_title.dart';
 import '../ui/search_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
-import '../structure/item_tables.dart';
+import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 import 'item_report.dart';
 import 'report_files.dart';

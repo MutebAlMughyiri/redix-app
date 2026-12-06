@@ -1,8 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'item_tables.dart';
-import 'ticked_column.dart';
+import 'item_table_kind.dart';
 
 /// What an item is for (FR-38), as the API names it: its side of the summary (redix-api #193, R21).
 enum ItemType {
@@ -24,11 +23,10 @@ class Item {
       name = json['name'] as String,
       type = ItemType.values.byName(json['type'] as String),
       isActive = json['isActive'] as bool,
-      showsTablePercentages = json['showsTablePercentages'] as bool,
       tables = [for (final table in json['tables'] as List<dynamic>) StructureTable.fromJson(table as Map<String, dynamic>)];
 
   /// No item, for a screen whose list is not read yet.
-  Item.none() : id = '', name = '', type = ItemType.expenses, isActive = false, showsTablePercentages = false, tables = const [];
+  Item.none() : id = '', name = '', type = ItemType.expenses, isActive = false, tables = const [];
 
   /// The item's id.
   final String id;
@@ -42,21 +40,19 @@ class Item {
   /// False once disabled: it disappears from entry and stays in the reports.
   final bool isActive;
 
-  /// True when its sheet in the report calculates each table's percentage of the grand total.
-  final bool showsTablePercentages;
 
   /// Its tables, in the order its sheet prints them.
   final List<StructureTable> tables;
 }
 
-/// One of an item's tables as the structure lists it (redix-api #196 R3): a chip on Items opening it, and the project's columns it ticks, which Columns counts.
+/// One of an item's tables as the structure lists it (redix-api #196 R3): a chip on Items, and the project's columns it ticks, which Columns counts.
 class StructureTable {
   /// The table the API describes in [json].
   StructureTable.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       name = json['name'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
-      ticks = TickedColumn.listOf(json['columns'] as List<dynamic>);
+      columnIds = [for (final tick in json['columns'] as List<dynamic>) (tick as Map<String, dynamic>)['columnId'] as String];
 
   /// The table's id, a contract's own.
   final String id;
@@ -67,11 +63,8 @@ class StructureTable {
   /// What it is.
   final ItemTableKind kind;
 
-  /// The project's columns it ticks.
-  final List<TickedColumn> ticks;
-
-  /// Whether it ticks the column [columnId].
-  bool hasColumn(String columnId) => ticks.any((tick) => tick.columnId == columnId);
+  /// The ids of the project's columns it ticks.
+  final List<String> columnIds;
 }
 
 /// A line of a side of a project's summary, as the API answers it (redix-api #193, R18, R19): a category (التصنيف الرئيسي) with its items, or an item standing alone.
@@ -84,8 +77,6 @@ class Category {
       isActive = json['isActive'] as bool,
       standsAlone = json['standsAlone'] as bool,
       items = [for (final item in json['items'] as List<dynamic>) Item.fromJson(item as Map<String, dynamic>)];
-
-  Category._(this.id, this.name, this.isRevenue, this.isActive, this.standsAlone, this.items);
 
   /// The category's id, or that of the item standing alone.
   final String id;
@@ -104,7 +95,4 @@ class Category {
 
   /// Its items, in order.
   final List<Item> items;
-
-  /// The same category holding [items], for showing a new order at once.
-  Category withItems(List<Item> items) => Category._(id, name, isRevenue, isActive, standsAlone, items);
 }

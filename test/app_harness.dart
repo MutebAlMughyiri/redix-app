@@ -498,13 +498,9 @@ class FakeApi {
   /// Each project's categories, as the API answers them.
   final categories = <String, List<Map<String, Object>>>{};
 
-  /// The status and problem code the API answers to a change of the structure; 2xx makes the change. An empty code sends none.
-  var structureAnswer = (status: 200, code: '');
 
-  /// What that answer says besides its code, such as the set a signed list is refused over.
-  var structureAnswerExtra = const <String, Object>{};
 
-  /// The changes of the structure the app sent, as `path` and body.
+  /// The changes of the structure the app sent, as `path` and body: none, the web sets it up (redix-app #126).
   final sentStructureChanges = <(String, Map<String, dynamic>)>[];
 
   /// The columns some tables tick, by the address [columnsPathOf] names for them, all among their project's (redix-api #196 R3).
@@ -513,8 +509,6 @@ class FakeApi {
   /// Each project's columns, in their one order (redix-api #196 R2).
   final projectColumns = <String, List<Map<String, Object>>>{};
 
-  /// What `GET .../items/{itemId}/tables/new` answers: the columns a new table ticks first (G10, G11).
-  var newTableTicks = <Map<String, Object>>[];
 
   /// Each project's payment methods, as the API answers them.
   final paymentMethods = <String, List<Map<String, Object>>>{};
@@ -562,11 +556,7 @@ class FakeApi {
   /// The changes of a project's settings the app sent, as `path` and body.
   final sentSettingsChanges = <(String, Map<String, dynamic>)>[];
 
-  /// How many tables and entries use each column, by its id, as its use answers (redix-api #193, R7); none of each otherwise.
-  final columnUse = <String, ({int tables, int entries})>{};
 
-  /// The choices a new list column is sent with, as the API keeps them (redix-api #196 D4).
-  List<Map<String, Object>> _choicesOf(Map<String, dynamic> body) => [for (final name in body['choices'] as List<dynamic>? ?? const []) choice('choice-${_nextStructureId++}', name as String)];
 
   var _nextStructureId = 0;
 
@@ -1571,12 +1561,6 @@ class FakeApi {
   http.Response _answerStructure(http.Request request) {
     final segments = request.url.pathSegments;
     final list = categories.putIfAbsent(segments[1], () => []);
-    if (request.method == 'GET' && segments.length == 5 && segments[4] == 'tables') {
-      return _json(tablesOf(segments[1], segments[3]), 200);
-    }
-    if (request.method == 'GET' && segments.length == 6 && segments[5] == 'new') {
-      return _json({'columns': newTableTicks}, 200);
-    }
     if (request.method == 'GET' && segments.last == 'offered') {
       return _json(_offeredOf(segments[1], list, request.url.queryParameters['itemType']!), 200);
     }
@@ -1591,79 +1575,9 @@ class FakeApi {
           },
       ], 200);
     }
-    final body = _bodyOf(request);
-    sentStructureChanges.add((_written(request), body));
-    if (structureAnswer.status >= 300) {
-      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code}, structureAnswer.status);
-    }
-    final items = [for (final category in list) ...category['items']! as List<Map<String, Object>>];
-    final rows = segments[2] == 'categories' ? list : items;
-    final row = segments.length > 3 ? rows.where((row) => row['id'] == segments[3]).firstOrNull ?? const <String, Object>{} : const <String, Object>{};
-    void reorderBy(List<Map<String, Object>> rows) {
-      final order = body['ids'] as List<dynamic>;
-      rows.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
-    }
-
-    switch (segments.sublist(2)) {
-      case ['categories']:
-        addCategory(segments[1], body['name'] as String, isRevenue: body['isRevenue'] as bool);
-      case ['categories', 'reorder']:
-        reorderBy(list);
-      case ['categories', _] when request.method == 'DELETE':
-        list.remove(row);
-      case ['items']:
-        final isRevenue = body['type'] == 'revenue';
-        final added = body['categoryId'] is String
-            ? addItem(list.singleWhere((category) => category['id'] == body['categoryId']), body['name'] as String, isRevenue: isRevenue)
-            : addStandingItem(segments[1], body['name'] as String, isRevenue: isRevenue);
-        (added['tables']! as List<Map<String, Object>>).clear();
-      case ['items', _, 'category']:
-        for (final category in list) {
-          (category['items']! as List<Map<String, Object>>).remove(row);
-        }
-        list.removeWhere((category) => category['standsAlone'] == true && (category['items']! as List<Object>).isEmpty);
-        if (body['categoryId'] case final String categoryId) {
-          (list.singleWhere((category) => category['id'] == categoryId)['items']! as List<Map<String, Object>>).add(row);
-        } else {
-          list.add({...row, 'isRevenue': row['type'] == 'revenue', 'standsAlone': true, 'items': [row]});
-        }
-      case ['categories', _, 'items', 'reorder']:
-        reorderBy(row['items']! as List<Map<String, Object>>);
-      case [_, _, 'disable']:
-        row['isActive'] = false;
-      case [_, _, 'enable']:
-        row['isActive'] = true;
-      case ['items', _, 'side']:
-        row['type'] = body['type'] as String;
-      case ['items', _, 'table-percentages']:
-        row['showsTablePercentages'] = body['isOn'] as bool;
-      case ['items', _, 'tables', 'reorder']:
-        reorderBy(row['tables']! as List<Map<String, Object>>);
-      case ['items', _, 'tables']:
-        final table = _table((body['name'] as String).isEmpty ? row['name']! as String : body['name'] as String, 'ticks-${_nextStructureId++}');
-        _tick(segments[1], table['setId']! as String, body);
-        (row['tables']! as List<Map<String, Object>>).add(table);
-      case ['items', _, 'tables', final tableId] when request.method == 'DELETE':
-        (row['tables']! as List<Map<String, Object>>).removeWhere((table) => table['id'] == tableId);
-      case ['items', _, 'tables', final tableId]:
-        final contract = (contracts[segments[1]] ?? const <Map<String, Object>>[]).where((contract) => contract['id'] == tableId).firstOrNull;
-        final table = contract ?? (_tableOf(row, tableId)..['name'] = (body['name'] as String).isEmpty ? row['name']! : body['name'] as String);
-        table['setId'] = 'ticks-$tableId';
-        _tick(segments[1], 'ticks-$tableId', body);
-      default:
-        row['name'] = body['name'] as String;
-    }
-    return _json({}, 200);
+    sentStructureChanges.add((_written(request), _bodyOf(request)));
+    return _json({}, 404);
   }
-
-  /// Makes the tables of [set] tick the columns [body] sends, among the project's (redix-api #196 R3).
-  void _tick(String projectId, String set, Map<String, dynamic> body) {
-    final ticked = {for (final tick in (body['columns'] as List<dynamic>).cast<Map<String, dynamic>>()) tick['columnId']};
-    columns[_ticksPath(projectId, set)] = [for (final column in projectColumnsOf(projectId)) if (ticked.contains(column['id'])) column];
-  }
-
-  /// The table [tableId] of [item].
-  static Map<String, Object> _tableOf(Map<String, Object> item, String tableId) => (item['tables']! as List<Map<String, Object>>).singleWhere((table) => table['id'] == tableId);
 
   /// A choice of a list as the API answers it: its [id] and its [name], offered unless it was stopped.
   static Map<String, Object> choice(String id, String name, {bool isOffered = true}) => {'id': id, 'name': name, 'isOffered': isOffered};
@@ -1732,48 +1646,15 @@ class FakeApi {
   /// The column the tables at the address [path] tick that holds [holds].
   Map<String, Object> columnOf(String path, String holds) => columnsAt(path).singleWhere((column) => column['holds'] == holds);
 
-  /// Answers the project's columns (UC-013, redix-api #196 R2, D3, D4): the list, a column's use, and a change of a column or of a list column's choices.
+  /// Answers the project's columns (UC-013, redix-api #196 R2, D3): the list; a change is kept, and not found (redix-app #126).
   http.Response _answerColumns(http.Request request) {
     final segments = request.url.pathSegments;
     final rows = projectColumnsOf(segments[1]);
-    if (segments.last == 'use') {
-      final use = columnUse[segments[3]] ?? (tables: 0, entries: 0);
-      return _json({'tables': use.tables, 'entries': use.entries}, 200);
-    }
     if (request.method == 'GET') {
       return _json(rows, 200);
     }
-    final body = _bodyOf(request);
-    sentStructureChanges.add((_written(request), body));
-    if (structureAnswer.status >= 300) {
-      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code, ...structureAnswerExtra}, structureAnswer.status);
-    }
-    void reorderBy(List<Map<String, Object>> rows) {
-      final order = body['ids'] as List<dynamic>;
-      rows.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
-    }
-
-    final column = rows.where((column) => segments.length > 3 && column['id'] == segments[3]).firstOrNull ?? <String, Object>{};
-    switch (segments.sublist(3)) {
-      case []:
-        rows.add(_column(body['name'] as String, holds: body['holds'] as String, showInReports: body['showInReports'] as bool, choices: _choicesOf(body)));
-      case ['reorder']:
-        reorderBy(rows);
-      case [_] when request.method == 'DELETE':
-        rows.remove(column);
-        for (final ticked in columns.entries.where((ticked) => ticked.key.startsWith('/projects/${segments[1]}/'))) {
-          ticked.value.remove(column);
-        }
-      case [_]:
-        column.addAll({'name': body['name'] as String, 'showInReports': body['showInReports'] as bool});
-      case [_, 'choices']:
-        (column['choices']! as List<Map<String, Object>>).add(choice('choice-${_nextStructureId++}', body['name'] as String));
-      case [_, 'choices', 'reorder']:
-        reorderBy(column['choices']! as List<Map<String, Object>>);
-      case [_, 'choices', final id]:
-        (column['choices']! as List<Map<String, Object>>).singleWhere((choice) => choice['id'] == id).addAll(body.cast<String, Object>());
-    }
-    return _json({}, 200);
+    sentStructureChanges.add((_written(request), _bodyOf(request)));
+    return _json({}, 404);
   }
 
   /// Answers a request about a code by email as [codeAnswers] says, keeping what was sent; a confirmed address becomes [email] (redix-api #127).

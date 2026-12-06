@@ -14,7 +14,7 @@
 | Photograph the invoice | Tap **Take a picture**. Line up the invoice and take it; it is cropped and made smaller for you. **Take again** replaces it. A table without an attachment column asks for no picture. |
 | Use a file instead | Tap **Pick from files** for a picture or a PDF. |
 | Choose the item | Tap **Item**, and type in its search to find an item or a contractor. Each item shows by its category, with its named tables and its contracts under it. An item's own table, or a named one, takes a purchase; a contract's takes a [contractor payment](contractor-payment.md). |
-| Fill the table's own fields | Each table asks the columns it ticks, in the project's order, as Finance set them in [Columns](columns.md) and in the table's form. Every table asks the date, the movement type, the account and the amount. A field marked with * must be filled. |
+| Fill the table's own fields | Each table asks the columns it ticks, in the project's order, as Finance set them on REDIX's web site ([Columns](columns.md)). Every table asks the date, the movement type, the account and the amount. A field marked with * must be filled. |
 | Enter the amount | Type the total that was paid. It is always typed, and nothing is worked out for you. |
 | Choose the movement type | Choose **Money added** or **Money taken out**. Neither is chosen until you choose. The amount is always above zero. |
 | Describe it | Where the table has **الوصف**, type what it is: what was bought, or what was paid. |
@@ -45,7 +45,7 @@ No VAT is entered or kept: the VAT statement works it out of each total when the
 | تصوّر الفاتورة | اضغط **تصوير الفاتورة**، ووجّه الكاميرا إليها والتقطها، فتُقص وتُصغَّر تلقائياً. **إعادة التصوير** تستبدلها. والجدول الذي ليس فيه عمود مرفق لا يطلب صورة. |
 | تستخدم ملفاً بدلاً منها | اضغط **اختيار من الملفات** لصورة أو ملف PDF. |
 | تختار البند | اضغط **البند**، واكتب في بحثه لتجد بنداً أو مقاولاً. يظهر كل بند تحت تصنيفه، وتحته جداوله المسماة وعقوده. جدول البند نفسه أو جدول مسمى يأخذ عملية شراء، وجدول العقد يأخذ [دفعة مقاول](contractor-payment.md). |
-| تعبّئ حقول الجدول | يطلب كل جدول الأعمدة التي اختارها، بترتيب المشروع، كما أعدّتها المالية في [الأعمدة](columns.md) وفي نموذج الجدول. وكل جدول يطلب التاريخ ونوع الحركة والحساب والمبلغ. والحقل الذي عليه علامة * إلزامي. |
+| تعبّئ حقول الجدول | يطلب كل جدول الأعمدة التي اختارها، بترتيب المشروع، كما أعدّتها المالية في موقع REDIX على الويب ([الأعمدة](columns.md)). وكل جدول يطلب التاريخ ونوع الحركة والحساب والمبلغ. والحقل الذي عليه علامة * إلزامي. |
 | تُدخل المبلغ | اكتب الإجمالي المدفوع. يُكتب دائماً، ولا يُحسب عنك شيء. |
 | تختار نوع الحركة | اختر **إضافة مبلغ** أو **سحب مبلغ**. لا يُختار أي منهما حتى تختار. والمبلغ دائماً أكبر من صفر. |
 | تصف القيد | حيث يكون في الجدول **الوصف**، اكتب ما هو: ما اشتُري أو ما دُفع. |

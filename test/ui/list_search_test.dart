@@ -6,11 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
-import 'package:redix/ui/app_color.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
@@ -127,29 +125,5 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ContractsScreen.filterKey(ContractFilter.all))));
     await foldFilters(tester, api);
     expect(filterIcon(tester), Icons.filter_alt_outlined);
-  });
-
-  testWidgets('Categories: while a search holds text every drag handle stays in place, grayed, and drags nothing; cleared, they drag again', (tester) async {
-    final api = FakeApi()..addProject('مشروع A');
-    final finishing = api.addCategory('project-0', 'التشطيب');
-    final bone = api.addCategory('project-0', 'العظم')['id']! as String;
-    api.addItem(finishing, 'البلاط');
-    final finishingId = finishing['id']! as String;
-    await openProject(tester, api);
-    await scrollAndTap(tester, api, HomeScreen.categoriesKey('project-0'));
-    final handle = find.byKey(CategoriesScreen.categoryHandleKey(finishingId));
-    bool drags() => tester.widget<ReorderableDragStartListener>(find.byKey(CategoriesScreen.categoryHandleKey(finishingId).body)).enabled;
-
-    expect(drags(), isTrue);
-
-    await searchFor(tester, api, 'البلاط');
-    expect(handle, findsOneWidget);
-    expect(drags(), isFalse);
-    expect(tester.widget<Icon>(find.byKey(CategoriesScreen.categoryHandleKey(finishingId).icon)).color, AppColor.quiet.of(tester.element(handle)));
-    expect(find.byKey(CategoriesScreen.cardKey(bone)), findsNothing);
-
-    await searchFor(tester, api, '');
-    expect(drags(), isTrue);
-    expect(find.byKey(CategoriesScreen.cardKey(bone)), findsOneWidget);
   });
 }

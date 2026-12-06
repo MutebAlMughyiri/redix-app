@@ -5,7 +5,7 @@ import '../api_object.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
-import '../structure/item_tables.dart';
+import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 import '../words/words.dart';
 

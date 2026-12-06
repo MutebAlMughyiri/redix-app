@@ -76,8 +76,6 @@ import 'structure/categories.dart';
 import 'structure/categories_screen.dart';
 import 'structure/category.dart';
 import 'structure/columns_screen.dart';
-import 'structure/item_tables.dart';
-import 'structure/item_tables_screen.dart';
 import 'structure/items_screen.dart';
 import 'structure/offered_items.dart';
 import 'structure/project_columns.dart';
@@ -200,7 +198,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
   final _offeredItemLists = <String, OfferedItems>{};
   final _periodicReports = <String, PeriodicReport>{};
-  final _itemTables = <String, ItemTables>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
 
   late final _router = GoRouter(
@@ -330,13 +327,7 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: ItemsScreen.path,
-        builder: (context, state) => ItemsScreen(
-          project: _projectOf(state),
-          categories: _categoriesOf(state.projectId),
-          columns: _columnsOf(state.projectId),
-          suppliers: _suppliersOf(state.projectId),
-          tablesOf: (itemId) => _itemTablesOf(state.projectId, itemId),
-        ),
+        builder: (context, state) => ItemsScreen(project: _projectOf(state), categories: _categoriesOf(state.projectId)),
       ),
       GoRoute(
         path: ColumnsScreen.path,
@@ -448,22 +439,8 @@ class _RedixAppState extends State<RedixApp> {
         path: EntriesScreen.path,
         builder: (context, state) => EntriesScreen(project: _projectOf(state), entries: _searchedEntriesOf(state.projectId), startsSearching: state.uri.queryParameters.containsKey('search')),
       ),
-      GoRoute(
-        path: ItemTablesScreen.path,
-        builder: (context, state) => ItemTablesScreen(
-          itemId: state.pathParameters['itemId'] ?? '',
-          project: _projectOf(state),
-          categories: _categoriesOf(state.projectId),
-          tables: _itemTablesOf(state.projectId, state.pathParameters['itemId'] ?? ''),
-          columns: _columnsOf(state.projectId),
-          suppliers: _suppliersOf(state.projectId),
-        ),
-      ),
     ],
   );
-
-  /// The tables of the item [itemId] of [projectId], one list wherever they show.
-  ItemTables _itemTablesOf(String projectId, String itemId) => _itemTables.putIfAbsent(ItemTablesScreen.pathOf(projectId, itemId), () => ItemTables(widget.session, projectId, itemId));
 
   /// The items of [projectId] offered for [type]: an expense, or revenue.
   OfferedItems _offeredItemsOf(String projectId, ItemType type) => _offeredItemLists.putIfAbsent('$projectId/${type.name}', () => OfferedItems(widget.session, projectId, type));

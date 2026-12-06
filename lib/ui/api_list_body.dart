@@ -13,7 +13,7 @@ import 'search_scope.dart';
 /// The body of a screen that shows an [ApiList]: why it could not load with a way to try again, loading, empty, or its items, which are read again when pulled down. A
 /// list that grows has the [SearchLine] over it, shown and filled through its screen's [ScreenSearch] (redix-app #104).
 class ApiListBody<T> extends StatefulWidget {
-  /// The body of a screen showing [list], with [itemBuilder] drawing each item [keeps] and [emptyText] said while it keeps none. A screen whose rows are dragged gives
+  /// The body of a screen showing [list], with [itemBuilder] drawing each item [keeps] and [emptyText] said while it keeps none. A screen that draws its own list gives
   /// [listOf]; one that shows more than its list gives [alsoRefresh], read again with it; one whose list grows gives its [search].
   const ApiListBody({
     super.key,
@@ -128,8 +128,7 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
     return RowStripe(index: index, child: startsGroup ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [widget.headingOf(group), row]) : row);
   }
 
-  Widget _items(String typed) =>
-      ListNarrowed(isNarrowed: typed.trim().isNotEmpty, child: ListenableBuilder(listenable: widget.list, builder: (context, _) => _state(context, typed)));
+  Widget _items(String typed) => ListenableBuilder(listenable: widget.list, builder: (context, _) => _state(context, typed));
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/accounts/accounts_screen.dart';
@@ -12,10 +11,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/column_dialog.dart';
-import 'package:redix/structure/columns_screen.dart';
-import 'package:redix/structure/items_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -55,42 +50,6 @@ void main() {
       await $.reach($(ProjectInfoScreen.descriptionTextKey));
       expect($(ProjectInfoScreen.addUnitKey), findsNothing);
       expect($(ProjectInfoScreen.closeKey), findsNothing);
-    });
-
-    phoneCase('main categories offer nothing to change', ($) async {
-      final manager = await Given.manager();
-      final bone = await Given.aCategoryAndItem(manager);
-      await Given.closed(manager);
-      await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
-      await $.reach($(CategoriesScreen.categoryNameKey(bone.categoryId)));
-      expect($.isEnabled(CategoriesScreen.addCategoryKey), isFalse);
-      expect($(CategoriesScreen.categoryHandleKey(bone.categoryId)), findsNothing);
-      expect($(CategoriesScreen.categoryMenuKey(bone.categoryId)), findsNothing);
-    });
-
-    phoneCase('items and their tables offer nothing to change', ($) async {
-      final manager = await Given.manager();
-      final table = await Given.firstPurchaseTable(manager);
-      await Given.closed(manager);
-      await $.fromTheHome(manager, HomeScreen.itemsKey(manager.projectId));
-      await $.goTo($(ItemsScreen.chipKey(table.tableId)));
-      expect($.isEnabled(ItemsScreen.addKey), isFalse);
-      expect($(ItemsScreen.newTableKey(table.itemId)), findsNothing);
-      expect($(CategoriesScreen.itemHandleKey(table.itemId)), findsNothing);
-      expect($(CategoriesScreen.itemMenuKey(table.itemId)), findsNothing);
-      expect($.tester.widget<ActionChip>(find.byKey(ItemsScreen.chipKey(table.tableId))).onPressed, isNull);
-    });
-
-    phoneCase('columns offer nothing to change', ($) async {
-      final manager = await Given.manager();
-      final quantity = (await Given.columnNamed(manager, 'العدد'))['id'] as String;
-      await Given.closed(manager);
-      await $.fromTheHome(manager, HomeScreen.columnsKey(manager.projectId));
-      await $.goTo($(ColumnsScreen.nameKey(quantity)));
-      expect($.isEnabled(ColumnsScreen.addKey), isFalse);
-      expect($(keyedBy(ColumnsScreen.handleKey)), findsNothing);
-      await $.tapOn(ColumnsScreen.rowKey(quantity).body);
-      expect($(ColumnDialog.nameKey), findsNothing);
     });
 
     phoneCase('payment methods offer nothing to change', ($) async {

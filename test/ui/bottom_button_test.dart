@@ -15,10 +15,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
-import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/columns_screen.dart';
-import 'package:redix/structure/item_tables_screen.dart';
-import 'package:redix/structure/items_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -38,23 +34,10 @@ void _nothing(FakeApi api) {}
 
 final _card = ProjectsScreen.cardKey(_project);
 
-/// The category and item the fake API numbers first.
-void _anItem(FakeApi api) => api.addItem(api.addCategory(_project, 'التشطيب'), 'البلاط');
-
 final List<MainAction> _mainActions = [
   (name: 'Home: إضافة قيد', arrange: _nothing, reach: [_card], key: HomeScreen.addEntryKey(_project), adds: true),
   (name: 'Suppliers', arrange: _nothing, reach: [_card, HomeScreen.suppliersKey(_project)], key: SuppliersScreen.addKey, adds: true),
   (name: 'Contracts', arrange: _nothing, reach: [_card, HomeScreen.contractsKey(_project)], key: ContractsScreen.addKey, adds: true),
-  (
-    name: 'An item\'s tables',
-    arrange: _anItem,
-    reach: [_card, HomeScreen.itemsKey(_project), CategoriesScreen.itemMenuKey('item-1'), CategoriesScreen.tablesKey],
-    key: ItemTablesScreen.addKey,
-    adds: true,
-  ),
-  (name: 'Main categories', arrange: _nothing, reach: [_card, HomeScreen.categoriesKey(_project)], key: CategoriesScreen.addCategoryKey, adds: true),
-  (name: 'Items', arrange: _nothing, reach: [_card, HomeScreen.itemsKey(_project)], key: ItemsScreen.addKey, adds: true),
-  (name: 'Columns', arrange: _nothing, reach: [_card, HomeScreen.columnsKey(_project)], key: ColumnsScreen.addKey, adds: true),
   (name: 'Projects', arrange: _nothing, reach: [], key: ProjectsScreen.newProjectKey, adds: true),
   (name: 'Share: a new entry with the file', arrange: _nothing, reach: [], key: ShareScreen.newEntryKey, adds: true),
   (
