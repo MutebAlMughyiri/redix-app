@@ -83,7 +83,7 @@ void main() {
       await $.onTheEntry(manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);
       await $.says(ScreenTitle.titleKey, $.words.entriesEdit);
-      await $.saysContaining(AddEntryScreen.tableKey.field.label, contract.contractor);
+      await $.saysContaining(AddEntryScreen.tableKey.field.label, contract.name);
     });
 
     phoneCase('saving goes to that entry, with its id, file and figures', ($) async {

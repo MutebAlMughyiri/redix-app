@@ -101,7 +101,7 @@ class ContractCard extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(contract.supplierName, key: ContractsScreen.nameKey(contract.id), style: theme.textTheme.titleSmall),
+                            Text(contract.name, key: ContractsScreen.nameKey(contract.id), style: theme.textTheme.titleSmall),
                             Text(_terms(), key: ContractsScreen.termsKey(contract.id), style: theme.textTheme.bodySmall),
                             if (contract.notes.isNotEmpty) Text(contract.notes, key: ContractsScreen.contractNotesKey(contract.id), style: theme.textTheme.bodySmall),
                           ],
@@ -128,7 +128,7 @@ class ContractCard extends StatelessWidget {
                       rowMenuItem(
                         ContractsScreen.fileKey(kind),
                         words.text(kind.wordKey),
-                        () => handReportFile(context, files, address, contract.supplierName, kind),
+                        () => handReportFile(context, files, address, contract.name, kind),
                         reason: mayExport ? '' : words.reportsNeedsGenerateReports,
                       ),
                   ]),

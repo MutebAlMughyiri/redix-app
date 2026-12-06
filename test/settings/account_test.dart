@@ -480,7 +480,7 @@ void main() {
       await pressBack(tester, api);
 
       final overrun = api.addContract(runningId, 'شركة الأفق العالية للسيراميك والبورسلان والمواد الإنشائية', itemName: 'البلاط والرخام للواجهات الداخلية', value: 999999999.99, paid: 1099999999.99, unitPrice: 380, quantity: 50, notes: 'زيادة بملحق', hasPayments: true)['id'] as String;
-      final open = api.addContract(runningId, 'دهان داخلي', isOpenValue: true, paid: 12000)['id'] as String;
+      final open = api.addContract(runningId, 'دهان داخلي', paid: 12000)['id'] as String;
       await showProjectSetting(tester, HomeScreen.contractsKey(runningId));
       await tester.ensureVisible(projectSettingPages);
       await tester.pumpAndSettle();
@@ -499,12 +499,12 @@ void main() {
       await openFilters(tester, api);
       [ContractsScreen.addKey, SearchIcons.searchKey, SearchIcons.filtersKey, for (final filter in ContractFilter.values) ContractsScreen.filterKey(filter), ...contractKeys(overrun)].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
-      [ContractsScreen.contractorKey, ContractsScreen.itemKey, ContractsScreen.openValueKey, ContractsScreen.valueKey, ContractsScreen.unitPriceKey, ContractsScreen.quantityKey, ContractsScreen.notesKey, ContractsScreen.addDocumentKey, ChangeDialog.saveKey].forEach(expectFits);
+      [ContractsScreen.tableNameKey, ContractsScreen.itemKey, ContractsScreen.valueKey, ContractsScreen.unitPriceKey, ContractsScreen.quantityKey, ContractsScreen.notesKey, ContractsScreen.addDocumentKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await act(tester, api, () => tester.tap(find.byKey(ContractsScreen.menuKey(overrun))));
       [ContractsScreen.editKey, ContractsScreen.disableKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ContractsScreen.editKey)));
-      [ContractsScreen.partiesKey, ContractsScreen.openValueKey, ContractsScreen.valueKey, ChangeDialog.saveKey].forEach(expectFits);
+      [ContractsScreen.tableNameKey, ContractsScreen.keptItemKey, ContractsScreen.valueKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await tester.dragUntilVisible(find.byKey(ContractsScreen.menuKey(open)), listRows, const Offset(0, -200));
       contractKeys(open).forEach(expectFits);

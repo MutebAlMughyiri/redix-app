@@ -7,7 +7,6 @@ import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../words/words.dart';
-import 'entry_kind.dart';
 import 'entry_link_screen.dart';
 import 'entry_row.dart';
 import 'opened_entry.dart';
@@ -22,7 +21,7 @@ abstract final class EntryShare {
   static String textOf(Project project, EntryRow entry, Words words) => [
     '${words.text(entry.kind.wordKey)} · ${project.name}',
     '${words.entryShareItem}: ${entry.title}',
-    if (entry.supplierName.isNotEmpty) '${entry.kind == EntryKind.contractorPayment ? words.entryShareContractor : words.entryShareSupplier}: ${entry.supplierName}',
+    if (entry.supplierName.isNotEmpty) '${words.entryShareSupplier}: ${entry.supplierName}',
     '${words.entryShareAmount}: ${formatMoney(entry.amount)}',
     '${words.entryShareDate}: ${formatDate(entry.date)}',
     '${words.entryShareStatus}: ${words.text(entry.statusWordKey)}',

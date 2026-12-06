@@ -3,6 +3,7 @@
 
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
@@ -14,8 +15,6 @@ import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/structure/item_picker.dart';
-import 'package:redix/suppliers/supplier_picker.dart';
-import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -53,13 +52,12 @@ Future<void> pickItem(PatrolIntegrationTester $, Person person, String name) asy
 
 void main() {
   phoneClass('Contracts (UC-020)', () {
-    phoneCase('a fixed-value contract is added with its contractor, item and value', ($) async {
+    phoneCase('redix-api #197 R1, R4: a contract is added with its name, item and value, and asks no contractor', ($) async {
       final manager = await Given.manager(project: 'مشروع B');
-      final supplier = await Given.supplier(manager, name: 'مبلط الغربية', vatNumber: Given.vatNumber());
       await onContracts($, manager);
       await $.tapOn(ContractsScreen.addKey);
-      await $(ContractsScreen.contractorKey).tap();
-      await $.tapOn(SupplierPicker.rowKey(supplier));
+      expect($(const Key('contracts.contractor')), findsNothing);
+      await $.fill(ContractsScreen.tableNameKey, 'مبلط الغربية');
       await pickItem($, manager, 'البناء');
       await $.fill(ContractsScreen.valueKey, '34000');
       await $.picture('contract-dialog');
@@ -69,16 +67,14 @@ void main() {
       await $.picture('contracts');
     });
 
-    phoneCase('a contractor missing from the list is added from the picker', ($) async {
+    phoneCase('redix-api #197 R4: a name another table of the item has is refused, and the dialog stays', ($) async {
       final manager = await Given.manager();
       await onContracts($, manager);
       await $.tapOn(ContractsScreen.addKey);
-      await $(ContractsScreen.contractorKey).tap();
-      await $(SupplierPicker.searchKey).enterText('مبلط الغربية');
-      await $.tapOn(SupplierPicker.quickAddKey);
-      await $(SuppliersScreen.vatNumberKey).enterText(Given.vatNumber());
-      await $(find.byKey(ChangeDialog.saveKey).hitTestable()).tap();
-      await $.says(ContractsScreen.contractorKey.label, 'مبلط الغربية');
+      await $.fill(ContractsScreen.tableNameKey, 'البناء');
+      await pickItem($, manager, 'البناء');
+      await $(ChangeDialog.saveKey).tap();
+      await $.says(ChangeDialog.messageKey, $.words.contractsTableNameTaken);
     });
 
     phoneCase('amending starts from the contract, and saving keeps it', ($) async {
@@ -93,12 +89,12 @@ void main() {
       await $.says(ContractsScreen.valueOfKey(contract.id), '34,000.00');
     });
 
-    phoneCase('FR-07: each contract shows its contractor, item and figures', ($) async {
+    phoneCase('FR-07, redix-api #197 R4: each contract shows its name, item and figures', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager, value: 1000);
       await paid(manager, contract, 400);
       await onContracts($, manager);
-      await $.says(ContractsScreen.nameKey(contract.id), contract.contractor);
+      await $.says(ContractsScreen.nameKey(contract.id), contract.name);
       await $.says(ContractsScreen.valueOfKey(contract.id), '1,000.00');
       await $.says(ContractsScreen.paidKey(contract.id), '400.00');
     });
@@ -121,17 +117,26 @@ void main() {
       await standsAs($, contract.id, $.words.contractsOverrun);
     });
 
-    phoneCase('AC-07.2: an open-value contract asks no value, and has no remaining and no alert', ($) async {
+    phoneCase('AC-07.2, redix-api #197 R2: a contract with no value yet has no remaining and no alert', ($) async {
       final manager = await Given.manager();
-      final contract = await Given.contract(manager, openValue: true);
+      final contract = await Given.contract(manager, value: 0);
       await paid(manager, contract, 1200);
       await onContracts($, manager);
       await $.says(ContractsScreen.remainingKey(contract.id), '—');
       await standsAs($, contract.id, $.words.contractsOpenValue);
+    });
+
+    phoneCase('redix-api #197 R2, R3: a value left empty adds a contract with no value yet; the dialog has no open-value switch', ($) async {
+      final manager = await Given.manager();
+      await onContracts($, manager);
       await $.tapOn(ContractsScreen.addKey);
-      await $.tapOn(ContractsScreen.openValueKey);
-      await $.pumpAndSettle();
-      expect($(ContractsScreen.valueKey), findsNothing);
+      expect($(const Key('contracts.openValue')), findsNothing);
+      await $.fill(ContractsScreen.tableNameKey, 'دهان خارجي');
+      await pickItem($, manager, 'البناء');
+      await $(ChangeDialog.saveKey).tap();
+      final id = await $.idOf('contracts.name.', () => Given.contractWith(manager, 'دهان خارجي'));
+      await $.says(ContractsScreen.valueOfKey(id), $.words.contractsOpen);
+      await $.says(ContractsScreen.remainingKey(id), '—');
     });
 
     phoneCase('a contract with nothing paid says not started', ($) async {
@@ -156,15 +161,12 @@ void main() {
       await $.reach($(ContractsScreen.nameKey(overrun.id)));
     });
 
-    phoneCase('a contract with no payments can change its contractor, item and unit', ($) async {
+    phoneCase('redix-api #197 R4: amending changes a contract\'s name', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
-      final supplier = await Given.supplier(manager, name: 'مقاول جديد');
       await onContracts($, manager);
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.editKey);
-      await $.tapOn(ContractsScreen.contractorKey);
-      await $.tapOn(SupplierPicker.rowKey(supplier));
-      await $.pumpAndSettle();
+      await $.fill(ContractsScreen.tableNameKey, 'مقاول جديد');
       await $(ChangeDialog.saveKey).tap();
       await $.says(ContractsScreen.nameKey(contract.id), 'مقاول جديد');
     });
@@ -215,9 +217,9 @@ void main() {
       }
       await $.goTo($(ContractsScreen.nameKey(contract.id)));
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.fileKey(ReportFileKind.excel));
-      await $.tapOn(ReportFileButtons.handingKey(contract.contractor, ReportFileKind.excel, FileHandling.save));
+      await $.tapOn(ReportFileButtons.handingKey(contract.name, ReportFileKind.excel, FileHandling.save));
       await $.messageShows('reports.downloaded');
-      await Pc.expectDownloaded(contract.contractor);
+      await Pc.expectDownloaded(contract.name);
     });
 
     phoneCase('the owner, 12 Nov 2026: tapping a contract opens its own table, with its payments and what remains', ($) async {
@@ -228,18 +230,17 @@ void main() {
       await $.goTo($(ContractsScreen.nameKey(contract.id)));
       await $.tapOn(ContractsScreen.nameKey(contract.id).body);
       await $.reach($(ItemReportScreen.tableKey(contract.id)));
-      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.contractor);
+      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.name);
       await $.says(ItemReportScreen.tableTotalKey(contract.id), formatMoney(400));
     });
 
-    phoneCase('a contract with payments keeps its contractor and item', ($) async {
+    phoneCase('a contract with payments keeps its item', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       await Given.contractorPayment(manager, contract);
       await onContracts($, manager);
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.editKey);
       await $.reach($(ContractsScreen.valueKey));
-      expect($(ContractsScreen.contractorKey), findsNothing);
       expect($(ContractsScreen.itemKey), findsNothing);
     });
 
@@ -251,13 +252,14 @@ void main() {
       await $.says(ApiListBody.emptyKey, $.words.contractsEmpty);
     });
 
-    phoneCase('with no contractor or item chosen the API refuses, and the dialog stays', ($) async {
+    phoneCase('with no item chosen the API refuses, and the dialog stays', ($) async {
       final manager = await Given.manager();
       await onContracts($, manager);
       await $.tapOn(ContractsScreen.addKey);
       await $.fill(ContractsScreen.valueKey, '1000');
       await $(ChangeDialog.saveKey).tap();
-      await $.says(ChangeDialog.messageKey, $.words.contractsUnknownSupplier);
+      await $.says(ChangeDialog.messageKey, $.words.contractsItemNotOffered);
+      expect($(ContractsScreen.valueKey), findsOneWidget);
     });
 
     phoneCase('figures that are not numbers are refused before sending', ($) async {
@@ -267,20 +269,6 @@ void main() {
       await $.fill(ContractsScreen.valueKey, 'abc');
       await $(ChangeDialog.saveKey).tap();
       await $.says(ChangeDialog.messageKey, $.words.contractsInvalidValue);
-    });
-
-    phoneCase('a refusal stays in the dialog', ($) async {
-      final manager = await Given.manager();
-      final contract = await Given.contract(manager);
-      await Given.contractorPayment(manager, contract);
-      final supplier = await Given.supplier(manager, name: 'مقاول جديد');
-      await onContracts($, manager);
-      await Given.supplierDisabled(manager, supplier);
-      await $.tapOn(ContractsScreen.addKey);
-      await $.fill(ContractsScreen.valueKey, '1000');
-      await $(ChangeDialog.saveKey).tap();
-      await $.reach($(ChangeDialog.messageKey));
-      expect($(ContractsScreen.valueKey), findsOneWidget);
     });
 
     phoneCase('UC-021: a document over 25 MB is refused, and the dialog says why', ($) async {

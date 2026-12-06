@@ -66,7 +66,7 @@ void main() {
     }
 
     for (final (kind, tableName, lines) in [
-      ('contractorPayment', 'بند اللياسة', ['en entries.contractorPayments · مشروع A', 'en entryShare.item: بند اللياسة', 'en entryShare.contractor: شركة A']),
+      ('contractorPayment', 'بند اللياسة', ['en entries.contractorPayments · مشروع A', 'en entryShare.item: بند اللياسة']),
       ('revenue', 'بيع الوحدات', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: بيع الوحدات']),
       ('revenue', 'شريك أ (رأس المال)', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)']),
     ]) {

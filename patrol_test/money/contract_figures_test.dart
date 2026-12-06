@@ -46,7 +46,7 @@ void main() {
       final account = await Given.account(manager);
       final contract = await Given.contract(manager, value: 1000);
       await $.onAddEntry(manager);
-      await $.pickTable(contract.id, search: contract.contractor);
+      await $.pickTable(contract.id, search: contract.name);
       await $.fillAmount('300');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '700.00');
@@ -55,7 +55,7 @@ void main() {
       await $.messageShows('expenses.sent');
       await $.tapOn(HomeScreen.addEntryKey(manager.projectId));
       await $.reach($(AddEntryScreen.tableKey));
-      await $.pickTable(contract.id, search: contract.contractor);
+      await $.pickTable(contract.id, search: contract.name);
       await $.says(AddEntryScreen.paidKey, '0.00');
       await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 300.00');
       await $.fillAmount('100');
@@ -156,9 +156,9 @@ void main() {
       await $.accountStands(manager, account, '(400.00)');
     });
 
-    phoneCase('AC-07.2: an open-value contract adds up what was paid and shows no remaining', ($) async {
+    phoneCase('AC-07.2, redix-api #197 R2: a contract with no value yet adds up what was paid and shows no remaining', ($) async {
       final manager = await Given.manager();
-      final contract = await Given.contract(manager, openValue: true);
+      final contract = await Given.contract(manager, value: 0);
       await approvedPayment(manager, contract, 100);
       await approvedPayment(manager, contract, 250.5);
       await onContracts($, manager);

@@ -72,7 +72,7 @@ void main() {
       await $.tapOn(ItemReportsScreen.itemKey(contract.itemId));
       await $.reach($(ItemReportScreen.tableKey(table)));
       await $.goTo($(ItemReportScreen.tableKey(contract.id)));
-      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.contractor);
+      await $.says(ItemReportScreen.tableKey(contract.id).title, contract.name);
       await $.saysContaining(ItemReportScreen.contractKey(contract.id), '600.00');
     });
 

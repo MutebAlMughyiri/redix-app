@@ -11,9 +11,8 @@ class Contract {
   Contract.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       itemId = json['itemId'] as String,
-      supplierId = json['supplierId'] as String,
       hasPayments = json['hasPayments'] as bool,
-      supplierName = json['supplierName'] as String,
+      name = json['name'] as String,
       itemName = json['itemName'] as String,
       value = (json['value'] as num).toDouble(),
       isOpenValue = json['isOpenValue'] as bool,
@@ -30,7 +29,7 @@ class Contract {
       documents = [for (final document in json['documents'] as List<dynamic>) Attachment.fromJson(document as Map<String, dynamic>)];
 
   /// No contract, for the dialog that adds one.
-  Contract.none() : documents = [], id = '', itemId = '', supplierId = '', hasPayments = false, supplierName = '', itemName = '', value = 0, isOpenValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
+  Contract.none() : documents = [], id = '', itemId = '', hasPayments = false, name = '', itemName = '', value = 0, isOpenValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
 
   /// The contract's id; empty for a contract not added yet.
   final String id;
@@ -38,22 +37,19 @@ class Contract {
   /// The item it is for.
   final String itemId;
 
-  /// The contractor.
-  final String supplierId;
-
-  /// Whether any payment names it: its contractor and item then stay as they are.
+  /// Whether any payment names it: its item then stays as it is.
   final bool hasPayments;
 
-  /// The contractor's name.
-  final String supplierName;
+  /// Its name, its table's: the item's own when its table has none (redix-api #197 R4).
+  final String name;
 
   /// The item's name.
   final String itemName;
 
-  /// What was promised; 0 for an open-value contract.
+  /// What was promised; 0 while no value is set.
   final double value;
 
-  /// Whether its payments only add up, with no remaining and no alert.
+  /// Whether it has no value set yet, so its payments only add up, with no remaining and no alert (redix-api #197 R2).
   final bool isOpenValue;
 
   /// The price of one unit of work; 0 when not used.
@@ -108,7 +104,7 @@ enum ContractFilter {
   /// Those overrun.
   overrun('contracts.filterOverrun'),
 
-  /// Those of open value.
+  /// Those with no value set yet.
   openValue('contracts.filterOpenValue');
 
   const ContractFilter(this.wordKey);

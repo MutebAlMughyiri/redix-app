@@ -575,9 +575,6 @@ mixin WordGetters {
   /// The word `contracts.contractValue`.
   String get contractsContractValue => text('contracts.contractValue');
 
-  /// The word `contracts.contractor`.
-  String get contractsContractor => text('contracts.contractor');
-
   /// The word `contracts.disable`.
   String get contractsDisable => text('contracts.disable');
 
@@ -604,6 +601,9 @@ mixin WordGetters {
 
   /// The word `contracts.filterOverrun`.
   String get contractsFilterOverrun => text('contracts.filterOverrun');
+
+  /// The word `contracts.invalidName`.
+  String get contractsInvalidName => text('contracts.invalidName');
 
   /// The word `contracts.invalidNotes`.
   String get contractsInvalidNotes => text('contracts.invalidNotes');
@@ -671,6 +671,9 @@ mixin WordGetters {
   /// The word `contracts.save`.
   String get contractsSave => text('contracts.save');
 
+  /// The word `contracts.tableNameTaken`.
+  String get contractsTableNameTaken => text('contracts.tableNameTaken');
+
   /// The word `contracts.title`.
   String get contractsTitle => text('contracts.title');
 
@@ -679,9 +682,6 @@ mixin WordGetters {
 
   /// The word `contracts.unknownAttachment`.
   String get contractsUnknownAttachment => text('contracts.unknownAttachment');
-
-  /// The word `contracts.unknownSupplier`.
-  String get contractsUnknownSupplier => text('contracts.unknownSupplier');
 
   /// The word `contracts.value`.
   String get contractsValue => text('contracts.value');
@@ -913,9 +913,6 @@ mixin WordGetters {
 
   /// The word `entryShare.author`.
   String get entryShareAuthor => text('entryShare.author');
-
-  /// The word `entryShare.contractor`.
-  String get entryShareContractor => text('entryShare.contractor');
 
   /// The word `entryShare.date`.
   String get entryShareDate => text('entryShare.date');

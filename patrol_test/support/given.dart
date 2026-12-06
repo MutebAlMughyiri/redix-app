@@ -41,7 +41,7 @@ class Person {
 }
 
 /// A contract a case made.
-typedef MadeContract = ({String id, String itemId, String supplierId, String contractor});
+typedef MadeContract = ({String id, String itemId, String name});
 
 /// What a case finds already in place, made through the real API so that only what the case is about goes through the screens.
 class Given {
@@ -379,25 +379,23 @@ class Given {
     await _post('${manager.project}/suppliers/$supplierId/disable', {}, await _tokenOf(manager));
   }
 
-  /// [manager] adds a contract with a new contractor, a table of the first item of the expenses ticking a contract's columns of [projectTables] and the project's [columns],
-  /// and what it made is answered.
-  static Future<MadeContract> contract(Person manager, {num value = 1000, bool openValue = false, String contractor = '', List<String> columns = const []}) async {
+  /// [manager] adds a contract named [name], a new one when empty, of [value], 0 for none set yet (redix-api #197 R2): a table of the first item of the expenses
+  /// ticking a contract's columns of [projectTables] and the project's [columns]. What it made is answered.
+  static Future<MadeContract> contract(Person manager, {num value = 1000, String name = '', List<String> columns = const []}) async {
     final token = await _tokenOf(manager);
-    final name = contractor.isEmpty ? 'Contractor ${unique()}' : contractor;
-    final supplier = await _post('${manager.project}/suppliers', {'name': name}, token);
+    final contractName = name.isEmpty ? 'Contract ${unique()}' : name;
     final categories = await _getList('${manager.project}/categories', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
     final item = items.firstWhere((item) => item['type'] == 'expenses');
     await _post('${manager.project}/items/${item['id']}/tables', {
+      'name': contractName,
       'isContract': true,
-      'supplierId': supplier['id'] as String,
       'value': value,
-      'isOpenValue': openValue,
       'columns': await _ticksOf(manager, [...contractColumns, ...columns]),
     }, token);
     final all = await _getList('${manager.project}/contracts', token);
-    final made = all.cast<Map<String, dynamic>>().singleWhere((contract) => contract['supplierName'] == name);
-    return (id: made['id'] as String, itemId: item['id'] as String, supplierId: supplier['id'] as String, contractor: name);
+    final made = all.cast<Map<String, dynamic>>().singleWhere((contract) => contract['name'] == contractName);
+    return (id: made['id'] as String, itemId: item['id'] as String, name: contractName);
   }
 
   /// The ids of the documents the contract [contractId] of [manager]'s project carries, in the order they were kept.
@@ -548,8 +546,8 @@ class Given {
   /// The id of the account named [name] in [person]'s project.
   static Future<String> accountNamed(Person person, String name) => idNamed(person, '${person.project}/accounts', name);
 
-  /// The id of the contract with the contractor named [contractor] in [person]'s project.
-  static Future<String> contractWith(Person person, String contractor) => idNamed(person, '${person.project}/contracts', contractor, field: 'supplierName');
+  /// The id of the contract named [name] in [person]'s project.
+  static Future<String> contractWith(Person person, String name) => idNamed(person, '${person.project}/contracts', name, field: 'name');
 
   /// The id of the document named [name] in [person]'s project.
   static Future<String> documentNamed(Person person, String name) => idNamed(person, '${person.project}/documents', name);

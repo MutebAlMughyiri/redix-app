@@ -36,8 +36,8 @@ void main() {
 
     phoneCase('Contracts: what is typed keeps the contracts of the contractor that holds it', ($) async {
       final manager = await Given.manager();
-      final tiles = await Given.contract(manager, contractor: 'مقاول البلاط ${Given.unique()}');
-      final steel = await Given.contract(manager, contractor: 'مقاول الحديد ${Given.unique()}');
+      final tiles = await Given.contract(manager, name: 'مقاول البلاط ${Given.unique()}');
+      final steel = await Given.contract(manager, name: 'مقاول الحديد ${Given.unique()}');
       await $.fromTheHome(manager, HomeScreen.contractsKey(manager.projectId));
       await $.reach($(ContractsScreen.nameKey(steel.id)));
       await $.searchFor('البلاط');

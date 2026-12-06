@@ -59,8 +59,8 @@ lib/
     contract_figures.dart   What the chosen contract stands at with this payment, before it is saved: its value, what was paid, what waits, what remains after it, and the alert of an overrun
   contracts/
     contract.dart           A contract of a project, as the API answers it
-    contract_card.dart      One contract: its contractor, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and, for whoever keeps the settings, a menu of what can be done to it
-    contract_dialog.dart    Asks for a contract's terms, and its contractor, item and unit while no payment names it
+    contract_card.dart      One contract: its name, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and, for whoever keeps the settings, a menu of what can be done to it
+    contract_dialog.dart    Asks for a contract's name and terms, and its item while no payment names it; no contractor (redix-api #197)
     contracts.dart          A project's contracts, and the one way to change them
     contracts_screen.dart   A project's contracts: everyone with access follows each one's value, paid and remaining, and whoever keeps the settings adds, amends and disables them
   documents/

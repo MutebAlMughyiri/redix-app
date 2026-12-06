@@ -2,7 +2,7 @@
 
 # UC-020: Manage contracts
 
-**What it is for:** recording what each contractor was promised, and following each contract's value, paid and remaining.
+**What it is for:** recording what each contract promises, and following each contract's value, paid and remaining. A contract is named by its table and names no contractor; a value left empty is a contract with no value set yet (redix-api #197).
 **Who uses it:** whoever holds `manageSettings` changes them, which is Finance. Everyone with access reads them.
 **Issue:** redix-app #39; the API side is redix-api #38.
 
@@ -21,22 +21,20 @@ The project's home, `HomeScreen`:
 | Element | `Key` | Does |
 | --- | --- | --- |
 | Add contract | `ContractsScreen.addKey` | Opens the dialog; shown with `manageSettings` while the project runs |
-| A filter, with its count | `ContractsScreen.filterKey(filter)` | Keeps all contracts, those overrun, or those of open value |
-| The contractor | `ContractsScreen.nameKey(id)` | |
+| A filter, with its count | `ContractsScreen.filterKey(filter)` | Keeps all contracts, those overrun, or those with no value yet |
+| Its name, its table's | `ContractsScreen.nameKey(id)` | |
 | The item, and unit price and quantity | `ContractsScreen.termsKey(id)` | |
 | The notes | `ContractsScreen.contractNotesKey(id)` | Shown when there are any |
-| How it stands | `ContractsScreen.standingKey(id)` | Disabled, contract overrun, open value, not started, or in progress |
-| Value, Paid, Remaining | `ContractsScreen.valueOfKey(id)`, `paidKey(id)`, `remainingKey(id)` | An overrun shows in brackets, in red; an open value shows no remaining |
+| How it stands | `ContractsScreen.standingKey(id)` | Disabled, contract overrun, no value yet, not started, or in progress |
+| Value, Paid, Remaining | `ContractsScreen.valueOfKey(id)`, `paidKey(id)`, `remainingKey(id)` | An overrun shows in brackets, in red; a contract with no value yet shows no remaining |
 | The bar of how much is paid | `ContractsScreen.progressKey(id)` | |
 | A contract's card, tapped | `ContractsScreen.nameKey(id).body` | Opens its own table, the contract's report, with `seeReports` (redix-api #131) |
 | A contract's menu | `ContractsScreen.menuKey(id)` | Always: it holds its files |
 | Amend, Disable, Enable, in the menu | `ContractsScreen.editKey`, `disableKey`, `enableKey` | Shown with `manageSettings` while the project runs |
 | PDF, Excel, in the menu | `ContractsScreen.fileKey(kind)` | Hand on the contract's file with `generateReports`; gray without it, saying why under its name (redix-api #131) |
-| The contractor, in the dialog that adds | `ContractsScreen.contractorKey` | Opens `SupplierPicker` (UC-018), with its quick add (UC-019) |
-| The item, in the dialog that adds | `ContractsScreen.itemKey` | An `ItemPicker` of what takes contractor payments |
-| The contractor and item, in the dialog that amends | `ContractsScreen.contractorKey`, `itemKey` while no payment names the contract, starting from what it has; `partiesKey`, read only, once one does | |
-| Open-value contract, in the dialog | `ContractsScreen.openValueKey` | Hides the value |
-| The value, unit price, quantity and notes, in the dialog | `ContractsScreen.valueKey`, `unitPriceKey`, `quantityKey`, `notesKey` | |
+| The name, in the dialog | `ContractsScreen.tableNameKey` | The table's name; left empty, the contract takes its item's (redix-api #197 R4) |
+| The item, in the dialog | `ContractsScreen.itemKey` while no payment names the contract, starting from what it has; `keptItemKey`, read only, once one does | An `ItemPicker` of the active items of expenses |
+| The value, unit price, quantity and notes, in the dialog | `ContractsScreen.valueKey`, `unitPriceKey`, `quantityKey`, `notesKey` | Each optional; a value left empty is none set yet |
 | Save, in the dialog | `ChangeDialog.saveKey` | |
 | Why refused, in the dialog | `ChangeDialog.messageKey` | |
 | The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; no contracts |
@@ -47,30 +45,30 @@ The project's home, `HomeScreen`:
 | --- | --- |
 | `GET /projects/{id}/contracts` | Opening the screen, and after every change |
 | `GET /projects/{id}/categories/offered?itemType=contractorPayments` | Opening the screen with `manageSettings` |
-| `GET /projects/{id}/suppliers/search`, `POST /projects/{id}/suppliers` | Choosing the contractor |
 | `POST /projects/{id}/contracts`, `.../{contractId}`, `.../{contractId}/disable`, `.../enable` | Adding, amending, disabling and enabling |
 
 ## Rules and where they live
 
 | Rule | Code | Test in `test/contracts/contracts_test.dart` |
 | --- | --- | --- |
-| Each contract shows its contractor, item and figures (FR-07); a contract belongs to the project, not a unit (redix-api #96) | `ContractCard` | `each contract shows its contractor, item and figures` |
-| What waits shows beside what was paid, with what remains once it is approved, the figure Add entry works from (the owner, 10 Nov 2026); an open value has none. The remaining itself counts only what was approved (BR-10) | `ContractCard` | `BR-10: what waits for approval shows beside what was paid, and leaves the remaining alone`, `an open-value contract has nothing to remain, so what waits stands alone` |
+| Each contract shows its name, item and figures (FR-07, redix-api #197 R4); a contract belongs to the project, not a unit (redix-api #96) | `ContractCard` | `FR-07, AC-31.1, redix-api #197 R4: each contract shows its name, item and figures` |
+| What waits shows beside what was paid, with what remains once it is approved, the figure Add entry works from (the owner, 10 Nov 2026); a contract with no value yet has none. The remaining itself counts only what was approved (BR-10) | `ContractCard` | `BR-10: what waits for approval shows beside what was paid, and leaves the remaining alone`, `a contract with no value yet has nothing to remain, so what waits stands alone` |
 | It shows what remains, and how it stands (AC-07.1) | `ContractCard`, `Contract.standingWordKey` | `AC-07.1: a contract shows what remains of it, and how it stands` |
 | An overrun shows in brackets, with an alert (AC-07.1) | `ContractCard`, `formatMoney` | `AC-07.1: an overrun shows its remaining in brackets, with an alert` |
-| An open-value contract has no remaining and no alert (AC-07.2) | `ContractCard` | `AC-07.2: an open-value contract adds up, with no remaining and no alert` |
+| A contract with no value yet, a value of 0, has no remaining and no alert (AC-07.2, redix-api #197 R2) | `ContractCard`, `Contract.isOpenValue` from the API | `AC-07.2, redix-api #197 R2: a contract with no value yet adds up, with no remaining and no alert` |
 | Nothing paid is not started | `Contract.standingWordKey` | `a contract with nothing paid has not started` |
 | The filters count their contracts and keep only those | `ContractFilter`, `ContractsScreen` | `the filters count their contracts and keep only those` |
 | A filter that keeps no contract says there are none rather than showing a blank page | `ApiListBody.keeps` | `a filter that keeps no contract says there are none rather than showing a blank page` |
-| Adding sends the contractor, item and terms | `ContractDialog`, `Contracts.add` | `adding sends the contractor, item and terms` |
-| A missing contractor is added from the picker | `SupplierPicker` | `a contractor missing from the register is added from the picker and goes on` |
-| Nothing chosen is left for the API to refuse | `Contracts.add` | `nothing chosen is left for the API to refuse, and stays in the dialog` |
-| An open-value contract asks no value | `ContractDialog` | `an open-value contract asks no value and sends the mark` |
+| redix-api #197 R1, R4: adding sends the name, item and terms, and asks no contractor | `ContractDialog`, `Contracts.add` | `redix-api #197 R1, R4: adding sends the name, item and terms, and asks no contractor` |
+| redix-api #107 R2, #197 R4: a name longer than the API's `nameMaxLength` is refused before anything is sent, with the API's word | `Contracts._refusalOf` | `UC-020, redix-api #107 R2, #197 R4: a name longer than the API's nameMaxLength …` |
+| redix-api #197 R4: a name another table of the item has is refused by the API, in its word, and the dialog stays | `ChangeDialog` | `redix-api #197 R4: a name another table of the item has is refused by the API in its word, and the dialog stays` |
+| An item not chosen is left for the API to refuse | `Contracts.add` | `an item not chosen is sent as nothing chosen, which the API refuses by name, and the dialog stays` |
+| redix-api #197 R2, R3, R6: a value left empty or 0 is a contract with no value yet; the dialog has no open-value switch | `ContractDialog._save` | `redix-api #197 R2, R3: a value left empty sends 0 …`, `redix-api #197 R6: a value of 0 typed is accepted as no value set yet` |
 | Figures that are not numbers are refused before sending | `ContractDialog` | `figures that are not numbers are refused before anything is sent` |
-| UC-020, redix-api #107 R2: a value not above zero unless open, a unit price or a quantity below zero, any with more than two decimals, are refused before anything is sent, each in the API's word | `ContractDialog._save`, `isMoney` | `contracts_test.dart`: UC-020, redix-api #107 R2 |
+| UC-020, redix-api #107 R2, #197 R6: a value, a unit price or a quantity below zero or with more than two decimals is refused before anything is sent, each in the API's word | `ContractDialog._save`, `isMoney` | `contracts_test.dart`: UC-020, redix-api #107 R2, #197 R6 |
 | redix-api #107 R2, R8: notes longer than the API's `contractNotesMaxLength` are refused before anything is sent, with the API's word | `Contracts._refusalOf` | `contracts_test.dart`: UC-020, redix-api #107 R2 |
-| A contract with no payments offers its contractor and item, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend`, `Contract.hasPayments` | `a contract with no payments offers its contractor, item and unit, starting from what it has, and sends them`, `another unit chosen is what is sent`, `a refused change of contractor stays in the dialog and says why` |
-| Amending a contract with payments starts from it, whose contractor and item stay and are not sent | `ContractDialog`, `Contracts.amend` | `amending a contract with payments starts from it, whose contractor and item stay` |
+| A contract with no payments offers its name and item, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend`, `Contract.hasPayments` | `redix-api #197 R4: a contract with no payments offers its name and item, starting from what it has, and sends them`, `a refused change of item stays in the dialog and says why` |
+| Amending a contract with payments starts from it, whose item stays and is not sent; its name still changes | `ContractDialog`, `Contracts.amend` | `amending a contract with payments starts from it, whose item stays` |
 | Saving with the keyboard up closes it with the dialog | `ChangeDialog` | `saving with the keyboard up closes it with the dialog` |
 | Disabled, it stays on the list, marked, and can be enabled | `ContractCard` | `a disabled contract stays on the list, marked, and can be enabled` |
 | A project with no contracts says so | `ApiListBody` | `a project with no contracts says so` |

@@ -9,7 +9,6 @@ import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../projects/project.dart';
 import '../structure/offered_items.dart';
-import '../suppliers/suppliers.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
 import '../ui/screen_title.dart';
@@ -29,17 +28,14 @@ import '../format/number_format.dart';
 
 /// A project's contracts (UC-020): everyone with access follows each one's value, paid and remaining, and whoever keeps the settings adds, amends and disables them. Nothing is deleted.
 class ContractsScreen extends StatefulWidget {
-  /// The screen, showing and changing the [contracts] of [project], picking a contractor from [suppliers], an item from [items], and keeping a document through [attachments] from what [capture] picks.
-  const ContractsScreen({super.key, required this.project, required this.contracts, required this.suppliers, required this.items, required this.attachments, required this.capture, required this.files});
+  /// The screen, showing and changing the [contracts] of [project], picking an item from [items], and keeping a document through [attachments] from what [capture] picks.
+  const ContractsScreen({super.key, required this.project, required this.contracts, required this.items, required this.attachments, required this.capture, required this.files});
 
   /// The project they belong to.
   final Project project;
 
   /// The contracts this screen shows and changes.
   final Contracts contracts;
-
-  /// The register a contractor comes from.
-  final Suppliers suppliers;
 
   /// The expense items.
   final OfferedItems items;
@@ -71,17 +67,14 @@ class ContractsScreen extends StatefulWidget {
   /// Enable, in a contract's menu.
   static const enableKey = Key('contracts.enable');
 
-  /// The contractor, in the dialog that adds.
-  static const contractorKey = Key('contracts.contractor');
+  /// The contract's name, its table's, in the dialog (redix-api #197 R4).
+  static const tableNameKey = Key('contracts.tableName');
 
-  /// The item, in the dialog that adds.
+  /// The item, in the dialog while no payment names the contract.
   static const itemKey = Key('contracts.item');
 
-  /// The contractor and item, in the dialog that amends.
-  static const partiesKey = Key('contracts.parties');
-
-  /// The switch that makes it open-value, in the dialog.
-  static const openValueKey = Key('contracts.openValue');
+  /// The item, read only in the dialog once a payment names the contract, which then keeps it.
+  static const keptItemKey = Key('contracts.keptItem');
 
   /// The value, in the dialog.
   static const valueKey = Key('contracts.value');
@@ -168,7 +161,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
   void _ask(Contract contract) {
     showDialog<void>(
       context: context,
-      builder: (_) => ContractDialog(contract: contract, project: widget.project, contracts: widget.contracts, suppliers: widget.suppliers, items: widget.items, attachments: widget.attachments, capture: widget.capture),
+      builder: (_) => ContractDialog(contract: contract, project: widget.project, contracts: widget.contracts, items: widget.items, attachments: widget.attachments, capture: widget.capture),
     );
   }
 
@@ -189,7 +182,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
             keeps: _filter.keeps,
             search: ListSearch(
               hint: words.commonSearchIn.fill([words.contractsTitle]),
-              textOf: (contract) => partsLine([contract.supplierName, contract.itemName, contract.notes, searchableAmount(contract.value)]),
+              textOf: (contract) => partsLine([contract.name, contract.itemName, contract.notes, searchableAmount(contract.value)]),
               filters: [
                 FilterLine.segmented(
                   key: ContractsScreen.filterChoiceKey,

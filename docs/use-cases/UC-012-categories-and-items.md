@@ -31,7 +31,7 @@ The project's settings on its home, `HomeScreen`:
 | A side's title | `ItemsScreen.sideTitleKey(isRevenue: …)`, `emptySideKey(isRevenue: …)` | |
 | A main category's name | `ItemsScreen.groupNameKey(id)`, `noItemsKey(id)` | Its items under it, in the report's order; those standing alone last, under `groupNameKey('alone.{isRevenue}')` |
 | An item | `ItemsScreen.itemKey(id)`, `CategoriesScreen.itemNameKey(id)`, `itemDetailsKey(id)` | Its name and how many tables it has, or Disabled |
-| A table's chip | `ItemsScreen.chipKey(id)` | Its name; a contract's is named by its contractor |
+| A table's chip | `ItemsScreen.chipKey(id)` | Its name; a contract's is its table's, its item's when left empty (redix-api #197 R4) |
 
 Neither screen has a bottom button, a handle, a menu or a swipe, and a tap opens nothing. A list not read, and Try again, are `ApiListBody`'s.
 
@@ -46,7 +46,7 @@ Neither screen has a bottom button, a handle, a menu or a swipe, and a tap opens
 | The way in follows `manageStructure` | `ProjectSettingsCard`, `Permission.manageStructure` | `categories_test.dart`: without the permission there is no way in |
 | redix-api #196 R4: main categories show in order with how many items each holds, and no item of theirs | `CategoryCard` | `categories_test.dart`: redix-api #196 R4 |
 | redix-api #193 R19: the expenses come first and the revenue after them, each side's lines in the order of its summary; an item standing alone is a row of its side | `CategoriesScreen`, `Categories.ofSide` | `categories_test.dart`: redix-api #193 R19, twice |
-| redix-api #196 R5: Items shows each side's items under their main category in the report's order, those standing alone last, each with a chip per table, a contract's by its contractor, and how many it has | `ItemsScreen`, `ItemRow` | `items_test.dart`: redix-api #196 R5, twice; a main category with no item |
+| redix-api #196 R5: Items shows each side's items under their main category in the report's order, those standing alone last, each with a chip per table, a contract's by its name, and how many it has | `ItemsScreen`, `ItemRow` | `items_test.dart`: redix-api #196 R5, twice; a main category with no item |
 | redix-app #126 R1, R2: the app changes no main category, item or table, for whoever shapes the structure too: no bottom button, handle, menu or swipe, a tap opens nothing, and nothing is sent | `CategoriesScreen`, `CategoryCard`, `ItemsScreen`, `ItemRow` | `categories_test.dart`, `items_test.dart`: redix-app #126 R1, R2 |
 | AC-05.3: a disabled item is not offered in Add entry | `EntryTables` | `patrol_test/structure/items_test.dart`: AC-05.3 |
 | AC-N03: nothing off a screen 360 points wide, in both languages | Each screen | `settings/account_test.dart`: AC-N03 |

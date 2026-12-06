@@ -10,7 +10,7 @@
 
 | To | Do this |
 | --- | --- |
-| Find an entry | Type in the search: an item, a supplier or contractor, who entered it, an old bill's number or an amount. Spelling such as أ and ا counts as one, and Arabic or Western digits both work. |
+| Find an entry | Type in the search: an item, a table or contract, a supplier, who entered it, an old bill's number or an amount. Spelling such as أ and ا counts as one, and Arabic or Western digits both work. |
 | Narrow the list | Tap **Purchases** or **Contractor payments**, any of the statuses, and **Period** to choose a from and to date. The line under the filters says how many entries show. |
 | Reach an entry by its number | Tap **Entry number**, type the number and tap **Search**: the list shows that entry alone, if you may see it. Save it empty to show every number again. |
 | Show everything again | Tap **Clear filters**. Mine or All stays as you chose. |
@@ -38,7 +38,7 @@ An approved entry never changes. Removing it takes it out of every list and figu
 
 | لكي | افعل هذا |
 | --- | --- |
-| تجد قيداً | اكتب في البحث: بنداً أو مورداً أو مقاولاً أو من أدخله أو رقم فاتورة قديمة أو مبلغاً. تُعدّ الحروف مثل أ وا حرفاً واحداً، وتصلح الأرقام العربية والإنجليزية. |
+| تجد قيداً | اكتب في البحث: بنداً أو جدولاً أو عقداً أو مورداً أو من أدخله أو رقم فاتورة قديمة أو مبلغاً. تُعدّ الحروف مثل أ وا حرفاً واحداً، وتصلح الأرقام العربية والإنجليزية. |
 | تضيّق القائمة | اضغط **مشتريات** أو **دفعات مقاولين**، وأي حالة، و**الفترة** لتختار تاريخ البداية والنهاية. ويبيّن السطر تحت عوامل التصفية عدد القيود الظاهرة. |
 | تصل إلى قيد برقمه | اضغط **رقم القيد**، واكتب الرقم واضغط **بحث**: تعرض القائمة ذلك القيد وحده إن كان لك أن تراه. احفظه فارغاً لتعود كل الأرقام. |
 | تعرض الكل من جديد | اضغط **مسح التصفية**. ويبقى قيودي أو الكل كما اخترت. |

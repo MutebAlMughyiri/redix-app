@@ -2,7 +2,7 @@
 
 # UC-027: Record a payment against a contract
 
-**What it is for:** paying a contractor and seeing the effect before saving.
+**What it is for:** paying against a contract and seeing the effect before saving; the payment names no supplier (redix-api #197 D1).
 **Who uses it:** whoever holds `recordEntries`, from **إضافة قيد** on the project's home, choosing the contract's table (UC-022).
 **Issue:** redix-app #45; the API side is redix-api #44. Simplified by redix-api #96 "Simple expense"; one screen with the purchase since redix-app #84.
 
@@ -13,9 +13,9 @@
 | Element | `Key` | Does |
 | --- | --- | --- |
 | The contract | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | Its row sits under its item in the table sheet, the disabled ones left out |
-| Value, Paid, Remaining after this payment | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey` | An open value shows no remaining |
+| Value, Paid, Remaining after this payment | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey` | A contract with no value yet shows no remaining |
 | Waiting for approval | `pendingKey` | Shows when anything waits, and counts in what remains |
-| The bar | `progressKey` | Gone for an open value |
+| The bar | `progressKey` | Gone for a contract with no value yet |
 | The alert | `overrunKey` | Shows when this payment goes beyond the value; saving still works |
 | Inside, Outside | `insideKey`, `outsideKey`, `outsideExplainKey` | Outside leaves the remaining alone |
 | Amount | `amountKey` | Labelled by its column; typed above zero, under its movement type (UC-022, redix-api #193 R48) |
@@ -37,7 +37,7 @@ Tests are in `test/entries/add_entry_contract_test.dart`.
 | AC-12.1: value, paid and what remains show before saving | `ContractFigures` | AC-12.1: choosing a contract |
 | AC-07.1: an overrun alerts with (1,000), and is still saved | `Contract.remainingAfter`, `isOverrunBy` | AC-07.1 |
 | What waits shows beside what was paid, and counts | `Contract.pending` | what waits for approval; `contracts_test`: BR-10 |
-| AC-07.2: an open value has no remaining, bar or alert | `ContractFigures` | AC-07.2 |
+| AC-07.2, redix-api #197 R2: a contract with no value yet has no remaining, bar or alert | `ContractFigures` | AC-07.2 |
 | AC-13.1: outside, the remaining does not change | `_isOutside` | AC-13.1 |
 | AC-14.1, D14, redix-api #193 R48: a deduction is money taken out, raises what remains, and says why in its description | `_isDeduction`, `_whatIsWrong` | AC-14.1, D14, redix-api #193 R48 |
 | D16: a payment is sent with no receipt; a receipt taken is kept and sent | `_record` | D16: a payment is sent with no receipt; a receipt taken is kept and sent |

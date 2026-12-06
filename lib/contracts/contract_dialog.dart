@@ -9,16 +9,12 @@ import '../attachments/attachment.dart';
 import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../format/number_format.dart';
-import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../structure/item_picker.dart';
 import '../structure/offered_items.dart';
-import '../suppliers/supplier_picker.dart';
-import '../suppliers/suppliers.dart';
 import '../ui/busy.dart';
 import '../ui/change_dialog.dart';
 import '../ui/part_keys.dart';
-import '../ui/picker_field.dart';
 import '../words/words.dart';
 import 'contract.dart';
 import 'contracts.dart';
@@ -26,22 +22,20 @@ import 'contracts_screen.dart';
 import '../ui/refusal_text.dart';
 import '../ui/entry_field.dart';
 
-/// Asks for a contract's terms, and its contractor and item while no payment names it; its table ticks what the last contract's ticks (redix-api #196 G10).
+/// Asks for a contract's name and terms, and its item while no payment names it, and no contractor; its table ticks what the last contract's ticks
+/// (redix-api #196 G10, #197).
 class ContractDialog extends StatefulWidget {
-  /// The dialog amending [contract], or adding one when it is [Contract.none], through [contracts] of [project], picking from [suppliers] and [items], and keeping its documents through [attachments] from what [capture] picks.
-  const ContractDialog({super.key, required this.contract, required this.project, required this.contracts, required this.suppliers, required this.items, required this.attachments, required this.capture});
+  /// The dialog amending [contract], or adding one when it is [Contract.none], through [contracts] of [project], picking from [items], and keeping its documents through [attachments] from what [capture] picks.
+  const ContractDialog({super.key, required this.contract, required this.project, required this.contracts, required this.items, required this.attachments, required this.capture});
 
   /// The contract this dialog amends.
   final Contract contract;
 
-  /// The project it belongs to, whose suppliers, items and documents it offers.
+  /// The project it belongs to, whose items and documents it offers.
   final Project project;
 
   /// The way to change it.
   final Contracts contracts;
-
-  /// The register its contractor comes from.
-  final Suppliers suppliers;
 
   /// The expense items.
   final OfferedItems items;
@@ -61,9 +55,7 @@ class _ContractDialogState extends State<ContractDialog> {
   late final _unitPrice = TextEditingController(text: widget.contract.unitPrice == 0 ? '' : formatPlain(widget.contract.unitPrice));
   late final _quantity = TextEditingController(text: widget.contract.quantity == 0 ? '' : formatPlain(widget.contract.quantity));
   late final _notes = TextEditingController(text: widget.contract.notes);
-  late var _isOpenValue = widget.contract.isOpenValue;
-  late var _contractorId = widget.contract.supplierId;
-  late var _contractorName = widget.contract.supplierName;
+  late final _name = TextEditingController(text: widget.contract.name);
   late var _itemId = widget.contract.itemId;
   late var _itemName = widget.contract.itemName;
   final _addedDocuments = <Attachment>[];
@@ -77,6 +69,7 @@ class _ContractDialogState extends State<ContractDialog> {
     _unitPrice.dispose();
     _quantity.dispose();
     _notes.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -85,13 +78,13 @@ class _ContractDialogState extends State<ContractDialog> {
   /// Whether [typed], left empty for none, is an amount not below zero with at most two decimals, as a contract's unit price and quantity are kept.
   static bool _isOptionalMoney(String typed) => typed.trim().isEmpty || (isMoney(typed) && parseNumber(typed) >= 0);
 
-  /// The contract as typed, or the word key of what stops it as it stands, as the API's refusal answers it, in its order (UC-020, redix-api #107 R2): a value not above
-  /// zero unless the contract is of open value, a unit price or a quantity below zero, any of them with more than two decimals.
+  /// The contract as typed, or the word key of what stops it as it stands, as the API's refusal answers it, in its order (UC-020, redix-api #107 R2, #197 R6): a
+  /// value, a unit price or a quantity below zero or with more than two decimals; a value left empty is none set yet.
   Future<String> _save() async {
-    final value = _isOpenValue ? 0.0 : parseNumber(_value.text);
+    final value = _optional(_value.text);
     final unitPrice = _optional(_unitPrice.text);
     final quantity = _optional(_quantity.text);
-    if (!_isOpenValue && (!isMoney(_value.text) || value <= 0)) {
+    if (!_isOptionalMoney(_value.text)) {
       return 'contracts.invalidValue';
     }
     if (!_isOptionalMoney(_unitPrice.text)) {
@@ -100,8 +93,8 @@ class _ContractDialogState extends State<ContractDialog> {
     if (!_isOptionalMoney(_quantity.text)) {
       return 'contracts.invalidQuantity';
     }
-    final terms = (value: value, isOpenValue: _isOpenValue, unitPrice: unitPrice, quantity: quantity, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);
-    return _isNew ? widget.contracts.add(_contractorId, _itemId, terms) : widget.contracts.amend(widget.contract, terms, _contractorId, _itemId);
+    final terms = (name: _name.text, value: value, unitPrice: unitPrice, quantity: quantity, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);
+    return _isNew ? widget.contracts.add(_itemId, terms) : widget.contracts.amend(widget.contract, terms, _itemId);
   }
 
   Future<void> _addDocument() async {
@@ -138,20 +131,7 @@ class _ContractDialogState extends State<ContractDialog> {
     if (_documentMessage.isNotEmpty) refusalText(context, words.text(_documentMessage), ContractsScreen.documentMessageKey),
   ];
 
-  Future<void> _pickContractor() async {
-    final picked = await SupplierPicker.show(context, widget.project, widget.suppliers);
-    if (picked.id.isNotEmpty && mounted) {
-      setState(() {
-        _contractorId = picked.id;
-        _contractorName = picked.name;
-      });
-    }
-  }
-
-  List<Widget> _parties(Words words) => [
-    PickerField(key: ContractsScreen.contractorKey, label: words.contractsContractor, value: _contractorName, onTap: _pickContractor),
-    const SizedBox(height: 16),
-    ItemPicker(
+  Widget _item(Words words) => ItemPicker(
       key: ContractsScreen.itemKey,
       items: widget.items,
       label: words.contractsItem,
@@ -160,8 +140,7 @@ class _ContractDialogState extends State<ContractDialog> {
         _itemId = item.id;
         _itemName = item.name;
       }),
-    ),
-  ];
+    );
 
   @override
   Widget build(BuildContext context) {
@@ -172,15 +151,17 @@ class _ContractDialogState extends State<ContractDialog> {
       saveLabel: _isNew ? words.contractsNew : words.contractsSave,
       onSave: _save,
       children: [
-        if (contract.hasPayments) Text(partsLine([contract.supplierName, contract.itemName]), key: ContractsScreen.partiesKey) else ..._parties(words),
-        SwitchListTile(
-          key: ContractsScreen.openValueKey,
-          contentPadding: EdgeInsets.zero,
-          title: Text(words.contractsOpenValue, key: ContractsScreen.openValueKey.title),
-          value: _isOpenValue,
-          onChanged: (isOpenValue) => setState(() => _isOpenValue = isOpenValue),
+        TextField(
+          key: ContractsScreen.tableNameKey,
+          controller: _name,
+          autofocus: _isNew,
+          decoration: InputDecoration(labelText: words.tablesName),
         ),
-        if (!_isOpenValue) ...[entryField(key: ContractsScreen.valueKey, controller: _value, label: words.contractsContractValue, isNumber: true), const SizedBox(height: 16)],
+        const SizedBox(height: 16),
+        if (contract.hasPayments) Text(contract.itemName, key: ContractsScreen.keptItemKey) else _item(words),
+        const SizedBox(height: 16),
+        entryField(key: ContractsScreen.valueKey, controller: _value, label: words.contractsContractValue, isNumber: true),
+        const SizedBox(height: 16),
         entryField(key: ContractsScreen.unitPriceKey, controller: _unitPrice, label: words.contractsUnitPrice, isNumber: true),
         const SizedBox(height: 16),
         entryField(key: ContractsScreen.quantityKey, controller: _quantity, label: words.contractsQuantity, isNumber: true),

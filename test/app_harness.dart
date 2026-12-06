@@ -57,7 +57,7 @@ Map<String, String> wordsIn(String language) => {
     'app.title', 'app.version',
     'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.periodicNotForYou', 'reports.tables', 'tables.isContract', 'tables.name', 'users.roleName', 'users.tables', 'users.tablesHint',
     'legal.privacy', 'legal.terms', 'legal.licenses',
-    'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
+    'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.supplier', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
     'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.useCode', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
     'projects.choose', 'projects.chooseHint', 'projects.defaultProject', 'projects.defaultSet', 'sharedSettings.defaultProject', 'sharedSettings.defaultProjectHint', 'sharedSettings.switchProject',
@@ -129,9 +129,9 @@ Map<String, String> wordsIn(String language) => {
     'suppliers.invalidMobile', 'suppliers.generalCashSupplier', 'suppliers.new', 'suppliers.edit', 'suppliers.save', 'suppliers.name', 'suppliers.vatNumber',
     'suppliers.mobile', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
     'suppliers.pick', 'suppliers.searchHint', 'suppliers.noMatch', 'suppliers.quickAdd', 'suppliers.addAndPick', 'suppliers.pendingHint',
-    'contracts.title', 'contracts.empty', 'contracts.loadFailed', 'contracts.noConnection', 'contracts.refused', 'contracts.projectFinished', 'contracts.unknownSupplier', 'contracts.itemNotOffered',
+    'contracts.title', 'contracts.empty', 'contracts.loadFailed', 'contracts.noConnection', 'contracts.refused', 'contracts.projectFinished', 'contracts.invalidName', 'contracts.tableNameTaken', 'contracts.itemNotOffered',
     'contracts.contractHasPayments', 'contracts.invalidValue', 'contracts.invalidUnitPrice', 'contracts.invalidQuantity', 'contracts.invalidNotes', 'contracts.new', 'contracts.edit', 'contracts.save',
-    'contracts.contractor', 'contracts.item', 'contracts.openValue', 'contracts.contractValue', 'contracts.unitPrice', 'contracts.quantity', 'contracts.notes', 'contracts.value',
+    'contracts.item', 'contracts.openValue', 'contracts.contractValue', 'contracts.unitPrice', 'contracts.quantity', 'contracts.notes', 'contracts.value',
     'contracts.paid', 'contracts.remaining', 'contracts.open', 'contracts.overrun', 'contracts.notStarted', 'contracts.running', 'contracts.filterAll', 'contracts.filterOverrun',
     'contracts.filterOpenValue', 'contracts.disable', 'contracts.enable', 'contracts.disabled', 'contracts.documents', 'contracts.addDocument', 'contracts.unknownAttachment',
     'attachments.invalidFileType', 'attachments.imageTooLarge', 'attachments.projectFinished', 'attachments.noConnection', 'attachments.refused', 'attachments.cameraFailed', 'attachments.unreadable', 'attachments.fileEmpty',
@@ -673,7 +673,7 @@ class FakeApi {
       'enteredAt': '2026-11-06T11:05:00Z',
       'amount': amount,
       'tableName': tableName,
-      'supplierName': kind == 'purchase' || kind == 'contractorPayment' ? 'شركة A' : '',
+      'supplierName': kind == 'purchase' ? 'شركة A' : '',
       'authorName': 'B',
       'isMine': isMine,
       'description': description,
@@ -1324,10 +1324,9 @@ class FakeApi {
   /// Adds a contract to the project [projectId], as the API holds it: its remaining reckoned as the API reckons it.
   Map<String, Object> addContract(
     String projectId,
-    String supplierName, {
+    String name, {
     String itemName = 'البلاط',
     double value = 0,
-    bool isOpenValue = false,
     double unitPrice = 0,
     double quantity = 0,
     String notes = '',
@@ -1336,20 +1335,17 @@ class FakeApi {
     bool isActive = true,
     String itemId = 'item-of-contract',
     String setId = '',
-    String supplierId = 'supplier-of-contract',
     bool hasPayments = false,
   }) {
     final contract = <String, Object>{
       'id': 'contract-${_nextStructureId++}',
       'itemId': itemId,
       'setId': setId.isEmpty ? contractsSetOf(itemId) : setId,
-      'supplierId': supplierId,
       'hasPayments': hasPayments,
-      'supplierName': supplierName,
+      'name': name,
       'pending': pending,
       'itemName': itemName,
       'value': value,
-      'isOpenValue': isOpenValue,
       'unitPrice': unitPrice,
       'quantity': quantity,
       'notes': notes,
@@ -1362,11 +1358,11 @@ class FakeApi {
     return contract;
   }
 
-  /// Works out what the API answers of [contract] from its value, what was paid and waits, and whether it is active: what remains, now and
-  /// once approved, whether it is overrun, and the word of how it stands (findings row 297).
+  /// Works out what the API answers of [contract] from its value, what was paid and waits, and whether it is active: whether it has no value set,
+  /// a value of 0 (redix-api #197 R2), what remains, now and once approved, whether it is overrun, and the word of how it stands (findings row 297).
   void _figure(Map<String, Object> contract) {
     final value = contract['value']! as double;
-    final isOpenValue = contract['isOpenValue']! as bool;
+    final isOpenValue = value == 0;
     final paid = contract['paid']! as double;
     final pending = contract['pending']! as double;
     final isOverrun = !isOpenValue && paid > value;
@@ -1378,6 +1374,7 @@ class FakeApi {
       _ => 'running',
     };
     contract
+      ..['isOpenValue'] = isOpenValue
       ..['remaining'] = isOpenValue ? 0.0 : value - paid
       ..['remainingAfterApproval'] = isOpenValue ? 0.0 : value - paid - pending
       ..['isOverrun'] = isOverrun
@@ -1399,9 +1396,8 @@ class FakeApi {
       case []:
         addContract(
           segments[1],
-          suppliers[segments[1]]!.singleWhere((row) => row['id'] == body['supplierId'])['name']! as String,
+          body['name'] as String,
           value: body['value'] as double,
-          isOpenValue: body['isOpenValue'] as bool,
           unitPrice: body['unitPrice'] as double,
           quantity: body['quantity'] as double,
           notes: body['notes'] as String,
@@ -1412,8 +1408,8 @@ class FakeApi {
         _figure(list.singleWhere((row) => row['id'] == id)..['isActive'] = true);
       case [final id]:
         _figure(list.singleWhere((row) => row['id'] == id)
+          ..['name'] = body['name'] as String
           ..['value'] = body['value'] as double
-          ..['isOpenValue'] = body['isOpenValue'] as bool
           ..['unitPrice'] = body['unitPrice'] as double
           ..['quantity'] = body['quantity'] as double
           ..['notes'] = body['notes'] as String);
@@ -1502,7 +1498,7 @@ class FakeApi {
   List<Map<String, Object>> tablesOf(String projectId, String itemId) => [
     for (final table in _itemOf(projectId, itemId)['tables']! as List<Map<String, Object>>) _ticking(projectId, table),
     for (final contract in (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['itemId'] == itemId))
-      _ticking(projectId, {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': contract['setId']!, 'count': 0, 'contract': contract}),
+      _ticking(projectId, {'id': contract['id']!, 'kind': 'contract', 'name': contract['name']!, 'setId': contract['setId']!, 'count': 0, 'contract': contract}),
   ];
 
   /// The item [itemId] of the project [projectId]; one with no table of its own when the test never added it to a category.

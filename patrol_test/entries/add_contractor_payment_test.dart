@@ -12,13 +12,13 @@ import '../support/given.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
-/// A new manager, an account and a contract of [value], standing on Add entry with the contract's table picked.
-Future<({Person manager, String account, MadeContract contract})> onPayment(PatrolIntegrationTester $, {num value = 34000, bool openValue = false}) async {
+/// A new manager, an account and a contract of [value], 0 for none set yet, standing on Add entry with the contract's table picked.
+Future<({Person manager, String account, MadeContract contract})> onPayment(PatrolIntegrationTester $, {num value = 34000}) async {
   final manager = await Given.manager(project: 'مشروع B');
   final account = await Given.account(manager, name: 'حساب المؤسسة');
-  final contract = await Given.contract(manager, value: value, openValue: openValue, contractor: 'مبلط الغربية');
+  final contract = await Given.contract(manager, value: value, name: 'مبلط الغربية');
   await $.onAddEntry(manager);
-  await $.pickTable(contract.id, search: contract.contractor);
+  await $.pickTable(contract.id, search: contract.name);
   return (manager: manager, account: account, contract: contract);
 }
 
@@ -46,7 +46,7 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       await paid(manager, contract, 400);
       await $.onAddEntry(manager);
-      await $.pickTable(contract.id, search: contract.contractor);
+      await $.pickTable(contract.id, search: contract.name);
       await $.fillAmount('100');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.valueKey, '1,000.00');
@@ -70,13 +70,13 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       await Given.contractorPayment(manager, contract, amount: 300);
       await $.onAddEntry(manager);
-      await $.pickTable(contract.id, search: contract.contractor);
+      await $.pickTable(contract.id, search: contract.name);
       await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 300.00');
       await $.says(AddEntryScreen.remainingKey, '700.00');
     });
 
-    phoneCase('AC-07.2: an open value shows no remaining, bar or alert', ($) async {
-      await onPayment($, openValue: true);
+    phoneCase('AC-07.2, redix-api #197 R2: a contract with no value yet shows no remaining, bar or alert', ($) async {
+      await onPayment($, value: 0);
       await $.fillAmount('100');
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '—');
@@ -128,7 +128,7 @@ void main() {
       final contract = await Given.contract(manager, columns: ['رقم المستخلص']);
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
-      await $.pickTable(contract.id, search: contract.contractor);
+      await $.pickTable(contract.id, search: contract.name);
       await $.fill(AddEntryScreen.columnKey(column['key'] as String), '5');
       await $.fillAmount('100');
       await $.choosePayment(manager, account);

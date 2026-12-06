@@ -23,7 +23,7 @@ void main() {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, units: ['الفلة الغربية']);
     final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, pending: pending);
     final disabled = api.addContract('project-0', 'مبلط قديم', value: 1000, isActive: false);
-    final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000);
+    final open = api.addContract('project-0', 'دهان داخلي', paid: 12000);
     final method = api.addPaymentMethod('project-0', 'شبكة');
     api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
     arrange?.call(api);
@@ -206,10 +206,9 @@ void main() {
 
   testWidgets('FR-41: the contract\'s item asks its custom columns, and what is required is marked by the API\'s answer', (tester) async {
     final opened = await openPayment(tester, arrange: (api) {
-      final contract = api.addContract('project-0', 'سباك', value: 500, itemId: 'item-9');
+      api.addContract('project-0', 'سباك', value: 500, itemId: 'item-9');
       api.addColumn(FakeApi.contractColumnsPathOf('project-0', 'item-9'), 'المرحلة', key: 'custom.stage', isRequired: true);
       api.entryAnswer = (status: 400, body: const {'code': 'requiredColumnMissing', 'columnKey': 'custom.stage'});
-      contract['supplierName'] = 'سباك';
     });
     final plumber = opened.api.contracts['project-0']!.last['id']! as String;
     await pickContract(tester, opened.api, plumber);

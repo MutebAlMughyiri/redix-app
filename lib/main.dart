@@ -428,7 +428,6 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => ContractsScreen(
           project: _projectOf(state),
           contracts: _contractsOf(state.projectId),
-          suppliers: _suppliersOf(state.projectId),
           items: _offeredItemsOf(state.projectId, ItemType.expenses),
           attachments: _attachmentsOf(state.projectId),
           capture: widget.capture,

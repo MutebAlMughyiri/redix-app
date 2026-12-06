@@ -7,7 +7,7 @@
 ## English
 
 **What it is for:** naming a supplier from the project's list, so its VAT number comes with it and the same supplier is never typed two ways.
-**Who sees it:** whoever enters something that needs a supplier, such as a purchase expense or a contract's contractor. It needs a network.
+**Who sees it:** whoever enters something that needs a supplier, such as a purchase expense. It needs a network.
 
 | To | Do this |
 | --- | --- |
@@ -28,7 +28,7 @@ Someone who does not keep the project's settings adds a supplier **Pending appro
 ## العربية
 
 **الغرض:** اختيار مورد من قائمة المشروع، فيأتي رقمه الضريبي معه ولا يُكتب المورد نفسه بطريقتين.
-**من يراها:** من يدخل ما يحتاج إلى مورد، مثل مصروف شراء أو مقاول العقد. تحتاج إلى اتصال بالشبكة.
+**من يراها:** من يدخل ما يحتاج إلى مورد، مثل مصروف شراء. تحتاج إلى اتصال بالشبكة.
 
 | لكي | افعل هذا |
 | --- | --- |
