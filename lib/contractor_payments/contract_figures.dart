@@ -36,13 +36,13 @@ class ContractFigures extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            LabelledFigure(label: words.contractsValue, figure: contract.isOpenValue ? words.contractsOpen : formatMoney(contract.value), figureKey: AddEntryScreen.valueKey),
+            LabelledFigure(label: words.contractsValue, figure: contract.hasNoValue ? words.contractsValueNotSet : formatMoney(contract.value), figureKey: AddEntryScreen.valueKey),
             LabelledFigure(label: words.contractsPaid, figure: formatMoney(contract.paid), figureKey: AddEntryScreen.paidKey),
-            LabelledFigure(label: words.contractorPaymentsRemainingAfter, figure: contract.isOpenValue ? '—' : formatMoney(contract.remainingAfter(counted)), figureKey: AddEntryScreen.remainingKey, color: isOverrun ? error : null),
+            LabelledFigure(label: words.contractorPaymentsRemainingAfter, figure: contract.hasNoValue ? '—' : formatMoney(contract.remainingAfter(counted)), figureKey: AddEntryScreen.remainingKey, color: isOverrun ? error : null),
           ],
         ),
         if (contract.pending != 0) Text('${words.contractsPending} ${formatMoney(contract.pending)}', key: AddEntryScreen.pendingKey, style: theme.textTheme.bodySmall),
-        if (!contract.isOpenValue) LinearProgressIndicator(key: AddEntryScreen.progressKey, value: contract.value == 0 ? 1 : (reached / contract.value).clamp(0, 1), color: isOverrun ? error : null),
+        if (!contract.hasNoValue) LinearProgressIndicator(key: AddEntryScreen.progressKey, value: contract.value == 0 ? 1 : (reached / contract.value).clamp(0, 1), color: isOverrun ? error : null),
         if (isOverrun) Text(words.contractorPaymentsOverrun, key: AddEntryScreen.overrunKey, style: TextStyle(color: error)),
       ],
     );

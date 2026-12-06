@@ -103,7 +103,7 @@ void main() {
       'total': 3000,
       'showsTablePercentages': false,
       'tables': [
-        {'id': 'table-1', 'name': 'تكلفة الأرض', 'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
+        {'id': 'table-1', 'name': 'تكلفة الأرض', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
       ],
     };
 

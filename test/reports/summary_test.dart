@@ -288,8 +288,8 @@ void main() {
       'total': 5600,
       'showsTablePercentages': false,
       'tables': [
-        {'id': 'table-1', 'name': 'الدور الأرضي', 'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
-        {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 5000, 'isOpenValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'total': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-c', 'دفعة أولى', 4000)]},
+        {'id': 'table-1', 'name': 'الدور الأرضي', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
+        {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 5000, 'hasNoValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'total': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-c', 'دفعة أولى', 4000)]},
       ],
     };
     await openSide(tester, api, SummarySide.expenses);
@@ -346,7 +346,7 @@ void main() {
             {
               'id': 'table-1',
               'name': 'البلاط',
-              'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
+              'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
               'total': 1000,
               'columns': [
                 {'name': 'الوصف', 'holds': 'description'},
@@ -359,7 +359,7 @@ void main() {
                 {'entryId': 'entry-1', 'date': '2026-10-01', 'amount': 1000, 'isOutsideContract': false, 'values': ['بلاط أرضيات', 'شركة A', '2026-10-01', '50', 'أبيض']},
               ],
             },
-            {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 1500, 'isOpenValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'total': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Map<String, Object>>[]},
+            {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 1500, 'hasNoValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'total': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Map<String, Object>>[]},
           ],
         };
     });
@@ -385,7 +385,7 @@ void main() {
     Map<String, Object> table(String id, String name, double total) => {
       'id': id,
       'name': name,
-      'kind': 'table', 'value': 0, 'isOpenValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
+      'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
       'total': total,
       'columns': [{'name': 'الوصف', 'holds': 'description'}],
       'rows': <Map<String, Object>>[],

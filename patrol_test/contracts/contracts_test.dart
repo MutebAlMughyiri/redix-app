@@ -123,7 +123,7 @@ void main() {
       await paid(manager, contract, 1200);
       await onContracts($, manager);
       await $.says(ContractsScreen.remainingKey(contract.id), '—');
-      await standsAs($, contract.id, $.words.contractsOpenValue);
+      await standsAs($, contract.id, $.words.contractsNoValue);
     });
 
     phoneCase('redix-api #197 R2, R3: a value left empty adds a contract with no value yet; the dialog has no open-value switch', ($) async {
@@ -135,7 +135,7 @@ void main() {
       await pickItem($, manager, 'البناء');
       await $(ChangeDialog.saveKey).tap();
       final id = await $.idOf('contracts.name.', () => Given.contractWith(manager, 'دهان خارجي'));
-      await $.says(ContractsScreen.valueOfKey(id), $.words.contractsOpen);
+      await $.says(ContractsScreen.valueOfKey(id), $.words.contractsValueNotSet);
       await $.says(ContractsScreen.remainingKey(id), '—');
     });
 

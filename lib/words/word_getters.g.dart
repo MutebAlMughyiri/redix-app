@@ -596,8 +596,8 @@ mixin WordGetters {
   /// The word `contracts.filterAll`.
   String get contractsFilterAll => text('contracts.filterAll');
 
-  /// The word `contracts.filterOpenValue`.
-  String get contractsFilterOpenValue => text('contracts.filterOpenValue');
+  /// The word `contracts.filterNoValue`.
+  String get contractsFilterNoValue => text('contracts.filterNoValue');
 
   /// The word `contracts.filterOverrun`.
   String get contractsFilterOverrun => text('contracts.filterOverrun');
@@ -632,17 +632,14 @@ mixin WordGetters {
   /// The word `contracts.noConnection`.
   String get contractsNoConnection => text('contracts.noConnection');
 
+  /// The word `contracts.noValue`.
+  String get contractsNoValue => text('contracts.noValue');
+
   /// The word `contracts.notStarted`.
   String get contractsNotStarted => text('contracts.notStarted');
 
   /// The word `contracts.notes`.
   String get contractsNotes => text('contracts.notes');
-
-  /// The word `contracts.open`.
-  String get contractsOpen => text('contracts.open');
-
-  /// The word `contracts.openValue`.
-  String get contractsOpenValue => text('contracts.openValue');
 
   /// The word `contracts.overrun`.
   String get contractsOverrun => text('contracts.overrun');
@@ -685,6 +682,9 @@ mixin WordGetters {
 
   /// The word `contracts.value`.
   String get contractsValue => text('contracts.value');
+
+  /// The word `contracts.valueNotSet`.
+  String get contractsValueNotSet => text('contracts.valueNotSet');
 
   /// The word `documents.add`.
   String get documentsAdd => text('documents.add');
@@ -2156,9 +2156,6 @@ mixin WordGetters {
   /// The word `reports.ofSide`.
   String get reportsOfSide => text('reports.ofSide');
 
-  /// The word `reports.openValue`.
-  String get reportsOpenValue => text('reports.openValue');
-
   /// The word `reports.overrun`.
   String get reportsOverrun => text('reports.overrun');
 
@@ -2227,6 +2224,9 @@ mixin WordGetters {
 
   /// The word `reports.total`.
   String get reportsTotal => text('reports.total');
+
+  /// The word `reports.valueNotSet`.
+  String get reportsValueNotSet => text('reports.valueNotSet');
 
   /// The word `revenue.amount`.
   String get revenueAmount => text('revenue.amount');

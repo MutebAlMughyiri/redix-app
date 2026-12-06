@@ -15,7 +15,7 @@ class Contract {
       name = json['name'] as String,
       itemName = json['itemName'] as String,
       value = (json['value'] as num).toDouble(),
-      isOpenValue = json['isOpenValue'] as bool,
+      hasNoValue = json['hasNoValue'] as bool,
       unitPrice = (json['unitPrice'] as num).toDouble(),
       quantity = (json['quantity'] as num).toDouble(),
       notes = json['notes'] as String,
@@ -29,7 +29,7 @@ class Contract {
       documents = [for (final document in json['documents'] as List<dynamic>) Attachment.fromJson(document as Map<String, dynamic>)];
 
   /// No contract, for the dialog that adds one.
-  Contract.none() : documents = [], id = '', itemId = '', hasPayments = false, name = '', itemName = '', value = 0, isOpenValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
+  Contract.none() : documents = [], id = '', itemId = '', hasPayments = false, name = '', itemName = '', value = 0, hasNoValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
 
   /// The contract's id; empty for a contract not added yet.
   final String id;
@@ -50,7 +50,7 @@ class Contract {
   final double value;
 
   /// Whether it has no value set yet, so its payments only add up, with no remaining and no alert (redix-api #197 R2).
-  final bool isOpenValue;
+  final bool hasNoValue;
 
   /// The price of one unit of work; 0 when not used.
   final double unitPrice;
@@ -87,13 +87,13 @@ class Contract {
 
   /// What would remain after the [payment] being typed, once what waits is approved too; 0 for an open-value contract. The API answers the same
   /// when it is saved.
-  double remainingAfter(double payment) => isOpenValue ? 0 : remainingAfterApproval - payment;
+  double remainingAfter(double payment) => hasNoValue ? 0 : remainingAfterApproval - payment;
 
   /// Whether the [payment] being typed, with what waits for approval, goes beyond the value.
   bool isOverrunBy(double payment) => remainingAfter(payment) < 0;
 
   /// How much of the bar is filled, from 0 to 1: all of it for an open-value contract, which has nothing to reach.
-  double get progress => isOpenValue || value == 0 ? 1 : min(1, paid / value);
+  double get progress => hasNoValue || value == 0 ? 1 : min(1, paid / value);
 }
 
 /// Which contracts the screen shows, each knowing its word and which contracts it keeps.
@@ -105,7 +105,7 @@ enum ContractFilter {
   overrun('contracts.filterOverrun'),
 
   /// Those with no value set yet.
-  openValue('contracts.filterOpenValue');
+  noValue('contracts.filterNoValue');
 
   const ContractFilter(this.wordKey);
 
@@ -116,6 +116,6 @@ enum ContractFilter {
   bool keeps(Contract contract) => switch (this) {
     all => true,
     overrun => contract.isOverrun,
-    openValue => contract.isOpenValue,
+    noValue => contract.hasNoValue,
   };
 }

@@ -65,7 +65,7 @@ class ContractCard extends StatelessWidget {
   /// What waits for approval and, unless the value is open, what remains once it is approved: the figure Add entry works from.
   String _waitingLine(Words words) {
     final waiting = '${words.contractsPending} ${formatMoney(contract.pending)}';
-    return contract.isOpenValue ? waiting : '$waiting · ${formatMoney(contract.remainingAfterApproval)} ${words.contractsAfterApproval}';
+    return contract.hasNoValue ? waiting : '$waiting · ${formatMoney(contract.remainingAfterApproval)} ${words.contractsAfterApproval}';
   }
 
   String _terms() => partsLine([
@@ -142,9 +142,9 @@ class ContractCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        LabelledFigure(label: words.contractsValue, figure: contract.isOpenValue ? words.contractsOpen : formatMoney(contract.value), figureKey: ContractsScreen.valueOfKey(contract.id)),
+                        LabelledFigure(label: words.contractsValue, figure: contract.hasNoValue ? words.contractsValueNotSet : formatMoney(contract.value), figureKey: ContractsScreen.valueOfKey(contract.id)),
                         LabelledFigure(label: words.contractsPaid, figure: formatMoney(contract.paid), figureKey: ContractsScreen.paidKey(contract.id)),
-                        LabelledFigure(label: words.contractsRemaining, figure: contract.isOpenValue ? '—' : formatMoney(contract.remaining), figureKey: ContractsScreen.remainingKey(contract.id), color: contract.isOverrun ? AppColor.refusal.of(context) : null),
+                        LabelledFigure(label: words.contractsRemaining, figure: contract.hasNoValue ? '—' : formatMoney(contract.remaining), figureKey: ContractsScreen.remainingKey(contract.id), color: contract.isOverrun ? AppColor.refusal.of(context) : null),
                       ],
                     ),
                     if (contract.pending != 0) Text(_waitingLine(words), key: ContractsScreen.pendingKey(contract.id), style: theme.textTheme.bodySmall),
@@ -152,7 +152,7 @@ class ContractCard extends StatelessWidget {
                     LinearProgressIndicator(
                       key: ContractsScreen.progressKey(contract.id),
                       value: contract.progress,
-                      color: contract.isOverrun ? AppColor.refusal.of(context) : (contract.isOpenValue ? AppColor.outline.of(context) : null),
+                      color: contract.isOverrun ? AppColor.refusal.of(context) : (contract.hasNoValue ? AppColor.outline.of(context) : null),
                     ),
                   ],
                 ),

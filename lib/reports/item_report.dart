@@ -52,7 +52,7 @@ class TableReport {
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
       value = (json['value'] as num).toDouble(),
-      isOpenValue = json['isOpenValue'] as bool,
+      hasNoValue = json['hasNoValue'] as bool,
       paid = (json['paid'] as num).toDouble(),
       remaining = (json['remaining'] as num).toDouble(),
       isOverrun = json['isOverrun'] as bool,
@@ -75,7 +75,7 @@ class TableReport {
   final double value;
 
   /// True when a contract has no fixed value.
-  final bool isOpenValue;
+  final bool hasNoValue;
 
   /// What was paid inside a contract.
   final double paid;
@@ -94,9 +94,9 @@ class TableReport {
 
   /// What a contract's says under its name, in [words]: its value, or that it is open, what was paid and, but for an open value, what remains (R32).
   String contractLineIn(Words words) => partsLine([
-    '${words.reportsContractValue}: ${isOpenValue ? words.reportsOpenValue : formatMoney(value)}',
+    '${words.reportsContractValue}: ${hasNoValue ? words.reportsValueNotSet : formatMoney(value)}',
     '${words.reportsPaid}: ${formatMoney(paid)}',
-    if (!isOpenValue) '${words.reportsRemaining}: ${formatMoney(remaining)}',
+    if (!hasNoValue) '${words.reportsRemaining}: ${formatMoney(remaining)}',
   ]);
 }
 

@@ -26,20 +26,20 @@ void main() {
   late FakeApi apiOfDocuments;
 
   /// A project with a contract running, one overrun and one with no value yet, opened as far as its contracts; [arrange] adds to its category first.
-  Future<({FakeApi api, String running, String overrun, String open, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
+  Future<({FakeApi api, String running, String overrun, String noValue, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions, units: ['الفلة الغربية']);
     final category = api.addCategory('project-0', 'التشطيب');
     final item = api.addItem(category, 'البلاط');
     arrange(api, category);
     final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments);
     final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000);
-    final open = api.addContract('project-0', 'دهان داخلي', paid: 12000);
+    final noValue = api.addContract('project-0', 'دهان داخلي', paid: 12000);
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.contractsKey('project-0'));
     await tester.ensureVisible(projectSettingPages);
     await tester.pumpAndSettle();
     await scrollAndTap(tester, api, HomeScreen.contractsKey('project-0'));
-    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, open: open['id'] as String, item: item['id'] as String);
+    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, noValue: noValue['id'] as String, item: item['id'] as String);
   }
 
   Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
@@ -175,10 +175,10 @@ void main() {
   testWidgets('AC-07.2, redix-api #197 R2: a contract with no value yet adds up, with no remaining and no alert', (tester) async {
     final opened = await openContracts(tester);
 
-    expect(text(tester, ContractsScreen.valueOfKey(opened.open)), 'en contracts.open');
-    expect(text(tester, ContractsScreen.paidKey(opened.open)), '12,000.00');
-    expect(text(tester, ContractsScreen.remainingKey(opened.open)), '—');
-    expect(text(tester, ContractsScreen.standingKey(opened.open).label), 'en contracts.openValue');
+    expect(text(tester, ContractsScreen.valueOfKey(opened.noValue)), 'en contracts.valueNotSet');
+    expect(text(tester, ContractsScreen.paidKey(opened.noValue)), '12,000.00');
+    expect(text(tester, ContractsScreen.remainingKey(opened.noValue)), '—');
+    expect(text(tester, ContractsScreen.standingKey(opened.noValue).label), 'en contracts.noValue');
   });
 
   testWidgets('a contract with nothing paid has not started', (tester) async {
@@ -200,14 +200,14 @@ void main() {
 
     expect(text(tester, ContractsScreen.filterKey(ContractFilter.all).label), 'en contracts.filterAll · 3');
     expect(text(tester, ContractsScreen.filterKey(ContractFilter.overrun).label), 'en contracts.filterOverrun · 1');
-    expect(text(tester, ContractsScreen.filterKey(ContractFilter.openValue).label), 'en contracts.filterOpenValue · 1');
+    expect(text(tester, ContractsScreen.filterKey(ContractFilter.noValue).label), 'en contracts.filterNoValue · 1');
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.filterKey(ContractFilter.overrun))));
     expect(find.byKey(ContractsScreen.nameKey(opened.overrun)), findsOneWidget);
     expect(find.byKey(ContractsScreen.nameKey(opened.running)), findsNothing);
 
-    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.filterKey(ContractFilter.openValue))));
-    expect(find.byKey(ContractsScreen.nameKey(opened.open)), findsOneWidget);
+    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.filterKey(ContractFilter.noValue))));
+    expect(find.byKey(ContractsScreen.nameKey(opened.noValue)), findsOneWidget);
     expect(find.byKey(ContractsScreen.nameKey(opened.overrun)), findsNothing);
   });
 
@@ -333,7 +333,7 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2['value'], 0.0);
     expect(opened.api.sentSettingsChanges.single.$2.containsKey('isOpenValue'), isFalse);
     final added = opened.api.contracts['project-0']!.last['id']! as String;
-    expect(text(tester, ContractsScreen.valueOfKey(added)), 'en contracts.open');
+    expect(text(tester, ContractsScreen.valueOfKey(added)), 'en contracts.valueNotSet');
     expect(text(tester, ContractsScreen.remainingKey(added)), '—');
   });
 
