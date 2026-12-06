@@ -20,11 +20,11 @@ import 'change_item_side_dialog.dart';
 import 'item_category_dialog.dart';
 import 'item_tables_screen.dart';
 
-/// One item, under its category or standing alone: its name and how many tables it has, or that it is disabled, a handle to drag it, and, for whoever shapes the structure, a menu
-/// of what can be done to it.
+/// One item, under its category or standing alone: its name and how many tables it has, or that it is disabled, a handle to drag it where it [moves], and, for whoever
+/// shapes the structure, a menu of what can be done to it.
 class ItemRow extends StatelessWidget {
-  /// The row of [item], at [index] among the rows it is dragged among, in [project], changed through [categories].
-  const ItemRow({super.key, required this.item, required this.index, required this.project, required this.categories});
+  /// The row of [item], at [index] among the rows it is dragged among unless it [moves] nowhere, in [project], changed through [categories].
+  const ItemRow({super.key, required this.item, required this.index, required this.project, required this.categories, this.moves = true});
 
   /// The item this row shows.
   final Item item;
@@ -37,6 +37,9 @@ class ItemRow extends StatelessWidget {
 
   /// The way to change it.
   final Categories categories;
+
+  /// False where it is not dragged, as among Items' items standing alone, whose order is that of the lines.
+  final bool moves;
 
   void _askForName(BuildContext context) {
     final words = Words.of(context);
@@ -80,13 +83,13 @@ class ItemRow extends StatelessWidget {
     return ListTile(
       key: CategoriesScreen.itemKey(item.id).body,
       contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
-      leading: mayChange ? DragHandle(key: CategoriesScreen.itemHandleKey(item.id), index: index) : null,
+      leading: mayChange && moves ? DragHandle(key: CategoriesScreen.itemHandleKey(item.id), index: index) : null,
       title: Text(
         item.name,
         key: CategoriesScreen.itemNameKey(item.id),
         style: AppColor.quiet.textUnless(context, item.isActive),
       ),
-      subtitle: Text(item.isActive ? words.reportsTablesCount.fill(['${item.tables}']) : words.categoriesDisabled, key: CategoriesScreen.itemDetailsKey(item.id)),
+      subtitle: Text(item.isActive ? words.reportsTablesCount.fill(['${item.tables.length}']) : words.categoriesDisabled, key: CategoriesScreen.itemDetailsKey(item.id)),
       trailing: mayChange ? rowMenu(CategoriesScreen.itemMenuKey(item.id), _changes(context, words)) : null,
     );
   }

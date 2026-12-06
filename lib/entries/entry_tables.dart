@@ -4,6 +4,7 @@
 import '../api_list.dart';
 import '../auth/session.dart';
 import '../structure/item_tables.dart';
+import '../structure/project_column.dart';
 
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,
 /// and a revenue item's revenue. Every entry asks the same things; what a table adds is answered here and nowhere else.
@@ -13,11 +14,11 @@ class EntryTable {
     : id = json['id'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
-      setId = json['setId'] as String,
-      columnKeys = (json['columnKeys'] as List<dynamic>).cast<String>();
+      columnKeys = (json['columnKeys'] as List<dynamic>).cast<String>(),
+      requiredKeys = (json['requiredKeys'] as List<dynamic>).cast<String>();
 
   /// No table chosen yet.
-  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', isRevenue = false, setId = '', columnKeys = const [];
+  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', isRevenue = false, columnKeys = const [], requiredKeys = const [];
 
   /// The table's id, a contract's own.
   final String id;
@@ -37,14 +38,20 @@ class EntryTable {
   /// True for a revenue item's table, whose entries are revenue.
   final bool isRevenue;
 
-  /// The column set it asks of an entry (redix-api #193, R23).
-  final String setId;
-
-  /// The keys of the columns of that set an entry in it is asked, in their order, as the API says (FR-41, redix-api #129, R3).
+  /// The keys of the project's columns it ticks, which an entry in it is asked, in their order, as the API says (FR-41, redix-api #196 R3).
   final List<String> columnKeys;
+
+  /// The keys of those columns an entry in it must give, which the table says (redix-api #196 R8).
+  final List<String> requiredKeys;
 
   /// Whether an entry in it is asked the column [key].
   bool asks(String key) => columnKeys.contains(key);
+
+  /// Whether an entry in it must give [column].
+  bool requires(ProjectColumn column) => requiredKeys.contains(column.key);
+
+  /// What the field of [column] is called in an entry in it: the column's name, marked when the table requires it.
+  String labelOf(ProjectColumn column) => requires(column) ? '${column.name} *' : column.name;
 
   /// True while none is chosen.
   bool get isNone => id.isEmpty;

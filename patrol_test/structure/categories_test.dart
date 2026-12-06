@@ -18,7 +18,7 @@ import '../support/steps.dart';
 String detailsOf(PatrolIntegrationTester $, String id) => $.tester.widget<Text>(find.byKey(CategoriesScreen.categoryDetailsKey(id))).data!;
 
 void main() {
-  phoneClass('Categories (UC-012)', () {
+  phoneClass('Main categories (UC-012)', () {
     phoneCase('a category is added', ($) async {
       final manager = await Given.manager(project: 'مشروع B');
       await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
@@ -42,7 +42,7 @@ void main() {
       expect($.topOf(CategoriesScreen.categoryNameKey(land)), greaterThan(top));
     });
 
-    phoneCase('categories show in order, each with how many items it holds', ($) async {
+    phoneCase('redix-api #196 R4: main categories show in order, each with how many items it holds', ($) async {
       final manager = await Given.manager();
       final first = await Given.category(manager, 'Category one ${Given.unique()}');
       final second = await Given.category(manager, 'Category two ${Given.unique()}');
@@ -60,8 +60,6 @@ void main() {
       final name = 'Category ${Given.unique()}';
       final id = await Given.category(manager, name);
       await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
-      await $.tapOn(CategoriesScreen.categoryTileKey(id));
-      await $.pumpAndSettle();
       await $.menuChoice(CategoriesScreen.categoryMenuKey(id), CategoriesScreen.renameCategoryKey(id));
       await $.reach($(OneFieldDialog.fieldKey));
       expect($.typed(OneFieldDialog.fieldKey), name);
@@ -75,8 +73,6 @@ void main() {
       final manager = await Given.manager();
       final id = await Given.category(manager, 'Category ${Given.unique()}');
       await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
-      await $.tapOn(CategoriesScreen.categoryTileKey(id));
-      await $.pumpAndSettle();
       await $.menuChoice(CategoriesScreen.categoryMenuKey(id), CategoriesScreen.disableCategoryKey(id));
       await $.pumpAndSettle();
       await $.goTo($(CategoriesScreen.categoryDetailsKey(id)));

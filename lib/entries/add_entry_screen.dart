@@ -32,8 +32,8 @@ import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../settings/payment_methods.dart';
-import '../structure/columns.dart';
-import '../structure/set_column.dart';
+import '../structure/project_column.dart';
+import '../structure/project_columns.dart';
 import '../suppliers/supplier.dart';
 import '../suppliers/supplier_picker.dart';
 import '../suppliers/suppliers.dart';
@@ -66,7 +66,7 @@ import '../ui/act_once.dart';
 /// expense's taken out is a deduction, which says why in its description. It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
 class AddEntryScreen extends StatefulWidget {
   /// The screen entering an entry in [project], recorded through [recording], into one of [tables], showing a contract's figures from [contracts], picking from [accounts] or
-  /// [projectAccounts], [paymentMethods] and [suppliers], asking what [columnsOf] a column set says, keeping the file through [attachments]
+  /// [projectAccounts], [paymentMethods] and [suppliers], asking the project's [columns] each table ticks, keeping the file through [attachments]
   /// from what [capture] gives, and offering to share it, read through [opened], once recorded.
   const AddEntryScreen({
     super.key,
@@ -81,7 +81,7 @@ class AddEntryScreen extends StatefulWidget {
     required this.accounts,
     required this.paymentMethods,
     required this.suppliers,
-    required this.columnsOf,
+    required this.columns,
     required this.attachments,
     required this.capture,
     required this.opened,
@@ -123,8 +123,8 @@ class AddEntryScreen extends StatefulWidget {
   /// The register a supplier comes from.
   final Suppliers suppliers;
 
-  /// The columns of a column set.
-  final Columns Function(String setId) columnsOf;
+  /// The project's columns, which each table ticks (redix-api #196 R3).
+  final ProjectColumns columns;
 
   /// The way to keep the file.
   final Attachments attachments;
@@ -297,8 +297,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   final _columnValues = <String, String>{};
   final _file = EntryFile();
   var _table = EntryTable.none();
-  var _columns = <SetColumn>[];
-  var _columnsMessage = '';
   var _supplier = Supplier.none();
   late var _date = widget.project.todayBy(widget.tables.clock);
   var _movement = MovementType.none;
@@ -319,6 +317,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       widget.projectAccounts.loadOnOpen();
     }
     widget.paymentMethods.loadOnOpen();
+    widget.columns.loadOnOpen();
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -367,11 +366,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       }
     }
     if (!table.isNone) {
-      final keptValues = Map.of(_columnValues);
-      await _chooseTable(table);
-      if (mounted) {
-        setState(() => _columnValues.addAll(keptValues));
-      }
+      _chooseTable(table);
     }
   }
 
@@ -383,34 +378,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     setState(() => _file.take(file));
   }
 
-  /// Puts the entry in [table], reading its set's columns when the set changes, which keeps what was typed while it does not.
-  Future<void> _chooseTable(EntryTable table) async {
-    final sameSet = table.setId == _table.setId;
-    setState(() {
-      _table = table;
-      _refusedColumn = '';
-      if (!sameSet) {
-        _columns = [];
-        _columnValues.clear();
-      }
-    });
-    if (!sameSet) {
-      await _readColumns();
-    }
-  }
-
-  /// Reads the columns of the table's set.
-  Future<void> _readColumns() async {
-    final setId = _table.setId;
-    final columns = widget.columnsOf(setId);
-    await columns.load();
-    if (mounted && _table.setId == setId) {
-      setState(() {
-        _columns = columns.all;
-        _columnsMessage = columns.message;
-      });
-    }
-  }
+  /// Puts the entry in [table]; what was typed under a column it asks too stays.
+  void _chooseTable(EntryTable table) => setState(() {
+    _table = table;
+    _refusedColumn = '';
+  });
 
   Future<void> _pickSupplier() async {
     final picked = await SupplierPicker.show(context, widget.project, widget.suppliers);
@@ -430,13 +402,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     widget.tables.load();
     _accounts.load();
     widget.paymentMethods.load();
-    if (!_table.isNone) {
-      unawaited(_readColumns());
-    }
+    widget.columns.load();
   }
 
-  /// The columns of the table's set an entry in it is asked, in the set's order (D7).
-  Iterable<SetColumn> get _asked => _columns.where((column) => _table.asks(column.key));
+  /// The project's columns the table asks of an entry in it, in the project's one order (redix-api #196 D3).
+  Iterable<ProjectColumn> get _asked => widget.columns.all.where((column) => _table.asks(column.key));
 
   /// Whether a column of the table holds [holds].
   bool _asks(ColumnHolds holds) => _asked.any((column) => column.holds == holds);
@@ -481,10 +451,10 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   };
 
   /// The value typed for [column]; empty for none.
-  String _valueOf(SetColumn column) => _columnValues[column.key] ?? '';
+  String _valueOf(ProjectColumn column) => _columnValues[column.key] ?? '';
 
   /// Whether nothing was given for [column], by what it holds.
-  bool _isEmpty(SetColumn column) => switch (column.holds) {
+  bool _isEmpty(ProjectColumn column) => switch (column.holds) {
     ColumnHolds.description => _description.text.trim().isEmpty,
     ColumnHolds.supplier => _supplier.id.isEmpty,
     ColumnHolds.account => _accountId.isEmpty,
@@ -498,7 +468,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// no number or has more than two decimals; a description longer than an entry keeps (BR-11); no movement type (R47); a deduction without its reason (D14); an amount not above
   /// zero (R48); a value its column refuses (FR-41); or, when [submit], the first of the required columns left empty. The refusal is empty when nothing does.
   ({String refusal, String columnKey}) _whatIsWrong(bool submit) {
-    String keyOf(Iterable<SetColumn> columns) => columns.map((column) => column.key).firstOrNull ?? '';
+    String keyOf(Iterable<ProjectColumn> columns) => columns.map((column) => column.key).firstOrNull ?? '';
     if (_table.isNone) {
       return (refusal: 'expenses.unknownTable', columnKey: '');
     }
@@ -524,7 +494,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (unfit.isNotEmpty) {
       return (refusal: 'expenses.invalidColumnValue', columnKey: unfit);
     }
-    final empty = keyOf(_asked.where((column) => submit && column.isRequired && _isEmpty(column)));
+    final empty = keyOf(_asked.where((column) => submit && _table.requires(column) && _isEmpty(column)));
     return (refusal: empty.isEmpty ? '' : 'expenses.requiredColumnMissing', columnKey: empty);
   }
 
@@ -570,11 +540,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   /// What the last save was refused over [column] with, in [words]; empty when it was not.
-  String _errorOf(SetColumn column, Words words) => _refusedColumn == column.key ? words.text(_message) : '';
+  String _errorOf(ProjectColumn column, Words words) => _refusedColumn == column.key ? words.text(_message) : '';
 
-  Widget _textField(Key key, TextEditingController controller, SetColumn column, {bool isNumber = false, int maxLines = 1}) {
+  Widget _textField(Key key, TextEditingController controller, ProjectColumn column, {bool isNumber = false, int maxLines = 1}) {
     final error = _errorOf(column, Words.of(context));
-    return entryField(key: key, controller: controller, label: column.label, isNumber: isNumber, maxLines: maxLines, errorText: error.isEmpty ? null : error);
+    return entryField(key: key, controller: controller, label: _table.labelOf(column), isNumber: isNumber, maxLines: maxLines, errorText: error.isEmpty ? null : error);
   }
 
   /// Which table it goes into, and why it was rejected or when it was entered.
@@ -585,25 +555,25 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   ];
 
   /// The field of [column], by what it holds (redix-api #193, R15).
-  Widget _field(SetColumn column, Words words) {
+  Widget _field(ProjectColumn column, Words words) {
     void draw() => setState(() {});
     return switch (column.holds) {
-      ColumnHolds.entryDate => PickerField(key: AddEntryScreen.dateKey, label: column.label, value: formatDate(_date), onTap: () => _chooseDate(_date, (date) => _date = date)),
+      ColumnHolds.entryDate => PickerField(key: AddEntryScreen.dateKey, label: _table.labelOf(column), value: formatDate(_date), onTap: () => _chooseDate(_date, (date) => _date = date)),
       ColumnHolds.movement => _movementField(column, words),
       ColumnHolds.entryAmount => _amountField(column),
       ColumnHolds.description => _textField(AddEntryScreen.descriptionKey, _description, column, maxLines: 2),
       ColumnHolds.supplier => _supplierField(column, words),
       ColumnHolds.paymentMethod => PaymentMethodField(
         choice: _payment,
-        label: column.label,
-        isRequired: column.isRequired,
+        label: _table.labelOf(column),
+        isRequired: _table.requires(column),
         paymentMethods: widget.paymentMethods,
         error: _errorOf(column, words),
         onChanged: draw,
       ),
       ColumnHolds.account => AccountField(
         choice: _payment,
-        label: column.label,
+        label: _table.labelOf(column),
         accounts: _accounts,
         paymentMethods: widget.paymentMethods,
         error: _errorOf(column, words),
@@ -612,6 +582,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       ColumnHolds.agreement => _agreementField(column, words),
       _ => ColumnValueField(
         column: column,
+        label: _table.labelOf(column),
         value: _valueOf(column),
         error: _errorOf(column, words),
         onChanged: (value) => _columnValues[column.key] = value,
@@ -621,11 +592,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   /// «نوع الحركة»: none chosen until the person says (R47).
-  Widget _movementField(SetColumn column, Words words) => Column(
+  Widget _movementField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
-      Text(column.label, key: AddEntryScreen.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
+      Text(_table.labelOf(column), key: AddEntryScreen.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
       SegmentedButton<MovementType>(
         key: AddEntryScreen.movementKey,
         showSelectedIcon: false,
@@ -642,7 +613,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   );
 
   /// The amount, and for a contract's payment the contract's figures with it counted under it.
-  Widget _amountField(SetColumn column) => Column(
+  Widget _amountField(ProjectColumn column) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
@@ -654,21 +625,21 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   );
 
   /// The supplier, from the register (BR-19).
-  Widget _supplierField(SetColumn column, Words words) => Column(
+  Widget _supplierField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      PickerField(key: AddEntryScreen.supplierKey, label: column.label, value: _supplier.name, onTap: _pickSupplier),
+      PickerField(key: AddEntryScreen.supplierKey, label: _table.labelOf(column), value: _supplier.name, onTap: _pickSupplier),
       if (_supplier.id.isNotEmpty) Text(_supplier.detailsIn(words), key: AddEntryScreen.supplierDetailsKey, style: Theme.of(context).textTheme.bodySmall),
       if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryScreen.supplierErrorKey),
     ],
   );
 
   /// Inside the contract, or outside it.
-  Widget _agreementField(SetColumn column, Words words) => Column(
+  Widget _agreementField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
-      Text(column.label, key: AddEntryScreen.kindKey.label, style: Theme.of(context).textTheme.titleSmall),
+      Text(_table.labelOf(column), key: AddEntryScreen.kindKey.label, style: Theme.of(context).textTheme.titleSmall),
       SegmentedButton<bool>(
         key: AddEntryScreen.kindKey,
         showSelectedIcon: false,
@@ -685,7 +656,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   /// Why the table's columns, or a list its form offers, could not be read, with a way to read them again; nothing when all were.
   List<Widget> _listFailure(Words words) => [
-    for (final message in [_columnsMessage, _accounts.message, widget.paymentMethods.message].where((message) => message.isNotEmpty).take(1)) ...[
+    for (final message in [widget.columns.message, _accounts.message, widget.paymentMethods.message].where((message) => message.isNotEmpty).take(1)) ...[
       Text(words.text(message), key: AddEntryScreen.listMessageKey),
       OutlinedButton(key: AddEntryScreen.retryKey, onPressed: _readListsAgain, child: Text(words.commonRetry, key: AddEntryScreen.retryKey.label)),
     ],
@@ -707,7 +678,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.opened, widget.accounts, widget.projectAccounts, widget.paymentMethods]),
+      listenable: Listenable.merge([widget.opened, widget.accounts, widget.projectAccounts, widget.paymentMethods, widget.columns]),
       builder: (context, _) => Scaffold(
       appBar: AppBar(
         title: ScreenTitle(_title, subject: widget.project.name),
@@ -780,7 +751,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   ));
 
   /// What the file is called: the name of the column that holds it, what a file is before a table is chosen, and empty for a table that asks none.
-  String _fileLabel(Words words) => _table.isNone ? words.columnsTypeFile : _asked.where((column) => column.holds == ColumnHolds.file).map((column) => column.label).join();
+  String _fileLabel(Words words) => _table.isNone ? words.columnsTypeFile : _asked.where((column) => column.holds == ColumnHolds.file).map((column) => _table.labelOf(column)).join();
 
   /// What is asked under the file: the table, then its columns in their order.
   List<Widget> _entryFields(Words words) {

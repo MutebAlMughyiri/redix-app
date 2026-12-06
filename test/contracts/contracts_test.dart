@@ -29,22 +29,21 @@ void main() {
   late FakeApi apiOfDocuments;
 
   /// A project with a contract running, one overrun and one of open value, opened as far as its contracts; [arrange] adds to its category first.
-  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item, String set})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
+  Future<({FakeApi api, String running, String overrun, String open, String contractor, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions, units: ['الفلة الغربية']);
     final contractor = api.addSupplier('project-0', 'شركة النخيل', vatNumber: '300000000000003');
-    final set = api.addColumnSet('project-0', 'أعمدة العقود', forContracts: true)['id']! as String;
     final category = api.addCategory('project-0', 'التشطيب');
     final item = api.addItem(category, 'البلاط');
     arrange(api, category);
-    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments, setId: set);
-    final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000, setId: set);
-    final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000, setId: set);
+    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments);
+    final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000);
+    final open = api.addContract('project-0', 'دهان داخلي', isOpenValue: true, paid: 12000);
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.contractsKey('project-0'));
     await tester.ensureVisible(projectSettingPages);
     await tester.pumpAndSettle();
     await scrollAndTap(tester, api, HomeScreen.contractsKey('project-0'));
-    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, open: open['id'] as String, contractor: contractor['id'] as String, item: item['id'] as String, set: set);
+    return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, open: open['id'] as String, contractor: contractor['id'] as String, item: item['id'] as String);
   }
 
   Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
@@ -268,7 +267,6 @@ void main() {
     expect(opened.api.sentSettingsChanges.single.$2, {
       'supplierId': opened.contractor,
       'itemId': opened.item,
-      'setId': opened.set,
       'value': 34000.0,
       'isOpenValue': false,
       'unitPrice': 380.0,
@@ -357,19 +355,6 @@ void main() {
     expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
-  testWidgets('redix-api #193 R44: a contract is refused before anything is sent while the project has no column set', (tester) async {
-    final opened = await openContracts(tester, arrange: (api, _) => api.columnSets['project-0']!.clear());
-
-    await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.addKey)));
-    await pickContractor(tester, opened.api, opened.contractor);
-    await pickItem(tester, opened.api, opened.item);
-    await tester.enterText(find.byKey(ContractsScreen.valueKey), '1000');
-    await save(tester, opened.api);
-
-    expect(text(tester, ChangeDialog.messageKey), 'en contracts.setNeeded');
-    expect(opened.api.sentSettingsChanges, isEmpty);
-  });
-
   testWidgets('figures that are not numbers are refused before anything is sent', (tester) async {
     final opened = await openContracts(tester);
 
@@ -433,7 +418,7 @@ void main() {
     await save(tester, opened.api);
 
     expect(opened.api.sentSettingsChanges.single.$1, 'PUT /projects/project-0/contracts/${opened.running}');
-    expect(opened.api.sentSettingsChanges.single.$2, {'setId': opened.set, 'value': 36000.0, 'isOpenValue': false, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
+    expect(opened.api.sentSettingsChanges.single.$2, {'value': 36000.0, 'isOpenValue': false, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
     expect(text(tester, ContractsScreen.valueOfKey(opened.running)), '36,000.00');
     expect(text(tester, ContractsScreen.contractNotesKey(opened.running)), 'زيادة بملحق');
   });

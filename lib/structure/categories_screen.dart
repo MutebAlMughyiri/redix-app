@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../format/parts_line.dart';
 import '../projects/project.dart';
-import '../suppliers/suppliers.dart';
 import '../ui/api_list_body.dart';
 import '../ui/api_object_body.dart';
 import '../ui/bottom_button.dart';
@@ -18,26 +17,19 @@ import '../ui/search_scope.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'add_category_dialog.dart';
-import 'add_item_dialog.dart';
 import 'categories.dart';
 import 'category.dart';
 import 'category_card.dart';
-import 'column_sets.dart';
 
-/// The lines of a project's summary (UC-012, redix-api #193, R18, R19): its expenses then its revenue, each side's categories with their items and the items standing alone.
-/// Whoever shapes the structure adds, renames, drags, moves and disables them, and deletes a category that holds none.
+/// Main categories, as the web's page shows them (UC-012, redix-api #196 R4, G12): the lines of a project's summary, its expenses then its revenue, each side's main
+/// categories with how many items each holds, and the items standing alone, which the report prints as lines of their own. Whoever shapes the structure adds,
+/// renames, drags and disables them, and deletes a category that holds none; New category is gray for anyone else. The items are on Items.
 class CategoriesScreen extends StatefulWidget {
-  /// The screen, showing and changing the [categories] of [project], a new item's tables on its [sets] and with contractors among its [suppliers].
-  const CategoriesScreen({super.key, required this.categories, required this.sets, required this.suppliers, required this.project});
+  /// The screen, showing and changing the [categories] of [project].
+  const CategoriesScreen({super.key, required this.categories, required this.project});
 
   /// The categories this screen shows and changes.
   final Categories categories;
-
-  /// The project's column sets.
-  final ColumnSets sets;
-
-  /// The register a contractor comes from.
-  final Suppliers suppliers;
 
   /// The project they belong to.
   final Project project;
@@ -53,9 +45,6 @@ class CategoriesScreen extends StatefulWidget {
 
   /// The button that adds a category.
   static const addCategoryKey = Key('categories.add');
-
-  /// The button that adds an item standing alone.
-  static const addStandingItemKey = Key('categories.addStandingItem');
 
   /// The heading of a side: the revenue's when [isRevenue], the expenses' otherwise.
   static Key sideTitleKey({required bool isRevenue}) => Key('categories.sideTitle.$isRevenue');
@@ -84,18 +73,6 @@ class CategoriesScreen extends StatefulWidget {
   /// Enable, in an item's menu.
   static const enableItemKey = Key('categories.enableItem');
 
-  /// The heading over a new item's tables.
-  static const tablesHeadingKey = Key('categories.tablesHeading');
-
-  /// The new item's table at [at].
-  static Key newTableKey(int at) => Key('categories.newTable.$at');
-
-  /// The ✕ of the new item's table at [at].
-  static Key removeTableKey(int at) => Key('categories.removeTable.$at');
-
-  /// The button that asks another table of a new item.
-  static const addTableKey = Key('categories.addTable');
-
   /// The choice of an item's side: revenue when [isRevenue], expenses otherwise.
   static Key sideKey({required bool isRevenue}) => Key('categories.side.$isRevenue');
 
@@ -120,9 +97,6 @@ class CategoriesScreen extends StatefulWidget {
   /// How many items the category [id] holds, or that it is disabled.
   static Key categoryDetailsKey(String id) => Key('categories.details.$id');
 
-  /// The button that adds an item to the category [id].
-  static Key addItemKey(String id) => Key('categories.addItem.$id');
-
   /// The button that renames the category [id].
   static Key renameCategoryKey(String id) => Key('categories.rename.$id');
 
@@ -134,9 +108,6 @@ class CategoriesScreen extends StatefulWidget {
 
   /// The button that enables the category [id].
   static Key enableCategoryKey(String id) => Key('categories.enable.$id');
-
-  /// The line of a category [id] with no items.
-  static Key noItemsKey(String id) => Key('categories.noItems.$id');
 
   /// The row of the item [id].
   static Key itemKey(String id) => Key('categories.item.$id');
@@ -152,9 +123,6 @@ class CategoriesScreen extends StatefulWidget {
 
   /// The menu of the item [id].
   static Key itemMenuKey(String id) => Key('categories.itemMenu.$id');
-
-  /// The row saying the category [id] has no items.
-  static Key noItemsRowKey(String id) => Key('categories.noItemsRow.$id');
 
   /// The heading over the side, in the dialogs.
   static const sideHeadingKey = Key('categories.sideHeading');
@@ -173,7 +141,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void initState() {
     super.initState();
     widget.categories.loadOnOpen();
-    widget.sets.loadOnOpen();
   }
 
   void _ask(Widget dialog) => showDialog<void>(context: context, builder: (_) => dialog);
@@ -202,8 +169,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           index: index,
           project: widget.project,
           categories: categories,
-          sets: widget.sets,
-          suppliers: widget.suppliers,
         ),
       ),
     ];
@@ -222,11 +187,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           buttonKey: CategoriesScreen.addCategoryKey,
           label: words.categoriesNew,
           onPressed: mayChange ? () => _ask(AddCategoryDialog(categories: categories)) : null,
-          second: BottomAction(
-            key: CategoriesScreen.addStandingItemKey,
-            label: words.categoriesAddItem,
-            onPressed: mayChange ? () => _ask(AddItemDialog(categoryId: '', isRevenue: false, project: widget.project, categories: categories, sets: widget.sets, suppliers: widget.suppliers)) : null,
-          ),
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

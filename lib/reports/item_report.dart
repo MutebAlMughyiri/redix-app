@@ -6,7 +6,7 @@ import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../structure/item_tables.dart';
-import '../structure/set_column.dart';
+import '../structure/project_column.dart';
 import '../words/words.dart';
 
 /// A column a table of an item's report prints, its name and what it holds (redix-api #129, R1).

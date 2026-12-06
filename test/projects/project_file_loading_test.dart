@@ -68,7 +68,7 @@ void main() {
     expect(text(tester, ConfirmDialog.subjectKey), 'مشروع الاختبار.json');
     expect(
       text(tester, ConfirmDialog.explanationKey),
-      'en projects.importAdds مشروع A en projects.importPart.items 4 · en projects.importPart.columnSets 2 · en projects.loadFileDone 8 6 7\nen projects.loadFileWhat',
+      'en projects.importAdds مشروع A en projects.importPart.items 4 · en projects.importPart.columns 2 · en projects.loadFileDone 8 6 7\nen projects.loadFileWhat',
     );
     await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.cancelKey)));
     expect(api.sentProjectFiles, [previewed]);
@@ -81,7 +81,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.confirmKey)));
 
     expect(api.sentProjectFiles, [previewed, imported]);
-    expect(text(tester, importedKey.label), 'en projects.importAdds مشروع A en projects.importPart.items 4 · en projects.importPart.columnSets 2 · en projects.loadFileDone 8 6 7');
+    expect(text(tester, importedKey.label), 'en projects.importAdds مشروع A en projects.importPart.items 4 · en projects.importPart.columns 2 · en projects.loadFileDone 8 6 7');
     await showProjectSetting(tester, importFile);
     expect(isEnabled(tester, importFile), isTrue);
   });

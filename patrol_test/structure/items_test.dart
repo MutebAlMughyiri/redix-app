@@ -8,7 +8,8 @@ import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
-import 'package:redix/structure/table_fields.dart';
+import 'package:redix/structure/items_screen.dart';
+import 'package:redix/structure/table_dialog.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/one_field_dialog.dart';
@@ -16,61 +17,64 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
-import '../support/project_tables.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
-/// [manager] standing on Categories with [categoryId] open.
-Future<void> onCategory(PatrolIntegrationTester $, Person manager, String categoryId) async {
-  await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
-  await $.tapOn(CategoriesScreen.categoryTileKey(categoryId));
-  await $.pumpAndSettle();
-}
+/// [manager] standing on Items.
+Future<void> onItems(PatrolIntegrationTester $, Person manager) => $.fromTheHome(manager, HomeScreen.itemsKey(manager.projectId));
 
 /// What the line under the item [id] says.
 String detailsOf(PatrolIntegrationTester $, String id) => $.tester.widget<Text>(find.byKey(CategoriesScreen.itemDetailsKey(id))).data!;
 
-/// A new manager, a new category of theirs and a new item in it, standing on it.
+/// A new manager, a new main category of theirs and a new item in it, standing on it.
 Future<({Person manager, String category, String item})> onNewItem(PatrolIntegrationTester $) async {
   final manager = await Given.manager();
   final category = await Given.category(manager, 'Category ${Given.unique()}');
   final item = await Given.item(manager, category, 'Item ${Given.unique()}');
-  await onCategory($, manager, category);
+  await onItems($, manager);
   await $.goTo($(CategoriesScreen.itemNameKey(item)));
   return (manager: manager, category: category, item: item);
 }
 
 void main() {
   phoneClass('Items (UC-012)', () {
-    phoneCase('redix-api #193 R21, R22, R23, R24: an item is added with its tables, one on other columns and one a contract', ($) async {
+    phoneCase('redix-api #196 R1, R3: an item is added in its main category, then a table ticking a column, and a contract', ($) async {
       final manager = await Given.manager();
       final category = await Given.category(manager, 'Category ${Given.unique()}');
       final painter = await Given.supplier(manager, name: 'مقاول الدهان');
-      final revenueColumns = await Given.setNamed(manager, revenueSet);
-      await onCategory($, manager, category);
-      await $.tapOn(CategoriesScreen.addItemKey(category));
+      final quantity = (await Given.columnNamed(manager, 'العدد'))['id'] as String;
+      await onItems($, manager);
+      await $.tapOn(ItemsScreen.addKey);
       await $(OneFieldDialog.fieldKey).enterText('الدهان');
-      await $.fill(TableFields.nameKey(0), 'مواد');
-      await $.tapOn(TableFields.setKey(0));
-      await $.tester.tap(find.byKey(TableFields.setOptionKey(0, revenueColumns).label).hitTestable());
+      await $.tapOn(CategoriesScreen.categoryChoiceKey);
+      await $.tester.tap(find.byKey(CategoriesScreen.categoryOptionKey(category).label).hitTestable());
       await $.pumpAndSettle();
-      await $.tapOn(CategoriesScreen.addTableKey);
-      await $.tapOn(TableFields.contractKey(1));
-      await $.tapOn(TableFields.contractorKey(1));
-      await $.tapOn(SupplierPicker.rowKey(painter));
-      await $.fill(TableFields.valueKey(1), '1000');
-      await $.picture('add-item');
       await $.tapOn(ChangeDialog.saveKey);
       final id = await $.idOf('categories.itemName.', () => Given.itemNamed(manager, 'الدهان'));
-      expect(detailsOf($, id), $.words.reportsTablesCount.fill(['2']));
-      await Given.tableNamed(manager, id, 'مواد');
+      expect(detailsOf($, id), $.words.reportsTablesCount.fill(['0']));
+      await $.tapOn(ItemsScreen.newTableKey(id));
+      await $.fill(TableDialog.nameKey, 'مواد');
+      await $.tapOn(TableDialog.inTableKey(quantity));
+      await $.picture('table');
+      await $.tapOn(ChangeDialog.saveKey);
+      await $.until(() => detailsOf($, id) == $.words.reportsTablesCount.fill(['1']));
+      await $.tapOn(ItemsScreen.newTableKey(id));
+      await $.tapOn(TableDialog.contractKey);
+      await $.tapOn(TableDialog.contractorKey);
+      await $.tapOn(SupplierPicker.rowKey(painter));
+      await $.fill(TableDialog.valueKey, '1000');
+      await $.tapOn(ChangeDialog.saveKey);
+      await $.until(() => detailsOf($, id) == $.words.reportsTablesCount.fill(['2']));
+      await $.goTo($(ItemsScreen.chipKey(await Given.tableNamed(manager, id, 'مواد'))));
       await Given.tableNamed(manager, id, 'مقاول الدهان');
+      await $.picture('items');
     });
 
     phoneCase('redix-api #193 R21: an item in no category changes side from its menu, starting from the one it is on', ($) async {
       final manager = await Given.manager();
       final item = await Given.item(manager, '', 'Item ${Given.unique()}');
-      await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
+      await onItems($, manager);
+      await $.goTo($(CategoriesScreen.itemNameKey(item)));
       await $.menuChoice(CategoriesScreen.itemMenuKey(item), CategoriesScreen.changeSideKey);
       await $.reach($(CategoriesScreen.sideChoiceKey));
       expect($.tester.widget<SegmentedButton<bool>>(find.byKey(CategoriesScreen.sideChoiceKey)).selected, {false});
@@ -88,20 +92,21 @@ void main() {
       expect(detailsOf($, made.item), contains($.words.categoriesDisabled));
     });
 
-    phoneCase('redix-api #193 R22: an item shows how many tables it has', ($) async {
+    phoneCase('redix-api #196 R5: an item shows how many tables it has, and a chip for each', ($) async {
       final made = await onNewItem($);
       expect(detailsOf($, made.item), $.words.reportsTablesCount.fill(['1']));
+      expect($(keyedBy(ItemsScreen.chipKey)), findsWidgets);
     });
 
-    phoneCase('dragging an item orders its category', ($) async {
+    phoneCase('dragging an item orders its main category', ($) async {
       final manager = await Given.manager();
       final category = await Given.category(manager, 'Category ${Given.unique()}');
       final first = await Given.item(manager, category, 'First ${Given.unique()}');
       final second = await Given.item(manager, category, 'Second ${Given.unique()}');
-      await onCategory($, manager, category);
-      await $.goTo($(CategoriesScreen.itemNameKey(second)));
+      await onItems($, manager);
+      await $.goTo($(ItemsScreen.itemKey(second)));
       expect($.topOf(CategoriesScreen.itemNameKey(first)), lessThan($.topOf(CategoriesScreen.itemNameKey(second))));
-      await $.dragDown(CategoriesScreen.itemHandleKey(first), distance: 100);
+      await $.dragDown(CategoriesScreen.itemHandleKey(first), distance: 2 * ($.topOf(ItemsScreen.itemKey(second)) - $.topOf(ItemsScreen.itemKey(first))) + 20);
       await $.until(() => $.topOf(CategoriesScreen.itemNameKey(first)) > $.topOf(CategoriesScreen.itemNameKey(second)));
       expect($.topOf(CategoriesScreen.itemNameKey(first)), greaterThan($.topOf(CategoriesScreen.itemNameKey(second))));
     });
@@ -111,7 +116,7 @@ void main() {
       final category = await Given.category(manager, 'Category ${Given.unique()}');
       final item = await Given.item(manager, category, 'Item ${Given.unique()}');
       await Given.itemDisabled(manager, item);
-      await onCategory($, manager, category);
+      await onItems($, manager);
       await $.goTo($(CategoriesScreen.itemNameKey(item)));
       await $.menuChoice(CategoriesScreen.itemMenuKey(item), CategoriesScreen.enableItemKey);
       await $.until(() => !detailsOf($, item).contains($.words.categoriesDisabled));
@@ -128,8 +133,7 @@ void main() {
       final manager = await Given.manager();
       await Given.entry(manager);
       final table = await Given.firstPurchaseTable(manager);
-      final bone = await Given.aCategoryAndItem(manager);
-      await onCategory($, manager, bone.categoryId);
+      await onItems($, manager);
       await $.goTo($(CategoriesScreen.itemNameKey(table.itemId)));
       await $.menuChoice(CategoriesScreen.itemMenuKey(table.itemId), CategoriesScreen.changeSideKey);
       await $.tapOn(CategoriesScreen.sideKey(isRevenue: true));

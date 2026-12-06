@@ -75,15 +75,12 @@ import 'sharing/share_screen.dart';
 import 'structure/categories.dart';
 import 'structure/categories_screen.dart';
 import 'structure/category.dart';
-import 'structure/column_sets.dart';
-import 'structure/columns.dart';
+import 'structure/columns_screen.dart';
 import 'structure/item_tables.dart';
 import 'structure/item_tables_screen.dart';
-import 'structure/list_choices_screen.dart';
-import 'structure/named_list_screen.dart';
+import 'structure/items_screen.dart';
 import 'structure/offered_items.dart';
-import 'structure/project_lists.dart';
-import 'structure/set_columns_screen.dart';
+import 'structure/project_columns.dart';
 import 'suppliers/suppliers.dart';
 import 'suppliers/suppliers_screen.dart';
 import 'users/new_user_screen.dart';
@@ -175,8 +172,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
   late final _myPermissionRequestOf = _kept((projectId) => MyPermissionRequest(widget.session, projectId));
   late final _categoriesOf = _kept((projectId) => Categories(widget.session, projectId));
-  late final _columnSetsOf = _kept((projectId) => ColumnSets(widget.session, projectId));
-  late final _listsOf = _kept((projectId) => ProjectLists(widget.session, projectId));
+  late final _columnsOf = _kept((projectId) => ProjectColumns(widget.session, projectId));
   late final _paymentMethodsOf = _kept((projectId) => PaymentMethods(widget.session, projectId));
   late final _accountsOf = _kept((projectId) => Accounts(widget.session, projectId));
   late final _reconciliationsOf = _kept((projectId) => Reconciliations(widget.session, projectId));
@@ -197,7 +193,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _openedEntryOf = _kept((projectId) => OpenedEntry(widget.session, projectId));
   late final _approvalsOf = _kept((projectId) => Approvals(widget.session, projectId));
   late final _offeredAccountsOf = _kept((projectId) => OfferedAccounts(widget.session, projectId));
-  late final _columnsAt = _kept((path) => Columns(widget.session, path));
   late final _periodicReportsOf = _kept((projectId) => PeriodicReports(widget.session, projectId));
   late final _nextReportOf = _kept((projectId) => NextReport(widget.session, projectId));
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
@@ -331,25 +326,21 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: CategoriesScreen.path,
-        builder: (context, state) => CategoriesScreen(
-          categories: _categoriesOf(state.projectId),
-          sets: _columnSetsOf(state.projectId),
-          suppliers: _suppliersOf(state.projectId),
+        builder: (context, state) => CategoriesScreen(categories: _categoriesOf(state.projectId), project: _projectOf(state)),
+      ),
+      GoRoute(
+        path: ItemsScreen.path,
+        builder: (context, state) => ItemsScreen(
           project: _projectOf(state),
+          categories: _categoriesOf(state.projectId),
+          columns: _columnsOf(state.projectId),
+          suppliers: _suppliersOf(state.projectId),
+          tablesOf: (itemId) => _itemTablesOf(state.projectId, itemId),
         ),
       ),
       GoRoute(
-        path: NamedListScreen.columnSetsPath,
-        builder: (context, state) => NamedListScreen(project: _projectOf(state), rows: _columnSetsOf(state.projectId), openPathOf: (set) => SetColumnsScreen.pathOf(state.projectId, set.id)),
-      ),
-      GoRoute(path: SetColumnsScreen.path, builder: (context, state) => _setColumnsScreen(state.projectId, state.pathParameters['setId'] ?? '', _projectOf(state))),
-      GoRoute(
-        path: NamedListScreen.listsPath,
-        builder: (context, state) => NamedListScreen(project: _projectOf(state), rows: _listsOf(state.projectId), openPathOf: (list) => ListChoicesScreen.pathOf(state.projectId, list.id)),
-      ),
-      GoRoute(
-        path: ListChoicesScreen.path,
-        builder: (context, state) => ListChoicesScreen(project: _projectOf(state), listId: state.pathParameters['listId'] ?? '', lists: _listsOf(state.projectId)),
+        path: ColumnsScreen.path,
+        builder: (context, state) => ColumnsScreen(project: _projectOf(state), columns: _columnsOf(state.projectId), categories: _categoriesOf(state.projectId)),
       ),
       GoRoute(
         path: PaymentMethodsScreen.path,
@@ -448,7 +439,6 @@ class _RedixAppState extends State<RedixApp> {
           contracts: _contractsOf(state.projectId),
           suppliers: _suppliersOf(state.projectId),
           items: _offeredItemsOf(state.projectId, ItemType.expenses),
-          sets: _columnSetsOf(state.projectId),
           attachments: _attachmentsOf(state.projectId),
           capture: widget.capture,
           files: _reportFiles,
@@ -464,13 +454,16 @@ class _RedixAppState extends State<RedixApp> {
           itemId: state.pathParameters['itemId'] ?? '',
           project: _projectOf(state),
           categories: _categoriesOf(state.projectId),
-          tables: _itemTables.putIfAbsent(state.uri.path, () => ItemTables(widget.session, state.projectId, state.pathParameters['itemId'] ?? '')),
-          sets: _columnSetsOf(state.projectId),
+          tables: _itemTablesOf(state.projectId, state.pathParameters['itemId'] ?? ''),
+          columns: _columnsOf(state.projectId),
           suppliers: _suppliersOf(state.projectId),
         ),
       ),
     ],
   );
+
+  /// The tables of the item [itemId] of [projectId], one list wherever they show.
+  ItemTables _itemTablesOf(String projectId, String itemId) => _itemTables.putIfAbsent(ItemTablesScreen.pathOf(projectId, itemId), () => ItemTables(widget.session, projectId, itemId));
 
   /// The items of [projectId] offered for [type]: an expense, or revenue.
   OfferedItems _offeredItemsOf(String projectId, ItemType type) => _offeredItemLists.putIfAbsent('$projectId/${type.name}', () => OfferedItems(widget.session, projectId, type));
@@ -488,7 +481,7 @@ class _RedixAppState extends State<RedixApp> {
     accounts: _offeredAccountsOf(projectId),
     paymentMethods: _paymentMethodsOf(projectId),
     suppliers: _suppliersOf(projectId),
-    columnsOf: (setId) => _columnsAt(Columns.pathOf(projectId, setId)),
+    columns: _columnsOf(projectId),
     attachments: _attachmentsOf(projectId),
     capture: widget.capture,
     opened: _openedEntryOf(projectId),
@@ -502,14 +495,6 @@ class _RedixAppState extends State<RedixApp> {
     address: state.uri.path,
     report: _itemReportAt(state.uri.path),
     files: _reportFiles,
-  );
-
-  SetColumnsScreen _setColumnsScreen(String projectId, String setId, Project project) => SetColumnsScreen(
-    project: project,
-    setId: setId,
-    sets: _columnSetsOf(projectId),
-    columns: _columnsAt(Columns.pathOf(projectId, setId)),
-    lists: _listsOf(projectId),
   );
 
   /// Where «إضافة قيد» from the icon or the widget lands (redix-app #86, the rule), once the projects are read, so a start from the launcher knows whether the person may still

@@ -5,22 +5,24 @@ import 'package:flutter/widgets.dart';
 
 import '../format/number_format.dart';
 import '../naming.dart';
-import 'category.dart';
-import 'column_sets.dart';
 import 'item_tables.dart';
+import 'project_column.dart';
+import 'ticked_column.dart';
 
-/// A table as its form has it typed (redix-api #193, R21 to R24): its name and columns, or, ticked a contract, its contractor and value in place of its name.
+/// A table as its dialog has it typed (redix-api #196 R3, R5, R8): its name, the item's while it is empty (R30); a contract's contractor and value; and which of the
+/// project's columns it ticks, each required or not. The five fixed columns are in every table and the four besides the description required (R7), whatever is typed.
 class TypedTable {
-  /// A new table of an item of [type], on the column set of [sets] offered first (D25).
-  TypedTable.first(ColumnSets sets, ItemType type) : isContract = false, setId = sets.firstFor(type, isContract: false);
+  /// A new table, ticking [ticks], what the last table of its kind ticks (G10, G11).
+  TypedTable.first(List<TickedColumn> ticks) : isContract = false, _held = const {}, _ticks = {for (final tick in ticks) tick.columnId: tick.isRequired};
 
   /// The table [table] of an item, to change it.
   TypedTable.of(ItemTable table)
     : isContract = table.kind == ItemTableKind.contract,
       isOpenValue = table.contract.isOpenValue,
       contractorName = table.contract.supplierName,
-      setId = table.setId {
-    name.text = isContract ? '' : table.name;
+      _held = {for (final tick in table.ticks) tick.columnId: tick.isRequired},
+      _ticks = {for (final tick in table.ticks) tick.columnId: tick.isRequired} {
+    name.text = table.kind == ItemTableKind.table ? table.name : '';
     value.text = table.contract.value == 0 ? '' : formatPlain(table.contract.value);
   }
 
@@ -42,36 +44,52 @@ class TypedTable {
   /// The name of a contract's contractor.
   String contractorName = '';
 
-  /// Its column set; empty while the project has none (R44).
-  String setId;
+  /// The columns it ticked before it was typed, by id, each required or not; none for a new one.
+  final Map<String, bool> _held;
 
-  /// Ticks it a contract of an item of [type], or not, on the set of [sets] such a table is offered first.
-  void tick(ColumnSets sets, ItemType type, {required bool isContract}) {
-    this.isContract = isContract;
-    setId = sets.firstFor(type, isContract: isContract);
+  /// The columns it ticks, by id, each required or not.
+  final Map<String, bool> _ticks;
+
+  /// Whether it has [column]: a fixed one always (R7).
+  bool has(ProjectColumn column) => column.holds.isFixed || _ticks.containsKey(column.id);
+
+  /// Whether its entries must give [column]: the four fixed besides the description always (R8).
+  bool requires(ProjectColumn column) => column.holds.isAlwaysRequired || (_ticks[column.id] ?? false);
+
+  /// Ticks [column] in it, or not; a column taken out is no longer required.
+  void tick(ProjectColumn column, {required bool isIn}) {
+    if (isIn) {
+      _ticks[column.id] = false;
+    } else {
+      _ticks.remove(column.id);
+    }
   }
+
+  /// Makes [column], which it has, required, or not.
+  void require(ProjectColumn column, {required bool isRequired}) => _ticks[column.id] = isRequired;
+
+  /// The value columns of [columns] it ticked and ticks no more, whose values its entries lose once saved (G1).
+  Iterable<ProjectColumn> untickedValues(List<ProjectColumn> columns) =>
+      columns.where((column) => column.holds.isValue && _held.containsKey(column.id) && !_ticks.containsKey(column.id));
 
   /// The word key of what stops it as it stands, as the API's refusal answers it (redix-api #107 R2); empty when nothing does.
   String get refusal {
     if (isContract && !isOpenValue && (!isMoney(value.text) || parseNumber(value.text) <= 0)) {
       return 'categories.invalidValue';
     }
-    if (!isContract && name.text.trim().isNotEmpty && !isNamed(name.text)) {
-      return 'categories.invalidName';
-    }
-    return setId.isEmpty ? 'categories.setNeeded' : '';
+    return name.text.trim().isNotEmpty && !isNamed(name.text) ? 'categories.invalidName' : '';
   }
 
-  /// It as the API takes it.
-  Map<String, Object> get body => {
-    'setId': setId,
+  /// It as the API takes it, ticking those of the project's [columns] it has, in their order.
+  Map<String, Object> bodyOf(List<ProjectColumn> columns) => {
+    'name': name.text,
+    'columns': [for (final column in columns.where(has)) TickedColumn(column.id, isRequired: requires(column)).body],
     if (isContract) ...{
       'isContract': true,
       if (contractorId.isNotEmpty) 'supplierId': contractorId,
       'isOpenValue': isOpenValue,
       if (!isOpenValue) 'value': parseNumber(value.text),
-    } else
-      'name': name.text,
+    },
   };
 
   /// Frees its fields.

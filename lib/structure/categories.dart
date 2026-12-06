@@ -5,7 +5,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../naming.dart';
 import 'category.dart';
-import 'typed_table.dart';
+import 'item_tables.dart';
 
 /// The lines of a project's summary, its categories with their items and the items standing alone, expenses first (UC-012, redix-api #193, R19), and the one way to change
 /// them. Each change returns an empty string once made, otherwise the word key of the refusal.
@@ -47,18 +47,19 @@ class Categories extends ApiList<Category> {
   /// Deletes [category], which holds no item.
   Future<String> deleteCategory(Category category) => deleteAt('/projects/$projectId/categories/${category.id}');
 
-  /// Adds an item named [name] of [type] with its [tables], in order, at the end of the category [categoryId], or standing alone at the end of its side when that is empty
-  /// (redix-api #193, R21).
-  Future<String> addItem(String name, ItemType type, {required String categoryId, required List<TypedTable> tables}) async {
-    final refused = [if (!isNamed(name)) _invalidName, for (final table in tables) table.refusal].where((refusal) => refusal.isNotEmpty);
-    return refused.firstOrNull ??
-        await change('/projects/$projectId/items', {
-          'name': name,
-          'type': type.name,
-          if (categoryId.isNotEmpty) 'categoryId': categoryId,
-          'tables': [for (final table in tables) table.body],
-        });
-  }
+  /// Adds an item named [name] of [type], with no table yet, at the end of the category [categoryId], or standing alone at the end of its side when that is empty
+  /// (redix-api #196 R1, R5).
+  Future<String> addItem(String name, ItemType type, {required String categoryId}) async => isNamed(name)
+      ? await change('/projects/$projectId/items', {'name': name, 'type': type.name, if (categoryId.isNotEmpty) 'categoryId': categoryId})
+      : _invalidName;
+
+  /// The names of the tables ticking the column [columnId], each with its item's but one named as its item, which Columns counts and its dialog names (redix-api #196 G2).
+  List<String> tablesTicking(String columnId) => [
+    for (final line in all)
+      for (final item in line.items)
+        for (final table in item.tables)
+          if (table.hasColumn(columnId)) table.kind == ItemTableKind.table && table.name == item.name ? table.name : '${table.name} (${item.name})',
+  ];
 
   /// Moves the item of [category] at [from] to [to], which is its place in the periodic report.
   Future<String> moveItem(Category category, int from, int to) {

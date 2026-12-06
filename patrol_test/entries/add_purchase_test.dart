@@ -140,8 +140,8 @@ void main() {
     phoneCase('AC-41.1: custom columns are drawn, marked and sent', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
-      await Given.column(manager, table.itemId, 'رقم الأمر', required: true);
-      final column = (await Given.columns(manager, table.itemId)).singleWhere((column) => column['name'] == 'رقم الأمر');
+      final column = await Given.column(manager, 'رقم الأمر');
+      await Given.columnTicked(manager, table.itemId, table.tableId, column['id'] as String, required: true);
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
@@ -153,11 +153,11 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('redix-api #193 R7: a column taken out of the set is asked no more', ($) async {
+    phoneCase('redix-api #196 G3: a column removed from the project is asked no more', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
-      final quantity = (await Given.columns(manager, table.itemId)).singleWhere((column) => column['name'] == 'العدد');
-      await Given.columnDeleted(manager, table.itemId, quantity['id'] as String);
+      final quantity = await Given.columnNamed(manager, 'العدد');
+      await Given.columnRemoved(manager, quantity['id'] as String);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.goTo($(AddEntryScreen.amountKey));
@@ -236,7 +236,8 @@ void main() {
     phoneCase('AC-41.1: a required custom column left empty is refused', ($) async {
       final manager = await Given.manager();
       final table = await Given.firstPurchaseTable(manager);
-      await Given.column(manager, table.itemId, 'رقم الأمر', required: true);
+      final column = await Given.column(manager, 'رقم الأمر');
+      await Given.columnTicked(manager, table.itemId, table.tableId, column['id'] as String, required: true);
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);

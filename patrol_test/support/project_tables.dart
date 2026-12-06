@@ -1,114 +1,78 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-/// The project file every project a case makes imports (redix-api #193 R13), as the API's own tests do: four column sets, a list, and main categories of both sides with
-/// items of both, each with a table named as it.
+/// The project file every project a case makes imports (redix-api #193 R13, #196 D9), as the API's own tests do: the project's columns beside the five fixed ones, a list
+/// column among them, and main categories of both sides with items of both, each with a table named as it ticking its side's columns.
 const projectTables = '''
 {
-  "format": "redix.project", "version": 4, "project": "مشروع A",
-  "lists": [
-    {"name": "نوع القيد", "choices": [{"name": "شراء"}, {"name": "مرتجع"}]}
-  ],
-  "columnSets": [
-    {"name": "أعمدة رأس المال", "columns": [
-      {"name": "نوع الحركة", "holds": "movement", "isRequired": true, "showInReports": true},
-      {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
-      {"name": "التاريخ", "holds": "entryDate", "isRequired": true, "showInReports": true},
-      {"name": "الحساب", "holds": "account", "isRequired": true, "showInReports": true},
-      {"name": "المرفق", "holds": "file", "isRequired": false, "showInReports": true},
-      {"name": "المبلغ", "holds": "entryAmount", "isRequired": true, "showInReports": true}
-    ]},
-    {"name": "أعمدة المشتريات", "columns": [
-      {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
-      {"name": "المورد", "holds": "supplier", "isRequired": false, "showInReports": true},
-      {"name": "التاريخ", "holds": "entryDate", "isRequired": true, "showInReports": true},
-      {"name": "نوع الحركة", "holds": "movement", "isRequired": true, "showInReports": true},
-      {"name": "سعر الحبة", "holds": "money", "isRequired": false, "showInReports": true},
-      {"name": "العدد", "holds": "number", "isRequired": false, "showInReports": true},
-      {"name": "نوع القيد", "holds": "list", "list": "نوع القيد", "isRequired": false, "showInReports": true},
-      {"name": "الحساب", "holds": "account", "isRequired": true, "showInReports": true},
-      {"name": "طريقة الدفع", "holds": "paymentMethod", "isRequired": false, "showInReports": true},
-      {"name": "المرفق", "holds": "file", "isRequired": false, "showInReports": true},
-      {"name": "التكلفة", "holds": "entryAmount", "isRequired": true, "showInReports": true}
-    ]},
-    {"name": "أعمدة العقود", "columns": [
-      {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
-      {"name": "التاريخ", "holds": "entryDate", "isRequired": true, "showInReports": true},
-      {"name": "نوع الحركة", "holds": "movement", "isRequired": true, "showInReports": true},
-      {"name": "الاتفاق", "holds": "agreement", "isRequired": false, "showInReports": true},
-      {"name": "الحساب", "holds": "account", "isRequired": true, "showInReports": true},
-      {"name": "طريقة الدفع", "holds": "paymentMethod", "isRequired": false, "showInReports": true},
-      {"name": "المرفق", "holds": "file", "isRequired": false, "showInReports": true},
-      {"name": "الدفعة", "holds": "entryAmount", "isRequired": true, "showInReports": true}
-    ]},
-    {"name": "أعمدة الإيرادات", "columns": [
-      {"name": "الوصف", "holds": "description", "isRequired": false, "showInReports": true},
-      {"name": "التاريخ", "holds": "entryDate", "isRequired": true, "showInReports": true},
-      {"name": "نوع الحركة", "holds": "movement", "isRequired": true, "showInReports": true},
-      {"name": "الحساب", "holds": "account", "isRequired": true, "showInReports": true},
-      {"name": "المرفق", "holds": "file", "isRequired": false, "showInReports": false},
-      {"name": "المبلغ", "holds": "entryAmount", "isRequired": true, "showInReports": true}
-    ]}
+  "format": "redix.project", "version": 5, "project": "مشروع A",
+  "columns": [
+    {"name": "المورد", "holds": "supplier", "showInReports": true},
+    {"name": "سعر الحبة", "holds": "money", "showInReports": true},
+    {"name": "العدد", "holds": "number", "showInReports": true},
+    {"name": "نوع القيد", "holds": "list", "showInReports": true, "choices": [{"name": "شراء"}, {"name": "مرتجع"}]},
+    {"name": "طريقة الدفع", "holds": "paymentMethod", "showInReports": true},
+    {"name": "المرفق", "holds": "file", "showInReports": true},
+    {"name": "الاتفاق", "holds": "agreement", "showInReports": true}
   ],
   "categories": [
     {"name": "تكلفة الأراضي", "isRevenue": false, "items": [
-      {"name": "تكلفة الأرض", "side": "expenses", "tables": [{"name": "تكلفة الأرض", "columnSet": "أعمدة المشتريات"}]}
+      {"name": "تكلفة الأرض", "side": "expenses", "tables": [{"name": "تكلفة الأرض", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]}
     ]},
     {"name": "الرسوم والفواتير", "isRevenue": false, "items": [
-      {"name": "المكتب الهندسي", "side": "expenses", "tables": [{"name": "المكتب الهندسي", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "رسوم الأمانة", "side": "expenses", "tables": [{"name": "رسوم الأمانة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "المكتب المشرف", "side": "expenses", "tables": [{"name": "المكتب المشرف", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "التأمين", "side": "expenses", "tables": [{"name": "التأمين", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "المحاسب", "side": "expenses", "tables": [{"name": "المحاسب", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "أخرى", "side": "expenses", "tables": [{"name": "أخرى", "columnSet": "أعمدة المشتريات"}]}
+      {"name": "المكتب الهندسي", "side": "expenses", "tables": [{"name": "المكتب الهندسي", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "رسوم الأمانة", "side": "expenses", "tables": [{"name": "رسوم الأمانة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "المكتب المشرف", "side": "expenses", "tables": [{"name": "المكتب المشرف", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "التأمين", "side": "expenses", "tables": [{"name": "التأمين", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "المحاسب", "side": "expenses", "tables": [{"name": "المحاسب", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "أخرى", "side": "expenses", "tables": [{"name": "أخرى", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]}
     ]},
     {"name": "العظم", "isRevenue": false, "items": [
-      {"name": "الحفر", "side": "expenses", "tables": [{"name": "الحفر", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "الحديد", "side": "expenses", "tables": [{"name": "الحديد", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "الخرسانة", "side": "expenses", "tables": [{"name": "الخرسانة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "البناء", "side": "expenses", "tables": [{"name": "البناء", "columnSet": "أعمدة المشتريات"}]},
+      {"name": "الحفر", "side": "expenses", "tables": [{"name": "الحفر", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "الحديد", "side": "expenses", "tables": [{"name": "الحديد", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "الخرسانة", "side": "expenses", "tables": [{"name": "الخرسانة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "البناء", "side": "expenses", "tables": [{"name": "البناء", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
       {"name": "دفعات العظم", "side": "expenses", "tables": []},
-      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "ردود الماء", "side": "expenses", "tables": [{"name": "ردود الماء", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "أغراض الموقع", "side": "expenses", "tables": [{"name": "أغراض الموقع", "columnSet": "أعمدة المشتريات"}]}
+      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "ردود الماء", "side": "expenses", "tables": [{"name": "ردود الماء", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "أغراض الموقع", "side": "expenses", "tables": [{"name": "أغراض الموقع", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]}
     ]},
     {"name": "التشطيب", "isRevenue": false, "items": [
-      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "أبواب خارجية", "side": "expenses", "tables": [{"name": "أبواب خارجية", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "لياسة", "side": "expenses", "tables": [{"name": "لياسة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "جبس", "side": "expenses", "tables": [{"name": "جبس", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "بلاط", "side": "expenses", "tables": [{"name": "بلاط", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "بويه", "side": "expenses", "tables": [{"name": "بويه", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "ألمنيوم", "side": "expenses", "tables": [{"name": "ألمنيوم", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "درابزين", "side": "expenses", "tables": [{"name": "درابزين", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "حجر الواجهة", "side": "expenses", "tables": [{"name": "حجر الواجهة", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "أبواب داخلية", "side": "expenses", "tables": [{"name": "أبواب داخلية", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "العوازل", "side": "expenses", "tables": [{"name": "العوازل", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "معدات تشطيب", "side": "expenses", "tables": [{"name": "معدات تشطيب", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "رواتب الحارس", "side": "expenses", "tables": [{"name": "رواتب الحارس", "columnSet": "أعمدة المشتريات"}]}
+      {"name": "السباكة", "side": "expenses", "tables": [{"name": "السباكة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "الكهرباء", "side": "expenses", "tables": [{"name": "الكهرباء", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "أبواب خارجية", "side": "expenses", "tables": [{"name": "أبواب خارجية", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "لياسة", "side": "expenses", "tables": [{"name": "لياسة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "جبس", "side": "expenses", "tables": [{"name": "جبس", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "بلاط", "side": "expenses", "tables": [{"name": "بلاط", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "بويه", "side": "expenses", "tables": [{"name": "بويه", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "ألمنيوم", "side": "expenses", "tables": [{"name": "ألمنيوم", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "درابزين", "side": "expenses", "tables": [{"name": "درابزين", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "حجر الواجهة", "side": "expenses", "tables": [{"name": "حجر الواجهة", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "أبواب داخلية", "side": "expenses", "tables": [{"name": "أبواب داخلية", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "العوازل", "side": "expenses", "tables": [{"name": "العوازل", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "معدات تشطيب", "side": "expenses", "tables": [{"name": "معدات تشطيب", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "رواتب الحارس", "side": "expenses", "tables": [{"name": "رواتب الحارس", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]}
     ]},
     {"name": "الإشراف", "isRevenue": false, "items": [
-      {"name": "إشراف مالي", "side": "expenses", "tables": [{"name": "إشراف مالي", "columnSet": "أعمدة المشتريات"}]},
-      {"name": "إشراف ميداني", "side": "expenses", "tables": [{"name": "إشراف ميداني", "columnSet": "أعمدة المشتريات"}]}
+      {"name": "إشراف مالي", "side": "expenses", "tables": [{"name": "إشراف مالي", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]},
+      {"name": "إشراف ميداني", "side": "expenses", "tables": [{"name": "إشراف ميداني", "columns": [{"name": "المورد"}, {"name": "سعر الحبة"}, {"name": "العدد"}, {"name": "نوع القيد"}, {"name": "طريقة الدفع"}, {"name": "المرفق"}]}]}
     ]},
     {"name": "استرجاع ضرائب", "isRevenue": true, "items": [
-      {"name": "استرجاع الضرائب", "side": "revenue", "tables": [{"name": "استرجاع الضرائب", "columnSet": "أعمدة الإيرادات"}]}
+      {"name": "استرجاع الضرائب", "side": "revenue", "tables": [{"name": "استرجاع الضرائب", "columns": [{"name": "المرفق"}]}]}
     ]},
     {"name": "إيرادات أخرى", "isRevenue": true, "items": [
-      {"name": "إيرادات أخرى", "side": "revenue", "tables": [{"name": "إيرادات أخرى", "columnSet": "أعمدة الإيرادات"}]}
+      {"name": "إيرادات أخرى", "side": "revenue", "tables": [{"name": "إيرادات أخرى", "columns": [{"name": "المرفق"}]}]}
     ]},
     {"name": "فلوس البيع المودعة بالحساب", "isRevenue": true, "items": [
-      {"name": "البيع", "side": "revenue", "tables": [{"name": "البيع", "columnSet": "أعمدة الإيرادات"}]}
+      {"name": "البيع", "side": "revenue", "tables": [{"name": "البيع", "columns": [{"name": "المرفق"}]}]}
     ]}
   ],
   "accounts": [], "paymentMethods": [], "suppliers": []
 }
 ''';
 
-/// The column sets of [projectTables]: of purchases, of a contract's payments, of revenue and of رأس المال.
-const purchasesSet = 'أعمدة المشتريات';
-const paymentsSet = 'أعمدة العقود';
-const revenueSet = 'أعمدة الإيرادات';
-const capitalSet = 'أعمدة رأس المال';
+/// The columns [projectTables] ticks in a table of purchases, in a contract's, and in one of revenue, رأس المال's among them, besides the five fixed ones.
+const purchaseColumns = ['المورد', 'سعر الحبة', 'العدد', 'نوع القيد', 'طريقة الدفع', 'المرفق'];
+const contractColumns = ['الاتفاق', 'طريقة الدفع', 'المرفق'];
+const revenueColumns = ['المرفق'];

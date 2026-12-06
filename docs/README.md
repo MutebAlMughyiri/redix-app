@@ -22,8 +22,8 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Users](guide/users.md) | Project managers |
 | [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
 | [Register a project](guide/register-a-project.md) | Everyone signed in; the admin approves |
-| [Categories and items](guide/categories.md) | Whoever does a project's finance |
-| [Columns and lists](guide/columns.md) | Whoever does a project's finance |
+| [Main categories and items](guide/categories.md) | Whoever does a project's finance |
+| [Columns](guide/columns.md) | Whoever does a project's finance |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
 | [Accounts](guide/accounts.md) | Everyone in the project; whoever does its finance changes them |
 | [Suppliers](guide/suppliers.md) | Everyone in the project; whoever does its finance changes them |
@@ -60,7 +60,7 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-010](use-cases/UC-010-projects-and-default.md) | Choose a project after sign-in, see it by your role in it, and set a default | Everyone |
 | [UC-011](use-cases/UC-011-biometrics.md) | Sign in with a fingerprint or face instead of a code | Everyone, for this phone |
 | [UC-012](use-cases/UC-012-categories-and-items.md) | Shape a project's main categories, its items and each item's tables, on the expenses' side and the revenue's | Whoever does a project's finance |
-| [UC-013](use-cases/UC-013-item-columns.md) | Manage a project's column sets, their columns and its lists | Whoever does a project's finance |
+| [UC-013](use-cases/UC-013-item-columns.md) | Keep a project's columns, in one order, which each table ticks | Whoever does a project's finance |
 | [UC-014](use-cases/UC-014-payment-methods-and-vat.md) | Keep a project's payment methods | Whoever does a project's finance |
 | [UC-015](use-cases/UC-015-accounts-and-custodies.md) | Define a project's accounts and custodies, and show each custodian what they hold | Whoever does a project's finance changes; everyone sees |
 | [UC-016](use-cases/UC-016-partners.md) | Retired: a partner is a table of رأس المال, an ordinary sheet (redix-api #193) | - |

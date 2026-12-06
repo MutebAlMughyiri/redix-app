@@ -2,9 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../suppliers/suppliers.dart';
 import '../ui/row_menu.dart';
@@ -16,11 +14,9 @@ import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'categories.dart';
 import 'category.dart';
-import 'column_sets.dart';
 import 'item_tables.dart';
-import 'set_columns_screen.dart';
+import 'project_columns.dart';
 import 'table_dialog.dart';
-import 'typed_table.dart';
 import '../ui/drag_handle.dart';
 import '../ui/api_list_body.dart';
 import '../ui/list_search.dart';
@@ -28,12 +24,12 @@ import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 
-/// An item's tables (redix-api #193, R22), in the order its sheet prints them, each with what it holds and its columns. Dragging a table moves it in the sheet; whoever shapes the
+/// An item's tables (redix-api #193, R22), in the order its sheet prints them, each with what it holds. Dragging a table moves it in the sheet; whoever shapes the
 /// structure adds, changes and removes one, a contract's while they keep the settings too (D29).
 class ItemTablesScreen extends StatefulWidget {
-  /// The screen of the tables of the item [itemId] of [project], read and changed through [tables], on [sets] and with contractors among [suppliers]; the item itself comes from
-  /// [categories].
-  const ItemTablesScreen({super.key, required this.itemId, required this.project, required this.categories, required this.tables, required this.sets, required this.suppliers});
+  /// The screen of the tables of the item [itemId] of [project], read and changed through [tables], ticking its [columns] and with contractors among [suppliers]; the item
+  /// itself comes from [categories].
+  const ItemTablesScreen({super.key, required this.itemId, required this.project, required this.categories, required this.tables, required this.columns, required this.suppliers});
 
   /// The item whose tables these are.
   final String itemId;
@@ -47,8 +43,8 @@ class ItemTablesScreen extends StatefulWidget {
   /// The item's tables.
   final ItemTables tables;
 
-  /// The project's column sets.
-  final ColumnSets sets;
+  /// The project's columns, which a table ticks.
+  final ProjectColumns columns;
 
   /// The register a contractor comes from.
   final Suppliers suppliers;
@@ -74,7 +70,7 @@ class ItemTablesScreen extends StatefulWidget {
   /// The name of the table [id].
   static Key tableNameKey(String id) => Key('tables.name.$id');
 
-  /// What the table [id] holds, and its columns.
+  /// What the table [id] holds.
   static Key detailsKey(String id) => Key('tables.details.$id');
 
   /// The ⋮ of the table [id] (redix-app #102: no pencil button).
@@ -82,12 +78,6 @@ class ItemTablesScreen extends StatefulWidget {
 
   /// Edit, in a table's ⋮.
   static const editKey = Key('tables.edit');
-
-  /// Its columns, in a table's ⋮.
-  static const columnsKey = Key('tables.columns');
-
-  /// Columns of its own, in a table's ⋮.
-  static const ownColumnsKey = Key('tables.ownColumns');
 
   @override
   State<ItemTablesScreen> createState() => _ItemTablesScreenState();
@@ -98,30 +88,27 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
   void initState() {
     super.initState();
     widget.tables.loadOnOpen();
-    widget.sets.loadOnOpen();
   }
 
   Item get _item => widget.categories.itemOf(widget.itemId);
 
-  /// [change] once made, and what else counts the tables read again: the categories and the column sets.
+  /// [change] once made, and the categories read again, whose items show their tables.
   Future<String> _made(Future<String> change) async {
     final refusal = await change;
-    await Future.wait([widget.categories.load(), widget.sets.load()]);
+    await widget.categories.load();
     return refusal;
   }
 
-  void _ask(TypedTable table, {required String title, required String saveLabel, required Future<String> Function(TypedTable table) onSave}) => showDialog<void>(
-    context: context,
-    builder: (_) => TableDialog(
-      title: title,
-      saveLabel: saveLabel,
-      table: table,
-      item: _item,
-      project: widget.project,
-      sets: widget.sets,
-      suppliers: widget.suppliers,
-      onSave: (table) => _made(onSave(table)),
-    ),
+  /// Opens the dialog of the table [tableId], or New table when that is empty.
+  void _ask(String tableId) => TableDialog.ask(
+    context,
+    tableId: tableId,
+    item: _item,
+    tables: widget.tables,
+    categories: widget.categories,
+    project: widget.project,
+    columns: widget.columns,
+    suppliers: widget.suppliers,
   );
 
   Widget _row(ItemTable table, int index) {
@@ -139,19 +126,12 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
         leading: mayChange ? DragHandle(key: ItemTablesScreen.handleKey(table.id), index: index) : null,
         title: Text(table.name, key: ItemTablesScreen.tableNameKey(table.id)),
-        subtitle: Text(partsLine([table.lineIn(words), widget.sets.nameOf(table.setId)]), key: ItemTablesScreen.detailsKey(table.id)),
-        trailing: rowMenu(ItemTablesScreen.menuKey(table.id), [
-          rowMenuItem(ItemTablesScreen.columnsKey, words.tablesColumnsOf, () => context.push(SetColumnsScreen.pathOf(project.id, table.setId), extra: project)),
-          if (mayChange) ...[
-            rowMenuItem(
-              ItemTablesScreen.editKey,
-              words.columnsEdit,
-              () => _ask(TypedTable.of(table), title: words.columnsEdit, saveLabel: words.categoriesSave, onSave: (typed) => widget.tables.edit(table, typed)),
-              reason: mayKeep ? '' : words.permissionsManageSettings,
-            ),
-            rowMenuItem(ItemTablesScreen.ownColumnsKey, words.tablesOwn, () => showRefusalOf(context, _made(widget.tables.giveOwnColumns(table)))),
-          ],
-        ]),
+        subtitle: Text(table.lineIn(words), key: ItemTablesScreen.detailsKey(table.id)),
+        trailing: mayChange
+            ? rowMenu(ItemTablesScreen.menuKey(table.id), [
+                rowMenuItem(ItemTablesScreen.editKey, words.tablesEdit, () => _ask(table.id), reason: mayKeep ? '' : words.permissionsManageSettings),
+              ])
+            : null,
       ),
     );
   }
@@ -160,16 +140,14 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.tables, widget.categories, widget.sets]),
+      listenable: Listenable.merge([widget.tables, widget.categories]),
       builder: (context, _) => SearchScope(
         child: Scaffold(
           appBar: AppBar(title: ScreenTitle(words.categoriesTables, subject: _item.name), actions: const [SearchIcons()]),
           bottomNavigationBar: BottomButton.add(
             buttonKey: ItemTablesScreen.addKey,
-            label: words.tablesAdd,
-            onPressed: widget.project.mayChangeStructure
-                ? () => _ask(TypedTable.first(widget.sets, _item.type), title: words.tablesAdd, saveLabel: words.tablesAdd, onSave: widget.tables.add)
-                : null,
+            label: words.tablesNew,
+            onPressed: widget.project.mayChangeStructure ? () => _ask('') : null,
           ),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,7 +164,7 @@ class _ItemTablesScreenState extends State<ItemTablesScreen> {
               Expanded(
                 child: ApiListBody<ItemTable>(
                   list: widget.tables,
-                  emptyText: words.categoriesNoTableMatch,
+                  emptyText: words.categoriesEmpty,
                   search: ListSearch(hint: words.commonSearchIn.fill([words.categoriesTables]), textOf: (table) => table.name),
                   itemBuilder: (table) => _row(table, widget.tables.all.indexOf(table)),
                   listOf: (rows) => ReorderableListView(

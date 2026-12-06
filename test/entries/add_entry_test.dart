@@ -25,13 +25,14 @@ import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
 
 void main() {
-  /// A project with an item, a supplier, a supplier with no number, a payment method, and an account the signed-in user holds and one they do not, opened as far as a new expense.
+  /// A project with an item, a supplier, a supplier with no number, a payment method, and an account the signed-in user holds and one they do not, opened as far as a new expense;
+  /// [arrange] adds to the API first, given where the columns the item's tables tick are, since Add entry reads the project's columns as it opens.
   Future<({FakeApi api, FakeCapture capture, String item, String otherItem, String supplier, String cash, String method, String custody, String bank})> openExpense(
     WidgetTester tester, {
     List<String> permissions = field,
     List<String> units = const ['الفلة الغربية'],
     PickedFile? camera,
-    void Function(FakeApi api)? arrange,
+    void Function(FakeApi api, String itemColumns)? arrange,
   }) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, units: units);
     final category = api.addCategory('project-0', 'التشطيب');
@@ -49,7 +50,7 @@ void main() {
     api.addPaymentMethod('project-0', 'معطّلة', isActive: false);
     final custody = api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
     final bank = api.addAccount('project-0', 'حساب المؤسسة');
-    arrange?.call(api);
+    arrange?.call(api, FakeApi.columnsPathOf('project-0', item['id']! as String));
     final capture = FakeCapture()..camera = camera ?? PickedFile.none();
     await openProject(tester, api, capture: capture);
     await tester.ensureVisible(find.byKey(HomeScreen.addEntryKey('project-0')));
@@ -131,7 +132,7 @@ void main() {
   });
 
   testWidgets("redix-app #107 R2, D2: the date starts at the project's today by the server's clock, whatever the phone's says", (tester) async {
-    final opened = await openExpense(tester, arrange: (api) => api.serverClockBehind = const Duration(days: 2));
+    final opened = await openExpense(tester, arrange: (api, _) => api.serverClockBehind = const Duration(days: 2));
     await fill(tester, opened);
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
@@ -140,7 +141,7 @@ void main() {
   });
 
   testWidgets("redix-api #107 step 6, BR-12: the date offers the project's days alone, from its start to its today by the server's clock (invalidDate)", (tester) async {
-    final opened = await openExpense(tester, arrange: (api) => api.serverClockBehind = const Duration(days: 2));
+    final opened = await openExpense(tester, arrange: (api, _) => api.serverClockBehind = const Duration(days: 2));
 
     await pickItem(tester, opened.api, opened.item);
     await tapVisible(tester, opened.api, AddEntryScreen.dateKey);
@@ -257,7 +258,7 @@ void main() {
   });
 
   testWidgets("findings row 417: an expense kept with no network goes with the moment it was typed, by the server's clock, for the API to enter it at", (tester) async {
-    final opened = await openExpense(tester, arrange: (api) => api.serverClockBehind = const Duration(hours: 5));
+    final opened = await openExpense(tester, arrange: (api, _) => api.serverClockBehind = const Duration(hours: 5));
     await fill(tester, opened);
     opened.api.online = false;
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
@@ -365,8 +366,7 @@ void main() {
   });
 
   testWidgets('AC-41.1, redix-api #107 R2: a required custom column is marked and asked only in its item; sent empty it is refused on the phone, its field marked, and nothing is sent', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.area', holds: 'number', isRequired: true);
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number', isRequired: true));
 
     await pickItem(tester, opened.api, opened.otherItem);
     expect(find.byKey(AddEntryScreen.columnKey('custom.area')), findsNothing);
@@ -382,8 +382,7 @@ void main() {
   });
 
   testWidgets('FR-41, redix-api #107 R2: a draft is kept with a required column empty, which the API asks only when it is sent', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.area', holds: 'number', isRequired: true);
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number', isRequired: true));
     await fill(tester, opened);
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
@@ -405,12 +404,14 @@ void main() {
   });
 
   testWidgets('FR-41: each custom column is drawn from what it holds, and its value is sent under its key', (tester) async {
-    final opened = await openExpense(tester);
-    final path = FakeApi.columnsPathOf('project-0', opened.item);
-    opened.api.addColumn(path, 'custom.area', holds: 'number');
-    opened.api.addColumn(path, 'custom.note');
-    opened.api.addColumn(path, 'custom.colour', holds: 'list', choices: [FakeApi.choice('choice-red', 'أحمر'), FakeApi.choice('choice-blue', 'أزرق')]);
-    opened.api.addColumn(path, 'custom.day', holds: 'date');
+    final opened = await openExpense(
+      tester,
+      arrange: (api, itemColumns) => api
+        ..addColumn(itemColumns, 'custom.area', holds: 'number')
+        ..addColumn(itemColumns, 'custom.note')
+        ..addColumn(itemColumns, 'custom.colour', holds: 'list', choices: [FakeApi.choice('choice-red', 'أحمر'), FakeApi.choice('choice-blue', 'أزرق')])
+        ..addColumn(itemColumns, 'custom.day', holds: 'date'),
+    );
     await fill(tester, opened);
 
     await type(tester, AddEntryScreen.columnKey('custom.area'), '١٢٥٫٥');
@@ -428,21 +429,22 @@ void main() {
     expect(values['custom.day'], DateTime.now().toIso8601String().substring(0, 10));
   });
 
-  testWidgets('redix-api #193 R7: a column made required is marked, and one deleted is asked no more, whatever it holds but the fixed ones', (tester) async {
-    final opened = await openExpense(tester);
-    final columns = opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item));
-    columns.singleWhere((column) => column['key'] == 'unitPrice')['isRequired'] = true;
-    columns.removeWhere((column) => !const ['entryDate', 'movement', 'entryAmount', 'account'].contains(column['holds']) && column['key'] != 'unitPrice');
+  testWidgets('redix-api #196 R7, R8: a column the table requires is marked, and one it no longer ticks is asked no more, whatever it holds but the five fixed ones', (tester) async {
+    final opened = await openExpense(
+      tester,
+      arrange: (api, itemColumns) => api.columnsAt(itemColumns)
+        ..singleWhere((column) => column['key'] == 'unitPrice')['isRequired'] = true
+        ..removeWhere((column) => !const ['entryDate', 'description', 'movement', 'entryAmount', 'account'].contains(column['holds']) && column['key'] != 'unitPrice'),
+    );
 
     await pickItem(tester, opened.api, opened.item);
 
     expect(find.descendant(of: find.byKey(AddEntryScreen.columnKey('unitPrice')), matching: find.text('سعر الوحدة *')), findsOneWidget);
-    for (final fixed in [AddEntryScreen.dateKey, AddEntryScreen.movementKey, AddEntryScreen.amountKey, AccountField.headingKey]) {
+    for (final fixed in [AddEntryScreen.dateKey, AddEntryScreen.descriptionKey, AddEntryScreen.movementKey, AddEntryScreen.amountKey, AccountField.headingKey]) {
       expect(find.byKey(fixed), findsOneWidget, reason: '$fixed');
     }
     for (final gone in [
       AddEntryScreen.columnKey('quantity'),
-      AddEntryScreen.descriptionKey,
       AddEntryScreen.supplierKey,
       PaymentMethodField.choiceKey,
       AddEntryScreen.cameraKey,
@@ -452,14 +454,18 @@ void main() {
     await chooseMovement(tester, opened.api, MovementType.plus);
     await type(tester, AddEntryScreen.amountKey, '6000');
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
-    expect(opened.api.sentEntries.single.keys, isNot(anyOf(contains('supplierId'), contains('paymentMethodId'), contains('description'), contains('attachmentId'))),
+    expect(opened.api.sentEntries.single.keys, isNot(anyOf(contains('supplierId'), contains('paymentMethodId'), contains('attachmentId'))),
         reason: 'a fact no column asks is not sent, which the API refuses (unknownColumn)');
   });
 
-  testWidgets("redix-api #193 R15: the table's columns are asked in its set's order, each under its name, and none before a table is chosen", (tester) async {
-    final opened = await openExpense(tester);
-    final columns = opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item));
-    columns.insert(0, columns.removeAt(columns.indexWhere((column) => column['holds'] == 'description'))..['name'] = 'البيان');
+  testWidgets("redix-api #196 D3: the table's columns are asked in the project's one order, each under its name, and none before a table is chosen", (tester) async {
+    final opened = await openExpense(
+      tester,
+      arrange: (api, _) {
+        final columns = api.projectColumnsOf('project-0');
+        columns.insert(0, columns.removeAt(columns.indexWhere((column) => column['holds'] == 'description'))..['name'] = 'البيان');
+      },
+    );
     expect(find.byKey(AddEntryScreen.columnsSectionKey), findsNothing);
 
     await pickItem(tester, opened.api, opened.item);
@@ -472,31 +478,27 @@ void main() {
   });
 
   testWidgets('redix-api #193 R15: the file is asked under the name of its column', (tester) async {
-    final opened = await openExpense(tester);
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.columnOf(itemColumns, 'file')['name'] = 'صورة الفاتورة');
     expect(shown(tester, AddEntryScreen.invoiceNameKey), 'en columns.typeFile');
-    opened.api.columnOf(FakeApi.columnsPathOf('project-0', opened.item), 'file')['name'] = 'صورة الفاتورة';
 
     await pickItem(tester, opened.api, opened.item);
 
     expect(shown(tester, AddEntryScreen.invoiceNameKey), 'صورة الفاتورة');
   });
 
-  testWidgets('redix-api #193 R15: a required column of any kind left empty is refused on sending, its field marked', (tester) async {
-    final opened = await openExpense(tester);
-    final columns = opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item));
-    for (final (holds, error) in [('supplier', AddEntryScreen.supplierErrorKey), ('paymentMethod', PaymentMethodField.errorKey)]) {
-      for (final column in columns) {
-        column['isRequired'] = column['holds'] == holds;
-      }
-      await pickItem(tester, opened.api, opened.otherItem);
+  for (final (holds, error) in [('supplier', AddEntryScreen.supplierErrorKey), ('paymentMethod', PaymentMethodField.errorKey)]) {
+    testWidgets('redix-api #196 R8: a $holds column the table requires, left empty, is refused on sending, its field marked', (tester) async {
+      final opened = await openExpense(tester, arrange: (api, itemColumns) => api.columnOf(itemColumns, holds)['isRequired'] = true);
+
       await pickItem(tester, opened.api, opened.item);
       await chooseMovement(tester, opened.api, MovementType.plus);
       await type(tester, AddEntryScreen.amountKey, '6000');
       await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
-      expect(shown(tester, error), 'en expenses.requiredColumnMissing', reason: holds);
-    }
-    expect(opened.api.sentEntries, isEmpty);
-  });
+
+      expect(shown(tester, error), 'en expenses.requiredColumnMissing');
+      expect(opened.api.sentEntries, isEmpty);
+    });
+  }
 
   testWidgets('redix-api #193 R60: an entry sent with no account is refused, its field marked', (tester) async {
     final opened = await openExpense(tester, permissions: managerAndFinance);
@@ -540,8 +542,11 @@ void main() {
   });
 
   testWidgets('redix-api #193 D4: a stopped choice is not offered', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.colour', holds: 'list', choices: [FakeApi.choice('choice-red', 'أحمر'), FakeApi.choice('choice-gone', 'أخضر', isOffered: false)]);
+    final opened = await openExpense(
+      tester,
+      arrange: (api, itemColumns) =>
+          api.addColumn(itemColumns, 'custom.colour', holds: 'list', choices: [FakeApi.choice('choice-red', 'أحمر'), FakeApi.choice('choice-gone', 'أخضر', isOffered: false)]),
+    );
     await fill(tester, opened);
 
     await tapVisible(tester, opened.api, AddEntryScreen.columnKey('custom.colour'));
@@ -551,8 +556,10 @@ void main() {
   });
 
   testWidgets('redix-api #129 R3: a table without the unit price and the quantity asks neither, and the supplier may be left empty', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.columnsAt(FakeApi.columnsPathOf('project-0', opened.item)).removeWhere((column) => column['key'] == 'unitPrice' || column['key'] == 'quantity');
+    final opened = await openExpense(
+      tester,
+      arrange: (api, itemColumns) => api.columnsAt(itemColumns).removeWhere((column) => column['key'] == 'unitPrice' || column['key'] == 'quantity'),
+    );
     await pickItem(tester, opened.api, opened.item);
     await chooseMovement(tester, opened.api, MovementType.plus);
     await type(tester, AddEntryScreen.amountKey, '6000');
@@ -610,8 +617,7 @@ void main() {
   });
 
   testWidgets("FR-41, redix-api #107 R2: a number column's value below zero is refused here with the API's word, its field marked, and nothing is sent", (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.area', holds: 'number');
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number'));
     await fill(tester, opened);
 
     await type(tester, AddEntryScreen.columnKey('custom.area'), '-12');
@@ -622,8 +628,7 @@ void main() {
   });
 
   testWidgets('choosing another item starts its fields afresh', (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.area', holds: 'number');
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number'));
     await fill(tester, opened);
     await type(tester, AddEntryScreen.columnKey('custom.area'), '12');
 
@@ -633,9 +638,8 @@ void main() {
     expect((opened.api.sentEntries.single['columnValues'] as Map<String, dynamic>).keys, isNot(contains('custom.area')));
   });
 
-  testWidgets("redix-api #193 R11: another table of the same set keeps what was typed", (tester) async {
-    final opened = await openExpense(tester);
-    opened.api.addColumn(FakeApi.columnsPathOf('project-0', opened.item), 'custom.area', holds: 'number');
+  testWidgets("redix-api #193 R11: another table asking the same column keeps what was typed", (tester) async {
+    final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number'));
     await fill(tester, opened);
     await type(tester, AddEntryScreen.columnKey('custom.area'), '12');
 
@@ -648,7 +652,7 @@ void main() {
 
   testWidgets('redix-api #193 R19: an item standing alone is offered with no heading over it', (tester) async {
     var alone = <String, Object>{};
-    final opened = await openExpense(tester, arrange: (api) => alone = api.addStandingItem('project-0', 'رسوم عامة'));
+    final opened = await openExpense(tester, arrange: (api, _) => alone = api.addStandingItem('project-0', 'رسوم عامة'));
     await tapVisible(tester, opened.api, AddEntryScreen.tableKey);
 
     expect(find.byKey(TablePicker.optionKey(tableIdsOf(opened.api, alone['id']! as String).first)), findsOneWidget);
@@ -658,7 +662,7 @@ void main() {
 
   testWidgets('AC-05.1: the table sheet offers an item added, and searches the items\' and the tables\' names in one spelling, and says when nothing matches', (tester) async {
     var steel = <String, Object>{};
-    final opened = await openExpense(tester, arrange: (api) => steel = api.addItem(api.categories['project-0']!.single, 'أعمال الحديد'));
+    final opened = await openExpense(tester, arrange: (api, _) => steel = api.addItem(api.categories['project-0']!.single, 'أعمال الحديد'));
     String generalOf(String itemId) => tableIdsOf(opened.api, itemId).first;
     final tiles = tableIdsOf(opened.api, opened.item);
     await tapVisible(tester, opened.api, AddEntryScreen.tableKey);
@@ -709,7 +713,7 @@ void main() {
   });
 
   testWidgets('redix-app #109 R5, AC-40.3: only the accounts the chosen method pays from are offered', (tester) async {
-    final opened = await openExpense(tester, permissions: managerAndFinance, arrange: (api) => payOnlyFrom(api, 'حساب المؤسسة'));
+    final opened = await openExpense(tester, permissions: managerAndFinance, arrange: (api, _) => payOnlyFrom(api, 'حساب المؤسسة'));
     await fill(tester, opened);
 
     expect(find.byKey(AccountField.accountKey(opened.bank)), findsOneWidget);
@@ -717,7 +721,7 @@ void main() {
   });
 
   testWidgets("redix-app #109 R8, redix-api #107 D7, AC-40.4: a method paying from no account the person holds says so in the API's word, and the expense cannot be sent", (tester) async {
-    final opened = await openExpense(tester, arrange: (api) => payOnlyFrom(api, 'حساب المؤسسة'));
+    final opened = await openExpense(tester, arrange: (api, _) => payOnlyFrom(api, 'حساب المؤسسة'));
     await fill(tester, opened);
 
     expect(shown(tester, AccountField.noAccountForMethodKey), 'en expenses.accountNotOffered');
@@ -739,7 +743,7 @@ void main() {
   });
 
   testWidgets('someone who holds nothing is told so, with no account to choose', (tester) async {
-    final opened = await openExpense(tester, arrange: (api) => api.accounts['project-0']!.clear());
+    final opened = await openExpense(tester, arrange: (api, _) => api.accounts['project-0']!.clear());
     await pickItem(tester, opened.api, opened.item);
 
     expect(find.byKey(AccountField.noAccountKey), findsOneWidget);
@@ -763,7 +767,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
 
     await tester.ensureVisible(find.byKey(AddEntryScreen.retryKey));
-    expect(shown(tester, AddEntryScreen.listMessageKey), 'en accounts.loadFailed');
+    expect(shown(tester, AddEntryScreen.listMessageKey), 'en columns.loadFailed');
 
     api.online = true;
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.retryKey)));

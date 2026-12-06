@@ -17,7 +17,7 @@ void main() {
   final first = [HomeScreen.contractsKey(project), HomeScreen.reportsKey(project), HomeScreen.itemReportsKey(project, SummarySide.expenses), HomeScreen.itemReportsKey(project, SummarySide.revenue)];
   final second = [HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project), HomeScreen.vatKey(project), HomeScreen.approvalsKey(project)];
   final third = [HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project)];
-  final fourth = [HomeScreen.permissionRequestsKey(project), HomeScreen.categoriesKey(project), HomeScreen.columnSetsKey(project), HomeScreen.listsKey(project)];
+  final fourth = [HomeScreen.permissionRequestsKey(project), HomeScreen.categoriesKey(project), HomeScreen.itemsKey(project), HomeScreen.columnsKey(project)];
   final fifth = [HomeScreen.paymentMethodsKey(project), HomeScreen.exportTablesKey(project), HomeScreen.importFileKey(project), HomeScreen.archiveKey(project)];
   final sixth = [HomeScreen.retrieveKey(project)];
 
@@ -140,15 +140,15 @@ void main() {
     expect(find.byKey(HomeScreen.contractsKey(project)), findsOneWidget);
   });
 
-  testWidgets('the pages keep the permissions: a field supervisor\'s hold no Approvals, Users, Categories, Column sets, Lists, Payment methods or project files, and so three pages fewer', (tester) async {
+  testWidgets('the pages keep the permissions: a field supervisor\'s hold no Approvals, Users, Main categories, Items, Columns, Payment methods or project files, and so three pages fewer', (tester) async {
     await openHome(tester, permissions: field);
 
     for (final key in [
       HomeScreen.approvalsKey(project),
       HomeScreen.usersKey(project),
       HomeScreen.categoriesKey(project),
-      HomeScreen.columnSetsKey(project),
-      HomeScreen.listsKey(project),
+      HomeScreen.itemsKey(project),
+      HomeScreen.columnsKey(project),
       HomeScreen.paymentMethodsKey(project),
       HomeScreen.exportTablesKey(project),
       HomeScreen.importFileKey(project),

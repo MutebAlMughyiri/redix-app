@@ -7,7 +7,8 @@ import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
 import 'package:redix/structure/item_tables_screen.dart';
-import 'package:redix/structure/table_fields.dart';
+import 'package:redix/structure/items_screen.dart';
+import 'package:redix/structure/table_dialog.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
@@ -19,11 +20,10 @@ import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
-/// [manager] standing on the tables of [itemId], in the category [categoryId].
-Future<void> onTables(PatrolIntegrationTester $, Person manager, String categoryId, String itemId) async {
-  await $.fromTheHome(manager, HomeScreen.categoriesKey(manager.projectId));
-  await $.tapOn(CategoriesScreen.categoryTileKey(categoryId));
-  await $.goTo($(CategoriesScreen.itemNameKey(itemId)));
+/// [manager] standing on the tables of [itemId], from its menu on Items.
+Future<void> onTables(PatrolIntegrationTester $, Person manager, String itemId) async {
+  await $.fromTheHome(manager, HomeScreen.itemsKey(manager.projectId));
+  await $.goTo($(ItemsScreen.itemKey(itemId)));
   await $.menuChoice(CategoriesScreen.itemMenuKey(itemId), CategoriesScreen.tablesKey);
   await $.reach($(ItemTablesScreen.hintKey));
 }
@@ -40,16 +40,16 @@ Future<({Person manager, String category, String item, String itemName})> newIte
 extension on PatrolIntegrationTester {
   /// Types [name] into it and saves it.
   Future<void> saveTable(String name) async {
-    await fill(TableFields.nameKey(0), name);
+    await fill(TableDialog.nameKey, name);
     await tapOn(ChangeDialog.saveKey);
   }
 }
 
 void main() {
   phoneClass('An item\'s tables (UC-012)', () {
-    phoneCase('redix-api #193 R22, R23: a table is added with its name, on the columns offered first', ($) async {
+    phoneCase('redix-api #196 R3, G10: a table is added with its name, on the columns offered first', ($) async {
       final made = await newItem();
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.tapOn(ItemTablesScreen.addKey);
       await $.saveTable('دفعات العظم');
       await $.idOf('tables.name.', () => Given.tableNamed(made.manager, made.item, 'دفعات العظم'));
@@ -59,7 +59,7 @@ void main() {
     phoneCase('redix-api #102, #119: a swipe removes a table once confirmed in its row', ($) async {
       final made = await newItem();
       final table = await Given.table(made.manager, made.item, 'الجلاي');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.swipeAway(ItemTablesScreen.rowKey(table));
       expect($(ConfirmDialog.dialogKey), findsNothing);
       await $.gone($(ItemTablesScreen.tableNameKey(table)));
@@ -68,18 +68,18 @@ void main() {
     phoneCase('AC-46.8: an item lists every table its sheet prints', ($) async {
       final made = await newItem();
       final table = await Given.table(made.manager, made.item, 'الجلاي');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.idOf('tables.name.', () => Given.tableNamed(made.manager, made.item, made.itemName));
       await $.says(ItemTablesScreen.tableNameKey(table), 'الجلاي');
     });
 
-    phoneCase('redix-api #193 R22: a table is renamed from its menu', ($) async {
+    phoneCase('redix-api #196 R3: a table is renamed from its menu, which opens it on its name', ($) async {
       final made = await newItem();
       final table = await Given.table(made.manager, made.item, 'الجلاي');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.menuChoice(ItemTablesScreen.menuKey(table), ItemTablesScreen.editKey);
-      await $.reach($(TableFields.nameKey(0)));
-      expect($.typed(TableFields.nameKey(0)), 'الجلاي');
+      await $.reach($(TableDialog.nameKey));
+      expect($.typed(TableDialog.nameKey), 'الجلاي');
       await $.saveTable('السيراميك');
       await $.says(ItemTablesScreen.tableNameKey(table), 'السيراميك');
     });
@@ -88,7 +88,7 @@ void main() {
       final made = await newItem();
       final first = await Given.table(made.manager, made.item, 'الأولى');
       final second = await Given.table(made.manager, made.item, 'الثانية');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.goTo($(ItemTablesScreen.tableNameKey(second)));
       expect($.topOf(ItemTablesScreen.tableNameKey(first)), lessThan($.topOf(ItemTablesScreen.tableNameKey(second))));
       await $.dragDown(ItemTablesScreen.handleKey(first), distance: 100);
@@ -113,12 +113,12 @@ void main() {
       final made = await newItem();
       final table = await Given.table(made.manager, made.item, 'الجلاي');
       final contractor = await Given.supplier(made.manager, name: 'مقاول الجلي');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.menuChoice(ItemTablesScreen.menuKey(table), ItemTablesScreen.editKey);
-      await $.tapOn(TableFields.contractKey(0));
-      await $.tapOn(TableFields.contractorKey(0));
+      await $.tapOn(TableDialog.contractKey);
+      await $.tapOn(TableDialog.contractorKey);
       await $.tapOn(SupplierPicker.rowKey(contractor));
-      await $.fill(TableFields.valueKey(0), '1000');
+      await $.fill(TableDialog.valueKey, '1000');
       await $.picture('table-contract');
       await $.tapOn(ChangeDialog.saveKey);
       await $.says(ItemTablesScreen.tableNameKey(table), 'مقاول الجلي');
@@ -129,7 +129,7 @@ void main() {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       final member = await Given.member(manager, permissions: [Permission.manageStructure]);
-      await onTables($, member, await Given.categoryNamed(manager, await Given.categoryOf(manager, contract.itemId)), contract.itemId);
+      await onTables($, member, contract.itemId);
       await $.reach($(ItemTablesScreen.tableNameKey(contract.id)));
       expect($(ItemTablesScreen.rowKey(contract.id).swipe), findsNothing);
       expect($(ItemTablesScreen.rowKey(contract.id).bar), findsNothing);
@@ -139,7 +139,7 @@ void main() {
       final made = await newItem();
       final table = await Given.table(made.manager, made.item, 'الجلاي');
       await Given.entry(made.manager, itemId: made.item, tableId: table);
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.swipeAway(ItemTablesScreen.rowKey(table));
       await $.messageSays('categories.tableHasEntries', $.words.categoriesTableHasEntries);
       await $.reach($(ItemTablesScreen.tableNameKey(table)));
@@ -149,7 +149,7 @@ void main() {
       final made = await newItem();
       final first = await Given.table(made.manager, made.item, 'الأولى');
       final second = await Given.table(made.manager, made.item, 'الثانية');
-      await onTables($, made.manager, made.category, made.item);
+      await onTables($, made.manager, made.item);
       await $.goTo($(ItemTablesScreen.tableNameKey(second)));
       final top = $.topOf(ItemTablesScreen.tableNameKey(first));
       await Pc.cutNetwork();

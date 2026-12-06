@@ -3,13 +3,15 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/structure/set_column.dart';
+import 'package:redix/entries/entry_tables.dart';
+import 'package:redix/structure/project_column.dart';
 
 import '../app_harness.dart';
 
-/// FR-41, redix-api #107 R2, #193: a column takes a value as the API's structure.Accepts does, and offers the choices of its list that are not stopped.
+/// FR-41, redix-api #107 R2, #196: a column of the project takes a value as the API's structure.Accepts does, offers its choices that are not stopped, and is
+/// required where its table says.
 void main() {
-  SetColumn columnOf(String holds, {List<Map<String, Object>> choices = const []}) => SetColumn.fromJson({
+  ProjectColumn columnOf(String holds, {List<Map<String, Object>> choices = const []}) => ProjectColumn.fromJson({
     'id': 'column-0',
     'key': 'custom.area',
     'name': 'المساحة',
@@ -44,8 +46,9 @@ void main() {
     expect(columnOf('text').accepts('أحمر داكن'), isFalse);
   });
 
-  test('redix-api #193 R7, R8, R47, R60: the date, the movement type, the account and the amount alone are fixed, and a value is what a set may hold more than once', () {
-    expect([for (final holds in ColumnHolds.values) if (holds.isFixed) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
+  test('redix-api #196 R7, R8: the date, the description, the movement type, the account and the amount alone are fixed, all but the description always required, and a value is what a project may hold more than once', () {
+    expect([for (final holds in ColumnHolds.values) if (holds.isFixed) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.description, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
+    expect([for (final holds in ColumnHolds.values) if (holds.isAlwaysRequired) holds], unorderedEquals([ColumnHolds.entryDate, ColumnHolds.movement, ColumnHolds.account, ColumnHolds.entryAmount]));
     expect([for (final holds in ColumnHolds.values) if (holds.isValue) holds], [ColumnHolds.text, ColumnHolds.number, ColumnHolds.money, ColumnHolds.date, ColumnHolds.list]);
   });
 
@@ -54,5 +57,14 @@ void main() {
 
     expect([for (final choice in column.offeredTo('')) choice.name], ['شرق']);
     expect([for (final choice in column.offeredTo('choice-west')) choice.name], ['شرق', 'غرب']);
+  });
+
+  test('redix-api #196 R8: an entry table requires the columns it names, marked on their fields, and no other', () {
+    final table = EntryTable.fromJson({'id': 'table-0', 'kind': 'table', 'name': 'الحفر', 'columnKeys': ['custom.area', 'description'], 'requiredKeys': ['custom.area']}, itemId: 'item-0', itemName: 'الحفر', isRevenue: false);
+    final area = columnOf('number');
+    final note = ProjectColumn.fromJson({'id': 'column-1', 'key': 'description', 'name': 'الوصف', 'holds': 'description', 'showInReports': true, 'choices': <Object>[]});
+
+    expect((table.requires(area), table.labelOf(area)), (true, 'المساحة *'));
+    expect((table.requires(note), table.labelOf(note)), (false, 'الوصف'));
   });
 }

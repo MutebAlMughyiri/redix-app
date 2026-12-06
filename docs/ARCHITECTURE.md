@@ -186,35 +186,27 @@ lib/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it
   structure/
     add_category_dialog.dart Asks for a new main category's name and side
-    add_item_dialog.dart    Asks for a new item's name, side and tables
+    add_item_dialog.dart    Asks for a new item's name, side and main category, with no table (redix-api #196 R1)
     categories.dart         A project's main categories and items, and the one way to change them
-    categories_screen.dart  A project's categories and items, the expenses then the revenue: whoever shapes the structure adds, renames, drags, disables and deletes them
+    categories_screen.dart  Main categories, the expenses then the revenue: whoever shapes the structure adds, renames, drags, disables and deletes them; none shows its items (redix-api #196 R4)
     category.dart           A line of a side: a main category with its items, or an item standing alone; and what an item is for, as the API names it
-    category_card.dart      One line of the list: its name, how many items it holds or that it is disabled, and a handle to drag it
-    column_adders.dart      What a set's columns page adds: a part of the entry, a value or a list, one tap each (redix-api #193 R51 to R53)
-    column_row.dart         One column on the list: its name, renamed by a tap, and what it holds, its two switches and a handle to drag it; the four fixed ones are marked, and any other is removed by a swipe
-    column_sets.dart        A project's column sets, and the one way to change them
-    columns.dart            The columns of one set, and the one way to change them
+    category_card.dart      One main category on the list: its name, how many items it holds or that it is disabled, and a handle to drag it
+    category_choice.dart    The main category of an item, of its side, or none, for the dialogs that ask it
     change_item_side_dialog.dart Asks which side an item is on
+    column_dialog.dart      Asks one column, to add it or change it: its name, what it holds, chosen once, whether reports print it and a list's choices; a change names the tables it reaches
+    columns_screen.dart     The project's columns in their one order: each added, opened, dragged and removed by a swipe that says first what goes; the five fixed ones are marked (redix-api #196 R2)
     item_category_dialog.dart Asks which main category an item is in, or none
     item_picker.dart        The field that chooses an item, opening a sheet of what is on offer, by category, with every name in full
     item_row.dart           One item: its name and how many tables it has, or that it is disabled, a handle to drag it, and a menu of what can be done to it, the way into its tables among them
     item_tables.dart        The tables of one item's sheet, and the one way to change them
-    item_tables_screen.dart An item's tables, in the order its sheet prints them, contracts among them, each with how many approved entries it holds and the set of its columns
-    list_choices_screen.dart A list's choices: each added, changed, stopped, offered again and dragged
-    named_list.dart         Column sets or lists: rows with a name, and the one way to change them
-    named_list_screen.dart  Column sets or lists, one screen: each added, renamed, deleted and opened
-    new_list_dialog.dart    Asks a new list's name and its choices
+    item_tables_screen.dart An item's tables, in the order its sheet prints them, contracts among them, each with how many approved entries it holds
+    items_screen.dart       Items, each side's under their main category in the report's order: each with a chip per table opening its dialog, and New table (redix-api #196 R5)
     offered_items.dart      What an entry of one side may choose from, by category
-    printed_columns.dart    A set's columns as a report prints them, an amount added and one taken out
-    project_list.dart       A list of the project and its choices, as the API answers them
-    project_lists.dart      A project's lists, and the one way to change them and their choices
-    set_column.dart         A column of a set, and what it holds, as the API names it, each knowing its word
-    set_columns_screen.dart A set's columns page: how many tables use it, each column added, renamed, switched, dragged and deleted, and the table as printed
+    project_column.dart     A column of the project, what it holds as the API names it, each knowing its word, and the values it takes
+    project_columns.dart    The project's columns, and the one way to change them and a list column's choices
     side_choice.dart        Expenses or revenue, for the dialogs that ask it
-    set_choice.dart         The column set of a table, for the dialogs that ask it, and a new one made there
-    table_dialog.dart       Asks one table, to add it or change it
-    table_fields.dart       What a table asks: its name and columns, or, ticked «عقد», its contractor and value
+    table_dialog.dart       Asks one table, to add it or change it: its name, the project's columns it ticks, each required or not, and, ticked «عقد», its contractor and value
+    ticked_column.dart      A column a table ticks, and whether its entries must give it
     typed_table.dart        A table as it is typed, and what is sent for it
   suppliers/
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered

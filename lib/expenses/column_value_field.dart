@@ -5,18 +5,21 @@ import 'package:flutter/material.dart';
 
 import '../entries/add_entry_screen.dart';
 import '../format/date_format.dart';
-import '../structure/set_column.dart';
+import '../structure/project_column.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
 
 /// The field of a column that keeps a value of its own (FR-41, redix-api #129, R3), drawn from what it holds: a list a dropdown of its choices, the entry's own stopped one among
-/// them (redix-api #193, D4), a required one marked.
+/// them (redix-api #193, D4), called [label], which marks one its table requires (redix-api #196 R8).
 class ColumnValueField extends StatelessWidget {
-  /// The field of [column], showing [value], with [error] saying what is wrong, answering [onChanged] and choosing a date with [onChooseDate].
-  const ColumnValueField({super.key, required this.column, required this.value, required this.error, required this.onChanged, required this.onChooseDate});
+  /// The field of [column] called [label], showing [value], with [error] saying what is wrong, answering [onChanged] and choosing a date with [onChooseDate].
+  const ColumnValueField({super.key, required this.column, required this.label, required this.value, required this.error, required this.onChanged, required this.onChooseDate});
 
   /// The column.
-  final SetColumn column;
+  final ProjectColumn column;
+
+  /// What the field is called.
+  final String label;
 
   /// Its value so far; empty for none.
   final String value;
@@ -33,7 +36,7 @@ class ColumnValueField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fieldKey = AddEntryScreen.columnKey(column.key);
-    final decoration = InputDecoration(labelText: column.label, errorText: error.isEmpty ? null : error);
+    final decoration = InputDecoration(labelText: label, errorText: error.isEmpty ? null : error);
     return switch (column.holds) {
       ColumnHolds.list => DropdownButtonFormField<String>(
         key: fieldKey,
@@ -48,7 +51,7 @@ class ColumnValueField extends StatelessWidget {
       ),
       ColumnHolds.date => PickerField(
         key: fieldKey,
-        label: column.label,
+        label: label,
         value: value.isEmpty ? '' : formatDate(DateTime.parse(value)),
         onTap: () => onChooseDate(value.isEmpty ? DateTime.now() : DateTime.parse(value), (date) => onChanged(apiDate(date))),
       ),

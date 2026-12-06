@@ -24,7 +24,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
 import 'package:redix/ui/api_list_body.dart';
-import 'package:redix/structure/columns.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/format/number_format.dart';
@@ -56,7 +55,7 @@ DateTime riyadhToday({Duration behind = Duration.zero}) {
 Map<String, String> wordsIn(String language) => {
   for (final key in [
     'app.title', 'app.version',
-    'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.periodicNotForYou', 'reports.tables', 'tables.add', 'tables.columnsOf', 'tables.isContract', 'tables.name', 'tables.own', 'users.roleName', 'users.tables', 'users.tablesHint',
+    'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.periodicNotForYou', 'reports.tables', 'tables.isContract', 'tables.name', 'users.roleName', 'users.tables', 'users.tablesHint',
     'legal.privacy', 'legal.terms', 'legal.licenses',
     'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.supplier', 'entryShare.contractor', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
@@ -102,25 +101,26 @@ Map<String, String> wordsIn(String language) => {
     'columns.invalidName', 'columns.invalidOrder', 'columns.new', 'columns.name', 'columns.typeText',
     'columns.typeNumber', 'columns.typeDate', 'columns.typeList', 'columns.typeFile', 'columns.choices', 'columns.required',
     'columns.inReports', 'columns.edit', 'columns.save',
+    'columns.tables', 'columns.kind', 'columns.choiceName', 'columns.newChoice', 'columns.offered', 'items.new', 'tables.edit', 'tables.inTable', 'tables.missingColumn', 'tables.new',
     'categories.categoryHasItems', 'categories.itemHasContract', 'categories.itemOfOtherSide', 'categories.mainCategory',
-    'categories.standsAlone', 'columnSets.invalidName', 'columnSets.loadFailed', 'columnSets.name', 'columnSets.new', 'columnSets.noConnection',
-    'columnSets.open', 'columnSets.projectFinished', 'columnSets.refused', 'columnSets.setInUse',
-    'columnSets.setNameTaken', 'columnSets.title', 'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 'columns.holdsEntry', 'columns.holdsLists',
-    'columns.holdsTaken', 'columns.holdsValues', 'columns.invalidHolds', 'columns.typeAccount', 'columns.typeAgreement',
+    'categories.standsAlone', 
+    
+    'columns.columnNameTaken', 'columns.fixed', 'columns.fixedColumn', 
+    'columns.holdsTaken', 'columns.invalidHolds', 'columns.typeAccount', 'columns.typeAgreement',
     'columns.typeDescription', 'columns.typeEntryAmount', 'columns.typeEntryDate', 'columns.typeMoney', 'columns.typePaymentMethod', 'columns.typeSupplier', 'expenses.invalidDate',
-    'expenses.none', 'lists.choiceName', 'lists.choiceNameTaken', 'lists.invalidName', 'lists.invalidOrder', 'lists.listInUse', 'lists.listNameTaken', 'lists.loadFailed',
-    'lists.name', 'lists.new', 'lists.newChoice', 'lists.noConnection', 'lists.offer', 'lists.open', 'lists.projectFinished',
-    'lists.refused', 'lists.stop', 'lists.stopped', 'lists.title', 'projects.exportTables', 'projects.importFile', 'projects.importNothing',
-    'columns.addHere', 'columns.asPrinted', 'columns.nameFile', 'columns.namePaymentMethod', 'columns.nameSupplier', 'columns.newSet', 'columns.typeMovement', 'expenses.movementNeeded', 'lists.anotherChoice', 'lists.columnNameTaken', 'movement.minus', 'movement.plus',
+    'expenses.none', 
+    
+    'projects.exportTables', 'projects.importFile', 'projects.importNothing',
+    'columns.nameFile', 'columns.namePaymentMethod', 'columns.nameSupplier', 'columns.typeMovement', 'expenses.movementNeeded', 'movement.minus', 'movement.plus',
     'home.hideDetails', 'home.showDetails',
     'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.openValue', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.entryNotAttachable', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
     'categories.title', 'categories.hint', 'categories.empty', 'categories.loadFailed', 'categories.noConnection', 'categories.refused', 'categories.projectFinished',
     'categories.invalidName', 'categories.invalidOrder', 'categories.itemHasEntries', 'categories.tablePercentages', 'categories.tables', 'categories.tablesHint', 'swipe.remove', 'swipe.question', 'swipe.removed', 'common.undo', 'entries.removeQuestion', 'entries.view', 'entries.notYours', 'documents.download', 'categories.side', 'categories.sideExpenses', 'categories.sideRevenue', 'categories.new', 'categories.categoryName', 'categories.items', 'categories.noItems',
-    'categories.addItem', 'categories.itemName', 'categories.rename',
+    'categories.itemName', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
    
-    'categories.setNeeded', 'contracts.setNeeded', 'history.thing.tableSight', 'history.thing.table', 'history.thing.columnSet', 'history.thing.list', 'history.thing.listChoice',
+    'contracts.setNeeded', 'history.thing.tableSight', 'history.thing.table', 'history.thing.columnSet', 'history.thing.list', 'history.thing.listChoice',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused', 'paymentMethods.projectFinished',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.projectFinished', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
@@ -128,7 +128,7 @@ Map<String, String> wordsIn(String language) => {
     'suppliers.title', 'suppliers.empty', 'suppliers.loadFailed', 'suppliers.noConnection', 'suppliers.refused', 'suppliers.projectFinished', 'suppliers.invalidName', 'suppliers.invalidVatNumber',
     'suppliers.invalidMobile', 'suppliers.generalCashSupplier', 'suppliers.new', 'suppliers.edit', 'suppliers.save', 'suppliers.name', 'suppliers.vatNumber',
     'suppliers.mobile', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
-    'suppliers.pick', 'suppliers.searchHint', 'suppliers.noMatch', 'categories.noTableMatch', 'suppliers.quickAdd', 'suppliers.addAndPick', 'suppliers.pendingHint',
+    'suppliers.pick', 'suppliers.searchHint', 'suppliers.noMatch', 'suppliers.quickAdd', 'suppliers.addAndPick', 'suppliers.pendingHint',
     'contracts.title', 'contracts.empty', 'contracts.loadFailed', 'contracts.noConnection', 'contracts.refused', 'contracts.projectFinished', 'contracts.unknownSupplier', 'contracts.itemNotOffered',
     'contracts.contractHasPayments', 'contracts.invalidValue', 'contracts.invalidUnitPrice', 'contracts.invalidQuantity', 'contracts.invalidNotes', 'contracts.new', 'contracts.edit', 'contracts.save',
     'contracts.contractor', 'contracts.item', 'contracts.openValue', 'contracts.contractValue', 'contracts.unitPrice', 'contracts.quantity', 'contracts.notes', 'contracts.value',
@@ -168,16 +168,15 @@ Map<String, String> wordsIn(String language) => {
   'signIn.codeSent': '$language signIn.codeSent {0}',
   'signIn.anotherCodeIn': '$language signIn.anotherCodeIn {0}',
   'signIn.agreement': '$language signIn.agreement {0} {1}',
-  'columnSets.counts': '$language columnSets.counts {0} {1}',
   'columns.removeFact': '$language columns.removeFact {0} {1}',
   'columns.removeValues': '$language columns.removeValues {0} {1} {2}',
   'columns.usedBy': '$language columns.usedBy {0}',
+  'tables.untickWarning': '$language tables.untickWarning {0} {1}',
   'projects.importAdds': '$language projects.importAdds {0} {1}',
   'projects.importPart.accounts': '$language projects.importPart.accounts {0}',
   'projects.importPart.actualBalances': '$language projects.importPart.actualBalances {0}',
   'projects.importPart.categories': '$language projects.importPart.categories {0}',
   'projects.importPart.choices': '$language projects.importPart.choices {0}',
-  'projects.importPart.columnSets': '$language projects.importPart.columnSets {0}',
   'projects.importPart.columns': '$language projects.importPart.columns {0}',
   'projects.importPart.items': '$language projects.importPart.items {0}',
   'projects.importPart.lists': '$language projects.importPart.lists {0}',
@@ -508,8 +507,14 @@ class FakeApi {
   /// The changes of the structure the app sent, as `path` and body.
   final sentStructureChanges = <(String, Map<String, dynamic>)>[];
 
-  /// The columns the API holds, by the address they are read at.
+  /// The columns some tables tick, by the address [columnsPathOf] names for them, all among their project's (redix-api #196 R3).
   final columns = <String, List<Map<String, Object>>>{};
+
+  /// Each project's columns, in their one order (redix-api #196 R2).
+  final projectColumns = <String, List<Map<String, Object>>>{};
+
+  /// What `GET .../items/{itemId}/tables/new` answers: the columns a new table ticks first (G10, G11).
+  var newTableTicks = <Map<String, Object>>[];
 
   /// Each project's payment methods, as the API answers them.
   final paymentMethods = <String, List<Map<String, Object>>>{};
@@ -560,60 +565,8 @@ class FakeApi {
   /// How many tables and entries use each column, by its id, as its use answers (redix-api #193, R7); none of each otherwise.
   final columnUse = <String, ({int tables, int entries})>{};
 
-  /// Each project's column sets and lists, as the API answers them (redix-api #193).
-  final columnSets = <String, List<Map<String, Object>>>{};
-  final lists = <String, List<Map<String, Object>>>{};
-
-  /// Adds a column set named [name] to the project [projectId], holding [columns] columns and used by [tables] tables, offered first to a new table of an item of [forTables] and
-  /// [forContracts].
-  Map<String, Object> addColumnSet(String projectId, String name, {int columns = 4, int tables = 0, List<String> forTables = const [], bool forContracts = false}) {
-    final set = <String, Object>{'id': 'set-${_nextStructureId++}', 'name': name, 'columns': columns, 'tables': tables, 'forTables': forTables, 'forContracts': forContracts};
-    columnSets.putIfAbsent(projectId, () => []).add(set);
-    return set;
-  }
-
-  /// Adds a list named [name] offering [choices] to the project [projectId].
-  Map<String, Object> addList(String projectId, String name, {List<Map<String, Object>> choices = const []}) {
-    final list = <String, Object>{'id': 'list-${_nextStructureId++}', 'name': name, 'choices': [...choices]};
-    lists.putIfAbsent(projectId, () => []).add(list);
-    return list;
-  }
-
-  /// Answers a project's column sets or its lists: the rows, or a change of one, or of a list's choices.
-  http.Response _answerNamed(http.Request request, List<Map<String, Object>> rows) {
-    if (request.method == 'GET') {
-      return _json(rows, 200);
-    }
-    final segments = request.url.pathSegments;
-    final body = _bodyOf(request);
-    sentStructureChanges.add((_written(request), body));
-    if (structureAnswer.status >= 300) {
-      return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code, ...structureAnswerExtra}, structureAnswer.status);
-    }
-    final row = rows.where((row) => segments.length > 3 && row['id'] == segments[3]).firstOrNull ?? const <String, Object>{};
-    final choices = row['choices'] as List<Map<String, Object>>? ?? [];
-    switch (segments.sublist(2)) {
-      case ['column-sets']:
-        addColumnSet(segments[1], body['name'] as String);
-      case ['lists']:
-        addList(segments[1], body['name'] as String, choices: _choicesOf(body));
-      case [_, _] when request.method == 'DELETE':
-        rows.remove(row);
-      case [_, _]:
-        row['name'] = body['name'] as String;
-      case [_, _, 'choices']:
-        choices.add(choice('choice-${_nextStructureId++}', body['name'] as String));
-      case [_, _, 'choices', 'reorder']:
-        final order = body['ids'] as List<dynamic>;
-        choices.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
-      case [_, _, 'choices', final id]:
-        choices.singleWhere((choice) => choice['id'] == id).addAll(body.cast<String, Object>());
-    }
-    return _json({'id': rows.lastOrNull?['id'] ?? ''}, 200);
-  }
-
-  /// The choices a new list is sent with, as the API keeps them (redix-api #193, R53).
-  List<Map<String, Object>> _choicesOf(Map<String, dynamic> body) => [for (final name in body['choices'] as List<dynamic>) choice('choice-${_nextStructureId++}', name as String)];
+  /// The choices a new list column is sent with, as the API keeps them (redix-api #196 D4).
+  List<Map<String, Object>> _choicesOf(Map<String, dynamic> body) => [for (final name in body['choices'] as List<dynamic>? ?? const []) choice('choice-${_nextStructureId++}', name as String)];
 
   var _nextStructureId = 0;
 
@@ -837,7 +790,7 @@ class FakeApi {
     body: <String, Object>{
       'adds': [
         {'part': 'items', 'count': 4},
-        {'part': 'columnSets', 'count': 2},
+        {'part': 'columns', 'count': 2},
       ],
       'entries': 8,
       'tables': 6,
@@ -1480,11 +1433,15 @@ class FakeApi {
 
   /// The categories of [list] an entry of [type] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items of that type, and none left
   /// with no item.
-  List<Map<String, Object>> _offeredOf(List<Map<String, Object>> list, String type) => [
+  List<Map<String, Object>> _offeredOf(String projectId, List<Map<String, Object>> list, String type) => [
         for (final category in list.where((category) => category['isActive']! as bool))
-          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && item['type'] == type) item] case final items when items.isNotEmpty)
+          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && item['type'] == type) _listed(projectId, item)] case final items
+              when items.isNotEmpty)
             {...category, 'items': items},
       ];
+
+  /// [item] as the API lists it: with its tables, its contracts among them, each with the columns it ticks (redix-api #196 R3).
+  Map<String, Object> _listed(String projectId, Map<String, Object> item) => {...item, 'tables': tablesOf(projectId, item['id']! as String)};
 
   /// Adds a category to the project [projectId], as the API holds it, of expenses until a revenue item goes into it.
   Map<String, Object> addCategory(String projectId, String name, {bool isActive = true, bool isRevenue = false}) {
@@ -1529,22 +1486,33 @@ class FakeApi {
   /// Adds رأس المال to the project [projectId], a revenue sheet standing alone, holding a table for each of [tables] beside its own.
   Map<String, Object> addCapital(String projectId, List<String> tables) => addStandingItem(projectId, 'رأس المال', isRevenue: true, tables: tables, setId: capitalSet);
 
-  /// The column set of رأس المال's tables, which asks neither a supplier nor a payment method.
+  /// What the tables of رأس المال tick, neither a supplier nor a payment method.
   static const capitalSet = 'capital-set';
 
-  /// The column set of the tables of the item [itemId], and that of its contracts, unless it was given another.
+  /// What the tables of the item [itemId] tick, and what its contracts tick, unless they were given another.
   static String setOf(String itemId) => 'set-of-$itemId';
   static String contractsSetOf(String itemId) => 'contracts-set-of-$itemId';
 
-  /// The address of the columns of the tables of the item [itemId], and of its contracts'.
-  static String columnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, setOf(itemId));
-  static String contractColumnsPathOf(String projectId, String itemId) => Columns.pathOf(projectId, contractsSetOf(itemId));
+  /// The address of the columns the tables of [set] tick.
+  static String _ticksPath(String projectId, String set) => '/projects/$projectId/ticks/$set';
+
+  /// The address of the columns the tables of the item [itemId] tick, and its contracts'.
+  static String columnsPathOf(String projectId, String itemId) => _ticksPath(projectId, setOf(itemId));
+  static String contractColumnsPathOf(String projectId, String itemId) => _ticksPath(projectId, contractsSetOf(itemId));
+
+  /// The columns the tables of [set] tick, as the API lists a table's (redix-api #196 R3, R8).
+  List<Map<String, Object>> _ticksOf(String projectId, String set) => [
+    for (final column in columnsAt(_ticksPath(projectId, set))) {'columnId': column['id']!, 'isRequired': column['isRequired']!},
+  ];
+
+  /// [table] as the API lists it, with the columns it ticks.
+  Map<String, Object> _ticking(String projectId, Map<String, Object> table) => {...table, 'columns': _ticksOf(projectId, table['setId']! as String)};
 
   /// The tables of the item [itemId] as the API lists them, in their order: its own, then its contracts'.
   List<Map<String, Object>> tablesOf(String projectId, String itemId) => [
-    ..._itemOf(projectId, itemId)['tables']! as List<Map<String, Object>>,
+    for (final table in _itemOf(projectId, itemId)['tables']! as List<Map<String, Object>>) _ticking(projectId, table),
     for (final contract in (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['itemId'] == itemId))
-      {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': contract['setId']!, 'count': 0, 'contract': contract},
+      _ticking(projectId, {'id': contract['id']!, 'kind': 'contract', 'name': contract['supplierName']!, 'setId': contract['setId']!, 'count': 0, 'contract': contract}),
   ];
 
   /// The item [itemId] of the project [projectId]; one with no table of its own when the test never added it to a category.
@@ -1566,8 +1534,12 @@ class FakeApi {
         if (movesMoney || !isRevenue)
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
             {
-              for (final key in ['id', 'kind', 'name', 'setId']) key: table[key]!,
-              'columnKeys': [for (final column in columnsAt(Columns.pathOf(projectId, table['setId']! as String))) column['key']! as String],
+              for (final key in ['id', 'kind', 'name']) key: table[key]!,
+              'columnKeys': [for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String))) column['key']! as String],
+              'requiredKeys': [
+                for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String)))
+                  if (column['isRequired'] == true) column['key']! as String,
+              ],
             },
       ],
     };
@@ -1602,11 +1574,22 @@ class FakeApi {
     if (request.method == 'GET' && segments.length == 5 && segments[4] == 'tables') {
       return _json(tablesOf(segments[1], segments[3]), 200);
     }
+    if (request.method == 'GET' && segments.length == 6 && segments[5] == 'new') {
+      return _json({'columns': newTableTicks}, 200);
+    }
     if (request.method == 'GET' && segments.last == 'offered') {
-      return _json(_offeredOf(list, request.url.queryParameters['itemType']!), 200);
+      return _json(_offeredOf(segments[1], list, request.url.queryParameters['itemType']!), 200);
     }
     if (request.method == 'GET') {
-      return _json(list, 200);
+      return _json([
+        for (final line in list)
+          {
+            ...line,
+            'items': [
+              for (final item in line['items']! as List<Map<String, Object>>) _listed(segments[1], item),
+            ],
+          },
+      ], 200);
     }
     final body = _bodyOf(request);
     sentStructureChanges.add((_written(request), body));
@@ -1633,12 +1616,7 @@ class FakeApi {
         final added = body['categoryId'] is String
             ? addItem(list.singleWhere((category) => category['id'] == body['categoryId']), body['name'] as String, isRevenue: isRevenue)
             : addStandingItem(segments[1], body['name'] as String, isRevenue: isRevenue);
-        (added['tables']! as List<Map<String, Object>>)
-          ..clear()
-          ..addAll([
-            for (final table in (body['tables'] as List<dynamic>).cast<Map<String, dynamic>>())
-              if (table['isContract'] != true) _table((table['name'] as String).isEmpty ? body['name'] as String : table['name'] as String, table['setId'] as String),
-          ]);
+        (added['tables']! as List<Map<String, Object>>).clear();
       case ['items', _, 'category']:
         for (final category in list) {
           (category['items']! as List<Map<String, Object>>).remove(row);
@@ -1662,19 +1640,26 @@ class FakeApi {
       case ['items', _, 'tables', 'reorder']:
         reorderBy(row['tables']! as List<Map<String, Object>>);
       case ['items', _, 'tables']:
-        (row['tables']! as List<Map<String, Object>>).add(_table((body['name'] as String).isEmpty ? row['name']! as String : body['name'] as String, body['setId'] as String));
-      case ['items', _, 'tables', final tableId, 'own-columns']:
-        _tableOf(row, tableId)['setId'] = addColumnSet(segments[1], _tableOf(row, tableId)['name']! as String)['id']!;
+        final table = _table((body['name'] as String).isEmpty ? row['name']! as String : body['name'] as String, 'ticks-${_nextStructureId++}');
+        _tick(segments[1], table['setId']! as String, body);
+        (row['tables']! as List<Map<String, Object>>).add(table);
       case ['items', _, 'tables', final tableId] when request.method == 'DELETE':
         (row['tables']! as List<Map<String, Object>>).removeWhere((table) => table['id'] == tableId);
       case ['items', _, 'tables', final tableId]:
-        _tableOf(row, tableId)
-          ..['name'] = (body['name'] as String).isEmpty ? row['name']! : body['name'] as String
-          ..['setId'] = body['setId'] as String;
+        final contract = (contracts[segments[1]] ?? const <Map<String, Object>>[]).where((contract) => contract['id'] == tableId).firstOrNull;
+        final table = contract ?? (_tableOf(row, tableId)..['name'] = (body['name'] as String).isEmpty ? row['name']! : body['name'] as String);
+        table['setId'] = 'ticks-$tableId';
+        _tick(segments[1], 'ticks-$tableId', body);
       default:
         row['name'] = body['name'] as String;
     }
     return _json({}, 200);
+  }
+
+  /// Makes the tables of [set] tick the columns [body] sends, among the project's (redix-api #196 R3).
+  void _tick(String projectId, String set, Map<String, dynamic> body) {
+    final ticked = {for (final tick in (body['columns'] as List<dynamic>).cast<Map<String, dynamic>>()) tick['columnId']};
+    columns[_ticksPath(projectId, set)] = [for (final column in projectColumnsOf(projectId)) if (ticked.contains(column['id'])) column];
   }
 
   /// The table [tableId] of [item].
@@ -1684,31 +1669,45 @@ class FakeApi {
   static Map<String, Object> choice(String id, String name, {bool isOffered = true}) => {'id': id, 'name': name, 'isOffered': isOffered};
 
   /// A column as the API answers it, its key [key], its name or else what it holds.
-  Map<String, Object> _column(String name, {String key = '', String holds = 'text', bool isRequired = false, bool showInReports = false, String listId = '', List<Map<String, Object>> choices = const []}) => {
+  Map<String, Object> _column(String name, {String key = '', String holds = 'text', bool isRequired = false, bool showInReports = false, List<Map<String, Object>> choices = const []}) => {
     'id': 'column-${_nextStructureId++}',
     'key': key.isEmpty ? name : key,
     'name': name,
     'holds': holds,
-    if (listId.isNotEmpty) 'listId': listId,
     'isRequired': isRequired,
     'showInReports': showInReports,
     'choices': choices,
   };
 
-  /// The columns at the address [path], as the API holds them: the fixed ones, and what an entry of its kind usually keeps, in fields of its own.
-  List<Map<String, Object>> columnsAt(String path) => columns.putIfAbsent(path, () => [
+  /// The columns of the project [projectId], as the API holds them (redix-api #196 R2, R7): the five fixed ones, and the facts an entry usually keeps.
+  List<Map<String, Object>> projectColumnsOf(String projectId) => projectColumns.putIfAbsent(projectId, () => [
     _column('التاريخ', key: 'date', holds: 'entryDate', isRequired: true, showInReports: true),
     _column('نوع الحركة', key: 'movement', holds: 'movement', isRequired: true, showInReports: true),
     _column('المبلغ', key: 'amount', holds: 'entryAmount', isRequired: true, showInReports: true),
-    if (path.contains('/contracts-set-of-')) _column('نوع الدفعة', key: 'agreement', holds: 'agreement'),
-    if (path.contains('/set-of-')) _column('المورد', key: 'supplier', holds: 'supplier'),
+    _column('نوع الدفعة', key: 'agreement', holds: 'agreement'),
+    _column('المورد', key: 'supplier', holds: 'supplier'),
     _column('الوصف', key: 'description', holds: 'description', showInReports: true),
     _column('الحساب', key: 'account', holds: 'account', isRequired: true, showInReports: true),
-    if (!path.contains(capitalSet)) _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
+    _column('طريقة الدفع', key: 'paymentMethod', holds: 'paymentMethod'),
     _column('المرفق', key: 'file', holds: 'file'),
   ]);
 
-  /// Adds a column to the set whose columns are at the address [path], as the API holds it, its key [key] or else its [name], offering the [choices] of the list [listId].
+  /// The columns the tables at the address [path] tick, among their project's: the fixed ones, and what an entry of their kind usually keeps, a contract's its agreement
+  /// and another its supplier, رأس المال's no payment method; no value until one is added.
+  List<Map<String, Object>> columnsAt(String path) => columns.putIfAbsent(path, () => [
+    for (final column in projectColumnsOf(path.split('/')[2]))
+      if (switch (column['holds']) {
+        'agreement' => path.contains('/contracts-set-of-'),
+        'supplier' => path.contains('/set-of-'),
+        'paymentMethod' => !path.contains(capitalSet),
+        'text' || 'number' || 'money' || 'date' || 'list' => false,
+        _ => true,
+      })
+        column,
+  ]);
+
+  /// Ticks a column of the project in the tables at the address [path], the one keyed [key] or else [name], added to the project as the API holds it when it holds none,
+  /// offering [choices].
   Map<String, Object> addColumn(
     String path,
     String name, {
@@ -1716,23 +1715,29 @@ class FakeApi {
     String holds = 'text',
     bool isRequired = false,
     bool showInReports = false,
-    String listId = '',
     List<Map<String, Object>> choices = const [],
   }) {
-    final column = _column(name, key: key, holds: holds, isRequired: isRequired, showInReports: showInReports, listId: listId, choices: choices);
-    columnsAt(path).add(column);
+    final project = projectColumnsOf(path.split('/')[2]);
+    var column = project.where((column) => column['key'] == (key.isEmpty ? name : key)).firstOrNull ?? const <String, Object>{};
+    if (column.isEmpty) {
+      column = _column(name, key: key, holds: holds, isRequired: isRequired, showInReports: showInReports, choices: choices);
+      project.add(column);
+    }
+    if (!columnsAt(path).contains(column)) {
+      columnsAt(path).add(column);
+    }
     return column;
   }
 
-  /// The column of the set whose columns are at the address [path] that holds [holds].
+  /// The column the tables at the address [path] tick that holds [holds].
   Map<String, Object> columnOf(String path, String holds) => columnsAt(path).singleWhere((column) => column['holds'] == holds);
 
+  /// Answers the project's columns (UC-013, redix-api #196 R2, D3, D4): the list, a column's use, and a change of a column or of a list column's choices.
   http.Response _answerColumns(http.Request request) {
     final segments = request.url.pathSegments;
-    final path = segments.take(5).map((segment) => '/$segment').join();
-    final rows = columnsAt(path);
+    final rows = projectColumnsOf(segments[1]);
     if (segments.last == 'use') {
-      final use = columnUse[segments[5]] ?? (tables: 0, entries: 0);
+      final use = columnUse[segments[3]] ?? (tables: 0, entries: 0);
       return _json({'tables': use.tables, 'entries': use.entries}, 200);
     }
     if (request.method == 'GET') {
@@ -1743,25 +1748,30 @@ class FakeApi {
     if (structureAnswer.status >= 300) {
       return _json({if (structureAnswer.code.isNotEmpty) 'code': structureAnswer.code, ...structureAnswerExtra}, structureAnswer.status);
     }
-    if (segments.last == 'reorder') {
+    void reorderBy(List<Map<String, Object>> rows) {
       final order = body['ids'] as List<dynamic>;
       rows.sort((first, second) => order.indexOf(first['id']).compareTo(order.indexOf(second['id'])));
-    } else if (request.method == 'DELETE') {
-      rows.removeWhere((column) => column['id'] == segments[5]);
-    } else if (segments.last == 'list') {
-      final list = addList(segments[1], body['name'] as String, choices: _choicesOf(body));
-      addColumn(path, body['name'] as String, holds: 'list', showInReports: true, listId: list['id']! as String, choices: list['choices']! as List<Map<String, Object>>);
-    } else if (segments.length == 5) {
-      addColumn(
-        path,
-        body['name'] as String,
-        holds: body['holds'] as String,
-        isRequired: body['isRequired'] as bool,
-        showInReports: body['showInReports'] as bool,
-        listId: body['listId'] as String? ?? '',
-      );
-    } else {
-      rows.singleWhere((column) => column['id'] == segments[5]).addAll(body.cast<String, Object>());
+    }
+
+    final column = rows.where((column) => segments.length > 3 && column['id'] == segments[3]).firstOrNull ?? <String, Object>{};
+    switch (segments.sublist(3)) {
+      case []:
+        rows.add(_column(body['name'] as String, holds: body['holds'] as String, showInReports: body['showInReports'] as bool, choices: _choicesOf(body)));
+      case ['reorder']:
+        reorderBy(rows);
+      case [_] when request.method == 'DELETE':
+        rows.remove(column);
+        for (final ticked in columns.entries.where((ticked) => ticked.key.startsWith('/projects/${segments[1]}/'))) {
+          ticked.value.remove(column);
+        }
+      case [_]:
+        column.addAll({'name': body['name'] as String, 'showInReports': body['showInReports'] as bool});
+      case [_, 'choices']:
+        (column['choices']! as List<Map<String, Object>>).add(choice('choice-${_nextStructureId++}', body['name'] as String));
+      case [_, 'choices', 'reorder']:
+        reorderBy(column['choices']! as List<Map<String, Object>>);
+      case [_, 'choices', final id]:
+        (column['choices']! as List<Map<String, Object>>).singleWhere((choice) => choice['id'] == id).addAll(body.cast<String, Object>());
     }
     return _json({}, 200);
   }
@@ -2001,14 +2011,8 @@ class FakeApi {
     if (segments.length >= 3 && segments[2] == 'users') {
       return _answerProjectUsers(request, segments[1]);
     }
-    if (segments.length >= 5 && segments[2] == 'column-sets') {
+    if (segments.length >= 3 && segments[2] == 'columns') {
       return _answerColumns(request);
-    }
-    if (segments.length >= 3 && segments[2] == 'column-sets') {
-      return _answerNamed(request, columnSets.putIfAbsent(segments[1], () => []));
-    }
-    if (segments.length >= 3 && segments[2] == 'lists') {
-      return _answerNamed(request, lists.putIfAbsent(segments[1], () => []));
     }
     if (segments.length == 3 && segments[2] == 'entry-tables') {
       return _json(entryTablesOf(segments[1]), 200);

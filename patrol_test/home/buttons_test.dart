@@ -12,6 +12,8 @@ import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/structure/categories_screen.dart';
+import 'package:redix/structure/columns_screen.dart';
+import 'package:redix/structure/items_screen.dart';
 import 'package:redix/users/users_screen.dart';
 
 import '../support/given.dart';
@@ -39,10 +41,16 @@ void main() {
       await $.reach($(UsersScreen.newUserKey));
     });
 
-    phoneCase('with manageStructure, Categories opens', ($) async {
+    phoneCase('redix-api #196 R1: with manageStructure, Main categories, Items and Columns open', ($) async {
       final member = await onTheHomeHolding($, [Permission.manageStructure]);
       await $.tapOn(HomeScreen.categoriesKey(member.projectId));
       await $.reach($(CategoriesScreen.addCategoryKey));
+      await $.back();
+      await $.tapOn(HomeScreen.itemsKey(member.projectId));
+      await $.reach($(ItemsScreen.addKey));
+      await $.back();
+      await $.tapOn(HomeScreen.columnsKey(member.projectId));
+      await $.reach($(ColumnsScreen.addKey));
     });
 
     phoneCase('with manageSettings, Payment methods opens', ($) async {
@@ -109,11 +117,11 @@ void main() {
       await noButton($, member, HomeScreen.usersKey(member.projectId));
     });
 
-    phoneCase('without manageStructure there is no Categories, Column sets or Lists', ($) async {
+    phoneCase('redix-api #196 R1: without manageStructure there is no Main categories, Items or Columns', ($) async {
       final member = await onTheHomeHolding($, []);
       await noButton($, member, HomeScreen.categoriesKey(member.projectId));
-      await noButton($, member, HomeScreen.columnSetsKey(member.projectId));
-      await noButton($, member, HomeScreen.listsKey(member.projectId));
+      await noButton($, member, HomeScreen.itemsKey(member.projectId));
+      await noButton($, member, HomeScreen.columnsKey(member.projectId));
     });
 
     phoneCase('without manageSettings there is no Payment methods', ($) async {

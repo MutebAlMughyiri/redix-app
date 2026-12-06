@@ -8,7 +8,6 @@ import '../reports/item_report_screen.dart';
 import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../projects/project.dart';
-import '../structure/column_sets.dart';
 import '../structure/offered_items.dart';
 import '../suppliers/suppliers.dart';
 import '../ui/api_list_body.dart';
@@ -30,8 +29,8 @@ import '../format/number_format.dart';
 
 /// A project's contracts (UC-020): everyone with access follows each one's value, paid and remaining, and whoever keeps the settings adds, amends and disables them. Nothing is deleted.
 class ContractsScreen extends StatefulWidget {
-  /// The screen, showing and changing the [contracts] of [project], picking a contractor from [suppliers], an item from [items] and columns from [sets], and keeping a document through [attachments] from what [capture] picks.
-  const ContractsScreen({super.key, required this.project, required this.contracts, required this.suppliers, required this.items, required this.sets, required this.attachments, required this.capture, required this.files});
+  /// The screen, showing and changing the [contracts] of [project], picking a contractor from [suppliers], an item from [items], and keeping a document through [attachments] from what [capture] picks.
+  const ContractsScreen({super.key, required this.project, required this.contracts, required this.suppliers, required this.items, required this.attachments, required this.capture, required this.files});
 
   /// The project they belong to.
   final Project project;
@@ -44,9 +43,6 @@ class ContractsScreen extends StatefulWidget {
 
   /// The expense items.
   final OfferedItems items;
-
-  /// The project's column sets.
-  final ColumnSets sets;
 
   /// The way to keep a document.
   final Attachments attachments;
@@ -62,12 +58,6 @@ class ContractsScreen extends StatefulWidget {
 
   /// The route of the contracts of the project [projectId].
   static String pathOf(String projectId) => '/projects/$projectId/contracts';
-
-  /// The choice of a contract's columns, in its dialog.
-  static const setKey = Key('contracts.set');
-
-  /// The column set [id] among those.
-  static Key setOptionKey(String id) => Key('contracts.set.$id');
 
   /// The button that adds a contract.
   static const addKey = Key('contracts.add');
@@ -172,14 +162,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
     widget.contracts.loadOnOpen();
     if (widget.project.mayManageSettings) {
       widget.items.loadOnOpen();
-      widget.sets.loadOnOpen();
     }
   }
 
   void _ask(Contract contract) {
     showDialog<void>(
       context: context,
-      builder: (_) => ContractDialog(contract: contract, project: widget.project, contracts: widget.contracts, suppliers: widget.suppliers, items: widget.items, sets: widget.sets, attachments: widget.attachments, capture: widget.capture),
+      builder: (_) => ContractDialog(contract: contract, project: widget.project, contracts: widget.contracts, suppliers: widget.suppliers, items: widget.items, attachments: widget.attachments, capture: widget.capture),
     );
   }
 

@@ -11,7 +11,6 @@ class Contract {
   Contract.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
       itemId = json['itemId'] as String,
-      setId = json['setId'] as String,
       supplierId = json['supplierId'] as String,
       hasPayments = json['hasPayments'] as bool,
       supplierName = json['supplierName'] as String,
@@ -31,16 +30,13 @@ class Contract {
       documents = [for (final document in json['documents'] as List<dynamic>) Attachment.fromJson(document as Map<String, dynamic>)];
 
   /// No contract, for the dialog that adds one.
-  Contract.none() : documents = [], id = '', itemId = '', setId = '', supplierId = '', hasPayments = false, supplierName = '', itemName = '', value = 0, isOpenValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
+  Contract.none() : documents = [], id = '', itemId = '', supplierId = '', hasPayments = false, supplierName = '', itemName = '', value = 0, isOpenValue = false, unitPrice = 0, quantity = 0, notes = '', paid = 0, pending = 0, remaining = 0, remainingAfterApproval = 0, isOverrun = false, standingWordKey = '', isActive = true;
 
   /// The contract's id; empty for a contract not added yet.
   final String id;
 
   /// The item it is for.
   final String itemId;
-
-  /// The column set of its table (redix-api #193, R24).
-  final String setId;
 
   /// The contractor.
   final String supplierId;

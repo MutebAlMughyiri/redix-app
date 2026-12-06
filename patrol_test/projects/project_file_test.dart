@@ -20,28 +20,17 @@ import '../support/steps.dart';
 /// The name of the made-up project file in the phone's Downloads.
 const _fileName = 'project-file-test.json';
 
-/// A made-up project file (redix-api #132, #193): one new category with one new item, whose table holds a purchase paid from [account] on today's date, what [account] really
-/// held, and report 3. Nothing in it is real.
+/// A made-up project file (redix-api #132, #193, #196): one new category with one new item, whose table holds a purchase paid from [account] on today's date, what
+/// [account] really held, and report 3. Nothing in it is real.
 List<int> _projectFile(String account, {String rowAccount = ''}) {
   final today = DateTime.now().toIso8601String().substring(0, 10);
   return utf8.encode(jsonEncode({
     'format': 'redix.project',
-    'version': 4,
+    'version': 5,
     'project': 'مشروع الاختبار',
     'report': {'number': 3, 'date': today, 'time': '00:00'},
-    'lists': <Object>[],
-    'columnSets': [
-      {
-        'name': 'أعمدة الاختبار',
-        'columns': [
-          {'name': 'الوصف', 'holds': 'description', 'isRequired': false, 'showInReports': true},
-          {'name': 'التاريخ', 'holds': 'entryDate', 'isRequired': true, 'showInReports': true},
-          {'name': 'نوع الحركة', 'holds': 'movement', 'isRequired': true, 'showInReports': true},
-          {'name': 'الحساب', 'holds': 'account', 'isRequired': true, 'showInReports': true},
-          {'name': 'طريقة الدفع', 'holds': 'paymentMethod', 'isRequired': false, 'showInReports': false},
-          {'name': 'التكلفة', 'holds': 'entryAmount', 'isRequired': true, 'showInReports': true},
-        ],
-      },
+    'columns': [
+      {'name': 'طريقة الدفع', 'holds': 'paymentMethod', 'showInReports': false},
     ],
     'categories': [
       {
@@ -54,9 +43,11 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
             'tables': [
               {
                 'name': 'بند الاختبار',
-                'columnSet': 'أعمدة الاختبار',
+                'columns': [
+                  {'name': 'طريقة الدفع'},
+                ],
                 'rows': [
-                  {'الوصف': 'صنف', 'التاريخ': today, 'نوع الحركة': 'إضافة مبلغ', 'الحساب': rowAccount.isEmpty ? account : rowAccount, 'طريقة الدفع': 'شبكة', 'التكلفة': 125},
+                  {'الوصف': 'صنف', 'التاريخ': today, 'نوع الحركة': 'إضافة مبلغ', 'الحساب': rowAccount.isEmpty ? account : rowAccount, 'طريقة الدفع': 'شبكة', 'المبلغ': 125},
                 ],
               },
             ],

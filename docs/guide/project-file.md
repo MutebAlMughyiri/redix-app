@@ -9,7 +9,7 @@
 
 | To | Do |
 | --- | --- |
-| Export the tables | Tap **Export tables**, then save the file or share it. It holds the project's categories, items, column sets, lists, accounts, payment methods and suppliers, and no entry. |
+| Export the tables | Tap **Export tables**, then save the file or share it. It holds the project's columns, categories, items, accounts, payment methods and suppliers, and no entry. |
 | Import a file | Tap **Import a file** and choose the `.json` in the phone's files. The question says what it adds; nothing is removed or changed. Then tap **Import a file**. |
 | See what was imported | The bar says what was added, and for a file that carries entries, how many in how many tables, and the report's number. |
 | Fix what was refused | Nothing was saved. The list shows each part refused, where it is in the file, and why. Fix the file, then import it again. |
@@ -31,7 +31,7 @@ A file that carries entries records and approves them in your name, each on its 
 
 | لكي | افعل |
 | --- | --- |
-| تصدّر الجداول | اضغط **تصدير الجداول**، ثم احفظ الملف أو شاركه. فيه تصنيفات المشروع وبنوده ومجموعات أعمدته وقوائمه وحساباته وطرق دفعه وموردوه، دون القيود. |
+| تصدّر الجداول | اضغط **تصدير الجداول**، ثم احفظ الملف أو شاركه. فيه أعمدة المشروع وتصنيفاته وبنوده وحساباته وطرق دفعه وموردوه، دون القيود. |
 | تستورد ملفاً | اضغط **استيراد ملف** واختر ملف `.json` من ملفات الجوال. يقول السؤال ما يضيفه؛ ولا يُحذف شيء ولا يتغيّر. ثم اضغط **استيراد ملف**. |
 | ترى ما استُورد | يقول الشريط ما أُضيف، وكم قيداً في كم جدولاً إن كان في الملف قيود، ورقم التقرير. |
 | تصحّح ما رُفض | لم يُحفظ شيء. تعرض القائمة كل ما رُفض، ومكانه في الملف، وسبب رفضه. صحّح الملف ثم استورده مرة أخرى. |

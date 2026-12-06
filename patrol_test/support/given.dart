@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:redix/auth/permission.dart';
-import 'package:redix/structure/columns.dart';
 import 'package:uuid/uuid.dart';
 
 import 'pc.dart';
@@ -220,48 +219,62 @@ class Given {
     return made['id'] as String;
   }
 
-  /// [manager] adds the item [name] of the expenses, or of the revenue, to the category [categoryId], or standing alone for an empty one, with one table named as it, on the
-  /// columns named [set] or its side's of [projectTables], and its id is answered.
-  static Future<String> item(Person manager, String categoryId, String name, {bool isRevenue = false, String set = ''}) async {
+  /// [manager] adds the item [name] of the expenses, or of the revenue, to the category [categoryId], or standing alone for an empty one, with one table named as it ticking
+  /// the project's [columns] or its side's of [projectTables], and its id is answered.
+  static Future<String> item(Person manager, String categoryId, String name, {bool isRevenue = false, List<String> columns = const []}) async {
     final made = await _post('${manager.project}/items', {
       'name': name,
       'type': isRevenue ? 'revenue' : 'expenses',
       if (categoryId.isNotEmpty) 'categoryId': categoryId,
       'tables': [
-        {'name': '', 'setId': await setNamed(manager, set.isNotEmpty ? set : isRevenue ? revenueSet : purchasesSet)},
+        {'name': '', 'columns': await _ticksOf(manager, columns.isNotEmpty ? columns : isRevenue ? revenueColumns : purchaseColumns)},
       ],
     }, await _tokenOf(manager));
     return made['id'] as String;
   }
 
-  /// [manager] adds the table [name] to the item [itemId], on the columns of its first table, and its id is answered.
+  /// [manager] adds the table [name] to the item [itemId], ticking what its first table ticks, and its id is answered.
   static Future<String> table(Person manager, String itemId, String name) async {
     final tables = await _tablesOf(manager, itemId);
-    await _post('${manager.project}/items/$itemId/tables', {'name': name, 'setId': tables.first['setId'] as String}, await _tokenOf(manager));
+    await _post('${manager.project}/items/$itemId/tables', {'name': name, 'columns': tables.first['columns']}, await _tokenOf(manager));
     return tableNamed(manager, itemId, name);
   }
 
-  /// The tables of the item [itemId], in their order.
+  /// The tables of the item [itemId], in their order, each with the columns it ticks.
   static Future<List<Map<String, dynamic>>> _tablesOf(Person person, String itemId) async =>
       (await _getList('${person.project}/items/$itemId/tables', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
-  /// The address of the columns of the set the first table of the item [itemId] points at, or its first contract with [ofContracts].
-  static Future<String> _columnsOf(Person person, String itemId, {bool ofContracts = false}) async {
-    final tables = await _tablesOf(person, itemId);
-    return Columns.pathOf(person.projectId, tables.firstWhere((table) => (table['kind'] == 'contract') == ofContracts)['setId'] as String);
+  /// The project's columns of [person]'s project, in their one order (redix-api #196 D3).
+  static Future<List<Map<String, dynamic>>> columns(Person person) async => (await _getList('${person.project}/columns', await _tokenOf(person))).cast<Map<String, dynamic>>();
+
+  /// The project's column named [name].
+  static Future<Map<String, dynamic>> columnNamed(Person person, String name) async => (await columns(person)).singleWhere((column) => column['name'] == name);
+
+  /// The project's columns named [names] as a table ticks them, none required beyond what the API requires itself.
+  static Future<List<Map<String, Object>>> _ticksOf(Person person, List<String> names) async => [
+    for (final column in await columns(person))
+      if (names.contains(column['name'])) {'columnId': column['id'] as String, 'isRequired': false},
+  ];
+
+  /// [manager] adds a text column [name] to the project, which no table ticks yet, and it is answered.
+  static Future<Map<String, dynamic>> column(Person manager, String name) async {
+    await _post('${manager.project}/columns', {'name': name, 'holds': 'text', 'showInReports': false}, await _tokenOf(manager));
+    return columnNamed(manager, name);
   }
 
-  /// [manager] adds a text column [name] to the set the tables of the item [itemId] point at, or its contracts with [ofContracts].
-  static Future<void> column(Person manager, String itemId, String name, {bool required = false, bool ofContracts = false}) async {
-    await _post(await _columnsOf(manager, itemId, ofContracts: ofContracts), {'name': name, 'holds': 'text', 'isRequired': required, 'showInReports': false}, await _tokenOf(manager));
+  /// [manager] has the table [tableId] of the item [itemId], not a contract's, tick the column [columnId] too, [required] or not.
+  static Future<void> columnTicked(Person manager, String itemId, String tableId, String columnId, {bool required = false}) async {
+    final table = (await _tablesOf(manager, itemId)).singleWhere((table) => table['id'] == tableId);
+    await _put('${manager.project}/items/$itemId/tables/$tableId', {
+      'name': table['name'],
+      'columns': [...table['columns'] as List<dynamic>, {'columnId': columnId, 'isRequired': required}],
+    }, await _tokenOf(manager));
   }
 
-  /// [manager] adds the column set [name], and its id is answered.
-  static Future<String> columnSet(Person manager, String name) async => (await _post('${manager.project}/column-sets', {'name': name}, await _tokenOf(manager)))['id'] as String;
-
-  /// [manager] adds the list [name] with [choices], and its id is answered.
-  static Future<String> list(Person manager, String name, {List<String> choices = const []}) async =>
-      (await _post('${manager.project}/lists', {'name': name, 'choices': choices}, await _tokenOf(manager)))['id'] as String;
+  /// [manager] removes the project's column [columnId] from every table (redix-api #196 G3).
+  static Future<void> columnRemoved(Person manager, String columnId) async {
+    await _delete('${manager.project}/columns/$columnId', await _tokenOf(manager));
+  }
 
   /// [manager] disables the item [itemId].
   static Future<void> itemDisabled(Person manager, String itemId) async {
@@ -333,7 +346,7 @@ class Given {
   /// has none yet, and the table's id is answered.
   static Future<String> capitalTable(Person manager, String name) async {
     final items = _rowsUnder(await _get('${manager.project}/categories', await _tokenOf(manager)), 'items').where((item) => item['name'] == 'رأس المال');
-    final capital = items.isEmpty ? await item(manager, '', 'رأس المال', isRevenue: true, set: capitalSet) : items.single['id'] as String;
+    final capital = items.isEmpty ? await item(manager, '', 'رأس المال', isRevenue: true) : items.single['id'] as String;
     return table(manager, capital, name);
   }
 
@@ -366,15 +379,22 @@ class Given {
     await _post('${manager.project}/suppliers/$supplierId/disable', {}, await _tokenOf(manager));
   }
 
-  /// [manager] adds a contract with a new contractor, and what it made is answered.
-  static Future<MadeContract> contract(Person manager, {num value = 1000, bool openValue = false, String contractor = ''}) async {
+  /// [manager] adds a contract with a new contractor, a table of the first item of the expenses ticking a contract's columns of [projectTables] and the project's [columns],
+  /// and what it made is answered.
+  static Future<MadeContract> contract(Person manager, {num value = 1000, bool openValue = false, String contractor = '', List<String> columns = const []}) async {
     final token = await _tokenOf(manager);
     final name = contractor.isEmpty ? 'Contractor ${unique()}' : contractor;
     final supplier = await _post('${manager.project}/suppliers', {'name': name}, token);
     final categories = await _getList('${manager.project}/categories', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
     final item = items.firstWhere((item) => item['type'] == 'expenses');
-    await _post('${manager.project}/contracts', {'supplierId': supplier['id'] as String, 'itemId': item['id'] as String, 'setId': await setNamed(manager, paymentsSet), 'value': value, 'isOpenValue': openValue}, token);
+    await _post('${manager.project}/items/${item['id']}/tables', {
+      'isContract': true,
+      'supplierId': supplier['id'] as String,
+      'value': value,
+      'isOpenValue': openValue,
+      'columns': await _ticksOf(manager, [...contractColumns, ...columns]),
+    }, token);
     final all = await _getList('${manager.project}/contracts', token);
     final made = all.cast<Map<String, dynamic>>().singleWhere((contract) => contract['supplierName'] == name);
     return (id: made['id'] as String, itemId: item['id'] as String, supplierId: supplier['id'] as String, contractor: name);
@@ -509,15 +529,6 @@ class Given {
   /// What [person] was told, newest first, as the API lists it.
   static Future<List<Map<String, dynamic>>> notifications(Person person) async => (await _getList('/notifications', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
-  /// The columns of the tables of the item [itemId], or of its contracts with [ofContracts].
-  static Future<List<Map<String, dynamic>>> columns(Person manager, String itemId, {bool ofContracts = false}) async =>
-      (await _getList(await _columnsOf(manager, itemId, ofContracts: ofContracts), await _tokenOf(manager))).cast<Map<String, dynamic>>();
-
-  /// [manager] deletes the column [columnId] of the tables of the item [itemId].
-  static Future<void> columnDeleted(Person manager, String itemId, String columnId) async {
-    await _delete('${await _columnsOf(manager, itemId)}/$columnId', await _tokenOf(manager));
-  }
-
   /// [manager] sends the draft [entryId] for approval.
   static Future<void> submitted(Person manager, String entryId) async {
     await _post('${manager.project}/entries/$entryId/submit', {}, await _tokenOf(manager));
@@ -563,29 +574,6 @@ class Given {
 
   /// The id of the payment method named [name] in [person]'s project.
   static Future<String> paymentMethodNamed(Person person, String name) => idNamed(person, '${person.project}/payment-methods', name);
-
-  /// The column sets of [person]'s project.
-  static Future<List<dynamic>> columnSets(Person person) async => _getList('${person.project}/column-sets', await _tokenOf(person));
-
-  /// The id of the column set named [name] of [person]'s project.
-  static Future<String> setNamed(Person person, String name) => idNamed(person, '${person.project}/column-sets', name);
-
-  /// The columns of the set [setId].
-  static Future<List<Map<String, dynamic>>> columnsOfSet(Person person, String setId) async =>
-      (await _getList(Columns.pathOf(person.projectId, setId), await _tokenOf(person))).cast<Map<String, dynamic>>();
-
-  /// The id of the column named [name] of the set [setId].
-  static Future<String> columnNamed(Person person, String setId, String name) => idNamed(person, Columns.pathOf(person.projectId, setId), name);
-
-  /// The id of the list named [name] of [person]'s project.
-  static Future<String> listNamed(Person person, String name) => idNamed(person, '${person.project}/lists', name);
-
-  /// The id of the choice named [name] of the list [listId] of [person]'s project.
-  static Future<String> choiceNamed(Person person, String listId, String name) async {
-    final lists = (await _getList('${person.project}/lists', await _tokenOf(person))).cast<Map<String, dynamic>>();
-    final choices = (lists.singleWhere((list) => list['id'] == listId)['choices'] as List<dynamic>).cast<Map<String, dynamic>>();
-    return choices.singleWhere((choice) => choice['name'] == name)['id'] as String;
-  }
 
   /// The id of the table named [name] of the item [itemId].
   static Future<String> tableNamed(Person person, String itemId, String name) => idNamed(person, '${person.project}/items/$itemId/tables', name);
