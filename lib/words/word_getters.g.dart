@@ -2114,6 +2114,9 @@ mixin WordGetters {
   /// The word `reports.grandTotal`.
   String get reportsGrandTotal => text('reports.grandTotal');
 
+  /// The word `reports.invalidPeriod`.
+  String get reportsInvalidPeriod => text('reports.invalidPeriod');
+
   /// The word `reports.issue`.
   String get reportsIssue => text('reports.issue');
 
