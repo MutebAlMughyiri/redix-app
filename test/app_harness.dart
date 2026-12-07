@@ -130,7 +130,7 @@ Map<String, String> wordsIn(String language) => {
     'suppliers.mobile', 'suppliers.pendingApproval', 'suppliers.disable', 'suppliers.enable', 'suppliers.disabled',
     'suppliers.pick', 'suppliers.searchHint', 'suppliers.noMatch', 'suppliers.quickAdd', 'suppliers.addAndPick', 'suppliers.pendingHint',
     'contracts.title', 'contracts.empty', 'contracts.loadFailed', 'contracts.noConnection', 'contracts.refused', 'contracts.projectFinished', 'contracts.invalidName', 'contracts.tableNameTaken', 'contracts.itemNotOffered',
-    'contracts.contractHasPayments', 'contracts.invalidValue', 'contracts.invalidUnitPrice', 'contracts.invalidQuantity', 'contracts.invalidNotes', 'contracts.new', 'contracts.edit', 'contracts.save',
+    'contracts.invalidValue', 'contracts.invalidUnitPrice', 'contracts.invalidQuantity', 'contracts.invalidNotes', 'contracts.new', 'contracts.edit', 'contracts.save',
     'contracts.item', 'contracts.noValue', 'contracts.contractValue', 'contracts.unitPrice', 'contracts.quantity', 'contracts.notes', 'contracts.value',
     'contracts.paid', 'contracts.remaining', 'contracts.valueNotSet', 'contracts.overrun', 'contracts.notStarted', 'contracts.running', 'contracts.filterAll', 'contracts.filterOverrun',
     'contracts.filterNoValue', 'contracts.disable', 'contracts.enable', 'contracts.disabled', 'contracts.documents', 'contracts.addDocument', 'contracts.unknownAttachment',
@@ -1335,13 +1335,11 @@ class FakeApi {
     bool isActive = true,
     String itemId = 'item-of-contract',
     String setId = '',
-    bool hasPayments = false,
   }) {
     final contract = <String, Object>{
       'id': 'contract-${_nextStructureId++}',
       'itemId': itemId,
       'setId': setId.isEmpty ? contractsSetOf(itemId) : setId,
-      'hasPayments': hasPayments,
       'name': name,
       'pending': pending,
       'itemName': itemName,

@@ -22,7 +22,7 @@ What was paid counts only once approved. What waits shows under the figures as *
 | See a contract's payments | Tap its card. Its own table opens: each payment, its total, and the value, paid and remaining. It needs **See reports**. |
 | Take a contract's PDF or Excel | Open the menu on its card and tap **PDF** or **Excel**, then save or share it. They need **Generate reports**: without it they show gray, saying so. |
 
-A contract is named by its table, and names no contractor. Left empty, the name is its item's. The name can always change from **Amend contract**; the item can change only while the contract has no payments, so if it is wrong after one, disable the contract and add it again.
+A contract is named by its table, and names no contractor. Left empty, the name is its item's. The name and the item can always change from **Amend contract**; a contract moved to another item takes its payments with it.
 
 Only active expense items show here. A contract belongs to the project, not a unit.
 

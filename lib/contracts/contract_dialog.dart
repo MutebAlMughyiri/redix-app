@@ -145,7 +145,6 @@ class _ContractDialogState extends State<ContractDialog> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final contract = widget.contract;
     return ChangeDialog(
       title: _isNew ? words.contractsNew : words.contractsEdit,
       saveLabel: _isNew ? words.contractsNew : words.contractsSave,
@@ -158,7 +157,7 @@ class _ContractDialogState extends State<ContractDialog> {
           decoration: InputDecoration(labelText: words.tablesName),
         ),
         const SizedBox(height: 16),
-        if (contract.hasPayments) Text(contract.itemName, key: ContractsScreen.keptItemKey) else _item(words),
+        _item(words),
         const SizedBox(height: 16),
         entryField(key: ContractsScreen.valueKey, controller: _value, label: words.contractsContractValue, isNumber: true),
         const SizedBox(height: 16),

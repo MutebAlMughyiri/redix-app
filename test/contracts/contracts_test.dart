@@ -26,12 +26,12 @@ void main() {
   late FakeApi apiOfDocuments;
 
   /// A project with a contract running, one overrun and one with no value yet, opened as far as its contracts; [arrange] adds to its category first.
-  Future<({FakeApi api, String running, String overrun, String noValue, String item})> openContracts(WidgetTester tester, {bool hasPayments = false, String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
+  Future<({FakeApi api, String running, String overrun, String noValue, String item})> openContracts(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance, void Function(FakeApi api, Map<String, Object> category) arrange = _nothing}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions, units: ['الفلة الغربية']);
     final category = api.addCategory('project-0', 'التشطيب');
     final item = api.addItem(category, 'البلاط');
     arrange(api, category);
-    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000, hasPayments: hasPayments);
+    final running = api.addContract('project-0', 'مبلط الغربية', value: 34000, paid: 30000);
     final overrun = api.addContract('project-0', 'مبلط الجنوبية', value: 34000, paid: 35000);
     final noValue = api.addContract('project-0', 'دهان داخلي', paid: 12000);
     await openProject(tester, api);
@@ -394,13 +394,12 @@ void main() {
     expect(opened.api.sentSettingsChanges, isEmpty);
   });
 
-  testWidgets('redix-api #197 R4: a contract with no payments offers its name and item, starting from what it has, and sends them', (tester) async {
+  testWidgets('redix-api #197 R4: a contract offers its name and item, starting from what it has, and sends them', (tester) async {
     final opened = await openContracts(tester);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.editKey)));
 
-    expect(find.byKey(ContractsScreen.keptItemKey), findsNothing);
     expect(tester.widget<TextField>(find.byKey(ContractsScreen.tableNameKey)).controller!.text, 'مبلط الغربية');
     expect(tester.widget<ItemPicker>(find.byKey(ContractsScreen.itemKey)).itemName, 'البلاط');
     await tester.enterText(find.byKey(ContractsScreen.tableNameKey), 'مبلط الواجهة');
@@ -413,23 +412,22 @@ void main() {
 
   testWidgets('a refused change of item stays in the dialog and says why', (tester) async {
     final opened = await openContracts(tester);
-    opened.api.settingsAnswer = (status: 409, code: 'contractHasPayments');
+    opened.api.settingsAnswer = (status: 400, code: 'itemNotOffered');
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.editKey)));
     await save(tester, opened.api);
 
-    expect(text(tester, ChangeDialog.messageKey), 'en contracts.contractHasPayments');
+    expect(text(tester, ChangeDialog.messageKey), 'en contracts.itemNotOffered');
   });
 
-  testWidgets('amending a contract with payments starts from it, whose item stays', (tester) async {
-    final opened = await openContracts(tester, hasPayments: true);
+  testWidgets('redix-api #200 D1: amending a contract with payments starts from it and still offers its item, which moves with them', (tester) async {
+    final opened = await openContracts(tester);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.editKey)));
 
-    expect(text(tester, ContractsScreen.keptItemKey), 'البلاط');
-    expect(find.byKey(ContractsScreen.itemKey), findsNothing);
+    expect(tester.widget<ItemPicker>(find.byKey(ContractsScreen.itemKey)).itemName, 'البلاط');
     expect(tester.widget<TextField>(find.byKey(ContractsScreen.valueKey)).controller!.text, '34000');
 
     await tester.enterText(find.byKey(ContractsScreen.valueKey), '36000');
@@ -437,7 +435,7 @@ void main() {
     await save(tester, opened.api);
 
     expect(opened.api.sentSettingsChanges.single.$1, 'PUT /projects/project-0/contracts/${opened.running}');
-    expect(opened.api.sentSettingsChanges.single.$2, {'name': 'مبلط الغربية', 'value': 36000.0, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
+    expect(opened.api.sentSettingsChanges.single.$2, {'itemId': 'item-of-contract', 'name': 'مبلط الغربية', 'value': 36000.0, 'unitPrice': 0.0, 'quantity': 0.0, 'notes': 'زيادة بملحق'});
     expect(text(tester, ContractsScreen.valueOfKey(opened.running)), '36,000.00');
     expect(text(tester, ContractsScreen.contractNotesKey(opened.running)), 'زيادة بملحق');
   });

@@ -234,14 +234,17 @@ void main() {
       await $.says(ItemReportScreen.tableTotalKey(contract.id), formatMoney(400));
     });
 
-    phoneCase('a contract with payments keeps its item', ($) async {
+    phoneCase('redix-api #200 D1: a contract with payments moves to another item, its payments with it', ($) async {
       final manager = await Given.manager();
-      final contract = await Given.contract(manager);
-      await Given.contractorPayment(manager, contract);
+      final contract = await Given.contract(manager, value: 1000);
+      await paid(manager, contract, 400);
+      await Given.item(manager, '', 'السباكة');
       await onContracts($, manager);
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.editKey);
-      await $.reach($(ContractsScreen.valueKey));
-      expect($(ContractsScreen.itemKey), findsNothing);
+      await pickItem($, manager, 'السباكة');
+      await $(ChangeDialog.saveKey).tap();
+      await $.says(ContractsScreen.termsKey(contract.id), 'السباكة');
+      await $.says(ContractsScreen.paidKey(contract.id), '400.00');
     });
 
     phoneCase('a filter that keeps no contract says there are none', ($) async {

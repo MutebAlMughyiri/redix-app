@@ -39,12 +39,12 @@ class Contracts extends ApiList<Contract> {
           ..._bodyOf(terms),
         });
 
-  /// Amends [contract] to [terms], for [itemId] while no payment names it.
+  /// Amends [contract] to [terms], for [itemId], its payments going with it (redix-api #200 D1).
   /// A name or notes longer than a contract keeps are refused here first (redix-api #107 R2).
   Future<String> amend(Contract contract, ContractTerms terms, String itemId) async => _refusalOf(terms).isNotEmpty
       ? _refusalOf(terms)
       : await put('/projects/$projectId/contracts/${contract.id}', {
-          if (!contract.hasPayments) 'itemId': itemId,
+          'itemId': itemId,
           ..._bodyOf(terms),
         });
 

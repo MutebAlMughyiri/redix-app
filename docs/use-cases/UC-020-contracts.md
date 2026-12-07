@@ -33,7 +33,7 @@ The project's home, `HomeScreen`:
 | Amend, Disable, Enable, in the menu | `ContractsScreen.editKey`, `disableKey`, `enableKey` | Shown with `manageSettings` while the project runs |
 | PDF, Excel, in the menu | `ContractsScreen.fileKey(kind)` | Hand on the contract's file with `generateReports`; gray without it, saying why under its name (redix-api #131) |
 | The name, in the dialog | `ContractsScreen.tableNameKey` | The table's name; left empty, the contract takes its item's (redix-api #197 R4) |
-| The item, in the dialog | `ContractsScreen.itemKey` while no payment names the contract, starting from what it has; `keptItemKey`, read only, once one does | An `ItemPicker` of the active items of expenses |
+| The item, in the dialog | `ContractsScreen.itemKey`, starting from what it has; a contract with payments moves with them (redix-api #200 D1) | An `ItemPicker` of the active items of expenses |
 | The value, unit price, quantity and notes, in the dialog | `ContractsScreen.valueKey`, `unitPriceKey`, `quantityKey`, `notesKey` | Each optional; a value left empty is none set yet |
 | Save, in the dialog | `ChangeDialog.saveKey` | |
 | Why refused, in the dialog | `ChangeDialog.messageKey` | |
@@ -67,8 +67,8 @@ The project's home, `HomeScreen`:
 | Figures that are not numbers are refused before sending | `ContractDialog` | `figures that are not numbers are refused before anything is sent` |
 | UC-020, redix-api #107 R2, #197 R6: a value, a unit price or a quantity below zero or with more than two decimals is refused before anything is sent, each in the API's word | `ContractDialog._save`, `isMoney` | `contracts_test.dart`: UC-020, redix-api #107 R2, #197 R6 |
 | redix-api #107 R2, R8: notes longer than the API's `contractNotesMaxLength` are refused before anything is sent, with the API's word | `Contracts._refusalOf` | `contracts_test.dart`: UC-020, redix-api #107 R2 |
-| A contract with no payments offers its name and item, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend`, `Contract.hasPayments` | `redix-api #197 R4: a contract with no payments offers its name and item, starting from what it has, and sends them`, `a refused change of item stays in the dialog and says why` |
-| Amending a contract with payments starts from it, whose item stays and is not sent; its name still changes | `ContractDialog`, `Contracts.amend` | `amending a contract with payments starts from it, whose item stays` |
+| redix-api #197 R4: a contract offers its name and item, starting from what it has, and sends them; a refusal stays in the dialog | `ContractDialog`, `Contracts.amend` | `redix-api #197 R4: a contract offers its name and item, starting from what it has, and sends them`, `a refused change of item stays in the dialog and says why` |
+| redix-api #200 D1: amending a contract with payments starts from it and still offers its item, which its payments move with | `ContractDialog`, `Contracts.amend` | `redix-api #200 D1: amending a contract with payments starts from it and still offers its item, which moves with them`; Patrol `redix-api #200 D1: a contract with payments moves to another item, its payments with it` |
 | Saving with the keyboard up closes it with the dialog | `ChangeDialog` | `saving with the keyboard up closes it with the dialog` |
 | Disabled, it stays on the list, marked, and can be enabled | `ContractCard` | `a disabled contract stays on the list, marked, and can be enabled` |
 | A project with no contracts says so | `ApiListBody` | `a project with no contracts says so` |

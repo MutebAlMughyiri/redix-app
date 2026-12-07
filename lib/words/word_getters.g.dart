@@ -275,9 +275,6 @@ mixin WordGetters {
   /// The word `categories.changeSide`.
   String get categoriesChangeSide => text('categories.changeSide');
 
-  /// The word `categories.contractHasPayments`.
-  String get categoriesContractHasPayments => text('categories.contractHasPayments');
-
   /// The word `categories.disable`.
   String get categoriesDisable => text('categories.disable');
 
@@ -361,6 +358,9 @@ mixin WordGetters {
 
   /// The word `categories.tableHasEntries`.
   String get categoriesTableHasEntries => text('categories.tableHasEntries');
+
+  /// The word `categories.tableItemNotOffered`.
+  String get categoriesTableItemNotOffered => text('categories.tableItemNotOffered');
 
   /// The word `categories.tableNameTaken`.
   String get categoriesTableNameTaken => text('categories.tableNameTaken');
@@ -568,9 +568,6 @@ mixin WordGetters {
 
   /// The word `contracts.afterApproval`.
   String get contractsAfterApproval => text('contracts.afterApproval');
-
-  /// The word `contracts.contractHasPayments`.
-  String get contractsContractHasPayments => text('contracts.contractHasPayments');
 
   /// The word `contracts.contractValue`.
   String get contractsContractValue => text('contracts.contractValue');
@@ -2512,6 +2509,9 @@ mixin WordGetters {
 
   /// The word `tables.isContract`.
   String get tablesIsContract => text('tables.isContract');
+
+  /// The word `tables.item`.
+  String get tablesItem => text('tables.item');
 
   /// The word `tables.missingColumn`.
   String get tablesMissingColumn => text('tables.missingColumn');

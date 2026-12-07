@@ -73,9 +73,6 @@ class ContractsScreen extends StatefulWidget {
   /// The item, in the dialog while no payment names the contract.
   static const itemKey = Key('contracts.item');
 
-  /// The item, read only in the dialog once a payment names the contract, which then keeps it.
-  static const keptItemKey = Key('contracts.keptItem');
-
   /// The value, in the dialog.
   static const valueKey = Key('contracts.value');
 
