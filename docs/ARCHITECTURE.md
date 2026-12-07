@@ -314,5 +314,5 @@ Settings such as projects keep nothing on the phone: the API owns every rule, th
 
 | Kind | Where | Runs |
 | --- | --- | --- |
-| Widget tests | `test/` | With the API and secure storage replaced by fakes from `app_harness.dart`, on every `flutter test` |
+| Widget tests | `test/` | With the API and secure storage replaced by fakes from `app_harness.dart`, on every `flutter test`; none added since 7 Dec 2026, a new rule gets a Patrol test |
 | End-to-end | `patrol_test/` | The real app on an emulator against the real API; each test also takes the user guide's screenshots |

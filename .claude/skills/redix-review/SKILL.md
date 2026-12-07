@@ -37,7 +37,7 @@ Ask each of every file in the diff, in this order.
 In this order.
 
 1. `flutter analyze`: zero issues. Never `dart format` on the repo's files.
-2. `flutter test`: every widget test.
+2. `flutter test`: the widget tests already in `test/`. A change adds none; its rules are proved by Patrol (the owner, 7 Dec 2026).
 3. On the phone: build and install with `adb install -r`; the owner tests by hand, and the change is fixed and reinstalled until he says ok. Never `adb shell monkey`, never touch the phone's rotation.
 4. Patrol, the classes the change touches: `patrol test` on the phone (on the owner's PC, `C:\Users\mtb\REDIX\.night\patrol.ps1 -Package @('entries')`). The full run (`run-all.ps1`) comes before a push.
 

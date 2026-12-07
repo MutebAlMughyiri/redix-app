@@ -10,7 +10,7 @@ description: How REDIX app code is written - best practice of Flutter, simple, c
 ## Follow the business
 
 - The BRS and the use case issue (`UC-NNN`) say what the code does. Build exactly that: no extra feature, and no rule bent to make the code easier.
-- Every rule the use case lists has a widget test that runs it, and every use case with a screen has a Patrol test that runs the real app on an emulator. The test name states the rule.
+- Every rule the use case lists has a Patrol test that runs it in the real app on an emulator, and the test name states the rule. No new widget test: unit tests stay out of development code (the owner, 7 Dec 2026). The widget tests already in `test/` stay as they are and still run.
 - When the business is unclear, or two rules disagree, stop. It becomes an open question in the BRS, never a guess in code.
 
 ## Best practice of the platform, no customizations
@@ -37,7 +37,7 @@ description: How REDIX app code is written - best practice of Flutter, simple, c
 
 ## Structured well
 
-- One folder per feature under `lib/` (for example `lib/words/`). Tests mirror it under `test/` and `patrol_test/`.
+- One folder per feature under `lib/` (for example `lib/words/`). Patrol tests mirror it under `patrol_test/`; `test/` holds only the widget tests written before 7 Dec 2026.
 - One class to a file: a screen's card, row and dialogs are files of their own, and each class has one job.
 - What a second feature needs moves to one owner (`ApiList`, `lib/ui/`), never a second copy.
 - The generated `lib/words/word_getters.g.dart` comes only from `tool/sync_translations.dart` and is never edited by hand.

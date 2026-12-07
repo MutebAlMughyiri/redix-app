@@ -25,7 +25,7 @@ Measured 12 November 2026: 113 of the 223 files in `lib/` cite a `BR-`, `FR-`, `
 
 ## 2. The test name states the rule
 
-A widget test or a Patrol case is named for the rule it proves, and starts with what it cites: `'redix-api #119: an approved entry swiped away comes back from the bar; a draft, deleted for good, offers no undo'`. Every rule has a positive and a negative case, and Patrol finds by exact key, never by position.
+A Patrol case, like each widget test written before 7 Dec 2026, is named for the rule it proves, and starts with what it cites: `'redix-api #119: an approved entry swiped away comes back from the bar; a draft, deleted for good, offers no undo'`. Every rule has a positive and a negative case, and Patrol finds by exact key, never by position.
 
 ## 3. The documents change in the same commit
 
