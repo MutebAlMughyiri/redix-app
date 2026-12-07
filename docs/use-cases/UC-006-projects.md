@@ -41,6 +41,14 @@ More info opens from a project's home (`HomeScreen.projectInfoKey`), for everyon
 | The red bar | `ProjectInfoScreen.unitRowKey(id).bar` | Inside each unit's card, for whoever may delete it (redix-app #88) |
 | The name, in the rename dialogs | `OneFieldDialog.fieldKey` | |
 | Save, in the rename dialogs | `ChangeDialog.saveKey` | Sends the name; a refusal stays in the dialog (`ChangeDialog.messageKey`) |
+| Time zone | `ProjectInfoScreen.timeZoneKey` | The zone the project's entries count their today in, with its UTC offset (redix-app #107) |
+| The time zone's menu | `ProjectInfoScreen.timeZoneMenuKey` | Active projects, with `manageProject` |
+| Time zone, in the menu | `ProjectInfoScreen.changeTimeZoneKey` | Opens the sheet of the zones the API offers (`ProjectInfoScreen.timeZonesKey`), each `ProjectInfoScreen.timeZoneOptionKey(name)` |
+| Location | `ProjectInfoScreen.locationKey` | Where the project's real estate is (redix-api #194) |
+| Open in maps | `ProjectInfoScreen.openLocationKey` | Once a map link is kept: opens it in the phone's maps app or browser |
+| No location yet | `ProjectInfoScreen.noLocationKey` | Shown while the project has no map link |
+| The location's menu | `ProjectInfoScreen.locationMenuKey` | Active projects, with `manageProject` |
+| Location, in the menu | `ProjectInfoScreen.changeLocationKey` | Asks for the map link, starting from the kept one; empty removes it; a link that is not https is refused in the dialog (`ChangeDialog.messageKey`) |
 | Description | `ProjectInfoScreen.descriptionHeadingKey` | The heading of the description |
 | The description's field | `ProjectInfoScreen.descriptionKey` | Active projects, with `manageProject`: up to 2,000 characters, counted; starts from the kept description, and reading the project again never replaces what is typed |
 | Save description | `ProjectInfoScreen.saveDescriptionKey` | Sends it; says "Description saved." (`messageKeyOf('projectInfo.saved')`), or why it was refused, keeping what was typed |
@@ -84,10 +92,12 @@ New project, `NewProjectScreen` at `/projects/new`:
 | `GET /projects` | Opening Projects, Try again, and after every answer to a change |
 | `POST /projects` | Create project: the name, the start date, the units and the description, at once |
 | `POST /projects/{projectId}/units` | Add unit |
-| `POST /projects/{projectId}` | Rename project |
-| `POST /projects/{projectId}/description` | Save description |
-| `POST /projects/{projectId}/units/{unitId}` | Rename unit |
-| `POST /projects/{projectId}/units/{unitId}/delete` | Delete unit, once confirmed |
+| `PUT /projects/{projectId}` | Rename project |
+| `PUT /projects/{projectId}/description` | Save description |
+| `PUT /projects/{projectId}/time-zone` | A zone chosen in the sheet |
+| `PUT /projects/{projectId}/location` | Save, in the location dialog |
+| `PUT /projects/{projectId}/units/{unitId}` | Rename unit |
+| `DELETE /projects/{projectId}/units/{unitId}` | Delete unit, once confirmed |
 | `POST /projects/{projectId}/close` | Close project, once confirmed |
 
 All go through `Session`, which renews an expired access token once and sends again. Nothing about projects is kept on the phone, so these screens need a network.
@@ -107,6 +117,10 @@ All go through `Session`, which renews an expired access token once and sends ag
 | A refused or unsent description says why and keeps what was typed; reading the project again never replaces it (R14) | `ProjectInfoScreen` | `project_info_test.dart`: R14, three tests |
 | A description can be written when the project is made, and none is needed (R5) | `Projects.create` | `new_project_test.dart`: R5, two tests |
 | The admin reads the description before deciding; a project with none shows no line (R11) | `RegisteredProjectsScreen` | `registered_projects_test.dart`: R11, two tests |
+| A new project is in Riyadh; whoever holds `manageProject` puts it in another zone the API offers, and everyone else reads it (redix-app #107 R2, D3) | `Projects.setTimeZone`, `ProjectInfoScreen` | Patrol `time_zone_test.dart`: R2; D3, two cases |
+| Whoever holds `manageProject` keeps one map link as the project's location, and More info offers to open it (redix-api #194 R2, R7) | `Projects.locate`, `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R2, R7 |
+| A location is empty, which removes it, or an https link with no space of at most `projectLocationMaxLength` characters; any other is refused in the dialog with the API's word, nothing sent (redix-api #194 R9) | `isMapLink`, `Limit.projectLocation` | Patrol `more_info_test.dart`: redix-api #194 R9 |
+| Everyone in the project reads the location; only `manageProject` changes it (redix-api #194 R6) | `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R6 |
 | A project is created with its units, at once | `Projects.create`; `ProjectsEndpoints.Create` in the API | `new_project_test.dart`: a project is created with its units; Patrol |
 | A unit typed but not yet added goes with the project | `NewProjectScreen` | `new_project_test.dart`: a unit typed but not yet added |
 | A project needs no units | `NewProjectScreen` | `new_project_test.dart`: a project needs no units |

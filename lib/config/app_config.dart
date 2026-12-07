@@ -41,6 +41,9 @@ enum Limit {
   /// The longest reason a project's rejection gives (AC-52.2).
   projectReason('projectReasonMaxLength'),
 
+  /// The longest map link a project keeps as its location (redix-api #194).
+  projectLocation('projectLocationMaxLength'),
+
   /// The longest reason an entry's rejection gives (AC-19.1).
   approvalReason('approvalReasonMaxLength'),
 

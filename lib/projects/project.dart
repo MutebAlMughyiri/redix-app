@@ -46,6 +46,7 @@ class Project {
       status = ProjectStatus.values.byName(json['status'] as String),
       rejectionReason = json['rejectionReason'] as String,
       description = json['description'] as String,
+      location = json['location'] as String,
       roleName = json['roleName'] as String,
       isInactive = json['isInactive'] as bool,
       units = [for (final unit in json['units'] as List<dynamic>) Unit.fromJson(unit as Map<String, dynamic>)],
@@ -55,7 +56,7 @@ class Project {
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
-  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
+  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
 
   /// The time zone the project is in, its IANA name: its entries' today is counted there.
   final String timeZone;
@@ -93,6 +94,9 @@ class Project {
 
   /// What the project is, as its manager wrote it; empty for none (redix-api 93).
   final String description;
+
+  /// Where the project's real estate is: one https map link its manager pasted; empty for none (redix-api #194).
+  final String location;
 
   /// What the signed-in user is called in this project, typed by whoever manages its users (the owner, 9 Nov 2026); empty when nothing was typed.
   final String roleName;

@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'time_zones.dart';
 import '../config/app_config.dart';
 import '../ui/picker_sheet.dart';
@@ -111,6 +112,21 @@ class ProjectInfoScreen extends StatefulWidget {
   /// The zone [name] in the sheet of zones.
   static Key timeZoneOptionKey(String name) => Key('projectInfo.timeZoneOption.$name');
 
+  /// The line saying where the project's real estate is (redix-api #194).
+  static const locationKey = Key('projectInfo.location');
+
+  /// Open in maps: the project's map link, opened in the phone's maps app or browser.
+  static const openLocationKey = Key('projectInfo.openLocation');
+
+  /// No location yet, while the project has none.
+  static const noLocationKey = Key('projectInfo.noLocation');
+
+  /// The menu of the location, for whoever manages the project.
+  static const locationMenuKey = Key('projectInfo.locationMenu');
+
+  /// Location, in the location's menu: asks for the map link.
+  static const changeLocationKey = Key('projectInfo.changeLocation');
+
   @override
   State<ProjectInfoScreen> createState() => _ProjectInfoScreenState();
 }
@@ -186,6 +202,22 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
         saveLabel: words.projectsSave,
         name: unit.name,
         onSave: (name) => widget.projects.renameUnit(project, unit, name),
+      ),
+    );
+  }
+
+  void _askForLocation(Project project) {
+    final words = Words.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (_) => OneFieldDialog(
+        title: words.projectInfoLocation,
+        label: words.projectInfoLocationLink,
+        saveLabel: words.projectsSave,
+        name: project.location,
+        keyboardType: TextInputType.url,
+        below: [Text(words.projectInfoLocationHint, style: Theme.of(context).textTheme.bodySmall)],
+        onSave: (link) => widget.projects.locate(project, link),
       ),
     );
   }
@@ -277,6 +309,24 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                     if (mayChange) rowMenu(ProjectInfoScreen.timeZoneMenuKey, [rowMenuItem(ProjectInfoScreen.changeTimeZoneKey, words.projectsTimeZone, () => _askForTimeZone(project))]),
                   ],
                 ),
+              ),
+              Row(
+                children: [
+                  Text('${words.projectInfoLocation}: ', key: ProjectInfoScreen.locationKey, style: theme.textTheme.bodySmall),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: project.location.isEmpty
+                          ? Text(words.projectInfoNoLocation, key: ProjectInfoScreen.noLocationKey, style: theme.textTheme.bodySmall)
+                          : TextButton(
+                              key: ProjectInfoScreen.openLocationKey,
+                              onPressed: () => launchUrl(Uri.parse(project.location), mode: LaunchMode.externalApplication),
+                              child: Text(words.projectInfoOpenLocation, key: ProjectInfoScreen.openLocationKey.label),
+                            ),
+                    ),
+                  ),
+                  if (mayChange) rowMenu(ProjectInfoScreen.locationMenuKey, [rowMenuItem(ProjectInfoScreen.changeLocationKey, words.projectInfoLocation, () => _askForLocation(project))]),
+                ],
               ),
               const Divider(height: 24),
               OverflowBar(

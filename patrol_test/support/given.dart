@@ -208,6 +208,11 @@ class Given {
     await _put(manager.project, {'name': name}, await _tokenOf(manager));
   }
 
+  /// [manager] keeps [link] as their project's location (redix-api #194).
+  static Future<void> located(Person manager, String link) async {
+    await _put('${manager.project}/location', {'location': link}, await _tokenOf(manager));
+  }
+
   /// [manager] closes their project.
   static Future<void> closed(Person manager) async {
     await _post('${manager.project}/close', {}, await _tokenOf(manager));

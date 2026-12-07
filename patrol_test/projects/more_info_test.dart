@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
+import 'package:redix/ui/change_dialog.dart';
+import 'package:redix/ui/one_field_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/messages.dart';
 
@@ -13,6 +15,9 @@ import '../support/given.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
+
+/// A map link no place answers, which a project's location may hold.
+const mapLink = 'https://maps.app.goo.gl/AbC123xYz';
 
 void main() {
   phoneClass('More info and the description (UC-006)', () {
@@ -122,6 +127,35 @@ void main() {
       await $.tapOn(ProjectInfoScreen.saveDescriptionKey);
       await $.says(messageKeyOf('projects.noConnection').label, $.words.projectsNoConnection);
       expect($.typed(ProjectInfoScreen.descriptionKey), 'فيلتان');
+    });
+
+    phoneCase('redix-api #194 R2, R7: whoever manages the project keeps a map link, and More info offers to open it', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.says(ProjectInfoScreen.noLocationKey, $.words.projectInfoNoLocation);
+      await $.menuChoice(ProjectInfoScreen.locationMenuKey, ProjectInfoScreen.changeLocationKey);
+      await $.saveName(mapLink);
+      await $.says(ProjectInfoScreen.openLocationKey.label, $.words.projectInfoOpenLocation);
+      expect($(ProjectInfoScreen.noLocationKey), findsNothing);
+    });
+
+    phoneCase('redix-api #194 R9: a link that is not https is refused in the dialog, with nothing sent', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.menuChoice(ProjectInfoScreen.locationMenuKey, ProjectInfoScreen.changeLocationKey);
+      await Pc.cutNetwork();
+      await $.saveName('حي الياسمين، الرياض');
+      await $.says(ChangeDialog.messageKey, $.words.projectsInvalidLocation);
+      expect($.typed(OneFieldDialog.fieldKey), 'حي الياسمين، الرياض');
+    });
+
+    phoneCase('redix-api #194 R6: everyone in the project reads the location, with no menu to change it', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager);
+      await Given.located(manager, mapLink);
+      await $.onMoreInfo(member);
+      await $.says(ProjectInfoScreen.openLocationKey.label, $.words.projectInfoOpenLocation);
+      expect($(ProjectInfoScreen.locationMenuKey), findsNothing);
     });
   });
 }

@@ -1727,8 +1727,23 @@ mixin WordGetters {
   /// The word `projectInfo.descriptionHint`.
   String get projectInfoDescriptionHint => text('projectInfo.descriptionHint');
 
+  /// The word `projectInfo.location`.
+  String get projectInfoLocation => text('projectInfo.location');
+
+  /// The word `projectInfo.locationHint`.
+  String get projectInfoLocationHint => text('projectInfo.locationHint');
+
+  /// The word `projectInfo.locationLink`.
+  String get projectInfoLocationLink => text('projectInfo.locationLink');
+
   /// The word `projectInfo.noDescription`.
   String get projectInfoNoDescription => text('projectInfo.noDescription');
+
+  /// The word `projectInfo.noLocation`.
+  String get projectInfoNoLocation => text('projectInfo.noLocation');
+
+  /// The word `projectInfo.openLocation`.
+  String get projectInfoOpenLocation => text('projectInfo.openLocation');
 
   /// The word `projectInfo.save`.
   String get projectInfoSave => text('projectInfo.save');
@@ -1828,6 +1843,9 @@ mixin WordGetters {
 
   /// The word `projects.invalidDescription`.
   String get projectsInvalidDescription => text('projects.invalidDescription');
+
+  /// The word `projects.invalidLocation`.
+  String get projectsInvalidLocation => text('projects.invalidLocation');
 
   /// The word `projects.invalidName`.
   String get projectsInvalidName => text('projects.invalidName');

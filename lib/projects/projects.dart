@@ -53,6 +53,11 @@ class Projects extends ApiList<Project> {
   Future<String> describe(Project project, String description) async =>
       config.isTooLong(description, Limit.projectDescription) ? 'projects.invalidDescription' : await put('/projects/${project.id}/description', {'description': description});
 
+  /// Keeps [link] as where [project]'s real estate is; empty clears it (redix-api #194). Returns an empty string once kept, otherwise the word key of the
+  /// refusal, a link the API would refuse refused here first.
+  Future<String> locate(Project project, String link) async =>
+      isMapLink(link) ? await put('/projects/${project.id}/location', {'location': link}) : 'projects.invalidLocation';
+
   /// Puts [project] in the zone [timeZone], one the API offers (redix-app #107). Returns an empty string once put, otherwise the word key of the refusal.
   Future<String> setTimeZone(Project project, String timeZone) => put('/projects/${project.id}/time-zone', {'timeZone': timeZone});
 
