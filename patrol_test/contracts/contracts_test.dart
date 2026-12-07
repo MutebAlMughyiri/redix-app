@@ -238,12 +238,11 @@ void main() {
       final manager = await Given.manager();
       final contract = await Given.contract(manager, value: 1000);
       await paid(manager, contract, 400);
-      await Given.item(manager, '', 'السباكة');
       await onContracts($, manager);
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.editKey);
-      await pickItem($, manager, 'السباكة');
+      await pickItem($, manager, 'الحديد');
       await $(ChangeDialog.saveKey).tap();
-      await $.says(ContractsScreen.termsKey(contract.id), 'السباكة');
+      await $.says(ContractsScreen.termsKey(contract.id), 'الحديد');
       await $.says(ContractsScreen.paidKey(contract.id), '400.00');
     });
 
