@@ -177,9 +177,6 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   void _askToReject(PendingApproval entry) => RejectSheet.show(context, entry, widget.approvals);
 
-  /// Whether the user may decide here now: approve or reject.
-  bool get _mayDecide => widget.project.mayApproveEntries;
-
   Widget _details(BuildContext context, PendingApproval entry) {
     final words = Words.of(context);
     final theme = Theme.of(context);
@@ -209,7 +206,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     );
   }
 
-  Widget _card(PendingApproval entry, bool mayDecide, Words words) => Card.outlined(
+  Widget _card(PendingApproval entry, Words words) => Card.outlined(
     key: ApprovalsScreen.cardKey(entry.id),
     margin: const EdgeInsets.only(bottom: 8),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: EntryStatus.pendingApproval.sideIn(context)),
@@ -224,7 +221,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               Checkbox(
                 key: ApprovalsScreen.selectKey(entry.id),
                 value: _selected.contains(entry.id),
-                onChanged: mayDecide ? (on) => setState(() => on == true ? _selected.add(entry.id) : _selected.remove(entry.id)) : null,
+                onChanged: widget.project.mayApproveEntries ? (on) => setState(() => on == true ? _selected.add(entry.id) : _selected.remove(entry.id)) : null,
               ),
               Expanded(child: _details(context, entry)),
             ],
@@ -243,7 +240,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   onPressed: () => context.push(AttachmentScreen.pathOf(widget.project.id, entry.attachmentId, fileName: entry.fileName), extra: entry.contentType),
                   child: Text(words.approvalsOpenFile, key: ApprovalsScreen.fileKey(entry.id).label),
                 ),
-              if (mayDecide) ...[
+              if (widget.project.mayApproveEntries) ...[
                 OutlinedButton(
                   key: ApprovalsScreen.rejectKey(entry.id),
                   style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
@@ -262,7 +259,6 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final mayDecide = _mayDecide;
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(
@@ -277,7 +273,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: !mayDecide || _selected.isEmpty
+        bottomNavigationBar: !widget.project.mayApproveEntries || _selected.isEmpty
             ? null
             : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: '${words.approvalsApproveSelected} · ${_selected.length}', onPressed: () => _approve(_selected.toList())),
         body: Column(
@@ -308,7 +304,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                       ),
                     ],
                   ),
-                  itemBuilder: (entry) => _card(entry, mayDecide, words),
+                  itemBuilder: (entry) => _card(entry, words),
                 ),
               ),
             ),

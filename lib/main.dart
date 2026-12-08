@@ -198,7 +198,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
   late final _entryTablesOf = _kept((projectId) => EntryTables(widget.session, projectId));
   late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
-  final _offeredItemLists = <String, OfferedItems>{};
+  late final _expenseItemsOf = _kept((projectId) => OfferedItems(widget.session, projectId, ItemType.expenses));
   final _periodicReports = <String, PeriodicReport>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
 
@@ -427,7 +427,7 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => ContractsScreen(
           project: _projectOf(state),
           contracts: _contractsOf(state.projectId),
-          items: _offeredItemsOf(state.projectId, ItemType.expenses),
+          items: _expenseItemsOf(state.projectId),
           attachments: _attachmentsOf(state.projectId),
           capture: widget.capture,
           files: _reportFiles,
@@ -439,9 +439,6 @@ class _RedixAppState extends State<RedixApp> {
       ),
     ],
   );
-
-  /// The items of [projectId] offered for [type]: an expense, or revenue.
-  OfferedItems _offeredItemsOf(String projectId, ItemType type) => _offeredItemLists.putIfAbsent('$projectId/${type.name}', () => OfferedItems(widget.session, projectId, type));
 
   AddEntryScreen _addEntryScreen(String projectId, Project project, Map<String, String> query) => AddEntryScreen(
     readAgain: () => Future.wait([_newestEntriesOf(projectId).load(), _searchedEntriesOf(projectId).load(), _summaryOf(projectId).load(), _accountsOf(projectId).load()]),

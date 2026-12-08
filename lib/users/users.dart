@@ -5,6 +5,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../auth/permission.dart';
+import 'holding_ticks.dart';
 import 'person_rules.dart';
 import 'user.dart';
 
@@ -26,8 +27,7 @@ class Users extends ApiList<User> {
         'displayName': displayName,
         'roleName': roleName,
         'mobile': westernDigits(mobile),
-        'permissions': [for (final permission in permissions) permission.name],
-        'unseenTableIds': [...unseenTableIds],
+        ...holdingBody(permissions, unseenTableIds),
       });
   }
 

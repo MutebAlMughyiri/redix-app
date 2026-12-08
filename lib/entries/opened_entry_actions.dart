@@ -20,11 +20,9 @@ import 'opened_entry.dart';
 /// entry, grayed for whoever may not approve (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which removes an approved entry softly, for whoever holds that
 /// permission, asked in place (redix-api #119). Its keys stay [AddEntryScreen]'s (redix-api #148).
 class OpenedEntryActions extends StatefulWidget {
-  /// The actions on [row] of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its form.
-  const OpenedEntryActions({super.key, required this.row, required this.project, required this.approvals, required this.opened, required this.readAgain, required this.onEdit});
-
-  /// The entry read only.
-  final EntryRow row;
+  /// The actions on the entry [opened] holds, of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its
+  /// form.
+  const OpenedEntryActions({super.key, required this.project, required this.approvals, required this.opened, required this.readAgain, required this.onEdit});
 
   /// The project the entry is in.
   final Project project;
@@ -51,7 +49,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final row = widget.row;
+    final row = widget.opened.value;
     final mayRemove = row.isApproved && widget.project.mayRemoveApprovedEntries;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

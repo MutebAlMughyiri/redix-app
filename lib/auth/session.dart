@@ -89,22 +89,24 @@ class Session extends ChangeNotifier {
   bool get canUnlock => _usesBiometrics && !isOpen && _unlockAttempts < maxUnlockAttempts;
 
   /// Makes [projectId] the default project, which sign-in opens directly. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> setDefaultProject(String projectId) => _changeDefault(() => post('/projects/$projectId/default', {}));
+  Future<String> setDefaultProject(String projectId) => _changeThenRenew(() => post('/projects/$projectId/default', {}), 'projects');
 
   /// Clears the default project. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> removeDefaultProject() => _changeDefault(() => delete('/projects/default'));
+  Future<String> removeDefaultProject() => _changeThenRenew(() => delete('/projects/default'), 'projects');
 
-  Future<String> _changeDefault(Future<http.Response> Function() send) async {
+  /// Sends a change the session itself says, then renews the session so it says it: an empty string once made, otherwise the word key of the refusal,
+  /// starting with [wordPrefix], or its noConnection when nothing answered.
+  Future<String> _changeThenRenew(Future<http.Response> Function() send, String wordPrefix) async {
     try {
       final response = await send();
       if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), 'projects');
+        return refusalOf(answerOf(response), wordPrefix);
       }
       await renew();
       return '';
     } on Exception catch (error) {
-      debugPrint('Default project not changed: $error');
-      return 'projects.noConnection';
+      debugPrint('Not changed: $error');
+      return '$wordPrefix.noConnection';
     }
   }
 
@@ -321,17 +323,7 @@ class Session extends ChangeNotifier {
     if (wrong.isNotEmpty) {
       return 'users.$wrong';
     }
-    try {
-      final response = await put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)});
-      if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), 'users');
-      }
-      await renew();
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Details not kept: $error');
-      return 'users.noConnection';
-    }
+    return _changeThenRenew(() => put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)}), 'users');
   }
 
   /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept unless it searches

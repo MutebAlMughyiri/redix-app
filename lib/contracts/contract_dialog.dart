@@ -22,8 +22,7 @@ import 'contracts_screen.dart';
 import '../ui/refusal_text.dart';
 import '../ui/entry_field.dart';
 
-/// Asks for a contract's name and terms, and its item while no payment names it, and no contractor; its table ticks what the last contract's ticks
-/// (redix-api #196 G10, #197).
+/// Asks for a contract's name, its item and its terms; a contract names no contractor (redix-api #196 G10, #197).
 class ContractDialog extends StatefulWidget {
   /// The dialog amending [contract], or adding one when it is [Contract.none], through [contracts] of [project], picking from [items], and keeping its documents through [attachments] from what [capture] picks.
   const ContractDialog({super.key, required this.contract, required this.project, required this.contracts, required this.items, required this.attachments, required this.capture});

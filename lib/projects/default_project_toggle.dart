@@ -14,10 +14,8 @@ Future<void> toggleDefaultProject(BuildContext context, Session session, Project
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final isDefault = session.defaultProjectId == project.id;
-  final refusal = await (isDefault ? session.removeDefaultProject() : session.setDefaultProject(project.id));
-  if (refusal.isNotEmpty) {
-    showMessage(messenger, words, refusal);
-  } else if (!isDefault) {
+  final refusal = await showRefusalOf(context, isDefault ? session.removeDefaultProject() : session.setDefaultProject(project.id));
+  if (refusal.isEmpty && !isDefault) {
     showMessage(messenger, words, 'projects.defaultSet', values: [project.name]);
   }
 }

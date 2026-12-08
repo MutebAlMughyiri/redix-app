@@ -34,17 +34,9 @@ class JoinRequest {
 /// The signed-in person's requests to join projects, waiting or rejected, newest first (D4), read again after each renewal of the session, as the
 /// projects are, so an approved one gives way to its project.
 class JoinRequests extends ApiList<JoinRequest> {
-  /// The requests of the person signed in through [_session].
-  JoinRequests(this._session) : super(_session, '/join-requests/mine', 'joinProject', JoinRequest.fromJson) {
-    _session.renewals.addListener(load);
-  }
-
-  final Session _session;
-
-  @override
-  void dispose() {
-    _session.renewals.removeListener(load);
-    super.dispose();
+  /// The requests of the person signed in through [session].
+  JoinRequests(Session session) : super(session, '/join-requests/mine', 'joinProject', JoinRequest.fromJson) {
+    readAgainOnRenewal();
   }
 
   /// Asks to join the project whose UUID is [typed] (R1), replacing a request waiting there (R12). Returns an empty string once asked, otherwise the

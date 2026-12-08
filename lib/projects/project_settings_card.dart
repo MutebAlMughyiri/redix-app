@@ -107,10 +107,11 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id)),
       if (project.may(Permission.seeProjectHistory)) _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id)),
       _button(HomeScreen.myPermissionsKey(id), words.permissionsMine, MyPermissionsScreen.pathOf(id)),
-      if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
-      if (project.may(Permission.manageUsers))
+      if (project.may(Permission.manageUsers)) ...[
+        _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
         _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
-      if (project.may(Permission.manageUsers)) _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id)),
+        _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id)),
+      ],
       if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];

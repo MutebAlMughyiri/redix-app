@@ -2,9 +2,12 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
+import '../projects/project.dart';
+import '../reports/item_report_screen.dart';
 import '../reports/report_files.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
@@ -16,57 +19,38 @@ import '../ui/labelled_figure.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 
-/// One contract: its contractor and item, how it stands, its value, paid and remaining, with a bar of how much is paid. Tapped, it opens its own table (the owner, 12 Nov
+/// One contract: its name and item, how it stands, its value, paid and remaining, with a bar of how much is paid. Tapped, it opens its own table (the owner, 12 Nov
 /// 2026) for whoever holds «يرى التقارير». Its ⋮ holds what can be done to it, for whoever keeps the settings, and its PDF and Excel, gray with the reason for whoever
 /// does not hold «يُصدر التقارير» (redix-api #131: gray, never hidden).
 class ContractCard extends StatelessWidget {
-  /// The card of [contract], changed through [contracts] while [mayChange], where [onAmend] opens its dialog and [onOpen] its table while [mayOpen]; its files are at
-  /// [address], got through [files] while [mayExport].
-  const ContractCard({
-    super.key,
-    required this.contract,
-    required this.contracts,
-    required this.mayChange,
-    required this.onAmend,
-    required this.mayOpen,
-    required this.onOpen,
-    required this.mayExport,
-    required this.files,
-    required this.address,
-  });
+  /// The card of [contract] in [project], changed through [contracts] by whoever keeps its settings, where [onAmend] opens its dialog; its files are got
+  /// through [files].
+  const ContractCard({super.key, required this.contract, required this.project, required this.contracts, required this.onAmend, required this.files});
 
   /// The contract this card shows.
   final Contract contract;
 
+  /// Its project, whose permissions say what the signed-in user may do with it: change it, open its own table, a contract's report, and take its files
+  /// (redix-api #131).
+  final Project project;
+
   /// The way to change it.
   final Contracts contracts;
 
-  /// Whether the signed-in user may change it now.
-  final bool mayChange;
-
   /// Opens the dialog that amends it.
   final VoidCallback onAmend;
-
-  /// Whether the signed-in user may open its own table, a contract's report (redix-api #131).
-  final bool mayOpen;
-
-  /// Opens its own table.
-  final VoidCallback onOpen;
-
-  /// Whether the signed-in user may take its files, holding «يُصدر التقارير» (redix-api #131).
-  final bool mayExport;
 
   /// The way to its files.
   final ReportFiles files;
 
   /// Its report's address, which its files are named after.
-  final String address;
+  String get _address => ItemReportScreen.contractPathOf(project.id, contract.id);
 
   /// What waits for approval and, unless the value is open, what remains once it is approved: the figure Add entry works from.
-  String _waitingLine(Words words) {
-    final waiting = '${words.contractsPending} ${formatMoney(contract.pending)}';
-    return contract.hasNoValue ? waiting : '$waiting · ${formatMoney(contract.remainingAfterApproval)} ${words.contractsAfterApproval}';
-  }
+  String _waitingLine(Words words) => partsLine([
+    '${words.contractsPending} ${formatMoney(contract.pending)}',
+    if (!contract.hasNoValue) '${formatMoney(contract.remainingAfterApproval)} ${words.contractsAfterApproval}',
+  ]);
 
   String _terms() => partsLine([
     contract.itemName,
@@ -84,7 +68,7 @@ class ContractCard extends StatelessWidget {
       shape: contract.isOverrun ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColor.refusal.of(context))) : null,
       child: InkWell(
         key: ContractsScreen.nameKey(contract.id).body,
-        onTap: mayOpen ? onOpen : null,
+        onTap: project.maySeeReports ? () => context.push(_address, extra: project) : null,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 16),
           child: Column(
@@ -117,7 +101,7 @@ class ContractCard extends StatelessWidget {
                     ),
                   ),
                   rowMenu(ContractsScreen.menuKey(contract.id), [
-                    if (mayChange) ...[
+                    if (project.mayManageSettings) ...[
                       rowMenuItem(ContractsScreen.editKey, words.contractsEdit, onAmend),
                       if (contract.isActive)
                         rowMenuItem(ContractsScreen.disableKey, words.contractsDisable, () => showRefusalOf(context, contracts.disable(contract)))
@@ -128,8 +112,8 @@ class ContractCard extends StatelessWidget {
                       rowMenuItem(
                         ContractsScreen.fileKey(kind),
                         words.text(kind.wordKey),
-                        () => handReportFile(context, files, address, contract.name, kind),
-                        reason: mayExport ? '' : words.reportsNeedsGenerateReports,
+                        () => handReportFile(context, files, _address, contract.name, kind),
+                        reason: project.mayTakeWholeFiles ? '' : words.reportsNeedsGenerateReports,
                       ),
                   ]),
                 ],

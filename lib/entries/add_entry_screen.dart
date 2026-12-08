@@ -708,7 +708,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             if (_reading) ..._files(words),
             const SizedBox(height: 16),
             if (!_reading) _formActions(words) else if (!_row.isNone)
-              OpenedEntryActions(row: _row, project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, onEdit: () => setState(() => _reading = false)),
+              OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, onEdit: () => setState(() => _reading = false)),
           ],
         ),
       ),

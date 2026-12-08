@@ -103,12 +103,12 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
                   TextButton(
                     key: JoinRequestsScreen.approveKey(joiner.id),
                     onPressed: () => context.push(JoinRequestScreen.pathOf(project.id, joiner.id), extra: project),
-                    child: Text(words.permissionRequestsApprove),
+                    child: Text(words.permissionRequestsApprove, key: JoinRequestsScreen.approveKey(joiner.id).label),
                   ),
                   TextButton(
                     key: JoinRequestsScreen.rejectKey(joiner.id),
                     onPressed: () => JoinRequestsScreen.reject(context, project, widget.joiners, joiner),
-                    child: Text(words.permissionRequestsReject),
+                    child: Text(words.permissionRequestsReject, key: JoinRequestsScreen.rejectKey(joiner.id).label),
                   ),
                 ],
               ),

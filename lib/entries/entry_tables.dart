@@ -26,7 +26,7 @@ class EntryTable {
   /// What it is.
   final ItemTableKind kind;
 
-  /// Its name, its item's while it has none, or the contractor's.
+  /// Its name, its item's while it has none, or its contract's.
   final String name;
 
   /// Its item.

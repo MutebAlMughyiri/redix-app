@@ -178,8 +178,14 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: parts),
   );
 
-  Widget _row(Key key, String title, VoidCallback onTap) => _bordered([
-    ListTile(key: key, title: Text(title, key: key.title), trailing: Icon(Icons.chevron_right, key: key.trailing), onTap: onTap),
+  Widget _row(Key key, String title, VoidCallback onTap, {String subtitle = ''}) => _bordered([
+    ListTile(
+      key: key,
+      title: Text(title, key: key.title),
+      subtitle: subtitle.isEmpty ? null : Text(subtitle, key: key.subtitle),
+      trailing: Icon(Icons.chevron_right, key: key.trailing),
+      onTap: onTap,
+    ),
   ]);
 
   @override
@@ -262,24 +268,13 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
                   child: refusalText(context, words.text(_biometricsMessage), SharedSettingsScreen.biometricsMessageKey),
                 ),
             ]),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.myDetailsKey,
-                title: Text(words.settingsMyDetails, key: SharedSettingsScreen.myDetailsKey.title),
-                subtitle: Text(partsLine([session.displayName, session.mobile]), key: SharedSettingsScreen.myDetailsKey.subtitle),
-                trailing: Icon(Icons.chevron_right, key: SharedSettingsScreen.myDetailsKey.trailing),
-                onTap: () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
-              ),
-            ]),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.myEmailKey,
-                title: Text(words.settingsMyEmail, key: SharedSettingsScreen.myEmailKey.title),
-                subtitle: Text(session.email, key: SharedSettingsScreen.myEmailKey.subtitle),
-                trailing: Icon(Icons.chevron_right, key: SharedSettingsScreen.myEmailKey.trailing),
-                onTap: _changeMyEmail,
-              ),
-            ]),
+            _row(
+              SharedSettingsScreen.myDetailsKey,
+              words.settingsMyDetails,
+              () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
+              subtitle: partsLine([session.displayName, session.mobile]),
+            ),
+            _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.email),
             _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
             _row(LegalPage.privacy.key, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
             _row(LegalPage.terms.key, LegalPage.terms.nameIn(words), LegalPage.terms.open),

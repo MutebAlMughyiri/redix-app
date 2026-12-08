@@ -13,6 +13,7 @@ import '../config/app_config.dart';
 import '../ui/picker_sheet.dart';
 
 import '../format/date_format.dart';
+import '../format/parts_line.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/part_keys.dart';
@@ -343,7 +344,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 alignment: MainAxisAlignment.spaceBetween,
                 overflowSpacing: 4,
                 children: [
-                  Text(project.isFinished ? '$startDate · ${words.projectsReadOnly}' : startDate, key: ProjectInfoScreen.detailsKey, style: theme.textTheme.bodySmall),
+                  Text(partsLine([startDate, if (project.isFinished) words.projectsReadOnly]), key: ProjectInfoScreen.detailsKey, style: theme.textTheme.bodySmall),
                   projectStatusChip(context, project, ProjectInfoScreen.statusKey),
                 ],
               ),

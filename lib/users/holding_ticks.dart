@@ -60,3 +60,10 @@ class HoldingTicks extends StatelessWidget {
     );
   }
 }
+
+/// What [HoldingTicks] ticked, as the API reads it beside a role name: the [permissions] held and the [unseenTableIds] not seen (redix-api #106,
+/// #202 G2). The one place New user and a join request's approval write it.
+Map<String, Object> holdingBody(Set<Permission> permissions, Set<String> unseenTableIds) => {
+  'permissions': [for (final permission in permissions) permission.name],
+  'unseenTableIds': [...unseenTableIds],
+};

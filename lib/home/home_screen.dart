@@ -250,93 +250,81 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final showsDetails = widget.localConfig.showsHomeDetails;
-    return Scaffold(
-      appBar: AppBar(
-        title: ListenableBuilder(
-          listenable: widget.projects,
-          builder: (context, _) {
-            final project = widget.projects.byId(widget.projectId);
-            return Column(
+    return ListenableBuilder(
+      listenable: widget.projects,
+      builder: (context, _) {
+        final project = widget.projects.byId(widget.projectId);
+        return Scaffold(
+          appBar: AppBar(
+            title: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(project.name, key: HomeScreen.titleKey),
                 if (project.roleName.isNotEmpty) Text(project.roleName, key: HomeScreen.roleNameKey, style: Theme.of(context).textTheme.bodySmall),
               ],
-            );
-          },
-        ),
-        actions: [
-          IconButton(
-            key: HomeScreen.collapseKey,
-            tooltip: showsDetails ? words.homeHideDetails : words.homeShowDetails,
-            icon: Icon(showsDetails ? Icons.unfold_less : Icons.unfold_more, key: HomeScreen.collapseKey.icon),
-            onPressed: _toggleDetails,
-          ),
-          ListenableBuilder(
-            listenable: widget.projects,
-            builder: (context, _) {
-              final project = widget.projects.byId(widget.projectId);
-              return IconButton(
+            ),
+            actions: [
+              IconButton(
+                key: HomeScreen.collapseKey,
+                tooltip: showsDetails ? words.homeHideDetails : words.homeShowDetails,
+                icon: Icon(showsDetails ? Icons.unfold_less : Icons.unfold_more, key: HomeScreen.collapseKey.icon),
+                onPressed: _toggleDetails,
+              ),
+              IconButton(
                 key: HomeScreen.sharedSettingsKey(widget.projectId),
                 tooltip: words.sharedSettingsTitle,
                 icon: Icon(Icons.settings_outlined, key: HomeScreen.sharedSettingsKey(widget.projectId).icon),
                 onPressed: project.isNone ? null : () => _open(SharedSettingsScreen.path, project),
-              );
-            },
-          ),
-          NotificationsBell(notifications: widget.notifications),
-        ],
-      ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: widget.projects,
-        builder: (context, _) {
-          final project = widget.projects.byId(widget.projectId);
-          return project.isNone
-              ? const SizedBox.shrink()
-              : BottomButton.add(buttonKey: HomeScreen.addEntryKey(widget.projectId), label: words.entriesNew, onPressed: project.mayEnterExpenses ? () => _open(AddEntryScreen.pathOf(widget.projectId), project) : null);
-        },
-      ),
-      body: ApiListBody(
-        list: widget.projects,
-        emptyText: '',
-        alsoRefresh: _readAgain,
-        keeps: (project) => project.id == widget.projectId,
-        itemBuilder: (project) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListenableBuilder(
-              listenable: widget.outbox,
-              builder: (context, _) {
-                final waiting = widget.outbox.of(project.id).length;
-                return waiting == 0
-                    ? const SizedBox.shrink()
-                    : Card.filled(
-                        key: HomeScreen.waitingKey(project.id).card,
-                        child: ListTile(
-                          key: HomeScreen.waitingKey(project.id),
-                          title: Text('${words.offlineTitle} · $waiting', key: HomeScreen.waitingKey(project.id).title),
-                          onTap: () => context.push(WaitingScreen.pathOf(project.id)),
-                        ),
-                      );
-              },
-            ),
-            if (showsDetails) SummaryCard(
-              project: project,
-              summary: widget.summary,
-              onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
-            ),
-            CustodyCard(accounts: widget.accounts),
-            LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
-            if (showsDetails)
-              ProjectSettingsCard(
-                key: HomeScreen.cardKey(project.id),
-                project: project,
-                onOpen: (path) => _open(path, project),
               ),
-          ],
-        ),
-      ),
+              NotificationsBell(notifications: widget.notifications),
+            ],
+          ),
+          bottomNavigationBar: project.isNone
+              ? const SizedBox.shrink()
+              : BottomButton.add(buttonKey: HomeScreen.addEntryKey(widget.projectId), label: words.entriesNew, onPressed: project.mayEnterExpenses ? () => _open(AddEntryScreen.pathOf(widget.projectId), project) : null),
+          body: ApiListBody(
+            list: widget.projects,
+            emptyText: '',
+            alsoRefresh: _readAgain,
+            keeps: (project) => project.id == widget.projectId,
+            itemBuilder: (project) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListenableBuilder(
+                  listenable: widget.outbox,
+                  builder: (context, _) {
+                    final waiting = widget.outbox.of(project.id).length;
+                    return waiting == 0
+                        ? const SizedBox.shrink()
+                        : Card.filled(
+                            key: HomeScreen.waitingKey(project.id).card,
+                            child: ListTile(
+                              key: HomeScreen.waitingKey(project.id),
+                              title: Text('${words.offlineTitle} · $waiting', key: HomeScreen.waitingKey(project.id).title),
+                              onTap: () => context.push(WaitingScreen.pathOf(project.id)),
+                            ),
+                          );
+                  },
+                ),
+                if (showsDetails) SummaryCard(
+                  project: project,
+                  summary: widget.summary,
+                  onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
+                ),
+                CustodyCard(accounts: widget.accounts),
+                LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
+                if (showsDetails)
+                  ProjectSettingsCard(
+                    key: HomeScreen.cardKey(project.id),
+                    project: project,
+                    onOpen: (path) => _open(path, project),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

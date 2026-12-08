@@ -6,6 +6,6 @@ enum ItemTableKind {
   /// A table with a name, or its item's.
   table,
 
-  /// A contract's payments, named after its contractor.
+  /// A contract's payments, named after the contract.
   contract,
 }

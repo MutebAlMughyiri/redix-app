@@ -89,7 +89,7 @@ class PermissionRequests extends ApiList<PermissionRequest> {
 
   /// Refuses [request] for [reason] (R8); answers as [approve] does, a reason the API would refuse refused here first (redix-api #107 R2).
   Future<String> reject(PermissionRequest request, String reason) async {
-    final refusal = _refusalOfReason(reason);
+    final refusal = refusalOfPermissionReason(reason);
     return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/permission-requests/${request.id}/reject', {'reason': reason});
   }
 }
@@ -109,7 +109,7 @@ class MyPermissionRequest extends ApiList<PermissionRequest> {
   /// Asks for [gives] and to give up [takes], for [reason], replacing a request waiting (R7). Returns an empty string once asked, otherwise the word
   /// key of the refusal, a reason the API would refuse refused here first (redix-api #107 R2).
   Future<String> ask(Iterable<Permission> gives, Iterable<Permission> takes, String reason) async {
-    final refusal = _refusalOfReason(reason);
+    final refusal = refusalOfPermissionReason(reason);
     return refusal.isNotEmpty
         ? refusal
         : await change('/projects/$projectId/permission-requests', {
@@ -123,6 +123,6 @@ class MyPermissionRequest extends ApiList<PermissionRequest> {
   Future<String> withdraw() => deleteAt('/projects/$projectId/permission-requests/mine');
 }
 
-/// Why [reason] cannot go with a request or its refusal, as the API's reasonOf answers it (R8, redix-api #107 R2).
-String _refusalOfReason(String reason) =>
-    refusalOfReason(reason, Limit.permissionReason, 'permissionRequests');
+/// Why [reason] cannot go with a request for permissions, a request to join, or the refusal of either, as the API's reasonOf answers it (R8,
+/// redix-api #107 R2, #202 D4).
+String refusalOfPermissionReason(String reason) => refusalOfReason(reason, Limit.permissionReason, 'permissionRequests');

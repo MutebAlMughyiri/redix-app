@@ -4,9 +4,9 @@
 import '../api_list.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
-import '../config/app_config.dart';
 import '../format/date_format.dart';
-import '../ui/reason_sheet.dart';
+import 'holding_ticks.dart';
+import 'permission_requests.dart';
 import 'person_rules.dart';
 
 /// Someone asking to join a project by its UUID, as whoever manages its users sees them (UC-075, redix-api #202 R13): who, and when.
@@ -60,14 +60,13 @@ class Joiners extends ApiList<Joiner> {
         ? 'users.$refusal'
         : await change('/projects/$projectId/join-requests/${joiner.id}/approve', {
             'roleName': roleName,
-            'permissions': [for (final permission in permissions) permission.name],
-            'unseenTableIds': [...unseenTableIds],
+            ...holdingBody(permissions, unseenTableIds),
           }, wordPrefix: 'users');
   }
 
   /// Refuses [joiner] for [reason] (D4); answers as [approve] does, a reason the API would refuse refused here first.
   Future<String> reject(Joiner joiner, String reason) async {
-    final refusal = refusalOfReason(reason, Limit.permissionReason, 'permissionRequests');
+    final refusal = refusalOfPermissionReason(reason);
     return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/join-requests/${joiner.id}/reject', {'reason': reason});
   }
 }

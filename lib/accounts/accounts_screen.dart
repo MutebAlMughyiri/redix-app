@@ -175,7 +175,6 @@ class _AccountsScreenState extends State<AccountsScreen> {
             alsoRefresh: widget.reconciliations.load,
             itemBuilder: (account) => AccountRow(
               account: account,
-              amount: formatMoney(account.balance),
               counted: counted[account.id] ?? '',
               menu: project.mayManageSettings ? AccountMenu(account: account, accounts: accounts, members: widget.members) : AccountRow.noMenu,
             ),

@@ -227,13 +227,7 @@ class _ShareScreenState extends State<ShareScreen> {
             for (final entry in chosen)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    ActOnce(builder: (once) => FilledButton(key: ShareScreen.attachKey, onPressed: once(() => _attach(entry)), child: Text(words.shareAttach, key: ShareScreen.attachKey.label))),
-                  ],
-                ),
+                child: ActOnce(builder: (once) => FilledButton(key: ShareScreen.attachKey, onPressed: once(() => _attach(entry)), child: Text(words.shareAttach, key: ShareScreen.attachKey.label))),
               ),
           ],
         );

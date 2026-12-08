@@ -1,10 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../reports/item_report_screen.dart';
 import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../projects/project.dart';
@@ -100,7 +98,7 @@ class ContractsScreen extends StatefulWidget {
   /// The choice among the filters, folded under the search line (redix-app #104).
   static const filterChoiceKey = Key('contracts.filterChoice');
 
-  /// The contractor of the contract [id].
+  /// The name of the contract [id].
   static Key nameKey(String id) => Key('contracts.name.$id');
 
   /// The item, and unit price and quantity of the contract [id].
@@ -191,17 +189,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 ),
               ],
             ),
-            itemBuilder: (contract) => ContractCard(
-              contract: contract,
-              contracts: contracts,
-              mayChange: project.mayManageSettings,
-              onAmend: () => _ask(contract),
-              mayOpen: project.maySeeReports,
-              onOpen: () => context.push(ItemReportScreen.contractPathOf(project.id, contract.id), extra: project),
-              mayExport: project.mayTakeWholeFiles,
-              files: widget.files,
-              address: ItemReportScreen.contractPathOf(project.id, contract.id),
-            ),
+            itemBuilder: (contract) => ContractCard(contract: contract, project: project, contracts: contracts, onAmend: () => _ask(contract), files: widget.files),
           ),
         ),
       ),

@@ -8,23 +8,21 @@ import '../words/words.dart';
 import 'account.dart';
 import 'accounts_screen.dart';
 import '../ui/app_color.dart';
+import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import 'account_menu.dart';
 
 /// One account: its type and who holds it, or that it is disabled, what was counted at the last check, what it holds and, for whoever keeps the settings, a menu of
 /// what can be done to it.
 class AccountRow extends StatelessWidget {
-  /// The row of [account] showing [amount] and [counted], ending in [menu].
-  const AccountRow({super.key, required this.account, required this.amount, this.counted = '', this.menu = noMenu});
+  /// The row of [account] showing what it holds and [counted], ending in [menu].
+  const AccountRow({super.key, required this.account, required this.counted, required this.menu});
 
   /// The end of a row with no menu: as wide as the menu's own space, so a row's amount lines up the same on every screen.
   static const noMenu = SizedBox(width: 12);
 
   /// The account this row shows.
   final Account account;
-
-  /// What it holds, as written.
-  final String amount;
 
   /// What was counted at the last check, as its line says it; empty when that check did not hold it (redix-app #89).
   final String counted;
@@ -52,7 +50,7 @@ class AccountRow extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(amount, key: AccountsScreen.balanceKey(account.id), style: Theme.of(context).textTheme.titleSmall),
+            Text(formatMoney(account.balance), key: AccountsScreen.balanceKey(account.id), style: Theme.of(context).textTheme.titleSmall),
             menu,
           ],
         ),

@@ -9,6 +9,7 @@ import '../home/home_screen.dart';
 import '../notifications/notifications.dart';
 import '../notifications/notifications_bell.dart';
 import '../settings/shared_settings_screen.dart';
+import '../ui/act_once.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
 import '../ui/messages.dart';
@@ -107,7 +108,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       key: key,
       title: Text(stands, key: key.title),
       subtitle: Text(request.projectId, key: key.subtitle, textDirection: TextDirection.ltr),
-      trailing: TextButton(key: removeKey, onPressed: () => showRefusalOf(context, widget.joins.remove(request)), child: Text(removeWord, key: removeKey.label)),
+      trailing: ActOnce(
+        builder: (once) => TextButton(key: removeKey, onPressed: once(() => showRefusalOf(context, widget.joins.remove(request))), child: Text(removeWord, key: removeKey.label)),
+      ),
     );
   }
 

@@ -88,9 +88,15 @@ abstract class ApiObject<T> extends ChangeNotifier {
     }
   }
 
+  /// Has it read again after each renewal of the session, so what the server changed for the user shows so soon, a project they were made inactive in
+  /// (redix-api #126 R6) or a join request approved (redix-api #202): the one owner of reading again after a renewal, for what a renewal can change.
+  @protected
+  void readAgainOnRenewal() => _session.renewals.addListener(load);
+
   @override
   void dispose() {
     _session.removeListener(_forgetAtSignOut);
+    _session.renewals.removeListener(load);
     super.dispose();
   }
 
