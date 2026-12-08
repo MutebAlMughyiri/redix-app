@@ -751,7 +751,7 @@ class FakeApi {
   /// The addresses item reports were read at: an item's, or one contract's (the owner, 12 Nov 2026).
   final itemReportReads = <String>[];
 
-  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'total': 0, 'showsTablePercentages': false, 'tables': <Map<String, Object>>[]};
+  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'categoryHoldsOthers': true, 'total': 0, 'showsTablePercentages': false, 'tables': <Map<String, Object>>[]};
 
   /// The project's documents, as the API holds them.
   final documentRows = <Map<String, Object>>[];

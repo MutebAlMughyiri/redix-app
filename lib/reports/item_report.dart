@@ -106,18 +106,22 @@ class ItemReportFigures {
   ItemReportFigures.fromJson(Map<String, dynamic> json)
     : itemName = json['itemName'] as String,
       categoryName = json['categoryName'] as String,
+      categoryHoldsOthers = json['categoryHoldsOthers'] as bool,
       total = (json['total'] as num).toDouble(),
       showsTablePercentages = json['showsTablePercentages'] as bool,
       tables = [for (final table in json['tables'] as List<dynamic>) TableReport.fromJson(table as Map<String, dynamic>)];
 
   /// Nothing yet.
-  ItemReportFigures.none() : itemName = '', categoryName = '', total = 0, showsTablePercentages = false, tables = const [];
+  ItemReportFigures.none() : itemName = '', categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, tables = const [];
 
   /// The item's name.
   final String itemName;
 
   /// Its category.
   final String categoryName;
+
+  /// Whether its category holds other items too: one holding this item alone is this item, and the screen names no category (UC-050, the owner 8 Dec 2026).
+  final bool categoryHoldsOthers;
 
   /// Everything in its tables.
   final double total;
@@ -127,6 +131,10 @@ class ItemReportFigures {
 
   /// Its tables, in their order.
   final List<TableReport> tables;
+
+  /// Whether it holds one table of entries, which is then the item itself: its rows show under the item's total, with no card repeating the item's name and
+  /// total (UC-050, the owner 8 Dec 2026). A contract's card says its value, paid and remaining, which the item's total does not, so a contract keeps it.
+  bool get holdsOneTable => tables.length == 1 && tables.single.kind != ItemTableKind.contract;
 }
 
 /// The report of one item of a project.

@@ -99,11 +99,12 @@ void main() {
     final api = await openLandCategory(tester, Brightness.dark);
     api.itemReportAnswer = {
       'itemName': 'تكلفة الأرض',
-      'categoryName': 'الأرض',
+      'categoryName': 'الأرض', 'categoryHoldsOthers': true,
       'total': 3000,
       'showsTablePercentages': false,
       'tables': [
         {'id': 'table-1', 'name': 'تكلفة الأرض', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 3000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a'), line('entry-b'), line('entry-c')]},
+        {'id': 'table-2', 'name': 'رسوم الأرض', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 0, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Object>[]},
       ],
     };
 

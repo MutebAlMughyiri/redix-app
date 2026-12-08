@@ -58,7 +58,6 @@ void main() {
       await $.homeFigures(surplus: '5,000.00', revenue: '5,000.00', expenses: '0.00');
       await openCapital($, manager);
       await $.says(ItemReportScreen.totalKey, '5,000.00 ${$.words.accountsRiyal}');
-      await $.says(ItemReportScreen.tableTotalKey(table), '5,000.00');
       await backHome($);
       await $.accountStands(manager, account, '5,000.00');
     });
@@ -71,7 +70,6 @@ void main() {
       await approvedMoney(manager, table, 300, withdrawal: true, accountId: account);
       await onCapital($, manager);
       await $.says(ItemReportScreen.totalKey, '700.00 ${$.words.accountsRiyal}');
-      await $.says(ItemReportScreen.tableTotalKey(table), '700.00');
       await backHome($);
       await $.homeFigures(surplus: '700.00', revenue: '700.00', expenses: '0.00');
       await $.accountStands(manager, account, '700.00');
@@ -83,7 +81,7 @@ void main() {
       await approvedMoney(manager, table, 1000);
       await Given.capitalMoney(manager, table, amount: 500);
       await onCapital($, manager);
-      await $.says(ItemReportScreen.tableTotalKey(table), '1,000.00');
+      await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '1,000.00', expenses: '0.00');
       await $.revenueWaiting(1, '500.00');
@@ -105,7 +103,7 @@ void main() {
       await approvedMoney(manager, table, 1000);
       await Given.entryRejected(manager, await Given.capitalMoney(manager, table, amount: 500));
       await onCapital($, manager);
-      await $.says(ItemReportScreen.tableTotalKey(table), '1,000.00');
+      await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '1,000.00', expenses: '0.00');
       await $.nothingWaits();
@@ -118,7 +116,7 @@ void main() {
       await approvedMoney(manager, table, 1000, accountId: account);
       await Given.entryRemoved(manager, await approvedMoney(manager, table, 300, withdrawal: true, accountId: account));
       await onCapital($, manager);
-      await $.says(ItemReportScreen.tableTotalKey(table), '1,000.00');
+      await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '1,000.00', expenses: '0.00');
       await $.accountStands(manager, account, '1,000.00');

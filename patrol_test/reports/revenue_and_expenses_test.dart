@@ -8,6 +8,7 @@ import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/summary.dart';
 import 'package:redix/reports/item_report_screen.dart';
+import 'package:redix/ui/screen_title.dart';
 import 'package:redix/reports/item_reports_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/reports/report_file_buttons.dart';
@@ -76,6 +77,29 @@ void main() {
       await $.saysContaining(ItemReportScreen.contractKey(contract.id), '600.00');
     });
 
+    phoneCase('UC-050, the owner 8 Dec 2026: a sheet of one table shows its entries at once, and its category is named only beside other sheets', ($) async {
+      final manager = await Given.manager();
+      final category = await Given.category(manager, 'التبليط');
+      final item = await Given.item(manager, category, 'بلاط المداخل');
+      final table = await Given.tableNamed(manager, item, 'بلاط المداخل');
+      await Given.entriesApproved(manager, [await Given.entry(manager, itemId: item, tableId: table)]);
+      await onReports($, manager);
+      await openCategory($, manager, 'التبليط');
+      await $.tapOn(ItemReportsScreen.itemKey(item));
+      await $.reach($(ItemReportScreen.rowsKey(table)));
+      expect($(ItemReportScreen.tableKey(table)), findsNothing);
+      await $.says(ScreenTitle.subjectKey, manager.projectName);
+      await $.picture('item-of-one-table');
+
+      await Given.item(manager, category, 'بلاط الدرج');
+      final second = await Given.table(manager, item, 'الواجهة');
+      await Given.entriesApproved(manager, [await Given.entry(manager, itemId: item, tableId: second)]);
+      await $.back();
+      await $.tapOn(ItemReportsScreen.itemKey(item));
+      await $.reach($(ItemReportScreen.tableKey(table)));
+      await $.says(ScreenTitle.subjectKey, 'التبليط');
+    });
+
     phoneCase('redix-api #193 R33: رأس المال is a sheet of its own, and its report holds a table per partner', ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
@@ -83,7 +107,7 @@ void main() {
       await onReports($, manager, side: SummarySide.revenue);
       final item = await $.idOf('itemReports.item.', () => Given.itemNamed(manager, 'رأس المال'));
       await $.tapOn(ItemReportsScreen.itemKey(item));
-      await $.reach($(ItemReportScreen.tableKey(table)));
+      await $.reach($(ItemReportScreen.rowsKey(table)));
     });
 
     phoneCase('AC-33.1: an item report hands on its PDF', ($) async {
@@ -131,8 +155,8 @@ void main() {
       await onReports($, member, side: SummarySide.revenue);
       final item = await $.idOf('itemReports.item.', () => Given.itemNamed(member, 'رأس المال'));
       await $.tapOn(ItemReportsScreen.itemKey(item));
-      await $.reach($(ItemReportScreen.tableKey(own)));
-      expect($(ItemReportScreen.tableKey(other)), findsNothing);
+      await $.reach($(ItemReportScreen.rowsKey(own)));
+      expect($(ItemReportScreen.rowsKey(other)), findsNothing);
     });
   });
 }

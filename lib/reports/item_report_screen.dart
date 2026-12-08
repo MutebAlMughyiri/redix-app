@@ -71,6 +71,9 @@ class ItemReportScreen extends StatefulWidget {
   /// The card of the table [id].
   static Key tableKey(String id) => Key('itemReport.table.$id');
 
+  /// The rows of the table [id], in its card, or alone when the item holds that one table.
+  static Key rowsKey(String id) => Key('itemReport.rows.$id');
+
   /// The project.
   final Project project;
 
@@ -117,6 +120,13 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     _ => value,
   };
 
+  /// The [rows] of [table], each striped as its place says.
+  Widget _rows(TableReport table, List<ItemEntryRow> rows) => Column(
+    key: ItemReportScreen.rowsKey(table.id),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final (index, row) in rows.indexed) RowStripe(index: index, child: _row(row, table.columns))],
+  );
+
   Widget _table(ItemReportFigures report, TableReport table, List<ItemEntryRow> rows, Words words) => Card.outlined(
     key: ItemReportScreen.tableKey(table.id),
     margin: const EdgeInsets.only(bottom: 12),
@@ -134,7 +144,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
           if (report.showsTablePercentages) Text('${words.reportsOfItem}: ${formatShare(table.total, report.total)}', key: ItemReportScreen.tableShareKey(table.id)),
           if (table.kind == ItemTableKind.contract) Text(table.contractLineIn(words), key: ItemReportScreen.contractKey(table.id)),
           if (table.isOverrun) refusalText(context, words.reportsOverrun, ItemReportScreen.overrunKey(table.id)),
-          for (final (index, row) in rows.indexed) RowStripe(index: index, child: _row(row, table.columns)),
+          _rows(table, rows),
         ],
       ),
     ),
@@ -151,7 +161,8 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
         child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, mayTake: widget.project.mayTakeReportFiles, kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
       ),
       for (final table in report.tables)
-        if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children)) _table(report, table, children, words),
+        if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children))
+          report.holdsOneTable ? _rows(table, children) : _table(report, table, children, words),
     ],
   );
 
@@ -165,7 +176,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
         return SearchScope(
           onTyped: (typed) => setState(() => _typed = typed),
           child: Scaffold(
-            appBar: AppBar(title: ScreenTitle(report.itemName, subject: report.categoryName), actions: const [SearchIcons()]),
+            appBar: AppBar(title: ScreenTitle(report.itemName, subject: report.categoryHoldsOthers ? report.categoryName : widget.project.name), actions: const [SearchIcons()]),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

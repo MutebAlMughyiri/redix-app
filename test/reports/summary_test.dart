@@ -284,7 +284,7 @@ void main() {
     final api = await openHome(tester, (api) => api.summaryAnswer = figures());
     api.itemReportAnswer = {
       'itemName': 'البلاط',
-      'categoryName': 'التشطيب',
+      'categoryName': 'التشطيب', 'categoryHoldsOthers': true,
       'total': 5600,
       'showsTablePercentages': false,
       'tables': [
@@ -339,7 +339,7 @@ void main() {
         ..summaryAnswer = figures()
         ..itemReportAnswer = {
           'itemName': 'البلاط',
-          'categoryName': 'التشطيب',
+          'categoryName': 'التشطيب', 'categoryHoldsOthers': true,
           'total': 3000,
           'showsTablePercentages': false,
           'tables': [
@@ -395,7 +395,7 @@ void main() {
         ..summaryAnswer = figures()
         ..itemReportAnswer = {
           'itemName': 'رأس المال',
-          'categoryName': '',
+          'categoryName': '', 'categoryHoldsOthers': true,
           'total': 3000,
           'showsTablePercentages': showsShares,
           'tables': [table('table-a', 'شريك أ', 2000), table('table-b', 'شريك ب', 1000)],
