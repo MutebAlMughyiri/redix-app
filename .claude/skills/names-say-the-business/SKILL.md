@@ -9,9 +9,9 @@ description: Every class, widget, function, field, variable, key, word key and t
 
 ## The one owner of the words
 
-The glossary is the redix-app issue **"Translations: English terms and their Arabic"** (#21). Its **In code** column is the name a term has in Dart, in C#, in the API's fields and in enum values. A term is agreed there before it becomes a word in the database or a name in code. This skill does not repeat the list; read the issue.
+The glossary is the redix-app issue **"Translations: English terms and their Arabic"** (#21). Its **In code** column is the name a term has in Dart, in Go, in the API's fields and in enum values. A term is agreed there before it becomes a word in the database or a name in code. This skill does not repeat the list; read the issue.
 
-The names of the app's own parts are fixed too, and used the same way in the business, in Dart and in .NET: **Summary**, **Project settings**, **Shared settings**, **Latest entries**, **Entry card**, **Custody card**.
+The names of the app's own parts are fixed too, and used the same way in the business, in Dart and in Go: **Summary**, **Project settings**, **Shared settings**, **Latest entries**, **Entry card**, **Custody card**.
 
 ## The rule
 
