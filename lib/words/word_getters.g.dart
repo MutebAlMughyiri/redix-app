@@ -1250,6 +1250,9 @@ mixin WordGetters {
   /// The word `history.thing.column`.
   String get historyThingColumn => text('history.thing.column');
 
+  /// The word `history.thing.columnChoice`.
+  String get historyThingColumnChoice => text('history.thing.columnChoice');
+
   /// The word `history.thing.columnSet`.
   String get historyThingColumnSet => text('history.thing.columnSet');
 

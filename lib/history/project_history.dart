@@ -169,8 +169,11 @@ enum HistoryThing {
   /// A list a column's choices came from, in the history kept from before redix-api #196.
   list,
 
-  /// A choice of a list (redix-api #193).
+  /// A choice of a list, in the history kept from before redix-api #196.
   listChoice,
+
+  /// A choice of a column (redix-api #196).
+  columnChoice,
 
   /// The project.
   project,
