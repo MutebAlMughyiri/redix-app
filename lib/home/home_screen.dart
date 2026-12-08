@@ -95,7 +95,7 @@ class HomeScreen extends StatefulWidget {
   /// the person may open (R3, AC-59.3). Signed out, the router opens sign-in first (AC-59.5).
   static String addEntryLandingOf(Session session, Projects projects) {
     final project = projects.byId(session.defaultProjectId);
-    if (project.isNone || !project.mayOpen) {
+    if (!project.mayOpen) {
       return ProjectsScreen.path;
     }
     return project.mayEnterExpenses ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);

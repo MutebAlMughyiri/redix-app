@@ -124,8 +124,9 @@ class Project {
   /// True once the admin has let it in (BR-34).
   bool get isApproved => status == ProjectStatus.active || status == ProjectStatus.finished;
 
-  /// True when the signed-in user may open it: the admin let it in (BR-34), and he is not inactive in it (redix-api #126 D2).
-  bool get mayOpen => isApproved && !isInactive;
+  /// True when the signed-in user may open it: it is a project their list holds, the admin let it in (BR-34), and they are not inactive in it
+  /// (redix-api #126 D2).
+  bool get mayOpen => !isNone && isApproved && !isInactive;
 
   /// True once the project is closed: the app offers no change on it (AC-04.1).
   bool get isFinished => status == ProjectStatus.finished;
