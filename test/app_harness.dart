@@ -1006,6 +1006,7 @@ class FakeApi {
       'status': status,
       'rejectionReason': rejectionReason,
       'description': description,
+      'location': '',
       'roleName': roleName,
       'isInactive': false,
       'units': [for (final (index, unit) in units.indexed) {'id': '$id-unit-$index', 'name': unit}],
