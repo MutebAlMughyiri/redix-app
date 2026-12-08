@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../format/date_format.dart';
 import '../projects/project.dart';
+import '../ui/act_once.dart';
 import '../ui/api_list_body.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
@@ -104,12 +105,14 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(PermissionRequestsScreen.askedIn(words, request, widget.project), key: PermissionRequestsScreen.rowKey(request.id).subtitle),
-              Wrap(
-                spacing: 8,
-                children: [
-                  TextButton(key: PermissionRequestsScreen.approveKey(request.id), onPressed: () => _approve(context, request), child: Text(words.permissionRequestsApprove)),
-                  TextButton(key: PermissionRequestsScreen.rejectKey(request.id), onPressed: () => _reject(context, request), child: Text(words.permissionRequestsReject)),
-                ],
+              ActOnce(
+                builder: (once) => Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(key: PermissionRequestsScreen.approveKey(request.id), onPressed: once(() => _approve(context, request)), child: Text(words.permissionRequestsApprove, key: PermissionRequestsScreen.approveKey(request.id).label)),
+                    TextButton(key: PermissionRequestsScreen.rejectKey(request.id), onPressed: once(() => _reject(context, request)), child: Text(words.permissionRequestsReject, key: PermissionRequestsScreen.rejectKey(request.id).label)),
+                  ],
+                ),
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../projects/projects.dart';
+import '../ui/act_once.dart';
 import '../ui/api_list_body.dart';
 import '../ui/list_search.dart';
 import '../ui/screen_title.dart';
@@ -17,6 +18,7 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import '../ui/bottom_button.dart';
 import '../ui/messages.dart';
+import '../ui/part_keys.dart';
 import 'permission_request_screen.dart';
 import 'permission_requests.dart';
 import 'permission_requests_screen.dart';
@@ -91,15 +93,17 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
             key: MyPermissionsScreen.requestKey,
           ),
           if (request.status == PermissionRequestStatus.waiting)
-            TextButton(
-              key: MyPermissionsScreen.withdrawKey,
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                if ((await showRefusalOf(context, widget.mine.withdraw())).isEmpty) {
-                  showMessage(messenger, words, 'permissionRequests.withdrawn');
-                }
-              },
-              child: Text(words.permissionRequestsWithdraw),
+            ActOnce(
+              builder: (once) => TextButton(
+                key: MyPermissionsScreen.withdrawKey,
+                onPressed: once(() async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  if ((await showRefusalOf(context, widget.mine.withdraw())).isEmpty) {
+                    showMessage(messenger, words, 'permissionRequests.withdrawn');
+                  }
+                }),
+                child: Text(words.permissionRequestsWithdraw, key: MyPermissionsScreen.withdrawKey.label),
+              ),
             ),
         ],
       ),
