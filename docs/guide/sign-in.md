@@ -2,7 +2,7 @@
 
 # Sign in · تسجيل الدخول
 
-<img src="images/sign-in.png" alt="The sign-in screen" width="300">
+<img src="images/sign-in.png" alt="The sign-in screen" width="300"> <img src="images/sign-in-code.png" alt="Typing the sign-in code" width="300">
 
 ## English
 
