@@ -129,6 +129,23 @@ void main() {
       expect($.typed(ProjectInfoScreen.descriptionKey), 'فيلتان');
     });
 
+    phoneCase('UC-071, UC-073 R17 (the owner, 8 Dec 2026): More info holds the project files, and once it is finished Import and Retrieve are gray', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.retrieveKey));
+      for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey, ProjectInfoScreen.archiveKey, ProjectInfoScreen.retrieveKey]) {
+        expect($.isEnabled(button), isTrue);
+      }
+      await $.back();
+      await Given.closed(manager);
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.retrieveKey));
+      expect($.isEnabled(ProjectInfoScreen.exportTablesKey), isTrue);
+      expect($.isEnabled(ProjectInfoScreen.archiveKey), isTrue);
+      expect($.isEnabled(ProjectInfoScreen.importFileKey), isFalse);
+      expect($.isEnabled(ProjectInfoScreen.retrieveKey), isFalse);
+    });
+
     phoneCase('redix-api #194 R2, R7: whoever manages the project keeps a map link, and More info offers to open it', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);

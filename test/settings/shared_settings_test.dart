@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/default_project_sheet.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
@@ -183,9 +184,11 @@ void main() {
       await showProjectSetting(tester, key);
       expect(isEnabled(tester, key), isTrue, reason: '$key');
     }
-    await showProjectSetting(tester, HomeScreen.importFileKey('project-0'));
-    expect(isEnabled(tester, HomeScreen.importFileKey('project-0')), isTrue);
-    expect(tester.widget<Text>(find.byKey(HomeScreen.importFileKey('project-0').label)).data, 'en projects.importFile');
+    await openProjectInfo(tester, api);
+    await bringIntoView(tester, find.byKey(ProjectInfoScreen.importFileKey));
+    expect(isEnabled(tester, ProjectInfoScreen.importFileKey), isTrue);
+    expect(tester.widget<Text>(find.byKey(ProjectInfoScreen.importFileKey.label)).data, 'en projects.importFile');
+    await act(tester, api, () => tester.pageBack());
 
     await harness.openSettings(tester, api);
     for (final word in ['projectInfo.title', 'permissions.mine', 'users.title', 'categories.title', 'paymentMethods.title', 'projects.importFile']) {

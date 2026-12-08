@@ -5,9 +5,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_file_loading.dart';
 import 'package:redix/projects/project_file_refusals_screen.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -63,11 +63,11 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
   }));
 }
 
-/// Picks [bytes] as a file to import into [manager]'s project.
+/// Picks [bytes] as a file to import into [manager]'s project, through «استيراد ملف» on More info.
 Future<void> pickToImport(PatrolIntegrationTester $, Person manager, List<int> bytes) async {
-  await $.onTheHome(manager);
-  await $.goTo($(HomeScreen.importFileKey(manager.projectId)));
-  await $.pickFromThePhone(HomeScreen.importFileKey(manager.projectId), _fileName, bytes);
+  await $.onMoreInfo(manager);
+  await $.reach($(ProjectInfoScreen.importFileKey));
+  await $.pickFromThePhone(ProjectInfoScreen.importFileKey, _fileName, bytes);
 }
 
 /// Says yes to importing the file picked, once the question says what it adds.
@@ -90,8 +90,8 @@ void main() {
       await $.reach($(importedKey.label));
       await $.picture('project-file-loaded');
       expect(await Given.entries(manager), hasLength(1));
-      await $.goTo($(HomeScreen.importFileKey(manager.projectId)));
-      expect($.isEnabled(HomeScreen.importFileKey(manager.projectId)), isTrue);
+      await $.reach($(ProjectInfoScreen.importFileKey));
+      expect($.isEnabled(ProjectInfoScreen.importFileKey), isTrue);
     });
 
     phoneCase('redix-api #193 G7: a file the project has everything of says so and adds nothing', ($) async {
@@ -115,8 +115,8 @@ void main() {
       await $.saysContaining(ProjectFileRefusalsScreen.refusalKey(0).subtitle, 'حساب غير موجود');
       await $.picture('project-file-refused');
       await $.back();
-      await $.goTo($(HomeScreen.importFileKey(manager.projectId)));
-      expect($.isEnabled(HomeScreen.importFileKey(manager.projectId)), isTrue);
+      await $.reach($(ProjectInfoScreen.importFileKey));
+      expect($.isEnabled(ProjectInfoScreen.importFileKey), isTrue);
       expect(await Given.entries(manager), isEmpty);
     });
 
@@ -131,10 +131,10 @@ void main() {
 
     phoneCase('AC-57.2, UC-073 D2: someone without «ملفات المشروع» has no تصدير الجداول and no استيراد ملف', ($) async {
       final member = await Given.member(await Given.manager());
-      await $.onTheHome(member);
-      await $.goTo($(HomeScreen.myPermissionsKey(member.projectId)));
-      expect(await $.anyProjectSettingPage(HomeScreen.exportTablesKey(member.projectId)), isFalse);
-      expect(await $.anyProjectSettingPage(HomeScreen.importFileKey(member.projectId)), isFalse);
+      await $.onMoreInfo(member);
+      await $.reach($(ProjectInfoScreen.descriptionTextKey));
+      expect($(ProjectInfoScreen.exportTablesKey), findsNothing);
+      expect($(ProjectInfoScreen.importFileKey), findsNothing);
     });
   });
 }

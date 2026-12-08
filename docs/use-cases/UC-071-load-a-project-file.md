@@ -8,12 +8,12 @@
 
 ## Screens
 
-The project's settings on its home ([guide](../guide/project-file.md)):
+More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-file.md)):
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| تصدير الجداول | `HomeScreen.exportTablesKey(id)` | Hands over the project's tables, saved or shared, as a report's file is; shown with `manageProjectFiles` |
-| استيراد ملف | `HomeScreen.importFileKey(id)` | Opens the phone's files for a `.json`; shown with `manageProjectFiles`, gray in a finished project |
+| تصدير الجداول | `ProjectInfoScreen.exportTablesKey` | Hands over the project's tables, saved or shared, as a report's file is; shown with `manageProjectFiles` |
+| استيراد ملف | `ProjectInfoScreen.importFileKey` | Opens the phone's files for a `.json`; shown with `manageProjectFiles`, gray in a finished project |
 | The question | `ConfirmDialog.titleKey`, `explanationKey`, `confirmKey`, `cancelKey` | Names the file, and what it would add, as the API's preview says; or that the project has everything in it already |
 | What was imported | `importedKey` | The bar: what it added, and for a file that carries entries how many in how many tables, and the report, all from the API's own answer |
 | Another refusal | `messageKeyOf('projects.loadFile.<code>')` | The bar: not a project file, a newer one, a project holding entries, what loading entries needs |

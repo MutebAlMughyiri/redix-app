@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
-import 'package:redix/home/home_screen.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/project_file_loading.dart';
 import 'package:redix/projects/project_file_refusals_screen.dart';
 import 'package:redix/ui/confirm_dialog.dart';
@@ -20,7 +20,7 @@ import '../app_harness.dart';
 /// for the test.
 void main() {
   const project = 'project-0';
-  final importFile = HomeScreen.importFileKey(project);
+  const importFile = ProjectInfoScreen.importFileKey;
   const previewed = ('/projects/$project/project-file?preview=true', 'مشروع الاختبار.json');
   const imported = ('/projects/$project/project-file', 'مشروع الاختبار.json');
   final madeUpFile = PickedFile('مشروع الاختبار.json', '/phone/project.json', Uint8List.fromList(utf8.encode('{"format": "redix.project", "version": 1}')));
@@ -30,7 +30,7 @@ void main() {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions);
     final capture = FakeCapture()..files = madeUpFile;
     await openProject(tester, api, capture: capture);
-    await showProjectSetting(tester, importFile);
+    await openProjectInfo(tester, api);
     await bringIntoView(tester, find.byKey(importFile));
     return (api, capture);
   }
@@ -40,7 +40,7 @@ void main() {
   testWidgets('AC-57.2, UC-073 D2, D10: without «ملفات المشروع» «استيراد ملف» is not there, whatever else one holds', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'manageProjectFiles') permission]);
     await openProject(tester, api);
-    await showProjectSetting(tester, importFile);
+    await openProjectInfo(tester, api);
     expect(find.byKey(importFile), findsNothing);
   });
 
@@ -54,7 +54,7 @@ void main() {
     final api = FakeApi()..addProject('مشروع A');
     api.addEntry();
     await openProject(tester, api);
-    await showProjectSetting(tester, importFile);
+    await openProjectInfo(tester, api);
 
     expect(isEnabled(tester, importFile), isTrue);
   });
@@ -82,7 +82,7 @@ void main() {
 
     expect(api.sentProjectFiles, [previewed, imported]);
     expect(text(tester, importedKey.label), 'en projects.importAdds مشروع A en projects.importPart.items 4 · en projects.importPart.columns 2 · en projects.loadFileDone 8 6 7');
-    await showProjectSetting(tester, importFile);
+    await bringIntoView(tester, find.byKey(importFile));
     expect(isEnabled(tester, importFile), isTrue);
   });
 
@@ -129,7 +129,7 @@ void main() {
       'en projects.loadFile.unknownChoice إضافة نوع الحركة',
     ]);
     await pressBack(tester, api);
-    await showProjectSetting(tester, importFile);
+    await bringIntoView(tester, find.byKey(importFile));
     expect(isEnabled(tester, importFile), isTrue);
   });
 

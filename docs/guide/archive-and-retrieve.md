@@ -7,7 +7,7 @@
 ## English
 
 **What it is for:** keeping the whole project in one file, and putting the project back to that file later (redix-api #130).
-**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from **Archive the project** and **Retrieve the project** in the project's settings on its home. Without it neither shows. A finished project can be archived, never retrieved.
+**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from **Archive the project** and **Retrieve the project** in [More info](projects.md#more-info), under **Close project**. Back on the home, its figures and latest entries are read again. Without it neither shows. A finished project can be archived, never retrieved.
 
 | To | Do |
 | --- | --- |
@@ -30,7 +30,7 @@ Everything in the project is replaced by the archive's. The history, the issued 
 ## العربية
 
 **الغرض:** حفظ المشروع كله في ملف واحد، وإعادته إلى ذلك الملف لاحقاً (redix-api #130).
-**من يراه:** من له «ملفات المشروع» في المشروع، من **أرشفة المشروع** و**استرجاع المشروع** في إعدادات المشروع على رئيسيته. ومن ليست له لا يرى أياً منهما. والمشروع المنتهي يُؤرشف ولا يُسترجع.
+**من يراه:** من له «ملفات المشروع» في المشروع، من **أرشفة المشروع** و**استرجاع المشروع** في معلومات المشروع تحت **إغلاق المشروع**. وعند العودة إلى الرئيسية تُقرأ أرقامها وآخر قيودها من جديد. ومن ليست له لا يرى أياً منهما. والمشروع المنتهي يُؤرشف ولا يُسترجع.
 
 | لكي | افعل |
 | --- | --- |

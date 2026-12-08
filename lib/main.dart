@@ -230,7 +230,7 @@ class _RedixAppState extends State<RedixApp> {
           localConfig: widget.localConfig,
         ),
       ),
-      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones)),
+      GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones, capture: widget.capture, files: _reportFiles)),
       GoRoute(
         path: MyPermissionsScreen.path,
         builder: (context, state) => MyPermissionsScreen(
@@ -255,8 +255,6 @@ class _RedixAppState extends State<RedixApp> {
           notifications: _notifications,
           summary: _summaryOf(state.projectId),
           localConfig: widget.localConfig,
-          capture: widget.capture,
-          files: _reportFiles,
         ),
         routes: [
           GoRoute(

@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
-import 'package:redix/home/home_screen.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/ui/confirm_dialog.dart';
@@ -20,8 +20,8 @@ import '../app_harness.dart';
 /// Every archive here is made up for the test.
 void main() {
   const project = 'project-0';
-  final archive = HomeScreen.archiveKey(project);
-  final retrieve = HomeScreen.retrieveKey(project);
+  const archive = ProjectInfoScreen.archiveKey;
+  const retrieve = ProjectInfoScreen.retrieveKey;
   final madeUpArchive = PickedFile('مشروع A - أرشيف.json', '/phone/archive.json', Uint8List.fromList(utf8.encode('{"format": "redix.archive"}')));
   /// When the made-up archive was taken, 18:15 UTC, on the project's clock, Riyadh's (findings row 418).
   const when = '11.11.2026 21:15';
@@ -30,7 +30,7 @@ void main() {
   Future<FakeApi> onTheHome(WidgetTester tester, Key button, {List<String> permissions = managerAndFinance, String status = 'active'}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, status: status);
     await openProject(tester, api, capture: FakeCapture()..files = madeUpArchive);
-    await showProjectSetting(tester, button);
+    await openProjectInfo(tester, api);
     await bringIntoView(tester, find.byKey(button));
     return api;
   }
@@ -110,7 +110,7 @@ void main() {
   testWidgets('a person who picks nothing is asked nothing and sends nothing', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await openProject(tester, api, capture: FakeCapture());
-    await showProjectSetting(tester, retrieve);
+    await openProjectInfo(tester, api);
     await bringIntoView(tester, find.byKey(retrieve));
 
     await act(tester, api, () => tester.tap(find.byKey(retrieve)));
@@ -123,16 +123,15 @@ void main() {
     await onTheHome(tester, retrieve, status: 'finished');
 
     expect(isEnabled(tester, retrieve), isFalse);
-    await showProjectSetting(tester, archive);
     expect(isEnabled(tester, archive), isTrue);
   });
 
   testWidgets('D10: without «ملفات المشروع» neither «أرشفة المشروع» nor «استرجاع المشروع» is there', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'manageProjectFiles') permission]);
     await openProject(tester, api);
+    await openProjectInfo(tester, api);
 
     for (final key in [archive, retrieve]) {
-      await showProjectSetting(tester, key);
       expect(find.byKey(key), findsNothing, reason: '$key');
     }
   });

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../accounts/accounts.dart';
-import '../attachments/invoice_capture.dart';
 import '../accounts/custody_card.dart';
 import '../auth/session.dart';
 import '../approvals/approvals_screen.dart';
@@ -19,12 +18,9 @@ import '../notifications/notifications_bell.dart';
 import '../offline/outbox.dart';
 import '../offline/project_sync.dart';
 import '../offline/waiting_screen.dart';
-import '../reports/report_files.dart';
 import '../reports/summary.dart';
 import 'summary_card.dart';
 import '../projects/project.dart';
-import '../projects/project_archive.dart';
-import '../projects/project_file_loading.dart';
 import '../projects/project_settings_card.dart';
 import '../projects/projects.dart';
 import '../projects/projects_screen.dart';
@@ -38,7 +34,7 @@ import '../launcher/launcher_add_entry.dart';
 
 /// The home of the open project (UC-010): the project, with what the user's permissions allow in it (AC-36.2). Each later use case adds to it.
 class HomeScreen extends StatefulWidget {
-  /// The home of the project [projectId], one of [projects], with [accounts], its accounts, reaching the phone's files through [capture] and taking files through [files].
+  /// The home of the project [projectId], one of [projects], with [accounts], its accounts.
   const HomeScreen({
     super.key,
     required this.projectId,
@@ -50,15 +46,7 @@ class HomeScreen extends StatefulWidget {
     required this.notifications,
     required this.summary,
     required this.localConfig,
-    required this.capture,
-    required this.files,
   });
-
-  /// The phone's files, which a project file and an archive are picked from (UC-071, UC-073).
-  final InvoiceCapture capture;
-
-  /// How the project's archive reaches the phone, as a report's file does (UC-073).
-  final ReportFiles files;
 
   /// Its figures at a glance.
   final Summary summary;
@@ -194,18 +182,6 @@ class HomeScreen extends StatefulWidget {
   /// The way into the payment methods of the project [id], moved from Settings (the owner, 9 Nov 2026).
   static Key paymentMethodsKey(String id) => Key('home.paymentMethods.$id');
 
-  /// «تصدير الجداول» in the project [id]'s settings, for whoever holds «ملفات المشروع» (redix-api #193 R13).
-  static Key exportTablesKey(String id) => Key('home.exportTables.$id');
-
-  /// «استيراد ملف» in the project [id]'s settings, for whoever holds «ملفات المشروع» (redix-api #132, #193 R13): gray in a finished project.
-  static Key importFileKey(String id) => Key('home.importFile.$id');
-
-  /// «أرشفة المشروع» in the project [id]'s settings, where the grayed export of its settings was (UC-073 D10).
-  static Key archiveKey(String id) => Key('home.archive.$id');
-
-  /// «استرجاع المشروع» in the project [id]'s settings (UC-073 D10): gray in a finished project.
-  static Key retrieveKey(String id) => Key('home.retrieve.$id');
-
   /// The heading over the entries of the project [id].
   static Key entriesHeadingKey(String id) => Key('home.entriesHeading.$id');
 
@@ -257,18 +233,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _open(String path, Project project) async {
     await context.push(path, extra: project);
     await Future.wait([widget.projects.load(), _readAgain()]);
-  }
-
-  /// Imports a project file into [project] (UC-071), then reads again what the home shows, which the file may have filled.
-  Future<void> _importFile(Project project) async {
-    await importProjectFile(context, project, widget.projects, widget.capture);
-    await _readAgain();
-  }
-
-  /// Retrieves an archive over [project] (UC-073), then reads again what the home shows, which the archive replaced.
-  Future<void> _retrieve(Project project) async {
-    await retrieveProject(context, project, widget.projects, widget.capture);
-    await _readAgain();
   }
 
   void _toggleDetails() {
@@ -366,10 +330,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: HomeScreen.cardKey(project.id),
                 project: project,
                 onOpen: (path) => _open(path, project),
-                onExportTables: () => exportProjectTables(context, project, widget.files),
-                onImportFile: () => _importFile(project),
-                onArchive: () => archiveProject(context, project, widget.files),
-                onRetrieve: () => _retrieve(project),
               ),
           ],
         ),

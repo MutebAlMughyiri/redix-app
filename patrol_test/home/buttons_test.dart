@@ -8,6 +8,7 @@ import 'package:redix/reports/summary.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
@@ -118,12 +119,13 @@ void main() {
       expect($.isEnabled(HomeScreen.addEntryKey(member.projectId)), isFalse);
     });
 
-    phoneCase('UC-073 D10, AC-57.2: without «ملفات المشروع» there is no تصدير الجداول, استيراد ملف, أرشفة المشروع or استرجاع المشروع', ($) async {
-      final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.exportTablesKey(member.projectId));
-      await noButton($, member, HomeScreen.importFileKey(member.projectId));
-      await noButton($, member, HomeScreen.archiveKey(member.projectId));
-      await noButton($, member, HomeScreen.retrieveKey(member.projectId));
+    phoneCase('UC-073 D10, AC-57.2: without «ملفات المشروع» More info has no تصدير الجداول, استيراد ملف, أرشفة المشروع or استرجاع المشروع', ($) async {
+      final member = await Given.member(await Given.manager());
+      await $.onMoreInfo(member);
+      await $.reach($(ProjectInfoScreen.descriptionTextKey));
+      for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey, ProjectInfoScreen.archiveKey, ProjectInfoScreen.retrieveKey]) {
+        expect($(button), findsNothing);
+      }
     });
   });
 }

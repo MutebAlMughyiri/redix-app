@@ -3,6 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../attachments/invoice_capture.dart';
+import '../reports/report_files.dart';
+import 'project_archive.dart';
+import 'project_file_loading.dart';
 import 'time_zones.dart';
 import '../config/app_config.dart';
 import '../ui/picker_sheet.dart';
@@ -23,10 +27,12 @@ import 'project_status_chip.dart';
 import '../ui/act_once.dart';
 
 /// More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description. Everyone in the project reads it;
-/// whoever manages it renames it, adds, renames and deletes units, keeps its description and closes it, while it is open (AC-04.1).
+/// whoever manages it renames it, adds, renames and deletes units, keeps its description and closes it, while it is open (AC-04.1). Whoever handles its files exports
+/// its tables, imports a project file (UC-071), archives it and retrieves an archive over it (UC-073) from here, as the web's More info does (the owner, 8 Dec 2026).
 class ProjectInfoScreen extends StatefulWidget {
-  /// The page of [project], read live from [projects], which is also the way to change it.
-  const ProjectInfoScreen({super.key, required this.project, required this.projects, required this.timeZones});
+  /// The page of [project], read live from [projects], which is also the way to change it, picking a project file or an archive through [capture] and handing its
+  /// files over through [files].
+  const ProjectInfoScreen({super.key, required this.project, required this.projects, required this.timeZones, required this.capture, required this.files});
 
   /// The project, as Settings held it when the page was opened.
   final Project project;
@@ -36,6 +42,12 @@ class ProjectInfoScreen extends StatefulWidget {
 
   /// The zones a project may be in, which whoever manages it chooses among (redix-app #107).
   final TimeZones timeZones;
+
+  /// The phone's files, which a project file and an archive are picked from (UC-071, UC-073).
+  final InvoiceCapture capture;
+
+  /// How the project's tables and archive reach the phone, as a report's file does (UC-071, UC-073).
+  final ReportFiles files;
 
   /// The screen's route.
   static const path = '/projects/:projectId/info';
@@ -126,6 +138,18 @@ class ProjectInfoScreen extends StatefulWidget {
 
   /// Location, in the location's menu: asks for the map link.
   static const changeLocationKey = Key('projectInfo.changeLocation');
+
+  /// «تصدير الجداول», for whoever holds «ملفات المشروع» (redix-api #193 R13).
+  static const exportTablesKey = Key('projectInfo.exportTables');
+
+  /// «استيراد ملف», for whoever holds «ملفات المشروع» (redix-api #132, #193 R13): gray in a finished project.
+  static const importFileKey = Key('projectInfo.importFile');
+
+  /// «أرشفة المشروع», for whoever holds «ملفات المشروع» (UC-073 D10).
+  static const archiveKey = Key('projectInfo.archive');
+
+  /// «استرجاع المشروع», for whoever holds «ملفات المشروع» (UC-073 D10): gray in a finished project.
+  static const retrieveKey = Key('projectInfo.retrieve');
 
   @override
   State<ProjectInfoScreen> createState() => _ProjectInfoScreenState();
@@ -221,6 +245,9 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
       ),
     );
   }
+
+  /// One of the project's files' buttons: [onPressed] null grays it.
+  Widget _fileButton(Key key, String label, VoidCallback? onPressed) => OutlinedButton(key: key, onPressed: onPressed, child: Text(label, key: key.label));
 
   Future<void> _saveDescription(Project project) async {
     final words = Words.of(context);
@@ -355,6 +382,19 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                   style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
                   onPressed: () => _askToClose(project),
                   child: Text(words.projectsClose, key: ProjectInfoScreen.closeKey.label),
+                ),
+              ],
+              if (project.mayHandFiles) ...[
+                const Divider(height: 32),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _fileButton(ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files)),
+                    _fileButton(ProjectInfoScreen.importFileKey, words.projectsImportFile, project.mayBringIn ? () => importProjectFile(context, project, widget.projects, widget.capture) : null),
+                    _fileButton(ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files)),
+                    _fileButton(ProjectInfoScreen.retrieveKey, words.projectsRetrieve, project.mayBringIn ? () => retrieveProject(context, project, widget.projects, widget.capture) : null),
+                  ],
                 ),
               ],
             ],

@@ -345,12 +345,21 @@ void main() {
       await tester.pumpAndSettle();
       expectFits(HomeScreen.projectInfoKey(runningId));
       await scrollAndTap(tester, api, HomeScreen.projectInfoKey(runningId));
-      [ProjectInfoScreen.nameKey, ProjectInfoScreen.nameMenuKey, ProjectInfoScreen.detailsKey, ProjectInfoScreen.statusKey, ProjectInfoScreen.addUnitKey, ProjectInfoScreen.unitMenuKey('$runningId-unit-0')]
-          .forEach(expectFits);
-      await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.closeKey), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));
-      await tester.ensureVisible(find.byKey(ProjectInfoScreen.closeKey));
+      [ProjectInfoScreen.nameKey, ProjectInfoScreen.nameMenuKey, ProjectInfoScreen.detailsKey, ProjectInfoScreen.statusKey, ProjectInfoScreen.addUnitKey].forEach(expectFits);
+      await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.unitMenuKey('$runningId-unit-0')), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));
+      expectFits(ProjectInfoScreen.unitMenuKey('$runningId-unit-0'));
+      await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.retrieveKey), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));
+      await tester.ensureVisible(find.byKey(ProjectInfoScreen.retrieveKey));
       await tester.pumpAndSettle();
-      [ProjectInfoScreen.descriptionKey, ProjectInfoScreen.saveDescriptionKey, ProjectInfoScreen.closeKey].forEach(expectFits);
+      [
+        ProjectInfoScreen.descriptionKey,
+        ProjectInfoScreen.saveDescriptionKey,
+        ProjectInfoScreen.closeKey,
+        ProjectInfoScreen.exportTablesKey,
+        ProjectInfoScreen.importFileKey,
+        ProjectInfoScreen.archiveKey,
+        ProjectInfoScreen.retrieveKey,
+      ].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ProjectInfoScreen.closeKey)));
       [ConfirmDialog.explanationKey, ConfirmDialog.confirmKey, ConfirmDialog.cancelKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.cancelKey)));
@@ -370,7 +379,7 @@ void main() {
 
       final cardMethod = api.addPaymentMethod(runningId, 'شبكة')['id'] as String;
       final longMethod = api.addPaymentMethod(runningId, 'تحويل بنكي عن طريق الحساب الجاري للمؤسسة', isActive: false)['id'] as String;
-      for (final key in [HomeScreen.myPermissionsKey(runningId), HomeScreen.usersKey(runningId), HomeScreen.exportTablesKey(runningId), HomeScreen.importFileKey(runningId), HomeScreen.paymentMethodsKey(runningId)]) {
+      for (final key in [HomeScreen.myPermissionsKey(runningId), HomeScreen.usersKey(runningId), HomeScreen.paymentMethodsKey(runningId)]) {
         await showProjectSetting(tester, key);
         await bringIntoView(tester, find.byKey(key));
         expectFits(key);

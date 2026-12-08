@@ -4,7 +4,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/home/home_screen.dart';
+import 'package:redix/home/summary_card.dart';
+import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/words/word_fill.dart';
@@ -25,21 +26,21 @@ Finder _saveChoice(PatrolIntegrationTester $, String project) {
   return find.byWidgetPredicate((widget) => widget.key is ValueKey<String> && (widget.key! as ValueKey<String>).value.startsWith(start) && (widget.key! as ValueKey<String>).value.endsWith(end));
 }
 
-/// Picks [archive] from the phone's Downloads through «استرجاع المشروع» of [manager]'s project, standing on its home.
+/// Picks [archive] from the phone's Downloads through «استرجاع المشروع» on [manager]'s project's More info.
 Future<void> pickArchive(PatrolIntegrationTester $, Person manager, List<int> archive) async {
-  await $.onTheHome(manager);
-  await $.goTo($(HomeScreen.retrieveKey(manager.projectId)));
-  await $.pickFromThePhone(HomeScreen.retrieveKey(manager.projectId), _fileName, archive);
+  await $.onMoreInfo(manager);
+  await $.reach($(ProjectInfoScreen.retrieveKey));
+  await $.pickFromThePhone(ProjectInfoScreen.retrieveKey, _fileName, archive);
 }
 
 void main() {
   phoneClass('Archive a project and retrieve it (UC-073, redix-api #130)', () {
     phoneCase('AC-58.1: the manager archives the project, saved in Downloads', ($) async {
       final manager = await Given.manager();
-      await $.onTheHome(manager);
-      await $.goTo($(HomeScreen.archiveKey(manager.projectId)));
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.archiveKey));
 
-      await $.tapOn(HomeScreen.archiveKey(manager.projectId));
+      await $.tapOn(ProjectInfoScreen.archiveKey);
       await $(_saveChoice($, manager.projectName)).waitUntilVisible();
       await $.picture('archive-save-or-share');
       await $(_saveChoice($, manager.projectName)).tap();
@@ -63,6 +64,21 @@ void main() {
       await $.messageShows('projects.retrieveDone');
       await $.picture('retrieve-done');
       expect(await Given.entries(manager), hasLength(entries));
+    });
+
+    phoneCase('UC-073, the owner 8 Dec 2026: back from More info after a retrieve, the home shows the archive\'s figures, not those from before it', ($) async {
+      final manager = await Given.manager();
+      final archive = await Given.archiveOf(manager);
+      await Given.entriesApproved(manager, [await Given.entry(manager, amount: 100)]);
+      await $.onTheHome(manager);
+      await $.says(SummaryCard.expensesKey, '100.00');
+
+      await pickArchive($, manager, archive);
+      await $(ConfirmDialog.titleKey).waitUntilVisible();
+      await $.tapOn(ConfirmDialog.confirmKey);
+      await $.messageShows('projects.retrieveDone');
+      await $.back();
+      await $.says(SummaryCard.expensesKey, '0.00');
     });
 
     phoneCase('R12: another project\'s archive is refused, the bar naming that project, and nothing changes', ($) async {

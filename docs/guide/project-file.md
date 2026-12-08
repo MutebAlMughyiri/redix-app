@@ -5,7 +5,7 @@
 ## English
 
 **What it is for:** moving a project's tables to another project, and bringing in a project that lived in Excel, from its JSON file.
-**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from its settings on its home; without it the buttons do not show. **Import a file** is gray in a closed project.
+**Who sees it:** whoever holds «ملفات المشروع» (Project files) in the project, from [More info](projects.md#more-info), under **Close project**; without it the buttons do not show. **Import a file** is gray in a closed project.
 
 | To | Do |
 | --- | --- |
@@ -27,7 +27,7 @@ A file that carries entries records and approves them in your name, each on its 
 ## العربية
 
 **الغرض:** نقل جداول مشروع إلى مشروع آخر، وإدخال مشروع كان في Excel، من ملفه بصيغة JSON.
-**من يراه:** من له «ملفات المشروع» في المشروع، من إعدادات المشروع على رئيسيته؛ ومن ليست له لا يرى الزرين. ويظهر **استيراد ملف** رمادياً في المشروع المغلق.
+**من يراه:** من له «ملفات المشروع» في المشروع، من معلومات المشروع تحت **إغلاق المشروع**؛ ومن ليست له لا يرى الزرين. ويظهر **استيراد ملف** رمادياً في المشروع المغلق.
 
 | لكي | افعل |
 | --- | --- |
