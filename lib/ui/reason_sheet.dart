@@ -48,7 +48,7 @@ class ReasonSheet extends StatefulWidget {
   static const sendKey = Key('reasonSheet.send');
 
   /// Opens [sheet] over [context].
-  static void show(BuildContext context, ReasonSheet sheet) =>
+  static Future<void> show(BuildContext context, ReasonSheet sheet) =>
       showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true, builder: (_) => sheet);
 
   /// The title.

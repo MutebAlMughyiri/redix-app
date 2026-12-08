@@ -11,23 +11,31 @@ import '../notifications/notifications_bell.dart';
 import '../settings/shared_settings_screen.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
+import '../ui/messages.dart';
 import '../ui/part_keys.dart';
+import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'default_project_toggle.dart';
+import 'join_project_screen.dart';
+import 'join_requests.dart';
 import 'new_project_screen.dart';
 import 'project_choice.dart';
 import 'projects.dart';
 
-/// The project list, the first screen after sign-in (UC-010, FR-37): the projects the user has access to, one to open, and the default project.
+/// The project list, the first screen after sign-in (UC-010, FR-37): the projects the user has access to, one to open, and the default project; under
+/// them the user's requests to join others, waiting or rejected (UC-075, redix-api #202 D4).
 class ProjectsScreen extends StatefulWidget {
-  /// The screen, showing [projects] to the user signed in through [session].
-  const ProjectsScreen({super.key, required this.projects, required this.session, required this.notifications});
+  /// The screen, showing [projects] and [joins] to the user signed in through [session].
+  const ProjectsScreen({super.key, required this.projects, required this.joins, required this.session, required this.notifications});
 
   /// What the user was told.
   final Notifications notifications;
 
   /// The projects this screen shows.
   final Projects projects;
+
+  /// The user's requests to join a project.
+  final JoinRequests joins;
 
   /// The session that holds the default project.
   final Session session;
@@ -46,6 +54,18 @@ class ProjectsScreen extends StatefulWidget {
 
   /// The button that opens the form to register a project.
   static const newProjectKey = Key('projects.new');
+
+  /// The button beside it that opens Access existing project (R3).
+  static const joinKey = Key('projects.join');
+
+  /// The row of the user's join request [id]: its title says where it stands, its subtitle the UUID typed.
+  static Key joinRequestKey(String id) => Key('projects.joinRequest.$id');
+
+  /// The button that withdraws the waiting join request [id].
+  static Key withdrawKey(String id) => Key('projects.joinRequest.$id.withdraw');
+
+  /// The button that dismisses the rejected join request [id].
+  static Key dismissKey(String id) => Key('projects.joinRequest.$id.dismiss');
 
   /// The card of the project [id].
   static Key cardKey(String id) => Key('projects.card.$id');
@@ -74,6 +94,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   void initState() {
     super.initState();
     widget.projects.loadOnOpen();
+    widget.joins.loadOnOpen();
+  }
+
+  /// The row of [request]: waiting, or rejected and why, over the UUID typed and no project's name, with Withdraw or Dismiss (D4).
+  Widget _joinRow(Words words, JoinRequest request) {
+    final key = ProjectsScreen.joinRequestKey(request.id);
+    final (stands, removeKey, removeWord) = request.isWaiting
+        ? (words.projectsJoinWaiting, ProjectsScreen.withdrawKey(request.id), words.projectsJoinWithdraw)
+        : (words.projectsJoinRejected.fill([request.rejectionReason]), ProjectsScreen.dismissKey(request.id), words.projectsJoinDismiss);
+    return ListTile(
+      key: key,
+      title: Text(stands, key: key.title),
+      subtitle: Text(request.projectId, key: key.subtitle, textDirection: TextDirection.ltr),
+      trailing: TextButton(key: removeKey, onPressed: () => showRefusalOf(context, widget.joins.remove(request)), child: Text(removeWord, key: removeKey.label)),
+    );
   }
 
   @override
@@ -97,6 +132,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         buttonKey: ProjectsScreen.newProjectKey,
         label: words.projectsNew,
         onPressed: () => context.push(NewProjectScreen.path),
+        second: BottomAction(key: ProjectsScreen.joinKey, label: words.projectsJoin, onPressed: () => context.push(JoinProjectScreen.path)),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +153,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               builder: (context, _) => ApiListBody(
                 list: widget.projects,
                 emptyText: words.projectsEmpty,
+                alsoRefresh: widget.joins.load,
                 itemBuilder: (project) => ProjectChoice(
                   project: project,
                   isDefault: session.defaultProjectId == project.id,
@@ -125,6 +162,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
               ),
             ),
+          ),
+          ListenableBuilder(
+            listenable: widget.joins,
+            builder: (context, _) => Column(children: [for (final request in widget.joins.all) _joinRow(words, request)]),
           ),
         ],
       ),

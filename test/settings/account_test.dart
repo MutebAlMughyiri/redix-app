@@ -345,7 +345,10 @@ void main() {
       await tester.pumpAndSettle();
       expectFits(HomeScreen.projectInfoKey(runningId));
       await scrollAndTap(tester, api, HomeScreen.projectInfoKey(runningId));
-      [ProjectInfoScreen.nameKey, ProjectInfoScreen.nameMenuKey, ProjectInfoScreen.detailsKey, ProjectInfoScreen.statusKey, ProjectInfoScreen.addUnitKey].forEach(expectFits);
+      [ProjectInfoScreen.nameKey, ProjectInfoScreen.nameMenuKey, ProjectInfoScreen.projectIdKey, ProjectInfoScreen.copyIdKey, ProjectInfoScreen.detailsKey, ProjectInfoScreen.statusKey]
+          .forEach(expectFits);
+      await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.addUnitKey), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));
+      expectFits(ProjectInfoScreen.addUnitKey);
       await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.unitMenuKey('$runningId-unit-0')), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));
       expectFits(ProjectInfoScreen.unitMenuKey('$runningId-unit-0'));
       await tester.dragUntilVisible(find.byKey(ProjectInfoScreen.retrieveKey), find.byKey(ProjectInfoScreen.bodyKey), const Offset(0, -80));

@@ -25,6 +25,8 @@ More info opens from a project's home (`HomeScreen.projectInfoKey`), for everyon
 | --- | --- | --- |
 | What More info shows | `ProjectInfoScreen.bodyKey` | Every part below, scrolled up and down |
 | Name | `ProjectInfoScreen.nameKey` | The project's name |
+| UUID | `ProjectInfoScreen.projectIdKey` | The project's UUID, which someone types to ask to join it (UC-075, redix-api #202 R4) |
+| Copy UUID | `ProjectInfoScreen.copyIdKey` | For everyone in the project: copies the UUID and says so (D5) |
 | Rename | `ProjectInfoScreen.renameKey` | Active projects, with `manageProject`: asks for the name, starting from the current one (BR-38) |
 | Details | `ProjectInfoScreen.detailsKey` | The start date, and Read-only once finished |
 | Status | `ProjectInfoScreen.statusKey` | Active or Finished |

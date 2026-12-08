@@ -38,7 +38,6 @@ final List<MainAction> _mainActions = [
   (name: 'Home: إضافة قيد', arrange: _nothing, reach: [_card], key: HomeScreen.addEntryKey(_project), adds: true),
   (name: 'Suppliers', arrange: _nothing, reach: [_card, HomeScreen.suppliersKey(_project)], key: SuppliersScreen.addKey, adds: true),
   (name: 'Contracts', arrange: _nothing, reach: [_card, HomeScreen.contractsKey(_project)], key: ContractsScreen.addKey, adds: true),
-  (name: 'Projects', arrange: _nothing, reach: [], key: ProjectsScreen.newProjectKey, adds: true),
   (name: 'Share: a new entry with the file', arrange: _nothing, reach: [], key: ShareScreen.newEntryKey, adds: true),
   (
     name: 'Approvals: approve selected',
@@ -47,6 +46,23 @@ final List<MainAction> _mainActions = [
     key: ApprovalsScreen.approveSelectedKey,
     adds: false,
   ),
+];
+
+/// The screens whose bottom bar holds two main actions side by side (redix-app #89 D21), each with the key of its second.
+final List<(MainAction, Key)> _twoActions = [
+  (
+    (
+      name: 'Accounts',
+      arrange: (api) => api
+        ..addAccount(_project, 'البنك')
+        ..addAccount(_project, 'كاش'),
+      reach: [_card, HomeScreen.accountsKey(_project)],
+      key: AccountsScreen.transferKey,
+      adds: false,
+    ),
+    AccountsScreen.updateKey,
+  ),
+  ((name: 'Projects', arrange: _nothing, reach: <Key>[], key: ProjectsScreen.newProjectKey, adds: true), ProjectsScreen.joinKey),
 ];
 
 /// The screens whose add is a + in the title bar, as the actions used less (redix-app #106): each with the word its tooltip says and the permission it grays without, if
@@ -116,27 +132,20 @@ void main() {
     });
   }
 
-  testWidgets('redix-app #89 D21: the one bottom bar of Accounts holds Transfer and Update side by side, each half its width', (tester) async {
-    await open(tester, (
-      name: 'Accounts',
-      arrange: (api) => api
-        ..addAccount(_project, 'البنك')
-        ..addAccount(_project, 'كاش'),
-      reach: [_card, HomeScreen.accountsKey(_project)],
-      key: AccountsScreen.transferKey,
-      adds: false,
-    ));
+  for (final (action, second) in _twoActions) {
+    testWidgets('redix-app #89 D21, redix-api #202 R3: the one bottom bar of ${action.name} holds its two actions side by side, each half its width', (tester) async {
+      await open(tester, action);
 
-    final bar = find.byKey(BottomButton.barKey);
-    expect(bar, findsOneWidget);
-    for (final key in [AccountsScreen.transferKey, AccountsScreen.updateKey]) {
-      expect(isEnabled(tester, key), isTrue);
-      expect(tester.getSize(find.descendant(of: bar, matching: find.byKey(key))).width, (900 - 16 - 8) / 2);
-    }
-    for (final key in [AccountsScreen.transferKey, AccountsScreen.updateKey]) {
-      expect(find.byKey(key.icon), findsNothing, reason: 'redix-app #110: neither adds, so each says its word alone');
-    }
-  });
+      final bar = find.byKey(BottomButton.barKey);
+      expect(bar, findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      for (final key in [action.key, second]) {
+        expect(isEnabled(tester, key), isTrue);
+        expect(tester.getSize(find.descendant(of: bar, matching: find.byKey(key))).width, (900 - 16 - 8) / 2);
+        expect(find.byKey(key.icon), action.adds ? findsOneWidget : findsNothing, reason: 'redix-app #110: a + before the word of an action that adds, and only then');
+      }
+    });
+  }
 
   for (final (action, tooltip, permission) in _titleBarAdds) {
     testWidgets('redix-app #106 R1, R3: ${action.name} adds from a + in the title bar that says what it adds, and has no bottom button', (tester) async {

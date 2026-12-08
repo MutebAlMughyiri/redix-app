@@ -23,6 +23,8 @@ import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 import '../entries/entry_link_screen.dart';
 import '../users/my_permissions_screen.dart';
+import '../home/home_screen.dart';
+import '../users/join_requests_screen.dart';
 import '../users/permission_requests_screen.dart';
 
 /// What the person was told (UC-036), newest first. Tapping one opens what it is about.
@@ -46,12 +48,15 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-/// The screen a notification of each kind opens in its project; any other kind opens its entry (UC-036, redix-api #112 R6).
+/// The screen a notification of each kind opens in its project; any other kind opens its entry (UC-036, redix-api #112 R6). A rejected join request
+/// names no project, so it opens the project list, where the request says why (redix-api #202 D4, G6).
 final _screens = <String, String Function(String projectId)>{
   'entrySubmitted': ApprovalsScreen.pathOf,
   'permissionRequested': PermissionRequestsScreen.pathOf,
   'permissionRequestApproved': MyPermissionsScreen.pathOf,
   'permissionRequestRejected': MyPermissionsScreen.pathOf,
+  'joinRequested': JoinRequestsScreen.pathOf,
+  'joinRequestApproved': HomeScreen.pathOf,
 };
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
@@ -86,7 +91,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             key: NotificationsScreen.rowKey(row.id),
             leading: Icon(row.isRead ? Icons.notifications_none : Icons.notifications_active, key: NotificationsScreen.rowKey(row.id).icon),
             title: Text(words.text('notifications.${row.kind}'), key: NotificationsScreen.rowKey(row.id).title, style: row.isRead ? null : const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('${row.projectName} · ${formatDate(widget.projects.byId(row.projectId).clockOf(row.at))}', key: NotificationsScreen.rowKey(row.id).subtitle),
+            subtitle: Text(partsLine([row.projectName, formatDate(widget.projects.byId(row.projectId).clockOf(row.at))]), key: NotificationsScreen.rowKey(row.id).subtitle),
             onTap: () => _open(row),
           ),
         ),

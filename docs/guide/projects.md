@@ -21,7 +21,7 @@ After you sign in, REDIX lists the projects you have access to. Tap one to open 
 
 <a id="more-info"></a>**More info**
 
-On a project's home, open **More info**. It shows the project's name, start date, status, units and description to everyone in the project. Whoever does the project's finance also changes them there, while the project is active:
+On a project's home, open **More info**. It shows the project's name, its UUID with **Copy project UUID** (to send someone who asks to [join it](join-a-project.md)), start date, status, units and description to everyone in the project. Whoever does the project's finance also changes them there, while the project is active:
 
 - **Rename:** open the menu beside the name and tap **Rename project**.
 - **Add a unit:** tap **Add unit**, type its name, and tap **Add unit**. To rename a unit, use the menu on its row; to delete it, swipe its row. Entries and contracts belong to the project, not a unit, so any unit can be deleted.
@@ -62,7 +62,7 @@ A closed project shows **Finished · Read-only** on its home, stays in the list,
 
 **معلومات المشروع**
 
-في الشاشة الرئيسية للمشروع، افتح **معلومات المشروع**. تعرض اسم المشروع وتاريخ بدئه وحالته ووحداته ووصفه لكل من في المشروع. ويغيّرها منها من يتولى مالية المشروع، ما دام نشطاً:
+في الشاشة الرئيسية للمشروع، افتح **معلومات المشروع**. تعرض اسم المشروع، ورقمه (UUID) مع **نسخ رقم المشروع** لترسله لمن يطلب [الانضمام إليه](join-a-project.md)، وتاريخ بدئه وحالته ووحداته ووصفه لكل من في المشروع. ويغيّرها منها من يتولى مالية المشروع، ما دام نشطاً:
 
 - **تعديل الاسم:** افتح القائمة بجانب الاسم واضغط **تعديل اسم المشروع**.
 - **إضافة وحدة:** اضغط **إضافة وحدة**، واكتب اسمها، ثم اضغط **إضافة وحدة**. ولتعديل اسم وحدة استخدم القائمة في سطرها، ولحذفها اسحب سطرها؛ فالقيود والعقود للمشروع لا للوحدة، فتُحذف أي وحدة.

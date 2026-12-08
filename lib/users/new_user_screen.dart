@@ -8,7 +8,7 @@ import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
-import 'permission_ticks.dart';
+import 'holding_ticks.dart';
 import 'table_ticks.dart';
 import 'users.dart';
 import '../ui/form_error.dart';
@@ -76,9 +76,6 @@ class _NewUserScreenState extends State<NewUserScreen> {
     widget.tables.loadOnOpen();
   }
 
-  /// Ticks or unticks [permission].
-  void _tick(Permission permission, bool ticked) => setState(() => ticked ? _ticked.add(permission) : _ticked.remove(permission));
-
   @override
   void dispose() {
     _name.dispose();
@@ -127,22 +124,13 @@ class _NewUserScreenState extends State<NewUserScreen> {
               const SizedBox(height: 16),
               TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
               const SizedBox(height: 16),
-              Text(words.permissionsTitle, key: NewUserScreen.permissionsHeadingKey, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              PermissionTicks(
+              HoldingTicks(
                 keyOf: NewUserScreen.permissionKey,
-                holds: _ticked.contains,
-                onChangedOf: (permission) => permission == Permission.readProject ? null : (ticked) => _tick(permission, ticked),
-              ),
-              ListenableBuilder(
-                listenable: widget.tables,
-                builder: (context, _) => TableTicks(
-                  heading: words.usersTables,
-                  hint: words.usersTablesHint,
-                  categories: widget.tables.all,
-                  sees: (tableId) => !_unseen.contains(tableId),
-                  onChangedOf: (tableIds) => (ticked) => setState(() => ticked ? _unseen.removeAll(tableIds) : _unseen.addAll(tableIds)),
-                ),
+                headingKey: NewUserScreen.permissionsHeadingKey,
+                ticked: _ticked,
+                unseen: _unseen,
+                tables: widget.tables,
+                change: setState,
               ),
               const SizedBox(height: 24),
               ActOnce(builder: (once) => FilledButton(

@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../attachments/invoice_capture.dart';
 import '../reports/report_files.dart';
@@ -57,6 +58,12 @@ class ProjectInfoScreen extends StatefulWidget {
 
   /// The project's name.
   static const nameKey = Key('projectInfo.name');
+
+  /// The project's UUID, which someone types to ask to join it (redix-api #202 R4).
+  static const projectIdKey = Key('projectInfo.projectId');
+
+  /// The button that copies the UUID, shown to everyone in the project (D5).
+  static const copyIdKey = Key('projectInfo.copyId');
 
   /// What More info shows under its title, which scrolls.
   static const bodyKey = Key('projectInfo.body');
@@ -292,6 +299,14 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
         ]
       : [Text(project.description.isEmpty ? words.projectInfoNoDescription : project.description, key: ProjectInfoScreen.descriptionTextKey, style: theme.textTheme.bodyMedium)];
 
+  /// Puts [project]'s UUID on the clipboard and says so (R4).
+  Future<void> _copyId(Project project) async {
+    final words = Words.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: project.id));
+    showMessage(messenger, words, 'projectInfo.idCopied');
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
@@ -312,6 +327,16 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 children: [
                   Expanded(child: Text(project.name, key: ProjectInfoScreen.nameKey, style: theme.textTheme.titleLarge)),
                   if (mayChange) rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project))]),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(child: Text(project.id, key: ProjectInfoScreen.projectIdKey, textDirection: TextDirection.ltr, style: theme.textTheme.bodySmall)),
+                  TextButton(
+                    key: ProjectInfoScreen.copyIdKey,
+                    onPressed: () => _copyId(project),
+                    child: Text(words.projectInfoCopyId, key: ProjectInfoScreen.copyIdKey.label),
+                  ),
                 ],
               ),
               OverflowBar(

@@ -22,6 +22,7 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Users](guide/users.md) | Project managers |
 | [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
 | [Register a project](guide/register-a-project.md) | Everyone signed in; the admin approves |
+| [Join a project](guide/join-a-project.md) | Everyone signed in asks; whoever manages the users answers |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
 | [Accounts](guide/accounts.md) | Everyone in the project; whoever does its finance changes them |
 | [Suppliers](guide/suppliers.md) | Everyone in the project; whoever does its finance changes them |
@@ -88,3 +89,4 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-071](use-cases/UC-071-load-a-project-file.md) | Export a project's tables to a file, and import one, which only adds | Whoever holds `manageProjectFiles` |
 | [UC-072](use-cases/UC-072-add-entry-from-the-launcher.md) | Add an entry from the app's icon and the home-screen widget, which also lists the latest entries | Everyone who records entries |
 | [UC-074](use-cases/UC-074-templates.md) | Retired: templates, replaced by export and import (UC-071) | - |
+| [UC-075](use-cases/UC-075-join-a-project.md) | Join a project by its UUID, which whoever manages its users approves with ticks; More info copies the UUID | Everyone signed in asks; `manageUsers` decides |

@@ -58,6 +58,8 @@ import 'reports/periodic_reports.dart';
 import 'reports/report_files.dart';
 import 'reports/reports_screen.dart';
 import 'reports/vat_statement_screen.dart';
+import 'projects/join_project_screen.dart';
+import 'projects/join_requests.dart';
 import 'projects/new_project_screen.dart';
 import 'projects/project_file_refusal.dart';
 import 'projects/project_file_refusals_screen.dart';
@@ -94,6 +96,9 @@ import 'accounts/account_history_screen.dart';
 import 'users/my_permissions_screen.dart';
 import 'users/permission_request_screen.dart';
 import 'users/permission_requests.dart';
+import 'users/join_request_screen.dart';
+import 'users/join_requests_screen.dart';
+import 'users/joiners.dart';
 import 'users/permission_requests_screen.dart';
 import 'entries/searched_entries.dart';
 import 'launcher/launcher_add_entry.dart';
@@ -157,6 +162,7 @@ class _RedixAppState extends State<RedixApp> {
   /// Renews the session each time the app comes back to the screen, so it learns soon what changed while it was away (redix-api #126 R6).
   late final AppLifecycleListener _lifecycle;
   late final _projects = Projects(widget.session);
+  late final _joinRequests = JoinRequests(widget.session);
   late final _timeZones = TimeZones(widget.session);
   late final _outbox = Outbox(widget.session, widget.session.store);
   late final _sync = ProjectSync(widget.session);
@@ -165,6 +171,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
   late final _myPermissionRequestOf = _kept((projectId) => MyPermissionRequest(widget.session, projectId));
+  late final _joinersOf = _kept((projectId) => Joiners(widget.session, projectId));
   late final _columnsOf = _kept((projectId) => ProjectColumns(widget.session, projectId));
   late final _paymentMethodsOf = _kept((projectId) => PaymentMethods(widget.session, projectId));
   late final _accountsOf = _kept((projectId) => Accounts(widget.session, projectId));
@@ -201,7 +208,7 @@ class _RedixAppState extends State<RedixApp> {
     refreshListenable: widget.session.access,
     redirect: (context, state) => _redirect(state.matchedLocation),
     routes: [
-      GoRoute(path: ProjectsScreen.path, builder: (context, state) => ProjectsScreen(projects: _projects, session: widget.session, notifications: _notifications)),
+      GoRoute(path: ProjectsScreen.path, builder: (context, state) => ProjectsScreen(projects: _projects, joins: _joinRequests, session: widget.session, notifications: _notifications)),
       GoRoute(path: NotificationsScreen.path, builder: (context, state) => NotificationsScreen(notifications: _notifications, projects: _projects)),
       GoRoute(
         path: ShareScreen.path,
@@ -242,7 +249,18 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(path: PermissionRequestScreen.path, builder: (context, state) => PermissionRequestScreen(project: _projectOf(state), mine: _myPermissionRequestOf(state.projectId))),
       GoRoute(path: PermissionRequestsScreen.path, builder: (context, state) => PermissionRequestsScreen(project: _projectOf(state), requests: _permissionRequestsOf(state.projectId))),
+      GoRoute(path: JoinRequestsScreen.path, builder: (context, state) => JoinRequestsScreen(project: _projectOf(state), joiners: _joinersOf(state.projectId))),
+      GoRoute(
+        path: JoinRequestScreen.path,
+        builder: (context, state) => JoinRequestScreen(
+          project: _projectOf(state),
+          joiners: _joinersOf(state.projectId),
+          requestId: state.pathParameters['requestId'] ?? '',
+          tables: _projectTablesOf(state.projectId),
+        ),
+      ),
       GoRoute(path: NewProjectScreen.path, builder: (context, state) => NewProjectScreen(projects: _projects)),
+      GoRoute(path: JoinProjectScreen.path, builder: (context, state) => JoinProjectScreen(joins: _joinRequests)),
       GoRoute(
         path: HomeScreen.path,
         builder: (context, state) => HomeScreen(

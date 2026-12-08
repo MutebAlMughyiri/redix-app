@@ -1277,6 +1277,9 @@ mixin WordGetters {
   /// The word `history.thing.item`.
   String get historyThingItem => text('history.thing.item');
 
+  /// The word `history.thing.joinRequest`.
+  String get historyThingJoinRequest => text('history.thing.joinRequest');
+
   /// The word `history.thing.list`.
   String get historyThingList => text('history.thing.list');
 
@@ -1343,6 +1346,51 @@ mixin WordGetters {
   /// The word `items.new`.
   String get itemsNew => text('items.new');
 
+  /// The word `joinProject.adminNotAdded`.
+  String get joinProjectAdminNotAdded => text('joinProject.adminNotAdded');
+
+  /// The word `joinProject.alreadyInProject`.
+  String get joinProjectAlreadyInProject => text('joinProject.alreadyInProject');
+
+  /// The word `joinProject.hint`.
+  String get joinProjectHint => text('joinProject.hint');
+
+  /// The word `joinProject.invalidProjectId`.
+  String get joinProjectInvalidProjectId => text('joinProject.invalidProjectId');
+
+  /// The word `joinProject.noConnection`.
+  String get joinProjectNoConnection => text('joinProject.noConnection');
+
+  /// The word `joinProject.noSuchProject`.
+  String get joinProjectNoSuchProject => text('joinProject.noSuchProject');
+
+  /// The word `joinProject.projectId`.
+  String get joinProjectProjectId => text('joinProject.projectId');
+
+  /// The word `joinProject.refused`.
+  String get joinProjectRefused => text('joinProject.refused');
+
+  /// The word `joinProject.send`.
+  String get joinProjectSend => text('joinProject.send');
+
+  /// The word `joinProject.sent`.
+  String get joinProjectSent => text('joinProject.sent');
+
+  /// The word `joinRequest.approved`.
+  String get joinRequestApproved => text('joinRequest.approved');
+
+  /// The word `joinRequest.rejected`.
+  String get joinRequestRejected => text('joinRequest.rejected');
+
+  /// The word `joinRequest.title`.
+  String get joinRequestTitle => text('joinRequest.title');
+
+  /// The word `joinRequests.empty`.
+  String get joinRequestsEmpty => text('joinRequests.empty');
+
+  /// The word `joinRequests.title`.
+  String get joinRequestsTitle => text('joinRequests.title');
+
   /// The word `legal.licenses`.
   String get legalLicenses => text('legal.licenses');
 
@@ -1390,6 +1438,15 @@ mixin WordGetters {
 
   /// The word `notifications.entrySubmitted`.
   String get notificationsEntrySubmitted => text('notifications.entrySubmitted');
+
+  /// The word `notifications.joinRequestApproved`.
+  String get notificationsJoinRequestApproved => text('notifications.joinRequestApproved');
+
+  /// The word `notifications.joinRequestRejected`.
+  String get notificationsJoinRequestRejected => text('notifications.joinRequestRejected');
+
+  /// The word `notifications.joinRequested`.
+  String get notificationsJoinRequested => text('notifications.joinRequested');
 
   /// The word `notifications.loadFailed`.
   String get notificationsLoadFailed => text('notifications.loadFailed');
@@ -1721,11 +1778,17 @@ mixin WordGetters {
   /// The word `permissions.title`.
   String get permissionsTitle => text('permissions.title');
 
+  /// The word `projectInfo.copyId`.
+  String get projectInfoCopyId => text('projectInfo.copyId');
+
   /// The word `projectInfo.description`.
   String get projectInfoDescription => text('projectInfo.description');
 
   /// The word `projectInfo.descriptionHint`.
   String get projectInfoDescriptionHint => text('projectInfo.descriptionHint');
+
+  /// The word `projectInfo.idCopied`.
+  String get projectInfoIdCopied => text('projectInfo.idCopied');
 
   /// The word `projectInfo.location`.
   String get projectInfoLocation => text('projectInfo.location');
@@ -1849,6 +1912,21 @@ mixin WordGetters {
 
   /// The word `projects.invalidName`.
   String get projectsInvalidName => text('projects.invalidName');
+
+  /// The word `projects.join`.
+  String get projectsJoin => text('projects.join');
+
+  /// The word `projects.joinDismiss`.
+  String get projectsJoinDismiss => text('projects.joinDismiss');
+
+  /// The word `projects.joinRejected`.
+  String get projectsJoinRejected => text('projects.joinRejected');
+
+  /// The word `projects.joinWaiting`.
+  String get projectsJoinWaiting => text('projects.joinWaiting');
+
+  /// The word `projects.joinWithdraw`.
+  String get projectsJoinWithdraw => text('projects.joinWithdraw');
 
   /// The word `projects.loadFailed`.
   String get projectsLoadFailed => text('projects.loadFailed');

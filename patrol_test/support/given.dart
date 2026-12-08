@@ -122,6 +122,24 @@ class Given {
     return Person(id: user['id'] as String, email: email, displayName: displayName, projectId: manager.projectId, projectName: manager.projectName);
   }
 
+  /// Someone whose first code made their account, named and with a mobile, in no project yet (redix-api #190 R19): one who asks to join a project
+  /// by its UUID (redix-api #202).
+  static Future<Person> newcomer() async {
+    final mark = unique();
+    final email = 'newcomer-$mark@example.com';
+    final displayName = 'Newcomer $mark';
+    final session = await _signedIn(email);
+    await _put('/me', {'displayName': displayName, 'mobile': mobile()}, session['accessToken'] as String);
+    return Person(id: session['userId'] as String, email: email, displayName: displayName, projectId: '', projectName: '');
+  }
+
+  /// [person] asks to join the project of [manager] by its UUID (redix-api #202 R1); the request's id is answered.
+  static Future<String> askedToJoin(Person person, Person manager) async =>
+      (await _post('/join-requests', {'projectId': manager.projectId}, await _tokenOf(person)))['id'] as String;
+
+  /// The join requests of [person], waiting or rejected, newest first (redix-api #202 D4).
+  static Future<List<Map<String, dynamic>>> joinRequestsOf(Person person) async => (await _getList('/join-requests/mine', await _tokenOf(person))).cast<Map<String, dynamic>>();
+
   /// [by] makes [person] inactive in [by]'s project, as «تعطيل» in Users does (redix-api #126 D1).
   static Future<void> disabled(Person person, {required Person by}) async {
     await _post('${by.project}/users/${person.id}/disable', {}, await _tokenOf(by));

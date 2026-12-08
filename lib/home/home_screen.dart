@@ -179,6 +179,9 @@ class HomeScreen extends StatefulWidget {
   /// «طلبات الصلاحيات» of the project [id], beside its users, for whoever manages them (redix-api #112 R3).
   static Key permissionRequestsKey(String id) => Key('home.permissionRequests.$id');
 
+  /// «طلبات الانضمام» of the project [id], beside its permission requests, for whoever manages its users (redix-api #202 D3, G7).
+  static Key joinRequestsKey(String id) => Key('home.joinRequests.$id');
+
   /// The way into the payment methods of the project [id], moved from Settings (the owner, 9 Nov 2026).
   static Key paymentMethodsKey(String id) => Key('home.paymentMethods.$id');
 

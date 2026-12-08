@@ -18,6 +18,7 @@ import '../suppliers/suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
 import '../users/my_permissions_screen.dart';
+import '../users/join_requests_screen.dart';
 import '../users/permission_requests_screen.dart';
 import '../users/users_screen.dart';
 import '../words/words.dart';
@@ -109,6 +110,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       if (project.may(Permission.manageUsers)) _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
       if (project.may(Permission.manageUsers))
         _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
+      if (project.may(Permission.manageUsers)) _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id)),
       if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];

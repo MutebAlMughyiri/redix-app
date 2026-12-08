@@ -900,6 +900,9 @@ class FakeApi {
     if (path == '/notifications') {
       return _json(notificationRows, 200);
     }
+    if (path == '/join-requests/mine') {
+      return _json(const <Object>[], 200);
+    }
     if (path.startsWith('/notifications/')) {
       notificationRows.singleWhere((row) => row['id'] == request.url.pathSegments[1])['isRead'] = true;
       return _json(const <String, Object>{}, 200);
