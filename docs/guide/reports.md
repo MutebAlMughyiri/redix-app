@@ -19,6 +19,10 @@ The home's buttons at its bottom open the rest:
 - **VAT refund**, as Excel, its VAT worked out from each total.
 - **Contracts**, where each contract's menu holds its own PDF and Excel for whoever holds **Generate reports**.
 
+An item holding one table shows that table's entries at once, under the item's total; its title names the category only when the category holds other items too.
+
+<img src="images/item-of-one-table.png" alt="An item of one table, its entries under its total" width="300">
+
 Print opens the phone's printer with a preview. PDF and Excel open the share sheet, for WhatsApp or email.
 
 ## العربية
@@ -37,5 +41,7 @@ Print opens the phone's printer with a preview. PDF and Excel open the share she
 - **الأرصدة الفعلية**: ما يفترض أن تحويه الحسابات، وما حوته فعلاً عند آخر مطابقة، والفرق؛ و**تحديث** يُدخلها من جديد.
 - **استرداد ضريبة القيمة المضافة** ملفَّ Excel، تُحسب ضريبته من كل إجمالي.
 - **العقود**، وفي قائمة كل عقد ملفا PDF وExcel له، لمن يملك **يُصدر التقارير**.
+
+والبند الذي يحوي جدولاً واحداً يعرض قيوده مباشرة تحت مجموع البند، ولا يذكر عنوانه التصنيف إلا إذا كان فيه بنود أخرى.
 
 الطباعة تفتح طابعة الجوال مع معاينة. وPDF وExcel يفتحان المشاركة، لواتساب أو البريد.
