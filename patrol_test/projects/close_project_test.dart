@@ -35,8 +35,8 @@ void main() {
       await $.onMoreInfo(manager);
       await askToClose($);
       await $(ConfirmDialog.confirmKey).tap();
-      await $.gone($(ProjectInfoScreen.closeKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsFinished);
+      expect($.isEnabled(ProjectInfoScreen.closeKey), isFalse);
     });
 
     phoneCase('BR-35: a project holding only drafts closes, since only entries waiting block it', ($) async {
@@ -45,7 +45,7 @@ void main() {
       await $.onMoreInfo(manager);
       await askToClose($);
       await $(ConfirmDialog.confirmKey).tap();
-      await $.gone($(ProjectInfoScreen.closeKey));
+      await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsFinished);
     });
 
     phoneCase('Cancel changes nothing', ($) async {
