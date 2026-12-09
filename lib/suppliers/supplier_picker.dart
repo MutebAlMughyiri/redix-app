@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'quick_add_supplier_dialog.dart';
@@ -142,14 +143,7 @@ class _SupplierPickerState extends State<SupplierPicker> {
               padding: const EdgeInsets.all(16),
               child: SizedBox(
                 width: double.infinity,
-                child: Tooltip(
-                  message: widget.project.refusal(Permission.addSupplier, words),
-                  child: OutlinedButton(
-                    key: SupplierPicker.quickAddKey,
-                    onPressed: widget.project.mayChange(Permission.addSupplier) ? _quickAdd : null,
-                    child: Text(words.suppliersQuickAdd, key: SupplierPicker.quickAddKey.label),
-                  ),
-                ),
+                child: reasonedButton(OutlinedButton.new, SupplierPicker.quickAddKey, words.suppliersQuickAdd, _quickAdd, reason: widget.project.refusal(Permission.addSupplier, words)),
               ),
             ),
           ],

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../words/words.dart';
 import 'part_keys.dart';
+import 'picker_sheet.dart';
 import 'app_color.dart';
 import 'act_once.dart';
 
@@ -48,8 +49,7 @@ class ReasonSheet extends StatefulWidget {
   static const sendKey = Key('reasonSheet.send');
 
   /// Opens [sheet] over [context].
-  static Future<void> show(BuildContext context, ReasonSheet sheet) =>
-      showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true, builder: (_) => sheet);
+  static Future<void> show(BuildContext context, ReasonSheet sheet) => showPickerSheet<void>(context, (_) => sheet);
 
   /// The title.
   final String title;

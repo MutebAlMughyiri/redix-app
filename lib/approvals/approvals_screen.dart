@@ -12,6 +12,7 @@ import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/bottom_button.dart';
 import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
@@ -243,23 +244,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     onPressed: () => context.push(AttachmentScreen.pathOf(widget.project.id, entry.attachmentId, fileName: entry.fileName), extra: entry.contentType),
                     child: Text(words.approvalsOpenFile, key: ApprovalsScreen.fileKey(entry.id).label),
                   ),
-                Tooltip(
-                  message: rejecting,
-                  child: OutlinedButton(
-                    key: ApprovalsScreen.rejectKey(entry.id),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                    onPressed: rejecting.isEmpty ? once(() => _askToReject(entry)) : null,
-                    child: Text(words.approvalsReject, key: ApprovalsScreen.rejectKey(entry.id).label),
-                  ),
-                ),
-                Tooltip(
-                  message: approving,
-                  child: FilledButton(
-                    key: ApprovalsScreen.approveKey(entry.id),
-                    onPressed: approving.isEmpty ? once(() => _approve([entry.id])) : null,
-                    child: Text(words.approvalsApprove, key: ApprovalsScreen.approveKey(entry.id).label),
-                  ),
-                ),
+                reasonedButton(OutlinedButton.new, ApprovalsScreen.rejectKey(entry.id), words.approvalsReject, once(() => _askToReject(entry)), reason: rejecting, style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
+                reasonedButton(FilledButton.new, ApprovalsScreen.approveKey(entry.id), words.approvalsApprove, once(() => _approve([entry.id])), reason: approving),
               ],
             )),
           ],

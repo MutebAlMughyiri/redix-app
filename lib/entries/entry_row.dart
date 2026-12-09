@@ -123,16 +123,9 @@ class EntryRow {
   /// True while it is not sent yet.
   bool get isDraft => status == EntryStatus.draft;
 
-  /// Whether [permission] lets the signed-in user act on this entry in [project] now: it is not approved, and it is theirs and not waiting, or they handle others' entries.
-  /// The answer for deleting it, its swipe's and its sheet's (redix-api #102); whether it may change is the API's [changeRefusal] (redix-api findings row 398).
-  bool allows(Project project, Permission permission) =>
-      !project.isFinished && !isApproved && project.may(permission) && (isMine ? !isPending || project.may(Permission.manageAnyEntry) : project.may(Permission.manageAnyEntry));
-
-  /// Whether the signed-in user may remove it from [project] now: an approved one by its own permission (redix-api #119), any other as [allows] says for deleting.
-  bool mayRemoveIn(Project project) => isApproved ? project.mayChange(Permission.removeApprovedEntries) : allows(project, Permission.deleteEntries);
-
-  /// Why the signed-in user may not remove it from [project] now, empty while they may ([mayRemoveIn]): an approved one by its own permission, any other by deleting
-  /// entries and, for another's or one waiting, by handling others' entries (redix-api #208 R6, R7).
+  /// Why the signed-in user may not remove it from [project] now, empty while they may: an approved one by its own permission (redix-api #119), any other by deleting
+  /// entries and, for another's or one waiting, by handling others' entries (redix-api #102, #208 R6, R7); whether it may change is the API's [changeRefusal]
+  /// (redix-api findings row 398).
   String removalRefusal(Project project, WordGetters words) {
     final removing = project.refusal(isApproved ? Permission.removeApprovedEntries : Permission.deleteEntries, words);
     return removing.isNotEmpty || isApproved || (isMine && !isPending) ? removing : project.lacking(Permission.manageAnyEntry, words);

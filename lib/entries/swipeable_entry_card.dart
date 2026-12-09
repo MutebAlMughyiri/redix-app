@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../projects/project.dart';
 import '../ui/swipe_to_remove.dart';
+import '../words/words.dart';
 import 'entries_screen.dart';
 import 'entry_row.dart';
 import 'project_entries.dart';
@@ -44,7 +45,7 @@ class SwipeableEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwipeToRemove(
     rowKey: EntriesScreen.rowKey(entry.id),
-    mayRemove: entry.mayRemoveIn(project),
+    mayRemove: entry.removalRefusal(project, Words.of(context)).isEmpty,
     onRemove: () => _changed(entries.delete(entry)),
     onUndo: entry.mayRestoreIn(project) ? () => _changed(entries.restore(entry)) : SwipeToRemove.noUndo,
     side: entry.status.sideIn(context),

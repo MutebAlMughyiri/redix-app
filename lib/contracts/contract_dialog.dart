@@ -14,8 +14,8 @@ import '../projects/project.dart';
 import '../structure/item_picker.dart';
 import '../structure/offered_items.dart';
 import '../ui/busy.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/change_dialog.dart';
-import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'contract.dart';
 import 'contracts.dart';
@@ -127,14 +127,7 @@ class _ContractDialogState extends State<ContractDialog> {
         ),
       ),
     const SizedBox(height: 8),
-    Tooltip(
-      message: widget.project.refusal(Permission.attachContractDocuments, words),
-      child: OutlinedButton(
-        key: ContractsScreen.addDocumentKey,
-        onPressed: widget.project.mayChange(Permission.attachContractDocuments) ? _addDocument : null,
-        child: Text(words.contractsAddDocument, key: ContractsScreen.addDocumentKey.label),
-      ),
-    ),
+    reasonedButton(OutlinedButton.new, ContractsScreen.addDocumentKey, words.contractsAddDocument, _addDocument, reason: widget.project.refusal(Permission.attachContractDocuments, words)),
     if (_documentMessage.isNotEmpty) refusalText(context, words.text(_documentMessage), ContractsScreen.documentMessageKey),
   ];
 

@@ -12,6 +12,7 @@ import 'project_file_loading.dart';
 import 'time_zones.dart';
 import '../config/app_config.dart';
 import '../ui/picker_sheet.dart';
+import '../ui/reasoned_button.dart';
 
 import '../format/date_format.dart';
 import '../format/parts_line.dart';
@@ -252,13 +253,6 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
     );
   }
 
-  /// One of the project's files' buttons: [onPressed] null grays it.
-  /// A project file button, gray with [reason] for whoever may not use it (redix-api #208 R1).
-  Widget _fileButton(Key key, String label, VoidCallback onPressed, String reason) => Tooltip(
-    message: reason,
-    child: OutlinedButton(key: key, onPressed: reason.isEmpty ? onPressed : null, child: Text(label, key: key.label)),
-  );
-
   Future<void> _saveDescription(Project project) async {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -294,14 +288,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
     ),
     Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: Tooltip(
-        message: reason,
-        child: ActOnce(builder: (once) => FilledButton(
-          key: ProjectInfoScreen.saveDescriptionKey,
-          onPressed: reason.isEmpty ? once(() => _saveDescription(widget.projects.latest(widget.project))) : null,
-          child: Text(words.projectInfoSave, key: ProjectInfoScreen.saveDescriptionKey.label),
-        )),
-      ),
+      child: ActOnce(builder: (once) => reasonedButton(FilledButton.new, ProjectInfoScreen.saveDescriptionKey, words.projectInfoSave, once(() => _saveDescription(widget.projects.latest(widget.project))), reason: reason)),
     ),
   ];
 
@@ -391,14 +378,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 alignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(words.projectsUnits, key: ProjectInfoScreen.unitsKey, style: theme.textTheme.titleSmall),
-                  Tooltip(
-                    message: project.refusal(Permission.addUnits, words),
-                    child: TextButton(
-                      key: ProjectInfoScreen.addUnitKey,
-                      onPressed: project.mayChange(Permission.addUnits) ? () => _askForUnit(project) : null,
-                      child: Text(words.projectsAddUnit, key: ProjectInfoScreen.addUnitKey.label),
-                    ),
-                  ),
+                  reasonedButton(TextButton.new, ProjectInfoScreen.addUnitKey, words.projectsAddUnit, () => _askForUnit(project), reason: project.refusal(Permission.addUnits, words)),
                 ],
               ),
               if (project.units.isEmpty) Text(words.projectsNoUnits, key: ProjectInfoScreen.noUnitsKey, style: theme.textTheme.bodyMedium),
@@ -409,24 +389,16 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               const SizedBox(height: 8),
               ..._descriptionParts(words, editing),
               const Divider(height: 32),
-              Tooltip(
-                message: project.refusal(Permission.closeProject, words),
-                child: OutlinedButton(
-                  key: ProjectInfoScreen.closeKey,
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                  onPressed: project.mayChange(Permission.closeProject) ? () => _askToClose(project) : null,
-                  child: Text(words.projectsClose, key: ProjectInfoScreen.closeKey.label),
-                ),
-              ),
+              reasonedButton(OutlinedButton.new, ProjectInfoScreen.closeKey, words.projectsClose, () => _askToClose(project), reason: project.refusal(Permission.closeProject, words), style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
               const Divider(height: 32),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _fileButton(ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files), project.lacking(Permission.exportProjectFile, words)),
-                  _fileButton(ProjectInfoScreen.importFileKey, words.projectsImportFile, () => importProjectFile(context, project, widget.projects, widget.capture), project.refusal(Permission.importProjectFile, words)),
-                  _fileButton(ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files), project.lacking(Permission.archiveProject, words)),
-                  _fileButton(ProjectInfoScreen.retrieveKey, words.projectsRetrieve, () => retrieveProject(context, project, widget.projects, widget.capture), project.refusal(Permission.retrieveProject, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files), reason: project.lacking(Permission.exportProjectFile, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.importFileKey, words.projectsImportFile, () => importProjectFile(context, project, widget.projects, widget.capture), reason: project.refusal(Permission.importProjectFile, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files), reason: project.lacking(Permission.archiveProject, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.retrieveKey, words.projectsRetrieve, () => retrieveProject(context, project, widget.projects, widget.capture), reason: project.refusal(Permission.retrieveProject, words)),
                 ],
               ),
             ],

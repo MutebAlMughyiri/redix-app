@@ -23,9 +23,6 @@ class ScreenSearch extends ChangeNotifier {
   /// What is typed; empty once the line is closed.
   String get typed => _typed;
 
-  /// True while what is typed narrows the list.
-  bool get isNarrowed => _typed.trim().isNotEmpty;
-
   /// Shows the search line, ready to type (R1, R3).
   void open() {
     _isOpen = true;

@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
@@ -102,22 +103,8 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
               Wrap(
                 spacing: 8,
                 children: [
-                  Tooltip(
-                    message: approving,
-                    child: TextButton(
-                      key: JoinRequestsScreen.approveKey(joiner.id),
-                      onPressed: approving.isEmpty ? () => context.push(JoinRequestScreen.pathOf(project.id, joiner.id), extra: project) : null,
-                      child: Text(words.permissionRequestsApprove, key: JoinRequestsScreen.approveKey(joiner.id).label),
-                    ),
-                  ),
-                  Tooltip(
-                    message: rejecting,
-                    child: TextButton(
-                      key: JoinRequestsScreen.rejectKey(joiner.id),
-                      onPressed: rejecting.isEmpty ? () => JoinRequestsScreen.reject(context, project, widget.joiners, joiner) : null,
-                      child: Text(words.permissionRequestsReject, key: JoinRequestsScreen.rejectKey(joiner.id).label),
-                    ),
-                  ),
+                  reasonedButton(TextButton.new, JoinRequestsScreen.approveKey(joiner.id), words.permissionRequestsApprove, () => context.push(JoinRequestScreen.pathOf(project.id, joiner.id), extra: project), reason: approving),
+                  reasonedButton(TextButton.new, JoinRequestsScreen.rejectKey(joiner.id), words.permissionRequestsReject, () => JoinRequestsScreen.reject(context, project, widget.joiners, joiner), reason: rejecting),
                 ],
               ),
             ],

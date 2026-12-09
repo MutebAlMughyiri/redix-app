@@ -9,6 +9,7 @@ import '../projects/project.dart';
 import '../words/words.dart';
 import '../entries/add_entry_screen.dart';
 import '../ui/part_keys.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/app_color.dart';
 import '../ui/refusal_text.dart';
 
@@ -86,19 +87,9 @@ class InvoiceSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Tooltip(
-                      message: attaching,
-                      child: OutlinedButton(
-                        key: AddEntryScreen.cameraKey,
-                        onPressed: attaching.isEmpty ? onCamera : null,
-                        child: Text(file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, key: AddEntryScreen.cameraKey.label),
-                      ),
-                    ),
+                    reasonedButton(OutlinedButton.new, AddEntryScreen.cameraKey, file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, onCamera, reason: attaching),
                     const SizedBox(height: 8),
-                    Tooltip(
-                      message: attaching,
-                      child: OutlinedButton(key: AddEntryScreen.filesKey, onPressed: attaching.isEmpty ? onFiles : null, child: Text(words.attachmentsPickFile, key: AddEntryScreen.filesKey.label)),
-                    ),
+                    reasonedButton(OutlinedButton.new, AddEntryScreen.filesKey, words.attachmentsPickFile, onFiles, reason: attaching),
                   ],
                 ),
               ),

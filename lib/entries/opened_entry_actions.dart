@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../approvals/approvals.dart';
 import '../projects/project.dart';
 import '../ui/act_once.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/app_color.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
@@ -72,32 +73,15 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
             ),
             if (row.isPending)
               Expanded(
-                child: Tooltip(
-                  message: approving,
-                  child: FilledButton.tonal(
-                    key: AddEntryScreen.approveKey,
-                    onPressed: approving.isEmpty ? once(() => _approve(row)) : null,
-                    child: Text(words.approvalsApprove, key: AddEntryScreen.approveKey.label),
-                  ),
-                ),
+                child: reasonedButton(FilledButton.tonal, AddEntryScreen.approveKey, words.approvalsApprove, once(() => _approve(row)), reason: approving),
               ),
             if (row.isDraft && row.mayChange)
               Expanded(
-                child: Tooltip(
-                  message: sending,
-                  child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: sending.isEmpty ? once(_sendDraft) : null, child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label)),
-                ),
+                child: reasonedButton(OutlinedButton.new, AddEntryScreen.sendDraftKey, words.entriesSend, once(_sendDraft), reason: sending),
               ),
             if (!_askingRemove)
               Expanded(
-                child: Tooltip(
-                  message: removing,
-                  child: OutlinedButton(
-                    key: AddEntryScreen.removeKey,
-                    onPressed: removing.isEmpty ? once(() => setState(() => _askingRemove = true)) : null,
-                    child: Text(words.entriesRemove, key: AddEntryScreen.removeKey.label),
-                  ),
-                ),
+                child: reasonedButton(OutlinedButton.new, AddEntryScreen.removeKey, words.entriesRemove, once(() => setState(() => _askingRemove = true)), reason: removing),
               ),
           ],
         )),

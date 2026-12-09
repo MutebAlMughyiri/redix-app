@@ -43,10 +43,6 @@ abstract class ApiObject<T> extends ChangeNotifier {
   @protected
   String get loadFailedKey => '$_wordPrefix.loadFailed';
 
-  /// The word key a change says when it could not be sent, nothing answering it.
-  @protected
-  String get noConnectionKey => '$_wordPrefix.noConnection';
-
   /// The word key of why it could not be read; empty when it could.
   String get message => _message;
 
@@ -144,18 +140,6 @@ abstract class ApiObject<T> extends ChangeNotifier {
     }
     _answeredAt = Session.answeredAt(response);
     return madeFrom(response, _fromJson);
-  }
-
-  /// What the API at [path] answers beside this, a JSON object such as how many entries hold a column's values (redix-api #111 R6); empty when it cannot be read.
-  @protected
-  Future<Map<String, dynamic>> objectAt(String path) async {
-    try {
-      final response = await _session.get(path);
-      return response.statusCode == 200 ? madeFrom<Map<String, dynamic>>(response, (json) => json! as Map<String, dynamic>) : const {};
-    } on Exception catch (error) {
-      debugPrint('$path not read: $error');
-      return const {};
-    }
   }
 
   /// Sends a change to the API [path] and, once it has answered, reads this again, so what someone else changed shows as it is now.

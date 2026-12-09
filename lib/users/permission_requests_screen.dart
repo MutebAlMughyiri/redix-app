@@ -7,6 +7,7 @@ import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/act_once.dart';
+import '../ui/reasoned_button.dart';
 import '../ui/api_list_body.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
@@ -112,22 +113,8 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
                 builder: (once) => Wrap(
                   spacing: 8,
                   children: [
-                    Tooltip(
-                      message: approving,
-                      child: TextButton(
-                        key: PermissionRequestsScreen.approveKey(request.id),
-                        onPressed: approving.isEmpty ? once(() => _approve(context, request)) : null,
-                        child: Text(words.permissionRequestsApprove, key: PermissionRequestsScreen.approveKey(request.id).label),
-                      ),
-                    ),
-                    Tooltip(
-                      message: rejecting,
-                      child: TextButton(
-                        key: PermissionRequestsScreen.rejectKey(request.id),
-                        onPressed: rejecting.isEmpty ? once(() => _reject(context, request)) : null,
-                        child: Text(words.permissionRequestsReject, key: PermissionRequestsScreen.rejectKey(request.id).label),
-                      ),
-                    ),
+                    reasonedButton(TextButton.new, PermissionRequestsScreen.approveKey(request.id), words.permissionRequestsApprove, once(() => _approve(context, request)), reason: approving),
+                    reasonedButton(TextButton.new, PermissionRequestsScreen.rejectKey(request.id), words.permissionRequestsReject, once(() => _reject(context, request)), reason: rejecting),
                   ],
                 ),
               ),
