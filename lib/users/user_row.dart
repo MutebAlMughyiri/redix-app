@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
@@ -16,15 +17,7 @@ import '../projects/project.dart';
 /// what can be done to them.
 class UserRow extends StatelessWidget {
   /// The row of [user], calling the given callback when its menu item is chosen.
-  const UserRow({
-    super.key,
-    required this.user,
-    required this.project,
-    required this.onEdit,
-    required this.onPermissions,
-    required this.onDisable,
-    required this.onEnable,
-  });
+  const UserRow({super.key, required this.user, required this.project, required this.onEdit, required this.onPermissions, required this.onDisable, required this.onEnable});
 
   /// The user this row shows.
   final User user;
@@ -52,16 +45,15 @@ class UserRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         key: UsersScreen.rowKey(user.id).body,
-        leading: CircleAvatar(key: UsersScreen.rowKey(user.id).icon, child: Text(user.displayName.characters.take(1).toString(), key: UsersScreen.rowKey(user.id).label)),
+        leading: CircleAvatar(
+          key: UsersScreen.rowKey(user.id).icon,
+          child: Text(user.displayName.characters.take(1).toString(), key: UsersScreen.rowKey(user.id).label),
+        ),
         title: Wrap(
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              user.displayName,
-              key: UsersScreen.nameKey(user.id),
-              style: AppColor.quiet.textUnless(context, !user.isInactive),
-            ),
+            Text(user.displayName, key: UsersScreen.nameKey(user.id), style: AppColor.quiet.textUnless(context, !user.isInactive)),
             if (user.isInactive)
               Chip(
                 key: UsersScreen.statusKey(user.id),
@@ -81,13 +73,13 @@ class UserRow extends StatelessWidget {
           ],
         ),
         trailing: rowMenu(UsersScreen.menuKey(user.id), [
-            rowMenuItem(UsersScreen.editKey, words.usersEdit, onEdit),
-            rowMenuItem(UsersScreen.permissionsKey, words.permissionsTitle, onPermissions),
-            if (user.isInactive)
-              rowMenuItem(UsersScreen.enableKey, words.usersEnable, onEnable)
-            else
-              rowMenuItem(UsersScreen.disableKey, words.usersDisable, onDisable),
-          ]),
+          rowMenuItem(UsersScreen.editKey, words.usersEdit, onEdit, reason: project.refusal(Permission.editUsers, words)),
+          rowMenuItem(UsersScreen.permissionsKey, words.permissionsTitle, onPermissions),
+          if (user.isInactive)
+            rowMenuItem(UsersScreen.enableKey, words.usersEnable, onEnable, reason: project.refusal(Permission.disableUsers, words))
+          else
+            rowMenuItem(UsersScreen.disableKey, words.usersDisable, onDisable, reason: project.refusal(Permission.disableUsers, words)),
+        ]),
       ),
     );
   }

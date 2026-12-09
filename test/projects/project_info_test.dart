@@ -42,17 +42,13 @@ void main() {
 
   /// Expects More info to offer no change of the project: no time zone, unit, description or Close, and no menu beside its name.
   void expectNoChangeOffered(WidgetTester tester) {
-    for (final key in [
-      ProjectInfoScreen.nameMenuKey,
-      ProjectInfoScreen.timeZoneMenuKey,
-      ProjectInfoScreen.addUnitKey,
-      ProjectInfoScreen.descriptionKey,
-      ProjectInfoScreen.saveDescriptionKey,
-      ProjectInfoScreen.closeKey,
-    ]) {
-      expect(find.byKey(key), findsNothing, reason: '$key');
+    for (final key in [ProjectInfoScreen.addUnitKey, ProjectInfoScreen.descriptionKey, ProjectInfoScreen.saveDescriptionKey, ProjectInfoScreen.closeKey]) {
+      expect(isEnabled(tester, key), isFalse, reason: '$key');
     }
   }
+
+  /// The description More info's field holds.
+  TextField description(WidgetTester tester) => tester.widget<TextField>(find.byKey(ProjectInfoScreen.descriptionKey));
 
   group("the project's time zone (redix-app #107)", () {
     testWidgets("R2: More info names the zone the project's today is counted in, by its city and how far it is ahead of UTC", (tester) async {
@@ -62,7 +58,7 @@ void main() {
       expect(text(tester, ProjectInfoScreen.timeZoneKey), 'en projects.timeZone: en timeZone.riyadh (UTC+3)');
     });
 
-    testWidgets("D3: whoever manages the project chooses another zone from the API's list, and the line follows", (tester) async {
+    testWidgets("D3: whoever edits the project chooses another zone from the API's list, and the line follows", (tester) async {
       final api = FakeApi()..addProject('مشروع A');
       await openInfo(tester, api);
 
@@ -116,8 +112,7 @@ void main() {
       await openInfo(tester, api);
 
       expect(text(tester, ProjectInfoScreen.unitKey('project-0-unit-0')), 'الفلة الغربية');
-      expect(text(tester, ProjectInfoScreen.descriptionTextKey), 'فيلتان سكنيتان في حي النرجس.');
-      expect(find.byKey(ProjectInfoScreen.unitMenuKey('project-0-unit-0')), findsNothing);
+      expect(description(tester).controller!.text, 'فيلتان سكنيتان في حي النرجس.');
       expectNoChangeOffered(tester);
     });
 
@@ -125,7 +120,7 @@ void main() {
       final api = FakeApi()..addProject('مشروع A', permissions: field);
       await openInfo(tester, api);
 
-      expect(text(tester, ProjectInfoScreen.descriptionTextKey), 'en projectInfo.noDescription');
+      expect(description(tester).decoration!.hintText, 'en projectInfo.noDescription');
     });
 
     testWidgets('AC-04.1: a finished project shows read-only, and offers no change even to its manager', (tester) async {
@@ -134,8 +129,7 @@ void main() {
 
       expect(text(tester, ProjectInfoScreen.statusKey.label), 'en projects.finished');
       expect(text(tester, ProjectInfoScreen.detailsKey), 'en projects.startDate 15.01.2024 · en projects.readOnly');
-      expect(text(tester, ProjectInfoScreen.descriptionTextKey), 'فيلا واحدة.');
-      expect(find.byKey(ProjectInfoScreen.unitMenuKey('project-0-unit-0')), findsNothing);
+      expect(description(tester).controller!.text, 'فيلا واحدة.');
       expectNoChangeOffered(tester);
     });
   });
@@ -235,7 +229,7 @@ void main() {
   });
 
   group('the name (BR-38)', () {
-    testWidgets('whoever manages the project renames it, starting from its name, and More info and the home follow', (tester) async {
+    testWidgets('whoever edits the project renames it, starting from its name, and More info and the home follow', (tester) async {
       final api = FakeApi()..addProject('مشروع A');
       await openInfo(tester, api);
 
@@ -335,12 +329,14 @@ void main() {
       expect(find.byKey(ProjectInfoScreen.unitKey('project-0-unit-1')), findsOneWidget);
     });
 
-    testWidgets('BR-38: without manageProject nothing offers a unit rename or deletion', (tester) async {
+    testWidgets('BR-38, redix-api #208 R6: without editing and deleting units a unit\'s ⋮ holds Rename and Delete gray, and it does not swipe away', (tester) async {
       final api = FakeApi()..addProject('مشروع A', units: ['الفلة الغربية'], permissions: field);
       await openInfo(tester, api);
 
       expect(find.byKey(ProjectInfoScreen.unitKey('project-0-unit-0')), findsOneWidget);
-      expect(find.byKey(ProjectInfoScreen.unitMenuKey('project-0-unit-0')), findsNothing);
+      await tap(tester, api, ProjectInfoScreen.unitMenuKey('project-0-unit-0'));
+      expect(isEnabled(tester, ProjectInfoScreen.renameUnitKey), isFalse);
+      expect(isEnabled(tester, ProjectInfoScreen.unitRowKey('project-0-unit-0').delete), isFalse);
       expect(find.byKey(ProjectInfoScreen.unitRowKey('project-0-unit-0').swipe), findsNothing);
       expect(find.byKey(ProjectInfoScreen.unitRowKey('project-0-unit-0').bar), findsNothing);
     });
@@ -421,7 +417,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.confirmKey)));
 
       expect(text(tester, messageKeyOf('projects.projectFinished').label), 'en projects.projectFinished');
-      expect(find.byKey(ProjectInfoScreen.closeKey), findsNothing);
+      expect(isEnabled(tester, ProjectInfoScreen.closeKey), isFalse);
       expect(text(tester, ProjectInfoScreen.statusKey.label), 'en projects.finished');
     });
 

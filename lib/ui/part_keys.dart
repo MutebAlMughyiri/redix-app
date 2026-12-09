@@ -45,4 +45,7 @@ extension PartKeys on Key? {
 
   /// The key of the button that takes back what the element asks.
   Key get cancel => ValueKey((this, 'cancel'));
+
+  /// The key of the ⋮ entry that deletes the element its swipe deletes too (redix-api #208 R6).
+  Key get delete => ValueKey((this, 'delete'));
 }

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
 import '../ui/part_keys.dart';
@@ -137,14 +138,20 @@ class _SupplierPickerState extends State<SupplierPicker> {
                 ),
               ),
             ),
-            if (widget.project.mayAddSupplier)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(key: SupplierPicker.quickAddKey, onPressed: _quickAdd, child: Text(words.suppliersQuickAdd, key: SupplierPicker.quickAddKey.label)),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: Tooltip(
+                  message: widget.project.refusal(Permission.addSupplier, words),
+                  child: OutlinedButton(
+                    key: SupplierPicker.quickAddKey,
+                    onPressed: widget.project.mayChange(Permission.addSupplier) ? _quickAdd : null,
+                    child: Text(words.suppliersQuickAdd, key: SupplierPicker.quickAddKey.label),
+                  ),
                 ),
               ),
+            ),
           ],
         ),
       ),

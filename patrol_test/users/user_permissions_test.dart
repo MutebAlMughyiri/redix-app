@@ -53,16 +53,17 @@ void main() {
       await $.goTo($(HomeScreen.approvalsKey(member.projectId)));
     });
 
-    phoneCase('unticking takes it away, and their home follows', ($) async {
+    phoneCase('redix-api #208 R1: unticking takes it away, and their home follows, Waiting for approval standing gray', ($) async {
       final manager = await Given.manager();
-      final member = await Given.member(manager, permissions: [Permission.approveEntries]);
+      final member = await Given.member(manager, permissions: [Permission.seeApprovals]);
       await onPermissions($, manager, member.id);
-      await tick($, Permission.approveEntries, ticked: false);
+      await tick($, Permission.seeApprovals, ticked: false);
       await $.back();
       await $.back();
       await $.switchPersonTo(member, projectId: manager.projectId);
       await $.goTo($(HomeScreen.documentsKey(member.projectId)));
-      expect(await $.anyProjectSettingPage(HomeScreen.approvalsKey(member.projectId)), isFalse);
+      expect(await $.anyProjectSettingPage(HomeScreen.approvalsKey(member.projectId)), isTrue);
+      expect($.isEnabled(HomeScreen.approvalsKey(member.projectId)), isFalse);
     });
 
     phoneCase('unticking See the project takes them off the list', ($) async {
@@ -80,7 +81,7 @@ void main() {
       await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));
       final id = await $.idOf('users.name.', () async => manager.id);
       await $.menuChoice(UsersScreen.menuKey(id), UsersScreen.permissionsKey);
-      final key = UserPermissionsScreen.permissionKey(Permission.manageUsers);
+      final key = UserPermissionsScreen.permissionKey(Permission.grantPermissions);
       await $.tapOn(key);
       await $.messageSays('users.lastManager', $.words.usersLastManager);
       expect($.isTicked(key), isTrue);

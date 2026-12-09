@@ -4,7 +4,7 @@
 
 **Purpose:** see where the money is, compare the accounts with the books, and record money into a revenue sheet such as رأس المال, and out of it.
 
-**Who uses it:** whoever may move money enters these. Everyone sees the accounts and the difference; a table of رأس المال is seen as any table is (BR-31).
+**Who uses it:** whoever holds `reconcileAccounts` enters these (redix-api #208 R3). Everyone sees the accounts and the difference; a table of رأس المال is seen as any table is (BR-31).
 
 `ApiObject` now owns reading and changing anything the API owns; `ApiList` is one of those that holds a list.
 
@@ -16,7 +16,7 @@ Money a partner pays from their own is entered into their table (redix-api #96, 
 | Pulling Accounts down reads the card above the accounts again; there is no Refresh button (the owner, 9 Nov 2026) | `AccountsScreen` (`alsoRefresh`) | `the owner, 9 Nov 2026: there is no Refresh button, and pulling the list down reads the card above the accounts again` |
 | Typing a balance shows the total and the difference, and saving sends each | `ReconcileScreen` | `typing a balance shows the total and the difference, and saving sends each` |
 | A balance left empty stops it before it is sent | `ReconcileScreen._save` | `a balance left empty stops it before it is sent` |
-| Only whoever moves money enters balances; everyone sees the card | `AccountsScreen`, `Project.mayMoveMoney` | `only whoever moves money enters balances, and everyone sees the card` |
+| Only whoever holds `reconcileAccounts` enters balances, and only `transferMoney` transfers; everyone sees the card (redix-api #208 R3) | `AccountsScreen`, `Project.refusal` | `only whoever holds transferMoney transfers and reconcileAccounts enters balances: both bottom buttons are grayed for anyone else, and everyone sees the card` |
 | Transfers between accounts are UC-015's: their removal of 8 Nov 2026 was undone on 10 Nov (the owner) | `AccountsScreen`, `TransferDialog` | `transfers_history_test.dart`: FR-23, AC-23.1 |
 | R3, R5, R13, redix-api #193 R33: Finance finds the revenue items, رأس المال among them with its partners' tables; the search finds رأس المال by its name in either spelling; R9: whoever moves no money finds none of them | `TablePicker`, `EntryTable` | `one_entry_test.dart`: R3, R5, R13; redix-api #109 (the search); R9; `permission_gates_test.dart`: two gates |
 | Money put in with its receipt is sent for approval through the one route, asking no payment method; with «سحب مبلغ» of «نوع الحركة», it is taken out (redix-api #110, #193 R36, R47) | `AddEntryScreen` | `one_entry_test.dart`: R8; R7 |

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/bottom_button.dart';
@@ -134,7 +135,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
         builder: (context, _) => BottomButton(
           buttonKey: ReportsScreen.issueKey,
           label: words.reportsIssue.fill(['${widget.nextReport.value.number}']),
-          onPressed: project.mayIssueReports ? () => _askToIssue(widget.nextReport.value) : null,
+          onPressed: () => _askToIssue(widget.nextReport.value),
+          reason: project.refusal(Permission.generateReports, words),
         ),
       ),
     );

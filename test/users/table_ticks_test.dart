@@ -95,6 +95,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(UsersScreen.newUserKey)));
     await tester.enterText(find.byKey(NewUserScreen.nameKey), 'سارة');
     await tester.enterText(find.byKey(NewUserScreen.emailKey), 'sara@example.com');
+    await tester.pumpAndSettle();
     await unfold(tester, api, api.categories['project-0']!.last['id']! as String);
 
     await tap(tester, api, TableTicks.tableKey(finishing));

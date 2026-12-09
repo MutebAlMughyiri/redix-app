@@ -180,7 +180,7 @@ void main() {
   });
 
   testWidgets("redix-api #119, findings row 201: حذف removes the approved entry read only, by its own id while someone records another, and goes back to the list without it", (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
     api.addEntry(isMine: false);
 
@@ -279,21 +279,21 @@ void main() {
     expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
   });
 
-  testWidgets('redix-api #119: what is approved cannot be changed, and حذف shows only to whoever holds the removal, approving entries or not', (tester) async {
+  testWidgets('redix-api #119, #208 R1: what is approved cannot be changed, and حذف works only for whoever holds the removal, gray for anyone else', (tester) async {
     final field_ = await openEntries(tester, (api) => api.addEntry(status: 'approved'));
     await openActions(tester, field_, 'entry-0');
 
     expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
     expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en expenses.entryApproved');
-    expect(find.byKey(AddEntryScreen.removeKey), findsNothing);
+    expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
   });
 
-  testWidgets('redix-api #119: approving entries is not removing them, so Finance without the removal finds no حذف', (tester) async {
+  testWidgets('redix-api #119, #208 R1: approving entries is not removing them, so Finance without the removal finds حذف gray', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: managerAndFinance);
 
     await openActions(tester, api, 'entry-0');
 
-    expect(find.byKey(AddEntryScreen.removeKey), findsNothing);
+    expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
   });
 
   testWidgets('the owner, 9 Nov 2026: there is no Refresh button, and pulling the list down reads the entries again', (tester) async {
@@ -310,7 +310,7 @@ void main() {
   });
 
   testWidgets('redix-api #119: a removal being sent cannot be sent again: its button is disabled until the answer comes', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
     api.heldEntryChange = Completer<void>();
 
@@ -328,7 +328,7 @@ void main() {
   });
 
   testWidgets('redix-api #119 (the owner, 12 Nov 2026): حذف on the page asks in place, with no window, and إلغاء brings the buttons back, sending nothing', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
 
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
@@ -341,7 +341,7 @@ void main() {
   });
 
   testWidgets('redix-api #119: an approved entry removed on its page comes back from the bar, and the list shows it again', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
@@ -369,7 +369,7 @@ void main() {
   testWidgets('redix-api #119: an approved entry swiped away comes back from the bar; a draft, deleted for good, offers no undo', (tester) async {
     final api = await openEntries(tester, (api) => api
       ..addEntry(status: 'approved')
-      ..addEntry(status: 'draft'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+      ..addEntry(status: 'draft'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
 
     await swipeToRemove(tester, api, EntriesScreen.rowKey('entry-0'));
     expect(find.byKey(messageKeyOf('swipe.removed').icon), findsOneWidget);
@@ -382,7 +382,7 @@ void main() {
   });
 
   testWidgets('redix-api #119: an undo the API refuses says why, and the entry stays removed', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await swipeToRemove(tester, api, EntriesScreen.rowKey('entry-0'));
 
     api.entryChangeAnswer = (status: 409, code: 'notRemoved');
@@ -393,7 +393,7 @@ void main() {
   });
 
   testWidgets('redix-api #119: a tap away from the question closes it, and nothing is removed', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await swipeToAsk(tester, api, EntriesScreen.rowKey('entry-0'));
     expect(find.byKey(EntriesScreen.rowKey('entry-0').question), findsOneWidget);
 
@@ -410,7 +410,7 @@ void main() {
       api
         ..addEntry(status: 'approved')
         ..entryChangeAnswer = (status: 403, code: 'notYourEntry');
-    }, permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    }, permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
 
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
@@ -449,7 +449,7 @@ void main() {
   });
 
   testWidgets('AC-50.1, redix-api #119: an approved entry swipes away for whoever holds the removal', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     expect(find.byKey(EntriesScreen.rowKey('entry-0').bar), findsOneWidget);
 
     await swipeToRemove(tester, api, EntriesScreen.rowKey('entry-0'));
@@ -479,7 +479,7 @@ void main() {
   }
 
   testWidgets('redix-api #119: an approved bill cannot be changed, and whoever holds the removal removes it by حذف, so it leaves the list', (tester) async {
-    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsOneWidget);
     await openActions(tester, api, 'entry-0');
 

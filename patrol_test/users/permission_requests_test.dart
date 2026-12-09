@@ -25,7 +25,7 @@ void main() {
       await $.tapOn(HomeScreen.myPermissionsKey(member.projectId));
       await $.tapOn(MyPermissionsScreen.askKey);
 
-      await $.tapOn(PermissionRequestScreen.permissionKey(Permission.moveMoney).body);
+      await $.tapOn(PermissionRequestScreen.permissionKey(Permission.transferMoney).body);
       await $.tapOn(PermissionRequestScreen.sendKey);
       await $.fill(OneFieldDialog.fieldKey, 'أنقل المال');
       await $.picture('permission-request');
@@ -33,7 +33,7 @@ void main() {
 
       await $.messageShows('permissionRequests.sent');
       final waiting = await Given.waitingPermissionRequests(manager);
-      expect(waiting.single['gives'], ['moveMoney']);
+      expect(waiting.single['gives'], ['transferMoney']);
       expect(waiting.single['reason'], 'أنقل المال');
     });
 
@@ -48,7 +48,7 @@ void main() {
       await $.tapOn(PermissionRequestsScreen.approveKey(request));
 
       await $.messageShows('permissionRequests.approvedDone');
-      expect(await Given.permissionsOf(manager, member.email), contains('moveMoney'));
+      expect(await Given.permissionsOf(manager, member.email), contains('transferMoney'));
     });
 
     phoneCase('R8: the manager refuses a request with its reason, and the person reads it on صلاحياتي', ($) async {
@@ -65,7 +65,7 @@ void main() {
       await $.onTheHome(member);
       await $.tapOn(HomeScreen.myPermissionsKey(member.projectId));
       await $.saysContaining(MyPermissionsScreen.requestKey, 'ليس الآن');
-      expect(await Given.permissionsOf(manager, member.email), isNot(contains('moveMoney')));
+      expect(await Given.permissionsOf(manager, member.email), isNot(contains('transferMoney')));
     });
   });
 }

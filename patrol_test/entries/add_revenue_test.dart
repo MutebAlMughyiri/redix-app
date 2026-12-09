@@ -69,7 +69,7 @@ void main() {
       await $.says(AddEntryScreen.messageKey, $.words.expensesInvalidAmount);
     });
 
-    phoneCase('R9: without moveMoney no revenue item is offered', ($) async {
+    phoneCase('R9, redix-api #208 R3: without recording revenue no revenue item is offered', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.recordEntries]);
       await $.onAddEntry(member);
       await $.tapOn(AddEntryScreen.tableKey);

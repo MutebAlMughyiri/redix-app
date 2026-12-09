@@ -45,7 +45,7 @@ Settings has **«بريدي»** (`SharedSettingsScreen.myEmailKey`, `.title`, `.
 | Code | `SharedSettingsScreen.myEmailCodeKey` | «حفظ» (`ChangeDialog.saveKey`) makes the address the email (`POST /me/email/confirm`), then the session is renewed and «بريدي» shows it; until then the old one holds |
 | Message | `ChangeDialog.messageKey` | Why a step was refused, keeping what was typed |
 
-The home, `HomeScreen` at `/projects/:projectId`, shows the project's card; its Settings hold Users (`manageUsers`) and More info, where Add unit and Close project are (`manageProject`, UC-006). Settings has **Switch project** (`SharedSettingsScreen.switchProjectKey`), which goes to the list.
+The home, `HomeScreen` at `/projects/:projectId`, shows the project's card; its Settings hold Users (`seeUsers`) and More info, where Add unit (`addUnits`) and Close project (`closeProject`) are (UC-006). Settings has **Switch project** (`SharedSettingsScreen.switchProjectKey`), which goes to the list.
 
 The button beside Settings, `HomeScreen.collapseKey`, hides the conclusion (`SummaryCard`) and the project's buttons (`ProjectSettingsCard`) completely, and shows them again. The phone keeps it as `summary_projectSetting_state`, 1 expanded and 0 collapsed, through `LocalConfig`.
 

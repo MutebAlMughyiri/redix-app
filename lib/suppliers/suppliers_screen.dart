@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
@@ -18,7 +19,7 @@ import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 
-/// A project's supplier register (UC-017): everyone with access sees it, and whoever keeps the settings adds, changes and disables its suppliers.
+/// A project's supplier register (UC-017): every member sees it, and adding, changing and disabling each asks its own permission (redix-api #208 R3).
 class SuppliersScreen extends StatefulWidget {
   /// The screen, showing and changing the [suppliers] of [project].
   const SuppliersScreen({super.key, required this.project, required this.suppliers});
@@ -90,7 +91,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         bottomNavigationBar: BottomButton.add(
           buttonKey: SuppliersScreen.addKey,
           label: words.suppliersNew,
-          onPressed: project.mayManageSettings ? () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: Supplier.none(), suppliers: suppliers)) : null,
+          onPressed: () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: Supplier.none(), suppliers: suppliers)),
+          reason: project.refusal(Permission.addSupplier, words),
         ),
         body: ApiListBody<Supplier>(
           list: suppliers,
@@ -99,7 +101,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
             hint: words.commonSearchIn.fill([words.suppliersTitle]),
             textOf: (supplier) => partsLine([supplier.name, supplier.vatNumber, supplier.mobile]),
           ),
-          itemBuilder: (supplier) => SupplierRow(supplier: supplier, suppliers: suppliers, mayChange: project.mayManageSettings),
+          itemBuilder: (supplier) => SupplierRow(project: project, supplier: supplier, suppliers: suppliers),
         ),
       ),
     );

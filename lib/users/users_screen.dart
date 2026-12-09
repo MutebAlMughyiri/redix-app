@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../ui/api_list_body.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/title_bar_add.dart';
@@ -124,7 +125,12 @@ class _UsersScreenState extends State<UsersScreen> {
           title: ScreenTitle(words.usersTitle, subject: widget.project.name),
           actions: [
             const SearchIcons(),
-            TitleBarAdd(buttonKey: UsersScreen.newUserKey, tooltip: words.usersNew, onPressed: () => context.push(NewUserScreen.pathOf(users.projectId))),
+            TitleBarAdd(
+              buttonKey: UsersScreen.newUserKey,
+              tooltip: words.usersNew,
+              onPressed: () => context.push(NewUserScreen.pathOf(users.projectId)),
+              reason: widget.project.refusal(Permission.addUsers, words),
+            ),
           ],
         ),
         body: ApiListBody<User>(
@@ -138,7 +144,7 @@ class _UsersScreenState extends State<UsersScreen> {
               context: context,
               builder: (_) => EditUserDialog(user: user, users: widget.users),
             ),
-            onPermissions: () => context.push(UserPermissionsScreen.pathOf(users.projectId, user.id), extra: widget.project.name),
+            onPermissions: () => context.push(UserPermissionsScreen.pathOf(users.projectId, user.id), extra: widget.project),
             onDisable: () => _askToDisable(user),
             onEnable: () => showRefusalOf(context, widget.users.enable(user)),
           ),

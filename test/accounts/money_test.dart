@@ -230,7 +230,7 @@ void main() {
       ]);
     });
 
-    testWidgets('only whoever moves money transfers and enters balances: both bottom buttons are grayed for anyone else, and everyone sees the card', (tester) async {
+    testWidgets('only whoever holds transferMoney transfers and reconcileAccounts enters balances: both bottom buttons are grayed for anyone else, and everyone sees the card', (tester) async {
       await openBalances(tester, (api) => api..addAccount('project-0', 'حساب')..addAccount('project-0', 'كاش'), permissions: field);
 
       expect(find.byKey(ReconciliationCard.neverKey), findsOneWidget);

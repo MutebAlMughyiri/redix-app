@@ -37,15 +37,15 @@ void main() {
 
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
-  testWidgets('AC-57.2, UC-073 D2, D10: without «ملفات المشروع» «استيراد ملف» is not there, whatever else one holds', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'manageProjectFiles') permission]);
+  testWidgets('AC-57.2, UC-073 D2, D10, redix-api #208 R1: without importing a project file «استيراد ملف» stands gray, whatever else one holds', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'importProjectFile') permission]);
     await openProject(tester, api);
     await openProjectInfo(tester, api);
-    expect(find.byKey(importFile), findsNothing);
+    expect(isEnabled(tester, importFile), isFalse);
   });
 
-  testWidgets('AC-57.2, UC-073 D2: «ملفات المشروع» opens «استيراد ملف» without «إدارة المشروع»', (tester) async {
-    await onTheHome(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'manageProject') permission]);
+  testWidgets('AC-57.2, UC-073 D2, redix-api #208 R3: importing a project file opens «استيراد ملف» without editing the project', (tester) async {
+    await onTheHome(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'editProject') permission]);
     expect(isEnabled(tester, importFile), isTrue);
     expect(text(tester, importFile.label), 'en projects.importFile');
   });

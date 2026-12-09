@@ -73,7 +73,7 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
         ),
         const SizedBox(height: 8),
         VatNumberField(controller: _vatNumber),
-        if (!widget.project.may(Permission.manageSettings)) ...[
+        if (!widget.project.may(Permission.approveSuppliers)) ...[
           const SizedBox(height: 8),
           Text(words.suppliersPendingHint, key: SupplierPicker.pendingHintKey, style: Theme.of(context).textTheme.bodySmall),
         ],

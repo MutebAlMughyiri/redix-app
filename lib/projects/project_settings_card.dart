@@ -59,13 +59,16 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     super.dispose();
   }
 
-  /// A button opening [path], gray for an empty path, a screen not built yet, and without [mayOpen], a screen the user may not open (redix-api #131: gray, never
-  /// hidden). Its name takes two lines at most.
-  Widget _button(Key key, String label, String path, {bool mayOpen = true}) => TextButton(
-    key: key,
-    style: TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),
-    onPressed: path.isEmpty || !mayOpen ? null : () => widget.onOpen(path),
-    child: Text(label, key: key.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+  /// A button opening [path], gray for an empty path, a screen not built yet, and with a [reason], why the user may not open it, shown on a long press (redix-api #208
+  /// R1, D14: gray, never hidden). Its name takes two lines at most.
+  Widget _button(Key key, String label, String path, [String reason = '']) => Tooltip(
+    message: reason,
+    child: TextButton(
+      key: key,
+      style: TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),
+      onPressed: path.isEmpty || reason.isNotEmpty ? null : () => widget.onOpen(path),
+      child: Text(label, key: key.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+    ),
   );
 
   /// [buttons] two to a row, in two rows sharing the page's height.
@@ -93,26 +96,25 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     final words = Words.of(context);
     final project = widget.project;
     final id = project.id;
+    String lacking(Permission permission) => project.lacking(permission, words);
     final buttons = [
-      _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id)),
-      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), mayOpen: project.maySeePeriodicReports),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), mayOpen: project.maySeeReports),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), mayOpen: project.maySeeReports),
-      _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id)),
-      _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id)),
+      _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), lacking(Permission.seeContracts)),
+      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), project.wholeLacking(Permission.seeReports, words)),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), lacking(Permission.seeExpenses)),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), lacking(Permission.seeRevenue)),
+      _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), lacking(Permission.seeSuppliers)),
+      _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), lacking(Permission.seeAccounts)),
       // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.
-      _button(HomeScreen.vatKey(id), words.vatTitle, '', mayOpen: project.maySeeReports),
-      if (project.may(Permission.approveEntries)) _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id)),
-      _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id)),
+      _button(HomeScreen.vatKey(id), words.vatTitle, '', lacking(Permission.seeVat)),
+      _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id), lacking(Permission.seeApprovals)),
+      _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id), lacking(Permission.seeDocuments)),
       _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id)),
-      if (project.may(Permission.seeProjectHistory)) _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id)),
+      _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id), lacking(Permission.seeProjectHistory)),
       _button(HomeScreen.myPermissionsKey(id), words.permissionsMine, MyPermissionsScreen.pathOf(id)),
-      if (project.may(Permission.manageUsers)) ...[
-        _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id)),
-        _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id)),
-        _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id)),
-      ],
-      if (project.may(Permission.manageSettings)) _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id)),
+      _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id), lacking(Permission.seeUsers)),
+      _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id), lacking(Permission.seePermissionRequests)),
+      _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id), lacking(Permission.seeJoinRequests)),
+      _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id), lacking(Permission.seePaymentMethods)),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(

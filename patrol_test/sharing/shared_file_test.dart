@@ -58,7 +58,7 @@ void main() {
     phoneCase('with more than one project, the person chooses', ($) async {
       final manager = await Given.manager();
       final other = await Given.manager();
-      await Given.joined(manager, by: other, permissions: [Permission.recordEntries, Permission.attachFiles]);
+      await Given.joined(manager, by: other, permissions: [Permission.recordEntries, Permission.attachInvoices]);
       await shareInto($, manager);
       await $.reach($(ShareScreen.projectKey(manager.projectId)));
       await $.reach($(ShareScreen.projectKey(other.projectId)));
@@ -78,7 +78,7 @@ void main() {
 
     phoneCase('AC-49.9: someone without «إدارة قيود الآخرين» finds only their own entries', ($) async {
       final manager = await Given.manager();
-      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.attachFiles, Permission.chargeAnyAccount]);
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.attachInvoices, Permission.chargeAnyAccount]);
       final theirs = await Given.entry(manager);
       final own = await Given.entry(member, accountId: await Given.account(manager));
       await shareInto($, member);

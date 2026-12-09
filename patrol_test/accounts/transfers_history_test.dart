@@ -256,7 +256,7 @@ void main() {
 
     phoneCase('H10, redix-api #86 R13: the person chip\'s «أنا» keeps the signed-in person\'s own lines', ($) async {
       final manager = await Given.manager();
-      final mover = await Given.member(manager, permissions: [Permission.moveMoney]);
+      final mover = await Given.member(manager, permissions: [Permission.transferMoney]);
       final firstName = 'حساب ${Given.unique()}';
       final secondName = 'كاش ${Given.unique()}';
       final first = await Given.account(manager, name: firstName);

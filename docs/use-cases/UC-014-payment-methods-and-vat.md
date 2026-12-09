@@ -3,7 +3,7 @@
 # UC-014: Manage payment methods
 
 **What it is for:** keeping the payment methods entries choose from (FR-40).
-**Who uses it:** whoever holds `manageSettings` in the project, which is Finance. A finished project shows them with nothing to change.
+**Who uses it:** whoever holds `seePaymentMethods` reads them; `addPaymentMethods`, `editPaymentMethods`, `disablePaymentMethods` and `deletePaymentMethods` each work their own choice, which Finance holds (redix-api #208 R3). A finished project shows them with nothing to change.
 **Issue:** redix-app #33; the API side is redix-api #32.
 
 ## Screens
@@ -14,7 +14,7 @@ The home of a project, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Payment methods | `HomeScreen.paymentMethodsKey` | Opens the screen below; shown with `manageSettings` |
+| Payment methods | `HomeScreen.paymentMethodsKey` | Opens the screen below with `seePaymentMethods`; gray, saying so, without it (redix-api #208 R1) |
 
 [Payment methods](../guide/payment-methods.md), `PaymentMethodsScreen` at `/projects/:projectId/payment-methods`:
 
@@ -50,8 +50,8 @@ The home of a project, `HomeScreen`:
 | A swipe deletes a method once confirmed in its row (redix-api #119); a method an expense was paid with is not deleted, and the refusal says to disable it | `PaymentMethods.delete`, `SwipeToRemove` | `redix-api #102: a swipe deletes a method once confirmed in its row (redix-api #119), and the method leaves the list`, `a method an expense was paid with is not deleted, and the refusal says to disable it` |
 | A refused change says why | `showRefusalOf` | `a refused disable says why` |
 | A number may be typed in Arabic digits, since the app is Arabic first | `parseNumber` | `a typed number reads Western and Arabic digits and thousands separators` |
-| A finished project shows them with nothing to change (AC-04.1) | `Project.mayManageSettings` | `a finished project shows its methods with nothing to change` |
-| Without `manageSettings` there is no way in | `ProjectSettingsCard` | `without manageSettings there is no way in` |
+| A finished project shows them with nothing to change, each ⋮ holding its choices gray (AC-04.1, redix-api #208 R12) | `Project.refusal` | `redix-api #208 R12: a finished project shows its methods with nothing to change, each ⋮ holding its choices gray` |
+| Without `seePaymentMethods` their button stands gray (redix-api #208 R1) | `ProjectSettingsCard` | `redix-api #208 R1: without seeing the payment methods their button stands gray` |
 | It fits 360 points wide in both languages (AC-N03) | `PaymentMethodsScreen` | `AC-N03` in `test/settings/account_test.dart` |
 
 The real app runs on a real phone against the real API in `patrol_test/settings/payment_methods_test.dart`, one case per rule.

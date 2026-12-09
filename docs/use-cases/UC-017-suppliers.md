@@ -3,7 +3,7 @@
 # UC-017: Manage suppliers
 
 **What it is for:** keeping a project's supplier register clean: adding, changing and disabling suppliers, and seeing which wait for approval.
-**Who uses it:** whoever holds `manageSettings` changes it, which is Finance. Everyone with access reads it.
+**Who uses it:** `addSupplier`, `editSuppliers` and `disableSuppliers` each work their own choice, which Finance holds (redix-api #208 R3). Every member reads it (`seeSuppliers`).
 **Issue:** redix-app #36; the API side is redix-api #35.
 
 ## Screens
@@ -20,10 +20,10 @@ The project's home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Add supplier | `SuppliersScreen.addKey` | Opens the dialog; shown with `manageSettings` |
+| Add supplier | `SuppliersScreen.addKey` | Opens the dialog; gray without `addSupplier` |
 | A supplier's name | `SuppliersScreen.nameKey(id)` | |
 | That it is disabled or pending approval, and its VAT number or that it has none | `SuppliersScreen.detailsKey(id)` | |
-| A supplier's menu | `SuppliersScreen.menuKey(id)` | Shown with `manageSettings` |
+| A supplier's menu | `SuppliersScreen.menuKey(id)` | Always there: Edit (`editSuppliers`), Disable or Enable (`disableSuppliers`), each gray with its reason without it or in a finished project (redix-api #208 R12) |
 | Edit, Disable, Enable, in the menu | `SuppliersScreen.editKey`, `disableKey`, `enableKey` | |
 | The name, in the dialog | `SuppliersScreen.supplierNameKey` | |
 | The VAT number, in the dialog | `SuppliersScreen.vatNumberKey` | Arabic digits are sent as Western ones |
@@ -37,7 +37,6 @@ The project's home, `HomeScreen`:
 | Call | When |
 | --- | --- |
 | `GET /projects/{id}/suppliers` | Opening the screen, and after every change |
-| `GET /projects/{id}/categories/offered?itemType=purchases` | Opening the screen with `manageSettings` |
 | `POST /projects/{id}/suppliers`, `.../{supplierId}`, `.../{supplierId}/disable`, `.../enable` | Adding, editing, disabling and enabling |
 
 ## Rules and where they live
@@ -58,8 +57,8 @@ The project's home, `HomeScreen`:
 | Disabled, it stays on the list, marked, and can be enabled (BR-15) | `SupplierRow` | `a disabled supplier stays on the list, marked, and can be enabled` |
 | The general cash supplier stays active, and the refusal says why; no menu in the app has a disabled entry with a reason, so the refusal is what shows | `showRefusalOf`, the word `suppliers.generalCashSupplier` | `the general cash supplier stays active, and the refusal says why` |
 | A project with no suppliers says so | `ApiListBody` | `a project with no suppliers says so` |
-| Without keeping the settings there is nothing to change | `Project.mayManageSettings` | `without keeping the settings the register shows with nothing to change` |
-| A finished project shows it with nothing to change (AC-04.1) | `Project.mayManageSettings` | `a finished project shows its register with nothing to change` |
+| A member who only sees the suppliers finds nothing to change, each ⋮ holding its choices gray (redix-api #208 R12) | `Project.refusal` | `redix-api #208 R12: a member who only sees the suppliers finds nothing to change, each ⋮ holding its choices gray` |
+| A finished project shows it with nothing to change (AC-04.1) | `Project.refusal` | `redix-api #208 R12: a finished project shows its register with nothing to change, each ⋮ holding its choices gray` |
 | A list that cannot be read says so | `ApiListBody` | `a list that cannot be read says so` |
 | It fits 360 points wide in both languages (AC-N03) | `SuppliersScreen`, `SupplierDialog` | `AC-N03` in `test/settings/account_test.dart` |
 

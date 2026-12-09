@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/attachment.dart';
 import '../attachments/attachments.dart';
@@ -126,7 +127,14 @@ class _ContractDialogState extends State<ContractDialog> {
         ),
       ),
     const SizedBox(height: 8),
-    if (widget.project.mayAttachFiles) OutlinedButton(key: ContractsScreen.addDocumentKey, onPressed: _addDocument, child: Text(words.contractsAddDocument, key: ContractsScreen.addDocumentKey.label)),
+    Tooltip(
+      message: widget.project.refusal(Permission.attachContractDocuments, words),
+      child: OutlinedButton(
+        key: ContractsScreen.addDocumentKey,
+        onPressed: widget.project.mayChange(Permission.attachContractDocuments) ? _addDocument : null,
+        child: Text(words.contractsAddDocument, key: ContractsScreen.addDocumentKey.label),
+      ),
+    ),
     if (_documentMessage.isNotEmpty) refusalText(context, words.text(_documentMessage), ContractsScreen.documentMessageKey),
   ];
 

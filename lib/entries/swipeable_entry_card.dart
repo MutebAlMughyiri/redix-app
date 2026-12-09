@@ -46,7 +46,7 @@ class SwipeableEntryCard extends StatelessWidget {
     rowKey: EntriesScreen.rowKey(entry.id),
     mayRemove: entry.mayRemoveIn(project),
     onRemove: () => _changed(entries.delete(entry)),
-    onUndo: entry.isApproved ? () => _changed(entries.restore(entry)) : SwipeToRemove.noUndo,
+    onUndo: entry.mayRestoreIn(project) ? () => _changed(entries.restore(entry)) : SwipeToRemove.noUndo,
     side: entry.status.sideIn(context),
     child: EntryCard(entry: entry, onTap: () => onOpen(EntriesScreen.entryPathOf(project.id, entry))),
   );

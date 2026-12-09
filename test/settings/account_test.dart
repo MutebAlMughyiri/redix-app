@@ -282,7 +282,7 @@ void main() {
     await signIn(tester, api);
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
 
-    expect(find.byKey(SharedSettingsScreen.registeredKey), findsNothing);
+    expect(isEnabled(tester, SharedSettingsScreen.registeredKey), isFalse);
     expect(text(tester, SharedSettingsScreen.whoKey.subtitle), 'owner@example.com');
   });
 
@@ -568,7 +568,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.menuKey('user-1'))));
       [UsersScreen.editKey, UsersScreen.permissionsKey, UsersScreen.disableKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.permissionsKey)));
-      [UserPermissionsScreen.nameKey, UserPermissionsScreen.hintKey, UserPermissionsScreen.permissionKey(Permission.readProject), UserPermissionsScreen.permissionKey(Permission.manageUsers)].forEach(expectFits);
+      [UserPermissionsScreen.nameKey, UserPermissionsScreen.hintKey, UserPermissionsScreen.permissionKey(Permission.readProject), UserPermissionsScreen.permissionKey(Permission.grantPermissions)].forEach(expectFits);
       await pressBack(tester, api);
 
       await act(tester, api, () => tester.tap(find.byKey(UsersScreen.newUserKey)));

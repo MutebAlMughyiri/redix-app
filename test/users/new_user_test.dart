@@ -13,6 +13,9 @@ import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
 
+/// What the form ticks for every new person and sends, «قراءة المشروع» aside, which joining gives (redix-api #208 R5, D20).
+final everyMember = [for (final permission in Permission.everyMember) permission.name];
+
 void main() {
   Future<FakeApi> openForm(WidgetTester tester, {void Function(FakeApi api)? arrange}) async {
     final api = FakeApi()..addProject('مشروع A');
@@ -41,7 +44,7 @@ void main() {
 
     final (path, body) = api.sentUserChanges.single;
     expect(path, '/projects/project-0/users');
-    expect(body, {'email': 'b@example.com', 'displayName': 'B', 'roleName': '', 'mobile': '0500000000', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
+    expect(body, {'email': 'b@example.com', 'displayName': 'B', 'roleName': '', 'mobile': '0500000000', 'permissions': everyMember, 'unseenTableIds': <String>[]});
     expect(find.byKey(NewUserScreen.submitKey), findsNothing);
     expect(tester.widget<Text>(find.byKey(UsersScreen.nameKey('user-1'))).data, 'B');
   });
@@ -71,7 +74,7 @@ void main() {
     expect(api.sentUserChanges, isEmpty);
 
     await submit('b@example.com');
-    expect(api.sentUserChanges.single.$2, {'email': 'b@example.com', 'displayName': '', 'roleName': '', 'mobile': '', 'permissions': ['readProject'], 'unseenTableIds': <String>[]});
+    expect(api.sentUserChanges.single.$2, {'email': 'b@example.com', 'displayName': '', 'roleName': '', 'mobile': '', 'permissions': everyMember, 'unseenTableIds': <String>[]});
   });
 
   testWidgets('redix-api #127 AC-55.1, R9: an email the API refuses keeps the form open saying why, with what was typed', (tester) async {
@@ -95,7 +98,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(UsersScreen.detailsKey('user-1'))).data, 'b@example.com · مشرف ميداني · 0500000000');
   });
 
-  testWidgets('what is ticked is sent with the new user, and See the project is always ticked', (tester) async {
+  testWidgets('redix-api #208 R5: what is ticked is sent with the new user, the seven every member holds ticked from the start, and See the project always ticked', (tester) async {
     final api = await openForm(tester);
     Finder tick(Permission permission) => find.byKey(NewUserScreen.permissionKey(permission).body);
 
@@ -105,7 +108,7 @@ void main() {
     await tester.pump();
     await fillAndSubmit(tester, api);
 
-    expect(api.sentUserChanges.single.$2['permissions'], ['readProject', 'recordEntries']);
+    expect(api.sentUserChanges.single.$2['permissions'], [...everyMember, 'recordEntries']);
     expect(find.byKey(NewUserScreen.permissionKey(Permission.approveProjects)), findsNothing);
   });
 
@@ -119,13 +122,13 @@ void main() {
     await tester.pump();
     await fillAndSubmit(tester, api);
 
-    expect(api.sentUserChanges.single.$2['permissions'], ['readProject']);
+    expect(api.sentUserChanges.single.$2['permissions'], everyMember);
   });
 
   group('redix-api #106, #184: the tables of رأس المال a new person sees', () {
-    /// The form on a screen tall enough for every tick and both tables, whose send button then needs no scrolling (UC-073 added «ملفات المشروع»'s tick).
+    /// The form on a screen tall enough for every tick and both tables, whose send button then needs no scrolling (the ninety ticks of redix-api #208).
     Future<(FakeApi, String, String)> openWithCapital(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(2400, 9000);
+      tester.view.physicalSize = const Size(2400, 30000);
       addTearDown(tester.view.reset);
       late List<String> tables;
       final api = await openForm(tester, arrange: (api) => tables = FakeApi.tableIdsOf(api.addCapital('project-0', ['خالد', 'سعد'])));
@@ -148,7 +151,7 @@ void main() {
       expect(tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(khaled).body)).value, isFalse);
       await fillAndSubmit(tester, api);
 
-      expect(api.sentUserChanges.single.$2['permissions'], ['readProject']);
+      expect(api.sentUserChanges.single.$2['permissions'], everyMember);
       expect(api.sentUserChanges.single.$2['unseenTableIds'], [khaled]);
     });
   });

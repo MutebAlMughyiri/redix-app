@@ -3,6 +3,7 @@
 
 import '../auth/permission.dart';
 import '../auth/server_clock.dart';
+import '../words/word_getters.g.dart';
 
 /// Where a project stands, as the API says it (FR-04), each knowing its word so no reader needs to tell them apart.
 enum ProjectStatus {
@@ -98,7 +99,7 @@ class Project {
   /// Where the project's real estate is: one https map link its manager pasted; empty for none (redix-api #194).
   final String location;
 
-  /// What the signed-in user is called in this project, typed by whoever manages its users (the owner, 9 Nov 2026); empty when nothing was typed.
+  /// What the signed-in user is called in this project, typed by whoever holds nameRoles (the owner, 9 Nov 2026; redix-api #208 D20); empty when nothing was typed.
   final String roleName;
 
   /// True once a manager made the signed-in user inactive in this project: he keeps his place, permissions and entries there, and cannot open it (redix-api #126 D1).
@@ -131,52 +132,20 @@ class Project {
   /// True once the project is closed: the app offers no change on it (AC-04.1).
   bool get isFinished => status == ProjectStatus.finished;
 
-  /// Whether the signed-in user may manage the project now: its units, its name, its documents, and closing it.
-  bool get mayManageProject => !isFinished && may(Permission.manageProject);
+  /// Whether the signed-in user may change what [permission] allows now: they hold it, and the project is not finished, which only reads (AC-04.1).
+  bool mayChange(Permission permission) => !isFinished && may(permission);
 
-  /// Whether the signed-in user holds «ملفات المشروع», which shows the project's file buttons (UC-073 D10).
-  bool get mayHandFiles => may(Permission.manageProjectFiles);
+  /// Why the signed-in user may not use what [permission] allows here, empty while they may: «يحتاج صلاحية «…»» (redix-api #208 R7).
+  String lacking(Permission permission, WordGetters words) => may(permission) ? '' : permission.lackedIn(words);
 
-  /// Whether the signed-in user may import a project file or retrieve an archive over it now: whoever holds «ملفات المشروع», into one not finished (UC-071, UC-073 R17). A
-  /// file with entries needs more, which the API decides once it reads the file (redix-api #193, R13).
-  bool get mayBringIn => !isFinished && mayHandFiles;
+  /// Why the signed-in user may not change what [permission] allows now, empty while they may ([mayChange]): the project finished first, then the
+  /// permission they lack (redix-api #208 R7).
+  String refusal(Permission permission, WordGetters words) => isFinished ? words.projectsProjectFinished : lacking(permission, words);
 
-  /// Whether the signed-in user may add a supplier to the project's register now.
-  bool get mayAddSupplier => !isFinished && may(Permission.addSupplier);
+  /// Why the signed-in user may not use what [permission] allows over the whole project, empty while they may: one document for everyone needs every
+  /// table first (redix-api #106 R7, R12), then [permission].
+  String wholeLacking(Permission permission, WordGetters words) => seesEveryTable ? lacking(permission, words) : words.permissionsNeedsEveryTable;
 
-  /// Whether the signed-in user may enter an expense in the project now.
-  bool get mayEnterExpenses => !isFinished && may(Permission.recordEntries);
-
-  /// Whether the signed-in user may enter what counts at once in the project now.
-  bool get mayMoveMoney => !isFinished && may(Permission.moveMoney);
-
-  /// Whether the signed-in user may open the project's reports: the periodic report, an item's, a contract's and the VAT statement (redix-api #131).
-  bool get maySeeReports => may(Permission.seeReports);
-
-  /// Whether the signed-in user may issue the project's next periodic report now (redix-api #131).
-  bool get mayIssueReports => !isFinished && may(Permission.generateReports);
-
-  /// Whether the signed-in user may take a report's Excel and PDF, a finished project's too (redix-api #131).
-  bool get mayTakeReportFiles => may(Permission.generateReports);
-
-  /// Whether the signed-in user may open the periodic reports: one document for everyone, for whoever sees every table (redix-api #106 R7).
-  bool get maySeePeriodicReports => maySeeReports && seesEveryTable;
-
-  /// Whether the signed-in user may take the files of a whole document, the contracts' statement among them: for whoever sees every table (redix-api #106 R7, R12).
-  bool get mayTakeWholeFiles => mayTakeReportFiles && seesEveryTable;
-
-  /// Whether the signed-in user may change the project's settings now.
-  bool get mayManageSettings => !isFinished && may(Permission.manageSettings);
-
-  /// Whether the signed-in user may keep a picture or a file in the project now: an invoice, a receipt or a contract's document.
-  bool get mayAttachFiles => !isFinished && may(Permission.attachFiles);
-
-  /// Whether the signed-in user may approve or reject entries now.
-  bool get mayApproveEntries => !isFinished && may(Permission.approveEntries);
-
-  /// True when the user may delete an entry in this project, which a finished project allows nobody.
-  bool get mayDeleteEntries => !isFinished && may(Permission.deleteEntries);
-
-  /// Whether the signed-in user may remove an approved entry now (redix-api #119).
-  bool get mayRemoveApprovedEntries => !isFinished && may(Permission.removeApprovedEntries);
+  /// Whether the signed-in user may record an expense or revenue here now, which opens Add entry (redix-api #208 D16).
+  bool get mayEnterEntries => mayChange(Permission.recordEntries) || mayChange(Permission.recordRevenue);
 }

@@ -20,9 +20,9 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Home](guide/home.md) | Everyone, for the projects they have access to |
 | [Settings](guide/settings.md) | Everyone signed in |
 | [Users](guide/users.md) | Project managers |
-| [Permission requests](guide/permission-requests.md) | Everyone asks; whoever manages the users answers |
+| [Permission requests](guide/permission-requests.md) | Everyone asks; whoever holds approvePermissionRequests or rejectPermissionRequests answers |
 | [Register a project](guide/register-a-project.md) | Everyone signed in; the admin approves |
-| [Join a project](guide/join-a-project.md) | Everyone signed in asks; whoever manages the users answers |
+| [Join a project](guide/join-a-project.md) | Everyone signed in asks; whoever holds approveJoinRequests or rejectJoinRequests answers |
 | [Payment methods](guide/payment-methods.md) | Whoever does a project's finance |
 | [Accounts](guide/accounts.md) | Everyone in the project; whoever does its finance changes them |
 | [Suppliers](guide/suppliers.md) | Everyone in the project; whoever does its finance changes them |
@@ -84,9 +84,9 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-040 to UC-041](use-cases/UC-040-money.md) | See balances and reconcile; record money into رأس المال | Everyone reads; finance enters |
 | [UC-066](use-cases/UC-066-register-a-project.md) | Register a project from the project list, and approve it | Anyone signed in registers; only the admin approves |
 | [UC-062](use-cases/UC-062-sign-out.md) | Sign out of this phone | Every signed-in user |
-| [UC-064](use-cases/UC-064-documents.md) | Keep a project's documents, any file, in optional groups | Everyone reads; whoever manages the project keeps and removes |
+| [UC-064](use-cases/UC-064-documents.md) | Keep a project's documents, any file, in optional groups | Everyone reads; addDocuments keeps and deleteDocuments removes |
 | [UC-070](use-cases/UC-070-timeouts.md) | Give up on a request with no answer after the time the API decides | Nobody chooses it |
-| [UC-071](use-cases/UC-071-load-a-project-file.md) | Export a project's tables to a file, and import one, which only adds | Whoever holds `manageProjectFiles` |
+| [UC-071](use-cases/UC-071-load-a-project-file.md) | Export a project's tables to a file, and import one, which only adds | Whoever holds `exportProjectFile` or `importProjectFile` |
 | [UC-072](use-cases/UC-072-add-entry-from-the-launcher.md) | Add an entry from the app's icon and the home-screen widget, which also lists the latest entries | Everyone who records entries |
 | [UC-074](use-cases/UC-074-templates.md) | Retired: templates, replaced by export and import (UC-071) | - |
-| [UC-075](use-cases/UC-075-join-a-project.md) | Join a project by its UUID, which whoever manages its users approves with ticks; More info copies the UUID | Everyone signed in asks; `manageUsers` decides |
+| [UC-075](use-cases/UC-075-join-a-project.md) | Join a project by its UUID, which whoever holds approveJoinRequests approves with ticks; More info copies the UUID | Everyone signed in asks; `approveJoinRequests` or `rejectJoinRequests` decides |

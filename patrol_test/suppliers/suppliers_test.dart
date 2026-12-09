@@ -168,14 +168,16 @@ void main() {
       await $.messageSays('suppliers.generalCashSupplier', $.words.suppliersGeneralCashSupplier);
     });
 
-    phoneCase('without keeping the settings there is nothing to change', ($) async {
+    phoneCase('redix-api #208 R12: a member who only sees the suppliers finds nothing to change, each ⋮ holding its choices gray', ($) async {
       final manager = await Given.manager();
       final id = await Given.supplier(manager);
       final member = await Given.member(manager);
       await onSuppliers($, member);
       await $.reach($(SuppliersScreen.nameKey(id)));
       expect($.isEnabled(SuppliersScreen.addKey), isFalse);
-      expect($(SuppliersScreen.menuKey(id)), findsNothing);
+      await $.tapOn(SuppliersScreen.menuKey(id));
+      expect($.isEnabled(SuppliersScreen.editKey), isFalse);
+      expect($.isEnabled(SuppliersScreen.disableKey), isFalse);
     });
 
     phoneCase('redix-app #104 R1-R3: Suppliers opens on its rows; the search icon shows the line, and its ✕ closes it and shows every supplier again', ($) async {

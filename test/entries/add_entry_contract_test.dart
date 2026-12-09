@@ -220,7 +220,7 @@ void main() {
   });
 
   testWidgets('who holds no recordEntries has no way in', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject'], units: ['الفلة الغربية']);
+    final api = FakeApi()..addProject('مشروع A', permissions: member, units: ['الفلة الغربية']);
     await openProject(tester, api);
 
     expect(isEnabled(tester, HomeScreen.addEntryKey('project-0')), isFalse);

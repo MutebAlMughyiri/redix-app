@@ -67,7 +67,7 @@ void main() {
   });
 
   testWidgets('without a project to enter in, the screen says so', (tester) async {
-    await share(tester, (api) {}, permissions: const ['readProject']);
+    await share(tester, (api) {}, permissions: member);
 
     expect(find.byKey(ShareScreen.noProjectKey), findsOneWidget);
   });

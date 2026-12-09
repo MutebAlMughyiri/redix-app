@@ -5,47 +5,56 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/reports/summary.dart';
-import 'package:redix/reports/quarter_picker.dart';
-import 'package:redix/reports/vat_statement_screen.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
-import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/home/summary_card.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/reports/item_reports_screen.dart';
-import 'package:redix/notifications/notifications_bell.dart';
-import 'package:redix/notifications/notifications_screen.dart';
+import 'package:redix/home/summary_card.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
-import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/item_reports_screen.dart';
+import 'package:redix/reports/quarter_picker.dart';
 import 'package:redix/reports/report_file_buttons.dart';
+import 'package:redix/reports/report_files.dart';
 import 'package:redix/reports/reports_screen.dart';
+import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/vat_statement_screen.dart';
+import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
-
+import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/users/join_requests_screen.dart';
+import 'package:redix/users/new_user_screen.dart';
+import 'package:redix/users/permission_requests_screen.dart';
+import 'package:redix/users/table_ticks.dart';
+import 'package:redix/users/user_permissions_screen.dart';
+import 'package:redix/users/users_screen.dart';
 
 import '../app_harness.dart';
 
 /// A step from the projects list towards where a control shows.
 typedef Step = Future<void> Function(WidgetTester tester, FakeApi api, FakeCapture capture);
 
-/// A control the app shows only to whoever holds [permission], reached by [steps] once [arrange] has filled the API.
+/// What whoever holds [permission] may use, reached by [steps] once [arrange] has filled the API: a control drawn for everyone, working for its holder and gray for
+/// anyone else (redix-api #208 R1), or, in [_appearances], what only its holder is shown.
 typedef Gate = ({String name, Permission permission, void Function(FakeApi api) arrange, List<Step> steps, Finder Function(FakeApi api) control});
 
 const _project = 'project-0';
 
-/// Every permission there is: the admin's, and all a person can hold in a project.
-const _every = [...admin, ...managerAndFinance, 'removeApprovedEntries', 'seeProjectHistory'];
+/// The person whose ⋮ and Permissions a gate opens on Users.
+const _person = 'user-1';
+
+/// Every permission there is.
+final _every = [for (final permission in Permission.values) permission.name];
 
 Step _tap(Finder Function(FakeApi api) target) => (tester, api, capture) async {
   await bringIntoView(tester, target(api));
@@ -58,10 +67,19 @@ Step _tapKey(Key key) => (tester, api, capture) async {
   await _tap((_) => find.byKey(key))(tester, api, capture);
 };
 
-/// Swipes the home's Project settings to the page of the button keyed [key], through every page when no page holds it.
+/// Swipes the home's Project settings to the page of the button keyed [key].
 Step _swipeTo(Key key) => (tester, api, capture) => showProjectSetting(tester, key);
 
 final _openProject = _tapKey(ProjectsScreen.cardKey(_project));
+
+/// Opens the project and, from its Project settings, the screen of the button keyed [tile].
+List<Step> _on(Key Function(String projectId) tile) => [_openProject, _tapKey(tile(_project))];
+
+/// Opens the project's entry `entry-0`.
+final _openEntry = [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project)), _tapKey(EntriesScreen.rowKey('entry-0'))];
+
+/// Opens [_person]'s Permissions on Users.
+final _openPermissions = [..._on(HomeScreen.usersKey), _tapKey(UsersScreen.menuKey(_person)), _tapKey(UsersScreen.permissionsKey)];
 
 Future<void> _shareAPicture(WidgetTester tester, FakeApi api, FakeCapture capture) async {
   capture.share(PickedFile('receipt.png', '', Uint8List.fromList(onePixelPng)));
@@ -75,14 +93,35 @@ String _firstTable(FakeApi api) => FakeApi.firstTableOf((api.categories[_project
 
 Finder Function(FakeApi api) _key(Key key) => (_) => find.byKey(key);
 
-/// The button keyed [key] in its working state: a screen's add button shows grayed without the permission rather than hidden (the owner, 8 Nov 2026; issue #85), as do the
-/// reports' buttons, a menu's choices among them, and a contract's card (redix-api #131).
-Finder Function(FakeApi api) _enabled(Key key) => (_) => find.byWidgetPredicate((widget) => widget.key == key && works(widget));
-
 String _first(List<Map<String, Object>>? rows) => rows!.first['id']! as String;
 
-/// Opens the ⋮ of the project's first contract, which holds what keeping the settings allows and its files, gray without «يُصدر التقارير» (the owner, 12 Nov 2026; redix-api #131).
-Future<void> _openContractMenu(WidgetTester tester, FakeApi api, FakeCapture capture) => _tapKey(ContractsScreen.menuKey(_first(api.contracts[_project])))(tester, api, capture);
+void _anAccount(FakeApi api) => api.addAccount(_project, 'البنك');
+
+void _aSupplier(FakeApi api) => api.addSupplier(_project, 'شركة A للتجارة');
+
+void _aContract(FakeApi api) => api.addContract(_project, 'مبلط الغربية', value: 34000);
+
+void _aPaymentMethod(FakeApi api) => api.addPaymentMethod(_project, 'نقد');
+
+void _aCategoryWithAnItem(FakeApi api) => api.addItem(api.addCategory(_project, 'التشطيب'), 'البلاط');
+
+void _aDocument(FakeApi api) => api.documentRows.add({
+  'id': 'permit',
+  'name': 'رخصة البناء',
+  'group': 'التراخيص',
+  'attachmentId': 'attachment-permit',
+  'fileName': 'permit.pdf',
+  'contentType': 'application/pdf',
+  'sizeBytes': 4,
+  'uploadedAt': '2026-11-07T20:00:00Z',
+});
+
+/// B in the project, holding what every member holds, beside the signed-in manager, in a project whose رأس المال has the table خالد.
+void _aPerson(FakeApi api) {
+  api.addUser('A', email: 'owner@example.com');
+  api.give(api.addUser('B', email: 'b@example.com'), _project, [Permission.readProject.name, for (final permission in Permission.everyMember) permission.name]);
+  api.addCapital(_project, ['خالد']);
+}
 
 final _summaryWithAnItem = <String, Object>{
   ...FakeApi().summaryAnswer,
@@ -100,246 +139,286 @@ final _summaryWithAnItem = <String, Object>{
   ],
 };
 
+/// A home tile, gray without [permission].
+Gate _tile(String name, Permission permission, Key Function(String projectId) tile) =>
+    (name: name, permission: permission, arrange: _nothing, steps: [_openProject, _swipeTo(tile(_project))], control: _key(tile(_project)));
+
 final List<Gate> _gates = [
   (name: 'Registered projects in the settings', permission: Permission.approveProjects, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.sharedSettingsKey(_project))], control: _key(SharedSettingsScreen.registeredKey)),
-  (name: 'Users on the home', permission: Permission.manageUsers, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.usersKey(_project))], control: _key(HomeScreen.usersKey(_project))),
+  _tile('Contracts on the home', Permission.seeContracts, HomeScreen.contractsKey),
+  _tile('Reports on the home', Permission.seeReports, HomeScreen.reportsKey),
+  _tile('المصروفات on the home', Permission.seeExpenses, (id) => HomeScreen.itemReportsKey(id, SummarySide.expenses)),
+  _tile('الإيرادات on the home', Permission.seeRevenue, (id) => HomeScreen.itemReportsKey(id, SummarySide.revenue)),
+  _tile('Suppliers on the home', Permission.seeSuppliers, HomeScreen.suppliersKey),
+  _tile('Accounts on the home', Permission.seeAccounts, HomeScreen.accountsKey),
+  _tile('Approvals on the home', Permission.seeApprovals, HomeScreen.approvalsKey),
+  _tile('Documents on the home', Permission.seeDocuments, HomeScreen.documentsKey),
+  _tile('«سجل المشروع» on the home (redix-api #86)', Permission.seeProjectHistory, HomeScreen.projectHistoryKey),
+  _tile('Users on the home', Permission.seeUsers, HomeScreen.usersKey),
+  _tile('«طلبات الصلاحيات» on the home (redix-api #112)', Permission.seePermissionRequests, HomeScreen.permissionRequestsKey),
+  _tile('«طلبات الانضمام» on the home (UC-075)', Permission.seeJoinRequests, HomeScreen.joinRequestsKey),
+  _tile('Payment methods on the home', Permission.seePaymentMethods, HomeScreen.paymentMethodsKey),
+  (name: 'Rename project in More info', permission: Permission.editProject, arrange: _nothing, steps: [..._on(HomeScreen.projectInfoKey), _tapKey(ProjectInfoScreen.nameMenuKey)], control: _key(ProjectInfoScreen.renameKey)),
+  (name: 'The description in More info', permission: Permission.editProject, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.saveDescriptionKey)),
+  (name: 'Add unit in More info', permission: Permission.addUnits, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.addUnitKey)),
   (
-    name: '«طلبات الصلاحيات» on the home (redix-api #112)',
-    permission: Permission.manageUsers,
+    name: 'A unit\'s Rename, in its ⋮',
+    permission: Permission.editUnits,
     arrange: _nothing,
-    steps: [_openProject, _swipeTo(HomeScreen.permissionRequestsKey(_project))],
-    control: _key(HomeScreen.permissionRequestsKey(_project)),
+    steps: [..._on(HomeScreen.projectInfoKey), _tapKey(ProjectInfoScreen.unitMenuKey('$_project-unit-0'))],
+    control: _key(ProjectInfoScreen.renameUnitKey),
   ),
-  (name: 'Add unit in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.addUnitKey)),
   (
-    name: 'Rename project in More info',
-    permission: Permission.manageProject,
+    name: 'A unit\'s Delete, in its ⋮ (redix-api #208 R6)',
+    permission: Permission.deleteUnits,
     arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))],
-    control: _key(ProjectInfoScreen.nameMenuKey),
+    steps: [..._on(HomeScreen.projectInfoKey), _tapKey(ProjectInfoScreen.unitMenuKey('$_project-unit-0'))],
+    control: _key(ProjectInfoScreen.unitRowKey('$_project-unit-0').delete),
   ),
-  (name: 'Close project in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.closeKey)),
-  (name: 'A unit\'s menu in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.unitMenuKey('$_project-unit-0'))),
-  (name: 'The description in More info', permission: Permission.manageProject, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))], control: _key(ProjectInfoScreen.saveDescriptionKey)),
+  (name: 'Close project in More info', permission: Permission.closeProject, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.closeKey)),
+  (name: '«تصدير الجداول» in More info (UC-073)', permission: Permission.exportProjectFile, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.exportTablesKey)),
+  (name: '«استيراد ملف» in More info (UC-073)', permission: Permission.importProjectFile, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.importFileKey)),
+  (name: '«أرشفة المشروع» in More info (UC-073)', permission: Permission.archiveProject, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.archiveKey)),
+  (name: '«استرجاع المشروع» in More info (UC-073)', permission: Permission.retrieveProject, arrange: _nothing, steps: _on(HomeScreen.projectInfoKey), control: _key(ProjectInfoScreen.retrieveKey)),
+  (name: 'Add a document', permission: Permission.addDocuments, arrange: _nothing, steps: _on(HomeScreen.documentsKey), control: _key(DocumentsScreen.addKey)),
   (
-    name: 'An enabled Add a document',
-    permission: Permission.manageProject,
-    arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.documentsKey(_project))],
-    control: _enabled(DocumentsScreen.addKey),
+    name: 'A document\'s Delete, in its ⋮ (redix-api #208 R6)',
+    permission: Permission.deleteDocuments,
+    arrange: _aDocument,
+    steps: [..._on(HomeScreen.documentsKey), _tapKey(DocumentsScreen.menuKey('permit'))],
+    control: _key(DocumentsScreen.documentKey('permit').delete),
+  ),
+  (name: 'Add an account', permission: Permission.addAccounts, arrange: _nothing, steps: _on(HomeScreen.accountsKey), control: _key(AccountsScreen.addKey)),
+  (name: 'Account history', permission: Permission.seeAccountHistory, arrange: _nothing, steps: _on(HomeScreen.accountsKey), control: _key(AccountsScreen.historyKey)),
+  (
+    name: 'An account\'s Edit, in its ⋮',
+    permission: Permission.editAccounts,
+    arrange: _anAccount,
+    steps: [..._on(HomeScreen.accountsKey), (tester, api, capture) => _tapKey(AccountsScreen.menuKey(_first(api.accounts[_project])))(tester, api, capture)],
+    control: _key(AccountsScreen.editKey),
   ),
   (
-    name: 'Remove a document',
-    permission: Permission.manageProject,
-    arrange: (api) => api.documentRows.add({
-      'id': 'permit',
-      'name': 'رخصة البناء',
-      'group': 'التراخيص',
-      'attachmentId': 'attachment-permit',
-      'fileName': 'permit.pdf',
-      'contentType': 'application/pdf',
-      'sizeBytes': 4,
-      'uploadedAt': '2026-11-07T20:00:00Z',
-    }),
-    steps: [_openProject, _tapKey(HomeScreen.documentsKey(_project))],
-    control: _key(DocumentsScreen.documentKey('permit').swipe),
+    name: 'An account\'s Disable, in its ⋮',
+    permission: Permission.disableAccounts,
+    arrange: _anAccount,
+    steps: [..._on(HomeScreen.accountsKey), (tester, api, capture) => _tapKey(AccountsScreen.menuKey(_first(api.accounts[_project])))(tester, api, capture)],
+    control: _key(AccountsScreen.disableKey),
   ),
-  (name: 'Payment methods on the home', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.paymentMethodsKey(_project))], control: _key(HomeScreen.paymentMethodsKey(_project))),
-  (name: 'An enabled Add an account', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))], control: _enabled(AccountsScreen.addKey)),
   (
-    name: 'An account\'s menu',
-    permission: Permission.manageSettings,
-    arrange: (api) => api.addAccount(_project, 'حساب المؤسسة'),
-    steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))],
-    control: (api) => find.byKey(AccountsScreen.menuKey(_first(api.accounts[_project]))),
+    name: 'An account\'s Delete, in its ⋮',
+    permission: Permission.deleteAccounts,
+    arrange: _anAccount,
+    steps: [..._on(HomeScreen.accountsKey), (tester, api, capture) => _tapKey(AccountsScreen.menuKey(_first(api.accounts[_project])))(tester, api, capture)],
+    control: _key(AccountsScreen.deleteKey),
   ),
-  (name: 'An enabled Add a supplier', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.suppliersKey(_project))], control: _enabled(SuppliersScreen.addKey)),
+  (name: 'تحديث on Accounts (redix-app #89)', permission: Permission.reconcileAccounts, arrange: _anAccount, steps: _on(HomeScreen.accountsKey), control: _key(AccountsScreen.updateKey)),
   (
-    name: 'A supplier\'s menu',
-    permission: Permission.manageSettings,
-    arrange: (api) => api.addSupplier(_project, 'شركة A للتجارة'),
-    steps: [_openProject, _tapKey(HomeScreen.suppliersKey(_project))],
-    control: (api) => find.byKey(SuppliersScreen.menuKey(_first(api.suppliers[_project]))),
+    name: 'Transfer on Accounts (redix-app #89, D1)',
+    permission: Permission.transferMoney,
+    arrange: (api) => api
+      ..addAccount(_project, 'البنك')
+      ..addAccount(_project, 'كاش'),
+    steps: _on(HomeScreen.accountsKey),
+    control: _key(AccountsScreen.transferKey),
   ),
-  (name: 'An enabled Add a contract', permission: Permission.manageSettings, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.contractsKey(_project))], control: _enabled(ContractsScreen.addKey)),
-  (
-    name: 'A contract\'s Edit, in its ⋮',
-    permission: Permission.manageSettings,
-    arrange: (api) => api.addContract(_project, 'مؤسسة البلاط', value: 40000),
-    steps: [_openProject, _tapKey(HomeScreen.contractsKey(_project)), _openContractMenu],
-    control: _key(ContractsScreen.editKey),
-  ),
+  (name: 'Add a supplier', permission: Permission.addSupplier, arrange: _nothing, steps: _on(HomeScreen.suppliersKey), control: _key(SuppliersScreen.addKey)),
   (
     name: 'Quick add in the supplier picker',
     permission: Permission.addSupplier,
-    arrange: (api) => api.addItem(api.addCategory(_project, 'التشطيب'), 'البلاط'),
+    arrange: _aCategoryWithAnItem,
     steps: [
-      _openProject,
-      _tapKey(HomeScreen.addEntryKey(_project)),
+      ..._on(HomeScreen.addEntryKey),
       _tapKey(AddEntryScreen.tableKey),
       _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api)))),
       _tapKey(AddEntryScreen.supplierKey),
     ],
     control: _key(SupplierPicker.quickAddKey),
   ),
-  (name: 'An enabled إضافة قيد on the home', permission: Permission.recordEntries, arrange: _nothing, steps: [_openProject], control: _enabled(HomeScreen.addEntryKey(_project))),
   (
-    name: 'An enabled Edit on one\'s own draft',
-    permission: Permission.recordEntries,
-    arrange: (api) => api.addEntry(status: 'draft'),
-    steps: [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project)), _tapKey(EntriesScreen.rowKey('entry-0'))],
-    control: _enabled(AddEntryScreen.changeKey),
+    name: 'A supplier\'s Edit, in its ⋮',
+    permission: Permission.editSuppliers,
+    arrange: _aSupplier,
+    steps: [..._on(HomeScreen.suppliersKey), (tester, api, capture) => _tapKey(SuppliersScreen.menuKey(_first(api.suppliers[_project])))(tester, api, capture)],
+    control: _key(SuppliersScreen.editKey),
   ),
   (
-    name: 'The swipe that deletes one\'s own draft',
-    permission: Permission.deleteEntries,
-    arrange: (api) => api.addEntry(status: 'draft'),
-    steps: [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project))],
-    control: _key(EntriesScreen.rowKey('entry-0').swipe),
+    name: 'A supplier\'s Disable, in its ⋮',
+    permission: Permission.disableSuppliers,
+    arrange: _aSupplier,
+    steps: [..._on(HomeScreen.suppliersKey), (tester, api, capture) => _tapKey(SuppliersScreen.menuKey(_first(api.suppliers[_project])))(tester, api, capture)],
+    control: _key(SuppliersScreen.disableKey),
   ),
-  (
-    name: 'The camera in إضافة قيد',
-    permission: Permission.attachFiles,
-    arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.addEntryKey(_project))],
-    control: _key(AddEntryScreen.cameraKey),
-  ),
+  (name: 'Add a contract', permission: Permission.addContracts, arrange: _nothing, steps: _on(HomeScreen.contractsKey), control: _key(ContractsScreen.addKey)),
   (
     name: 'A contract\'s Add document',
-    permission: Permission.attachFiles,
+    permission: Permission.attachContractDocuments,
     arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.contractsKey(_project)), _tapKey(ContractsScreen.addKey)],
+    steps: [..._on(HomeScreen.contractsKey), _tapKey(ContractsScreen.addKey)],
     control: _key(ContractsScreen.addDocumentKey),
   ),
-  (name: 'A shared file as a new expense', permission: Permission.attachFiles, arrange: _nothing, steps: [_shareAPicture], control: _key(ShareScreen.newEntryKey)),
   (
-    name: 'An enabled Edit on someone else\'s entry',
-    permission: Permission.manageAnyEntry,
-    arrange: (api) => api.addEntry(isMine: false),
-    steps: [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project)), _tapKey(EntriesScreen.rowKey('entry-0'))],
-    control: _enabled(AddEntryScreen.changeKey),
-  ),
-  (name: 'An enabled Reports on the home', permission: Permission.seeReports, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.reportsKey(_project))], control: _enabled(HomeScreen.reportsKey(_project))),
-  (
-    name: 'An enabled المصروفات on the home',
-    permission: Permission.seeReports,
-    arrange: _nothing,
-    steps: [_openProject, _swipeTo(HomeScreen.itemReportsKey(_project, SummarySide.expenses))],
-    control: _enabled(HomeScreen.itemReportsKey(_project, SummarySide.expenses)),
+    name: 'A contract\'s Edit, in its ⋮',
+    permission: Permission.editContracts,
+    arrange: _aContract,
+    steps: [..._on(HomeScreen.contractsKey), (tester, api, capture) => _tapKey(ContractsScreen.menuKey(_first(api.contracts[_project])))(tester, api, capture)],
+    control: _key(ContractsScreen.editKey),
   ),
   (
-    name: 'An enabled الإيرادات on the home',
-    permission: Permission.seeReports,
-    arrange: _nothing,
-    steps: [_openProject, _swipeTo(HomeScreen.itemReportsKey(_project, SummarySide.revenue))],
-    control: _enabled(HomeScreen.itemReportsKey(_project, SummarySide.revenue)),
+    name: 'A contract\'s Disable, in its ⋮',
+    permission: Permission.disableContracts,
+    arrange: _aContract,
+    steps: [..._on(HomeScreen.contractsKey), (tester, api, capture) => _tapKey(ContractsScreen.menuKey(_first(api.contracts[_project])))(tester, api, capture)],
+    control: _key(ContractsScreen.disableKey),
   ),
   (
     name: 'A contract that opens its own table',
-    permission: Permission.seeReports,
-    arrange: (api) => api.addContract(_project, 'مبلط الغربية', value: 34000),
-    steps: [_openProject, _tapKey(HomeScreen.contractsKey(_project))],
-    control: (api) => _enabled(ContractsScreen.nameKey(_first(api.contracts[_project])).body)(api),
+    permission: Permission.seeContractReports,
+    arrange: _aContract,
+    steps: _on(HomeScreen.contractsKey),
+    control: (api) => find.byKey(ContractsScreen.nameKey(_first(api.contracts[_project])).body),
   ),
   (
     name: 'A contract\'s working files, in its ⋮ on Contracts',
-    permission: Permission.generateReports,
-    arrange: (api) => api.addContract(_project, 'مبلط الغربية', value: 34000),
-    steps: [_openProject, _tapKey(HomeScreen.contractsKey(_project)), _openContractMenu],
-    control: _enabled(ContractsScreen.fileKey(ReportFileKind.pdf)),
+    permission: Permission.downloadReports,
+    arrange: _aContract,
+    steps: [..._on(HomeScreen.contractsKey), (tester, api, capture) => _tapKey(ContractsScreen.menuKey(_first(api.contracts[_project])))(tester, api, capture)],
+    control: _key(ContractsScreen.fileKey(ReportFileKind.pdf)),
   ),
   (
     name: 'A periodic report\'s working files',
-    permission: Permission.generateReports,
+    permission: Permission.downloadReports,
     arrange: (api) => api
       ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
       ..periodicAnswer = issuedReport(),
-    steps: [_openProject, _tapKey(HomeScreen.reportsKey(_project)), _tapKey(ReportsScreen.periodicKey(1))],
-    control: _enabled(ReportFileButtons.buttonKey('report-1', ReportFileKind.pdf)),
-  ),
-  (
-    name: 'The VAT statement\'s working files',
-    permission: Permission.generateReports,
-    arrange: _nothing,
-    steps: [_openProject, (tester, api, capture) => openFromTheHome(tester, api, VatStatementScreen.pathOf(_project))],
-    control: _enabled(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(riyadhToday())), ReportFileKind.excel)),
+    steps: [..._on(HomeScreen.reportsKey), _tapKey(ReportsScreen.periodicKey(1))],
+    control: _key(ReportFileButtons.buttonKey('report-1', ReportFileKind.pdf)),
   ),
   (
     name: 'An item report\'s working files',
-    permission: Permission.generateReports,
+    permission: Permission.downloadReports,
     arrange: (api) => api.summaryAnswer = _summaryWithAnItem,
-    steps: [_openProject, _tapKey(HomeScreen.itemReportsKey(_project, SummarySide.expenses)), _tapKey(ItemReportsScreen.categoryKey('category-1')), _tapKey(ItemReportsScreen.itemKey('item-1'))],
-    control: _enabled(ReportFileButtons.buttonKey('البلاط', ReportFileKind.pdf)),
+    steps: [..._on((id) => HomeScreen.itemReportsKey(id, SummarySide.expenses)), _tapKey(ItemReportsScreen.categoryKey('category-1')), _tapKey(ItemReportsScreen.itemKey('item-1'))],
+    control: _key(ReportFileButtons.buttonKey('البلاط', ReportFileKind.pdf)),
   ),
-  (name: 'An enabled Issue a periodic report', permission: Permission.generateReports, arrange: _nothing, steps: [_openProject, _tapKey(HomeScreen.reportsKey(_project))], control: _enabled(ReportsScreen.issueKey)),
-  (name: 'Approvals on the project card', permission: Permission.approveEntries, arrange: _nothing, steps: [_openProject, _swipeTo(HomeScreen.approvalsKey(_project))], control: _key(HomeScreen.approvalsKey(_project))),
   (
-    name: '«تصدير الجداول», «استيراد ملف», «أرشفة المشروع» and «استرجاع المشروع» in More info (UC-073 D10, the owner 8 Dec 2026)',
-    permission: Permission.manageProjectFiles,
+    name: 'An item\'s row in المصروفات, opening its report',
+    permission: Permission.seeItemReports,
+    arrange: (api) => api.summaryAnswer = _summaryWithAnItem,
+    steps: [..._on((id) => HomeScreen.itemReportsKey(id, SummarySide.expenses)), _tapKey(ItemReportsScreen.categoryKey('category-1'))],
+    control: _key(ItemReportsScreen.itemKey('item-1')),
+  ),
+  (
+    name: 'The VAT statement\'s working files',
+    permission: Permission.downloadVatStatement,
     arrange: _nothing,
-    steps: [_openProject, _tapKey(HomeScreen.projectInfoKey(_project))],
-    control: _key(ProjectInfoScreen.archiveKey),
+    steps: [_openProject, (tester, api, capture) => openFromTheHome(tester, api, VatStatementScreen.pathOf(_project))],
+    control: _key(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(riyadhToday())), ReportFileKind.excel)),
+  ),
+  (name: 'Issue a periodic report', permission: Permission.generateReports, arrange: _nothing, steps: _on(HomeScreen.reportsKey), control: _key(ReportsScreen.issueKey)),
+  (name: 'Approve on Approvals', permission: Permission.approveEntries, arrange: (api) => api.addPending(), steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.approveKey('entry-0'))),
+  (name: 'Reject on Approvals', permission: Permission.rejectEntries, arrange: (api) => api.addPending(), steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.rejectKey('entry-0'))),
+  (name: 'Approval history', permission: Permission.seeApprovalHistory, arrange: _nothing, steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.historyKey)),
+  (name: 'Approve on an opened entry', permission: Permission.approveEntries, arrange: (api) => api.addEntry(), steps: _openEntry, control: _key(AddEntryScreen.approveKey)),
+  (name: 'Send on one\'s own draft', permission: Permission.sendEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.sendDraftKey)),
+  (name: 'Remove on one\'s own draft', permission: Permission.deleteEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
+  (name: 'Remove on someone else\'s draft', permission: Permission.manageAnyEntry, arrange: (api) => api.addEntry(status: 'draft', isMine: false), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
+  (
+    name: 'Remove on an approved entry (redix-api #119)',
+    permission: Permission.removeApprovedEntries,
+    arrange: (api) => api.addEntry(status: 'approved'),
+    steps: _openEntry,
+    control: _key(AddEntryScreen.removeKey),
+  ),
+  (name: 'The camera in إضافة قيد', permission: Permission.attachInvoices, arrange: _nothing, steps: _on(HomeScreen.addEntryKey), control: _key(AddEntryScreen.cameraKey)),
+  (name: 'Add a payment method', permission: Permission.addPaymentMethods, arrange: _nothing, steps: _on(HomeScreen.paymentMethodsKey), control: _key(PaymentMethodsScreen.addKey)),
+  (
+    name: 'A payment method\'s Rename, in its ⋮',
+    permission: Permission.editPaymentMethods,
+    arrange: _aPaymentMethod,
+    steps: [..._on(HomeScreen.paymentMethodsKey), (tester, api, capture) => _tapKey(PaymentMethodsScreen.menuKey(_first(api.paymentMethods[_project])))(tester, api, capture)],
+    control: _key(PaymentMethodsScreen.renameKey),
   ),
   (
-    name: '«سجل المشروع» on the project card (redix-api #86)',
-    permission: Permission.seeProjectHistory,
-    arrange: _nothing,
-    steps: [_openProject, _swipeTo(HomeScreen.projectHistoryKey(_project))],
-    control: _key(HomeScreen.projectHistoryKey(_project)),
+    name: 'A payment method\'s Disable, in its ⋮',
+    permission: Permission.disablePaymentMethods,
+    arrange: _aPaymentMethod,
+    steps: [..._on(HomeScreen.paymentMethodsKey), (tester, api, capture) => _tapKey(PaymentMethodsScreen.menuKey(_first(api.paymentMethods[_project])))(tester, api, capture)],
+    control: _key(PaymentMethodsScreen.disableKey),
   ),
   (
-    name: 'Approve, reached from a notification',
-    permission: Permission.approveEntries,
-    arrange: (api) => api
-      ..addPending()
-      ..addNotification(),
-    steps: [_openProject, _tapKey(NotificationsBell.buttonKey), _tapKey(NotificationsScreen.rowKey('notification-0'))],
-    control: _key(ApprovalsScreen.approveKey('entry-0')),
+    name: 'A payment method\'s Delete, in its ⋮ (redix-api #208 R6)',
+    permission: Permission.deletePaymentMethods,
+    arrange: _aPaymentMethod,
+    steps: [..._on(HomeScreen.paymentMethodsKey), (tester, api, capture) => _tapKey(PaymentMethodsScreen.menuKey(_first(api.paymentMethods[_project])))(tester, api, capture)],
+    control: (api) => find.byKey(PaymentMethodsScreen.rowKey(_first(api.paymentMethods[_project])).delete),
   ),
+  (name: 'New user on Users', permission: Permission.addUsers, arrange: _aPerson, steps: _on(HomeScreen.usersKey), control: _key(UsersScreen.newUserKey)),
+  (name: 'Someone\'s Edit, in their ⋮', permission: Permission.editUsers, arrange: _aPerson, steps: [..._on(HomeScreen.usersKey), _tapKey(UsersScreen.menuKey(_person))], control: _key(UsersScreen.editKey)),
+  (name: 'Someone\'s Disable, in their ⋮', permission: Permission.disableUsers, arrange: _aPerson, steps: [..._on(HomeScreen.usersKey), _tapKey(UsersScreen.menuKey(_person))], control: _key(UsersScreen.disableKey)),
+  (
+    name: 'A permission\'s tick on someone\'s Permissions',
+    permission: Permission.grantPermissions,
+    arrange: _aPerson,
+    steps: _openPermissions,
+    control: _key(UserPermissionsScreen.permissionKey(Permission.transferMoney).body),
+  ),
+  (
+    name: 'A table\'s tick on someone\'s Permissions (redix-api #208 D6)',
+    permission: Permission.tickTables,
+    arrange: _aPerson,
+    steps: [..._openPermissions, (tester, api, capture) => tester.scrollUntilVisible(_khaledTick(api), 500)],
+    control: _khaledTick,
+  ),
+  (name: 'The role name of a new person', permission: Permission.nameRoles, arrange: _aPerson, steps: [..._on(HomeScreen.usersKey), _tapKey(UsersScreen.newUserKey)], control: _key(NewUserScreen.roleNameKey)),
+  (
+    name: 'Approve on «طلبات الصلاحيات»',
+    permission: Permission.approvePermissionRequests,
+    arrange: (api) => api.waitingPermissionRequests.add(FakeApi.permissionRequestRow()),
+    steps: _on(HomeScreen.permissionRequestsKey),
+    control: _key(PermissionRequestsScreen.approveKey('request-0')),
+  ),
+  (
+    name: 'Reject on «طلبات الصلاحيات»',
+    permission: Permission.rejectPermissionRequests,
+    arrange: (api) => api.waitingPermissionRequests.add(FakeApi.permissionRequestRow()),
+    steps: _on(HomeScreen.permissionRequestsKey),
+    control: _key(PermissionRequestsScreen.rejectKey('request-0')),
+  ),
+  (name: 'Approve on «طلبات الانضمام»', permission: Permission.approveJoinRequests, arrange: _aJoiner, steps: _on(HomeScreen.joinRequestsKey), control: _key(JoinRequestsScreen.approveKey('joiner-0'))),
+  (name: 'Reject on «طلبات الانضمام»', permission: Permission.rejectJoinRequests, arrange: _aJoiner, steps: _on(HomeScreen.joinRequestsKey), control: _key(JoinRequestsScreen.rejectKey('joiner-0'))),
+];
+
+/// The tick of [_aPerson]'s table خالد.
+Finder _khaledTick(FakeApi api) => find.byKey(TableTicks.tableKey(_first(api.tablesOf(_project, _first(api.categories[_project])))).body);
+
+void _aJoiner(FakeApi api) => api.joinRequestRows.add({'id': 'joiner-0', 'displayName': 'سارة', 'email': 'sara@example.com', 'mobile': '0500000000', 'askedAt': '2026-12-08T10:00:00Z'});
+
+/// What only whoever holds the permission is shown: a gesture, a notice, or what they may record into, never a control (redix-api #208 R1, R6).
+final List<Gate> _appearances = [
   (
     name: 'What waits on the summary',
-    permission: Permission.approveEntries,
+    permission: Permission.seeApprovals,
     arrange: (api) => api.summaryAnswer = {...api.summaryAnswer, 'waiting': waiting(expensesCount: 2, expensesAmount: 200)},
     steps: [_openProject],
     control: _key(SummaryCard.pendingKey),
   ),
+  (name: 'The summary\'s totals', permission: Permission.seeSummary, arrange: _nothing, steps: [_openProject], control: _key(SummaryCard.expensesKey)),
+  (name: 'The swipe that deletes one\'s own draft', permission: Permission.deleteEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _on(HomeScreen.searchEntriesKey), control: _key(EntriesScreen.rowKey('entry-0').swipe)),
   (
-    name: 'Remove an approved entry (redix-api #119)',
-    permission: Permission.removeApprovedEntries,
+    name: 'تراجع after an approved entry is swiped away (redix-api #208 R5)',
+    permission: Permission.restoreEntries,
     arrange: (api) => api.addEntry(status: 'approved'),
-    steps: [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project)), _tapKey(EntriesScreen.rowKey('entry-0'))],
-    control: _key(AddEntryScreen.removeKey),
-  ),
-  (
-    name: 'Swipe away an approved entry (redix-api #119)',
-    permission: Permission.removeApprovedEntries,
-    arrange: (api) => api.addEntry(status: 'approved'),
-    steps: [_openProject, _tapKey(HomeScreen.searchEntriesKey(_project))],
-    control: _key(EntriesScreen.rowKey('entry-0').bar),
-  ),
-  (
-    name: 'An enabled تحديث on Accounts (redix-app #89)',
-    permission: Permission.moveMoney,
-    arrange: (api) => api.addAccount(_project, 'البنك'),
-    steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))],
-    control: _enabled(AccountsScreen.updateKey),
-  ),
-  (
-    name: 'An enabled Transfer on Accounts (redix-app #89, D1)',
-    permission: Permission.moveMoney,
-    arrange: (api) => api
-      ..addAccount(_project, 'البنك')
-      ..addAccount(_project, 'كاش'),
-    steps: [_openProject, _tapKey(HomeScreen.accountsKey(_project))],
-    control: _enabled(AccountsScreen.transferKey),
+    steps: [..._on(HomeScreen.searchEntriesKey), (tester, api, capture) => swipeToRemove(tester, api, EntriesScreen.rowKey('entry-0'))],
+    control: _key(messageKeyOf('swipe.removed').icon),
   ),
   (
     name: 'A revenue item in Add entry\'s table list',
-    permission: Permission.moveMoney,
+    permission: Permission.recordRevenue,
     arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات', isRevenue: true), 'إيرادات أخرى', isRevenue: true),
-    steps: [_openProject, _tapKey(HomeScreen.addEntryKey(_project)), _tapKey(AddEntryScreen.tableKey)],
-    control: (api) => find.byKey(TablePicker.categoryKey('الإيرادات')),
+    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey)],
+    control: _key(TablePicker.categoryKey('الإيرادات')),
   ),
+  (name: 'A shared file as a new expense', permission: Permission.recordEntries, arrange: _nothing, steps: [_shareAPicture], control: _key(ShareScreen.newEntryKey)),
 ];
 
 void main() {
@@ -359,11 +438,33 @@ void main() {
     return api;
   }
 
-  test('findings row 134: every permission that hides or grays a control has one here; readProject is membership itself, chargeAnyAccount only widens the accounts offered, and manageStructure gates the setup on the web alone (the owner, 7 Dec 2026)', () {
-    expect({for (final gate in _gates) gate.permission}, Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.manageStructure}));
+  List<String> without(Permission permission) => [for (final name in _every) if (name != permission.name) name];
+
+  test('findings row 134, redix-api #208: every permission the app reads has a gate here; readProject is membership itself, chargeAnyAccount only widens the accounts '
+      'offered, seeOthersEntries only narrows the entries listed, seeVat waits on the parked VAT statement, approveSuppliers only says whether a quick-added supplier '
+      'waits, and the structure\'s and describeEntries\' controls are the web\'s alone', () {
+    final web = {for (final permission in Permission.values) if (permission.group == PermissionGroup.structure) permission, Permission.describeEntries};
+    expect({for (final gate in [..._gates, ..._appearances]) gate.permission},
+        Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.seeVat, Permission.approveSuppliers, ...web}));
   });
 
   for (final gate in _gates) {
+    testWidgets('redix-api #208 R1: ${gate.name} works for whoever holds ${gate.permission.name}', (tester) async {
+      final api = await open(tester, gate, _every);
+
+      expect(gate.control(api), findsWidgets);
+      expect(gate.control(api).evaluate().every((element) => works(element.widget)), isTrue);
+    });
+
+    testWidgets('redix-api #208 R1: ${gate.name} shows gray without ${gate.permission.name}', (tester) async {
+      final api = await open(tester, gate, without(gate.permission));
+
+      expect(gate.control(api), findsWidgets);
+      expect(gate.control(api).evaluate().any((element) => works(element.widget)), isFalse);
+    });
+  }
+
+  for (final gate in _appearances) {
     testWidgets('FR-03: ${gate.name} shows to whoever holds ${gate.permission.name}', (tester) async {
       final api = await open(tester, gate, _every);
 
@@ -371,7 +472,7 @@ void main() {
     });
 
     testWidgets('FR-03: ${gate.name} is not shown without ${gate.permission.name}', (tester) async {
-      final api = await open(tester, gate, [for (final permission in _every) if (permission != gate.permission.name) permission]);
+      final api = await open(tester, gate, without(gate.permission));
 
       expect(gate.control(api), findsNothing);
     });

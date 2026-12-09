@@ -21,14 +21,15 @@ const mapLink = 'https://maps.app.goo.gl/AbC123xYz';
 
 void main() {
   phoneClass('More info and the description (UC-006)', () {
-    phoneCase('R8: everyone in the project reads More info and its description', ($) async {
+    phoneCase('R8, redix-api #208 R1: everyone in the project reads More info and its description, gray for whoever may not describe it', ($) async {
       final manager = await Given.manager(description: 'ثلاث فلل في حي الياسمين.');
       final member = await Given.member(manager);
       await $.onMoreInfo(member);
-      await $.says(ProjectInfoScreen.descriptionTextKey, 'ثلاث فلل في حي الياسمين.');
+      await $.reach($(ProjectInfoScreen.descriptionKey));
+      expect(($.typed(ProjectInfoScreen.descriptionKey), $.isEnabled(ProjectInfoScreen.descriptionKey)), ('ثلاث فلل في حي الياسمين.', false));
     });
 
-    phoneCase('R3: whoever manages the project saves a description', ($) async {
+    phoneCase('R3: whoever edits the project saves a description', ($) async {
       final manager = await Given.manager(project: 'مشروع B', units: ['الفلة الشرقية', 'الفلة الشمالية'], description: 'ثلاث فلل في حي الياسمين.');
       await $.onMoreInfo(manager);
       expect($.typed(ProjectInfoScreen.descriptionKey), 'ثلاث فلل في حي الياسمين.');
@@ -74,7 +75,8 @@ void main() {
       await $.signIn(member.email);
       await $.openProject(member.projectId);
       await $.tapOn(HomeScreen.projectInfoKey(member.projectId));
-      await $.says(ProjectInfoScreen.descriptionTextKey, $.words.projectInfoNoDescription);
+      await $.reach($(ProjectInfoScreen.descriptionKey));
+      expect($.typed(ProjectInfoScreen.descriptionKey), isEmpty);
     });
 
     phoneCase('R10: a description of exactly 2,000 characters is kept', ($) async {
@@ -99,15 +101,14 @@ void main() {
       expect($.tester.getTopLeft(find.byKey(ProjectInfoScreen.unitKey(first))).dy, lessThan($.tester.getTopLeft(find.byKey(ProjectInfoScreen.unitKey(second))).dy));
     });
 
-    phoneCase('R8: without manageProject there is no field to change, no Add unit and no Close', ($) async {
+    phoneCase('R8, redix-api #208 R1: without editing the project its description, Add unit and Close stand gray', ($) async {
       final manager = await Given.manager(units: ['الفلة الغربية']);
       final member = await Given.member(manager);
       await $.onMoreInfo(member);
-      await $.reach($(ProjectInfoScreen.descriptionTextKey));
-      expect($(ProjectInfoScreen.descriptionKey), findsNothing);
-      expect($(ProjectInfoScreen.addUnitKey), findsNothing);
-      expect($(ProjectInfoScreen.closeKey), findsNothing);
-      expect($(ProjectInfoScreen.nameMenuKey), findsNothing);
+      await $.reach($(ProjectInfoScreen.descriptionKey));
+      for (final key in [ProjectInfoScreen.descriptionKey, ProjectInfoScreen.saveDescriptionKey, ProjectInfoScreen.addUnitKey, ProjectInfoScreen.closeKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
 
     phoneCase('R10: a description cannot pass 2,000 characters, and the count shows', ($) async {
@@ -146,7 +147,7 @@ void main() {
       expect($.isEnabled(ProjectInfoScreen.retrieveKey), isFalse);
     });
 
-    phoneCase('redix-api #194 R2, R7: whoever manages the project keeps a map link, and More info offers to open it', ($) async {
+    phoneCase('redix-api #194 R2, R7: whoever edits the project keeps a map link, and More info offers to open it', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
       await $.says(ProjectInfoScreen.noLocationKey, $.words.projectInfoNoLocation);
@@ -166,13 +167,14 @@ void main() {
       expect($.typed(OneFieldDialog.fieldKey), 'حي الياسمين، الرياض');
     });
 
-    phoneCase('redix-api #194 R6: everyone in the project reads the location, with no menu to change it', ($) async {
+    phoneCase('redix-api #194 R6, #208 R12: everyone in the project reads the location, its ⋮ holding the change gray', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await Given.located(manager, mapLink);
       await $.onMoreInfo(member);
       await $.says(ProjectInfoScreen.openLocationKey.label, $.words.projectInfoOpenLocation);
-      expect($(ProjectInfoScreen.locationMenuKey), findsNothing);
+      await $.tapOn(ProjectInfoScreen.locationMenuKey);
+      expect($.isEnabled(ProjectInfoScreen.changeLocationKey), isFalse);
     });
   });
 }

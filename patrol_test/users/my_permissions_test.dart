@@ -38,7 +38,7 @@ void main() {
       await $.reach($(MyPermissionsScreen.hintKey));
       await $.searchFor($.words.text(Permission.approveEntries.wordKey));
       await $.reach($(MyPermissionsScreen.permissionKey(Permission.approveEntries)));
-      expect($(MyPermissionsScreen.permissionKey(Permission.manageUsers)), findsNothing);
+      expect($(MyPermissionsScreen.permissionKey(Permission.grantPermissions)), findsNothing);
     });
   });
 }

@@ -20,11 +20,15 @@ bool isInTitleBar(WidgetTester tester, Key key) => tester.getRect(find.byKey(key
 /// True when the button keyed [key] works; a screen's add button shows grayed without the permission rather than hidden (issue #85).
 bool isEnabled(WidgetTester tester, Key key) => works(tester.widget(find.byKey(key)));
 
-/// True when [widget], a button, a menu's choice or a card, does something when tapped; without its permission a report's control shows gray, never hidden (redix-api #131).
+/// True when [widget], a button, a menu's choice, a card, a row, a tick or a field, does something when used; without its permission a control shows gray, never
+/// hidden (redix-api #131, #208 R1).
 bool works(Widget widget) => switch (widget) {
   final IconButton icon => icon.onPressed != null,
   final PopupMenuItem<Object?> choice => choice.enabled,
   final InkWell card => card.onTap != null,
+  final ListTile row => row.enabled,
+  final CheckboxListTile tick => tick.onChanged != null,
+  final TextField field => field.enabled ?? true,
   final widget => (widget as ButtonStyleButton).enabled,
 };
 

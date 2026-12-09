@@ -67,7 +67,7 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('R9: without moveMoney no table of رأس المال is offered', ($) async {
+    phoneCase('R9, redix-api #208 R3: without recording revenue no table of رأس المال is offered', ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);

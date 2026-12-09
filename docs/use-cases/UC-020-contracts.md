@@ -3,7 +3,7 @@
 # UC-020: Manage contracts
 
 **What it is for:** recording what each contract promises, and following each contract's value, paid and remaining. A contract is named by its table and names no contractor; a value left empty is a contract with no value set yet (redix-api #197).
-**Who uses it:** whoever holds `manageSettings` changes them, which is Finance. Everyone with access reads them.
+**Who uses it:** `addContracts`, `editContracts` and `disableContracts` each work their own choice, which Finance holds (redix-api #208 R3). Every member reads them (`seeContracts`).
 **Issue:** redix-app #39; the API side is redix-api #38.
 
 ## Screens
@@ -20,7 +20,7 @@ The project's home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Add contract | `ContractsScreen.addKey` | Opens the dialog; shown with `manageSettings` while the project runs |
+| Add contract | `ContractsScreen.addKey` | Opens the dialog; gray without `addContracts` or in a finished project |
 | A filter, with its count | `ContractsScreen.filterKey(filter)` | Keeps all contracts, those overrun, or those with no value yet |
 | Its name, its table's | `ContractsScreen.nameKey(id)` | |
 | The item, and unit price and quantity | `ContractsScreen.termsKey(id)` | |
@@ -30,7 +30,7 @@ The project's home, `HomeScreen`:
 | The bar of how much is paid | `ContractsScreen.progressKey(id)` | |
 | A contract's card, tapped | `ContractsScreen.nameKey(id).body` | Opens its own table, the contract's report, with `seeReports` (redix-api #131) |
 | A contract's menu | `ContractsScreen.menuKey(id)` | Always: it holds its files |
-| Amend, Disable, Enable, in the menu | `ContractsScreen.editKey`, `disableKey`, `enableKey` | Shown with `manageSettings` while the project runs |
+| Amend, Disable, Enable, in the menu | `ContractsScreen.editKey`, `disableKey`, `enableKey` | Always there; Amend works with `editContracts`, Disable and Enable with `disableContracts`, each gray with its reason otherwise or in a finished project (redix-api #208 R12) |
 | PDF, Excel, in the menu | `ContractsScreen.fileKey(kind)` | Hand on the contract's file with `generateReports`; gray without it, saying why under its name (redix-api #131) |
 | The name, in the dialog | `ContractsScreen.tableNameKey` | The table's name; left empty, the contract takes its item's (redix-api #197 R4) |
 | The item, in the dialog | `ContractsScreen.itemKey`, starting from what it has; a contract with payments moves with them (redix-api #200 D1) | An `ItemPicker` of the active items of expenses |
@@ -44,7 +44,7 @@ The project's home, `HomeScreen`:
 | Call | When |
 | --- | --- |
 | `GET /projects/{id}/contracts` | Opening the screen, and after every change |
-| `GET /projects/{id}/categories/offered?itemType=contractorPayments` | Opening the screen with `manageSettings` |
+| `GET /projects/{id}/categories/offered?itemType=contractorPayments` | Opening the screen with `addContracts` or `editContracts` |
 | `POST /projects/{id}/contracts`, `.../{contractId}`, `.../{contractId}/disable`, `.../enable` | Adding, amending, disabling and enabling |
 
 ## Rules and where they live
@@ -72,10 +72,10 @@ The project's home, `HomeScreen`:
 | Saving with the keyboard up closes it with the dialog | `ChangeDialog` | `saving with the keyboard up closes it with the dialog` |
 | Disabled, it stays on the list, marked, and can be enabled | `ContractCard` | `a disabled contract stays on the list, marked, and can be enabled` |
 | A project with no contracts says so | `ApiListBody` | `a project with no contracts says so` |
-| Without keeping the settings there is nothing to change: a contract's ⋮ holds its files alone | `Project.mayManageSettings` | `without keeping the settings the contracts show with nothing to change: a contract's ⋮ holds its files alone` |
-| redix-api #131: without «يرى التقارير» a contract opens no table, its report being a report | `ContractCard.mayOpen`, `Project.maySeeReports` | `redix-api #131: without «يرى التقارير» a contract shows and opens no table, its report being a report` |
-| redix-api #131: a contract's ⋮ holds its PDF and Excel for whoever holds «يُصدر التقارير»; gray, saying why, for anyone else | `ContractCard.mayExport`, `Project.mayTakeReportFiles`, `rowMenuItem` | `the owner, 12 Nov 2026, redix-api #131: a contract's ⋮ holds its PDF and Excel for whoever holds «يُصدر التقارير» …`, `redix-api #131: without «يُصدر التقارير» a contract's ⋮ shows its PDF and Excel gray, saying why …` |
-| A finished project shows them with nothing to change (AC-04.1) | `Project.mayManageSettings` | `a finished project shows its contracts with nothing to change` |
+| Without editing contracts there is nothing to change: a contract's ⋮ holds Edit gray beside its files (redix-api #208 R1) | `Project.refusal`, `rowMenuItem` | `redix-api #208 R1: without editing contracts they show with nothing to change …`; Patrol `contracts_test.dart`: `redix-api #208 R12: a member who only sees the contracts finds nothing to change …` |
+| redix-api #131, #208 R3: without `seeContractReports` a contract opens no table, its report being a report | `ContractCard`, `Project.may` | `redix-api #131, #208 R3: without seeContractReports a contract shows and opens no table, its report being a report` |
+| redix-api #131, #208 R3: a contract's ⋮ holds its PDF and Excel for whoever holds `downloadReports` and sees every table; gray, saying why, for anyone else | `Project.wholeLacking`, `rowMenuItem` | `the owner, 12 Nov 2026, redix-api #131: a contract's ⋮ holds its PDF and Excel …`, `redix-api #131, #208 R3: without downloadReports a contract's ⋮ shows its PDF and Excel gray, saying why …` |
+| A finished project shows them with nothing to change (AC-04.1) | `Project.refusal` | `a finished project shows its contracts with nothing to change: a contract's ⋮ holds Edit and Disable gray beside its files` |
 | A list that cannot be read says so | `ApiListBody` | `a list that cannot be read says so` |
 | It fits 360 points wide in both languages (AC-N03) | `ContractsScreen`, `ContractDialog` | `AC-N03` in `test/settings/account_test.dart` |
 

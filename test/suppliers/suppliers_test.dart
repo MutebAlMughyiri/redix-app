@@ -197,19 +197,22 @@ void main() {
     expect(text(tester, ApiListBody.emptyKey), 'en suppliers.empty');
   });
 
-  testWidgets('without keeping the settings the register shows with nothing to change', (tester) async {
-    final opened = await openSuppliers(tester, permissions: ['readProject']);
+  testWidgets('redix-api #208 R12: a member who only sees the suppliers finds nothing to change, each ⋮ holding its choices gray', (tester) async {
+    final opened = await openSuppliers(tester, permissions: member);
 
     expect(text(tester, SuppliersScreen.nameKey(opened.approved)), 'شركة النخيل');
     expect(isEnabled(tester, SuppliersScreen.addKey), isFalse);
-    expect(find.byKey(SuppliersScreen.menuKey(opened.approved)), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.menuKey(opened.approved))));
+    expect(isEnabled(tester, SuppliersScreen.editKey), isFalse);
+    expect(isEnabled(tester, SuppliersScreen.disableKey), isFalse);
   });
 
-  testWidgets('a finished project shows its register with nothing to change', (tester) async {
+  testWidgets('redix-api #208 R12: a finished project shows its register with nothing to change, each ⋮ holding its choices gray', (tester) async {
     final opened = await openSuppliers(tester, status: 'finished');
 
     expect(isEnabled(tester, SuppliersScreen.addKey), isFalse);
-    expect(find.byKey(SuppliersScreen.menuKey(opened.approved)), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(SuppliersScreen.menuKey(opened.approved))));
+    expect(isEnabled(tester, SuppliersScreen.editKey), isFalse);
   });
 
   testWidgets('a list that cannot be read says so', (tester) async {

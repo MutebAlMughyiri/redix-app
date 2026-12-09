@@ -2,10 +2,10 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
-
-import '../entries/entry_status.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
+import '../entries/entry_status.dart';
 import '../attachments/attachment_screen.dart';
 import '../entries/entry_kind.dart';
 import '../format/date_format.dart';
@@ -206,55 +206,67 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     );
   }
 
-  Widget _card(PendingApproval entry, Words words) => Card.outlined(
-    key: ApprovalsScreen.cardKey(entry.id),
-    margin: const EdgeInsets.only(bottom: 8),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: EntryStatus.pendingApproval.sideIn(context)),
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Checkbox(
-                key: ApprovalsScreen.selectKey(entry.id),
-                value: _selected.contains(entry.id),
-                onChanged: widget.project.mayApproveEntries ? (on) => setState(() => on == true ? _selected.add(entry.id) : _selected.remove(entry.id)) : null,
-              ),
-              Expanded(child: _details(context, entry)),
-            ],
-          ),
-          if (_failed.containsKey(entry.id)) Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12, top: 4),
-            child: refusalText(context, words.text(_failed[entry.id]!), ApprovalsScreen.failedKey(entry.id)),
-          ),
-          ActOnce(builder: (once) => Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            children: [
-              if (entry.hasFile)
-                TextButton(
-                  key: ApprovalsScreen.fileKey(entry.id),
-                  onPressed: () => context.push(AttachmentScreen.pathOf(widget.project.id, entry.attachmentId, fileName: entry.fileName), extra: entry.contentType),
-                  child: Text(words.approvalsOpenFile, key: ApprovalsScreen.fileKey(entry.id).label),
+  Widget _card(PendingApproval entry, Words words) {
+    final rejecting = widget.project.refusal(Permission.rejectEntries, words);
+    final approving = widget.project.refusal(Permission.approveEntries, words);
+    return Card.outlined(
+      key: ApprovalsScreen.cardKey(entry.id),
+      margin: const EdgeInsets.only(bottom: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: EntryStatus.pendingApproval.sideIn(context)),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Checkbox(
+                  key: ApprovalsScreen.selectKey(entry.id),
+                  value: _selected.contains(entry.id),
+                  onChanged: widget.project.mayChange(Permission.approveEntries) ? (on) => setState(() => on == true ? _selected.add(entry.id) : _selected.remove(entry.id)) : null,
                 ),
-              if (widget.project.mayApproveEntries) ...[
-                OutlinedButton(
-                  key: ApprovalsScreen.rejectKey(entry.id),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                  onPressed: once(() => _askToReject(entry)),
-                  child: Text(words.approvalsReject, key: ApprovalsScreen.rejectKey(entry.id).label),
-                ),
-                FilledButton(key: ApprovalsScreen.approveKey(entry.id), onPressed: once(() => _approve([entry.id])), child: Text(words.approvalsApprove, key: ApprovalsScreen.approveKey(entry.id).label)),
+                Expanded(child: _details(context, entry)),
               ],
-            ],
-          )),
-        ],
+            ),
+            if (_failed.containsKey(entry.id)) Padding(
+              padding: const EdgeInsetsDirectional.only(start: 12, top: 4),
+              child: refusalText(context, words.text(_failed[entry.id]!), ApprovalsScreen.failedKey(entry.id)),
+            ),
+            ActOnce(builder: (once) => Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              children: [
+                if (entry.hasFile)
+                  TextButton(
+                    key: ApprovalsScreen.fileKey(entry.id),
+                    onPressed: () => context.push(AttachmentScreen.pathOf(widget.project.id, entry.attachmentId, fileName: entry.fileName), extra: entry.contentType),
+                    child: Text(words.approvalsOpenFile, key: ApprovalsScreen.fileKey(entry.id).label),
+                  ),
+                Tooltip(
+                  message: rejecting,
+                  child: OutlinedButton(
+                    key: ApprovalsScreen.rejectKey(entry.id),
+                    style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
+                    onPressed: rejecting.isEmpty ? once(() => _askToReject(entry)) : null,
+                    child: Text(words.approvalsReject, key: ApprovalsScreen.rejectKey(entry.id).label),
+                  ),
+                ),
+                Tooltip(
+                  message: approving,
+                  child: FilledButton(
+                    key: ApprovalsScreen.approveKey(entry.id),
+                    onPressed: approving.isEmpty ? once(() => _approve([entry.id])) : null,
+                    child: Text(words.approvalsApprove, key: ApprovalsScreen.approveKey(entry.id).label),
+                  ),
+                ),
+              ],
+            )),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -267,13 +279,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             SearchIcons.andFilters(filtersInUse: _filter != _Filter.all),
             IconButton(
               key: ApprovalsScreen.historyKey,
-              tooltip: words.approvalsHistory,
+              tooltip: partsLine([words.approvalsHistory, widget.project.lacking(Permission.seeApprovalHistory, words)]),
               icon: Icon(Icons.history, key: ApprovalsScreen.historyKey.icon),
-              onPressed: () => context.push(ApprovalHistoryScreen.pathOf(widget.project.id), extra: widget.project),
+              onPressed: widget.project.may(Permission.seeApprovalHistory)
+                  ? () => context.push(ApprovalHistoryScreen.pathOf(widget.project.id), extra: widget.project)
+                  : null,
             ),
           ],
         ),
-        bottomNavigationBar: !widget.project.mayApproveEntries || _selected.isEmpty
+        bottomNavigationBar: _selected.isEmpty
             ? null
             : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: '${words.approvalsApproveSelected} · ${_selected.length}', onPressed: () => _approve(_selected.toList())),
         body: Column(

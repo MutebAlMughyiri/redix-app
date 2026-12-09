@@ -5,10 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/reports/summary.dart';
+import 'package:redix/accounts/accounts_screen.dart';
+import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
+import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
@@ -25,28 +28,28 @@ Future<Person> onTheHomeHolding(PatrolIntegrationTester $, List<Permission> perm
   return member;
 }
 
-/// Checks the button [button] of the home is on no page of the Project settings, standing first on «صلاحياتي», which everyone has.
-Future<void> noButton(PatrolIntegrationTester $, Person member, Key button) async {
-  await $.goTo($(HomeScreen.myPermissionsKey(member.projectId)));
-  expect(await $.anyProjectSettingPage(button), isFalse);
+/// Checks the home's Project settings draw [button] for [member] gray: every control shows, gray without its permission (redix-api #208 R1).
+Future<void> grayButton(PatrolIntegrationTester $, Person member, Key button) async {
+  expect(await $.anyProjectSettingPage(button), isTrue);
+  expect($.isEnabled(button), isFalse);
 }
 
 void main() {
   phoneClass('The buttons follow my permissions (UC-009, AC-36.2)', () {
-    phoneCase('with manageUsers, Users opens', ($) async {
-      final member = await onTheHomeHolding($, [Permission.manageUsers]);
+    phoneCase('with seeUsers, Users opens', ($) async {
+      final member = await onTheHomeHolding($, [Permission.seeUsers]);
       await $.tapOn(HomeScreen.usersKey(member.projectId));
       await $.reach($(UsersScreen.newUserKey));
     });
 
-    phoneCase('with manageSettings, Payment methods opens', ($) async {
-      final member = await onTheHomeHolding($, [Permission.manageSettings]);
+    phoneCase('with seePaymentMethods, Payment methods opens', ($) async {
+      final member = await onTheHomeHolding($, [Permission.seePaymentMethods]);
       await $.tapOn(HomeScreen.paymentMethodsKey(member.projectId));
       await $.reach($(PaymentMethodsScreen.addKey));
     });
 
-    phoneCase('with approveEntries, Waiting for approval opens', ($) async {
-      final member = await onTheHomeHolding($, [Permission.approveEntries]);
+    phoneCase('with seeApprovals, Waiting for approval opens', ($) async {
+      final member = await onTheHomeHolding($, [Permission.seeApprovals]);
       await $.tapOn(HomeScreen.approvalsKey(member.projectId));
       await $.reach($(SearchIcons.searchKey));
     });
@@ -57,8 +60,8 @@ void main() {
       await $.reach($(AddEntryScreen.tableKey));
     });
 
-    phoneCase('redix-api #131: with seeReports, Reports, المصروفات and الإيرادات open', ($) async {
-      final member = await onTheHomeHolding($, [Permission.seeReports]);
+    phoneCase('redix-api #131, #208 R3: with seeReports, seeExpenses and seeRevenue, Reports, المصروفات and الإيرادات open', ($) async {
+      final member = await onTheHomeHolding($, [Permission.seeReports, Permission.seeExpenses, Permission.seeRevenue]);
       await $.tapOn(HomeScreen.reportsKey(member.projectId));
       await $.reach($(ReportsScreen.periodicHeadingKey));
       await $.back();
@@ -95,22 +98,36 @@ void main() {
       await $.goTo($(HomeScreen.usersKey(mine.projectId)));
       await $.back();
       await $.openProject(other.projectId);
-      await noButton($, other, HomeScreen.usersKey(other.projectId));
+      await grayButton($, other, HomeScreen.usersKey(other.projectId));
     });
 
-    phoneCase('without manageUsers there is no Users', ($) async {
+    phoneCase('without seeUsers, Users is gray', ($) async {
       final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.usersKey(member.projectId));
+      await grayButton($, member, HomeScreen.usersKey(member.projectId));
     });
 
-    phoneCase('without manageSettings there is no Payment methods', ($) async {
+    phoneCase('without seePaymentMethods, Payment methods is gray', ($) async {
       final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.paymentMethodsKey(member.projectId));
+      await grayButton($, member, HomeScreen.paymentMethodsKey(member.projectId));
     });
 
-    phoneCase('without approveEntries there is no Waiting for approval', ($) async {
+    phoneCase('without seeApprovals, Waiting for approval is gray', ($) async {
       final member = await onTheHomeHolding($, []);
-      await noButton($, member, HomeScreen.approvalsKey(member.projectId));
+      await grayButton($, member, HomeScreen.approvalsKey(member.projectId));
+    });
+
+    phoneCase('redix-api #208 D15: Approvals opened by its address, as a link or a notice opens it, without seeApprovals shows only why', ($) async {
+      final member = await Given.member(await Given.manager());
+      await $.openPathFromTheHome(member, ApprovalsScreen.pathOf(member.projectId));
+      await $.says(RefusedScreen.reasonKey, Permission.seeApprovals.lackedIn($.words));
+      expect($(ApprovalsScreen.historyKey), findsNothing);
+    });
+
+    phoneCase('redix-api #208 D15: a screen opened by its address with its permission opens as it is', ($) async {
+      final member = await Given.member(await Given.manager());
+      await $.openPathFromTheHome(member, AccountsScreen.pathOf(member.projectId));
+      await $.reach($(AccountsScreen.historyKey));
+      expect($(RefusedScreen.reasonKey), findsNothing);
     });
 
     phoneCase('without recordEntries Add entry is gray', ($) async {
@@ -119,12 +136,12 @@ void main() {
       expect($.isEnabled(HomeScreen.addEntryKey(member.projectId)), isFalse);
     });
 
-    phoneCase('UC-073 D10, AC-57.2: without «ملفات المشروع» More info has no تصدير الجداول, استيراد ملف, أرشفة المشروع or استرجاع المشروع', ($) async {
+    phoneCase('UC-073 D10, AC-57.2, redix-api #208 R1: without the project file\'s permissions More info holds تصدير الجداول, استيراد ملف, أرشفة المشروع and استرجاع المشروع gray', ($) async {
       final member = await Given.member(await Given.manager());
       await $.onMoreInfo(member);
-      await $.reach($(ProjectInfoScreen.descriptionTextKey));
       for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey, ProjectInfoScreen.archiveKey, ProjectInfoScreen.retrieveKey]) {
-        expect($(button), findsNothing);
+        await $.reach($(button));
+        expect($.isEnabled(button), isFalse, reason: '$button');
       }
     });
   });

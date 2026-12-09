@@ -61,6 +61,8 @@ import 'reports/vat_statement_screen.dart';
 import 'projects/join_project_screen.dart';
 import 'projects/join_requests.dart';
 import 'projects/new_project_screen.dart';
+import 'projects/refused_screen.dart';
+import 'auth/permission.dart';
 import 'projects/project_file_refusal.dart';
 import 'projects/project_file_refusals_screen.dart';
 import 'projects/project_info_screen.dart';
@@ -206,7 +208,7 @@ class _RedixAppState extends State<RedixApp> {
     navigatorKey: inspectorNavigatorKey,
     initialLocation: HomeScreen.landingOf(widget.session),
     refreshListenable: widget.session.access,
-    redirect: (context, state) => _redirect(state.matchedLocation),
+    redirect: (context, state) => _redirect(state.matchedLocation) ?? _refusal(state),
     routes: [
       GoRoute(path: ProjectsScreen.path, builder: (context, state) => ProjectsScreen(projects: _projects, joins: _joinRequests, session: widget.session, notifications: _notifications)),
       GoRoute(path: NotificationsScreen.path, builder: (context, state) => NotificationsScreen(notifications: _notifications, projects: _projects)),
@@ -316,12 +318,16 @@ class _RedixAppState extends State<RedixApp> {
         ),
       ),
       GoRoute(path: WaitingScreen.path, builder: (context, state) => WaitingScreen(projectId: state.projectId, outbox: _outbox)),
+      GoRoute(
+        path: RefusedScreen.path,
+        builder: (context, state) => RefusedScreen(project: _projectOf(state), permission: Permission.named([state.pathParameters['permission']]).firstOrNull ?? Permission.readProject),
+      ),
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
       GoRoute(
         path: UsersScreen.path,
         builder: (context, state) => UsersScreen(users: _usersOf(state.projectId), project: _projectOf(state)),
       ),
-      GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(users: _usersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
+      GoRoute(path: NewUserScreen.path, builder: (context, state) => NewUserScreen(project: _projectOf(state), users: _usersOf(state.projectId), tables: _projectTablesOf(state.projectId)),
       ),
       GoRoute(
         path: UserPermissionsScreen.path,
@@ -329,7 +335,7 @@ class _RedixAppState extends State<RedixApp> {
           userId: state.pathParameters['userId'] ?? '',
           users: _usersOf(state.projectId),
           tables: _projectTablesOf(state.projectId),
-          projectName: state.extra as String? ?? '',
+          project: _projectOf(state),
         ),
       ),
       GoRoute(
@@ -482,6 +488,39 @@ class _RedixAppState extends State<RedixApp> {
     final Project project => project,
     _ => _projects.byId(state.projectId),
   };
+
+  /// The permissions a project's screen at [state] asks, any one of them opening it, as the web's tabs ask them (redix-api #208 D15); none for a screen every member
+  /// opens.
+  static List<Permission> _needsOf(GoRouterState state) => switch (state.fullPath) {
+    const ('${HomeScreen.path}/${AddEntryScreen.path}') when !state.uri.queryParameters.containsKey('entry') => const [Permission.recordEntries, Permission.recordRevenue],
+    ApprovalsScreen.path => const [Permission.seeApprovals],
+    ApprovalHistoryScreen.path => const [Permission.seeApprovalHistory],
+    AccountsScreen.path => const [Permission.seeAccounts],
+    AccountHistoryScreen.path => const [Permission.seeAccountHistory],
+    ReconcileScreen.path => const [Permission.reconcileAccounts],
+    SuppliersScreen.path => const [Permission.seeSuppliers],
+    ContractsScreen.path => const [Permission.seeContracts],
+    ReportsScreen.path || PeriodicReportScreen.path => const [Permission.seeReports],
+    ItemReportsScreen.path => [if (state.pathParameters['side'] == SummarySide.revenue.name) Permission.seeRevenue else Permission.seeExpenses],
+    ItemReportScreen.path => const [Permission.seeItemReports, Permission.seeContractReports],
+    VatStatementScreen.path => const [Permission.seeVat],
+    ProjectHistoryScreen.path => const [Permission.seeProjectHistory],
+    UsersScreen.path || UserPermissionsScreen.path => const [Permission.seeUsers],
+    NewUserScreen.path => const [Permission.addUsers],
+    PermissionRequestsScreen.path => const [Permission.seePermissionRequests],
+    JoinRequestsScreen.path || JoinRequestScreen.path => const [Permission.seeJoinRequests],
+    PaymentMethodsScreen.path => const [Permission.seePaymentMethods],
+    DocumentsScreen.path => const [Permission.seeDocuments],
+    _ => const [],
+  };
+
+  /// Where a project's screen opened without what it asks goes instead: the page saying why (redix-api #208 R9, D15). Nowhere while the project is not read yet,
+  /// whose screen the API then refuses as it reads it.
+  String? _refusal(GoRouterState state) {
+    final needs = _needsOf(state);
+    final project = _projects.byId(state.projectId);
+    return needs.isEmpty || project.isNone || needs.any(project.may) ? null : RefusedScreen.pathOf(project.id, needs.first);
+  }
 
   String? _redirect(String location) {
     final session = widget.session;

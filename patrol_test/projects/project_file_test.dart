@@ -129,12 +129,13 @@ void main() {
       expect($(ConfirmDialog.dialogKey), findsNothing);
     });
 
-    phoneCase('AC-57.2, UC-073 D2: someone without «ملفات المشروع» has no تصدير الجداول and no استيراد ملف', ($) async {
+    phoneCase('AC-57.2, UC-073 D2, redix-api #208 R1: someone without exportProjectFile and importProjectFile finds تصدير الجداول and استيراد ملف gray', ($) async {
       final member = await Given.member(await Given.manager());
       await $.onMoreInfo(member);
-      await $.reach($(ProjectInfoScreen.descriptionTextKey));
-      expect($(ProjectInfoScreen.exportTablesKey), findsNothing);
-      expect($(ProjectInfoScreen.importFileKey), findsNothing);
+      for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey]) {
+        await $.reach($(button));
+        expect($.isEnabled(button), isFalse, reason: '$button');
+      }
     });
   });
 }

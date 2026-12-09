@@ -1,12 +1,14 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../approvals/approvals_screen.dart';
 import '../home/home_screen.dart';
 import '../projects/projects.dart';
@@ -87,7 +89,7 @@ class _EntryLinkScreenState extends State<EntryLinkScreen> {
     }
     final entry = opened.value;
     final router = GoRouter.of(context);
-    final path = entry.isPending && project.mayApproveEntries ? ApprovalsScreen.pathOfEntry(project.id, widget.entryId) : EntriesScreen.entryPathOf(project.id, entry);
+    final path = entry.isPending && project.may(Permission.seeApprovals) ? ApprovalsScreen.pathOfEntry(project.id, widget.entryId) : EntriesScreen.entryPathOf(project.id, entry);
     if (router.canPop()) {
       unawaited(router.pushReplacement(path, extra: project));
       return;

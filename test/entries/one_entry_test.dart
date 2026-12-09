@@ -19,7 +19,7 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 import 'package:redix/ui/messages.dart';
 
-/// One entry for every table (redix-api #110): a revenue item's tables, those of رأس المال among them (redix-api #193, R33), are picked from Add entry's table list, for whoever moves money, and entered in the same form
+/// One entry for every table (redix-api #110): a revenue item's tables, those of رأس المال among them (redix-api #193, R33), are picked from Add entry's table list, for whoever records revenue, and entered in the same form
 /// as an expense, sent through the same route, as a draft or for approval, kept on the phone without a network, and fixed after a rejection.
 void main() {
   PickedFile picture() => PickedFile('receipt.png', '', Uint8List.fromList(onePixelPng));
@@ -259,7 +259,7 @@ void main() {
       expect(text(tester, EntriesScreen.detailsKey('entry-1')), startsWith('en entries.numberOf 2 · en categories.sideRevenue'));
     });
 
-    testWidgets('R14, redix-api #119: an approved revenue entry\'s sheet offers no Edit, and no حذف without the removal; a rejected one offers Fix, as an expense\'s does', (tester) async {
+    testWidgets('R14, redix-api #119: an approved revenue entry\'s sheet offers no Edit, and حذف gray without the removal; a rejected one offers Fix, as an expense\'s does', (tester) async {
       final (:api, capture: _, refund: _, capital: _, account: _) = await openAddEntry(tester);
       api
         ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
@@ -267,7 +267,7 @@ void main() {
       await act(tester, api, () => tester.pageBack());
 
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
-      expect(find.byKey(AddEntryScreen.removeKey), findsNothing);
+      expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
       expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
       await act(tester, api, () => tester.pageBack());
 

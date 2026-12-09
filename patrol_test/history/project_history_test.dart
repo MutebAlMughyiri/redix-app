@@ -28,7 +28,7 @@ void main() {
       await $.says(ProjectHistoryScreen.lineKey(line).title, '${$.words.historyActionCreated} ${$.words.historyThingAccount} $name');
     });
 
-    phoneCase('R3, R13: someone holding the permission without ManageUsers sees no permission line, and the person chip keeps one member\'s lines', ($) async {
+    phoneCase('R3, R13: someone holding the permission without seeUsers sees no permission line, and the person chip keeps one member\'s lines', ($) async {
       final manager = await Given.manager();
       final reader = await Given.member(manager, permissions: [Permission.seeProjectHistory]);
       final name = 'حساب ${Given.unique()}';

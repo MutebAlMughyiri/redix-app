@@ -94,7 +94,7 @@ void main() {
       expect($.isEnabled(ReconcileScreen.saveKey), isFalse);
     });
 
-    phoneCase('FR-24: without moveMoney Update and Transfer are gray', ($) async {
+    phoneCase('FR-24, redix-api #208 R3: without reconciling the accounts and transferring money Update and Transfer are gray', ($) async {
       final manager = await Given.manager();
       await Given.account(manager);
       await Given.account(manager);

@@ -42,7 +42,7 @@ void main() {
       expect($(ProjectsScreen.cardKey(manager.projectId)), findsNothing);
     });
 
-    phoneCase('R7, D3, G7: the user manager finds the request in «طلبات الانضمام», and someone without «إدارة المستخدمين» has no such button', ($) async {
+    phoneCase('R7, D3, G7: the user manager finds the request in «طلبات الانضمام», and someone without seeJoinRequests finds it gray (redix-api #208 R1)', ($) async {
       final manager = await Given.manager();
       final person = await Given.newcomer();
       final request = await Given.askedToJoin(person, manager);
@@ -53,10 +53,8 @@ void main() {
 
       final member = await Given.member(manager);
       await $.onTheHome(member);
-      for (var page = 0; page < $.projectSettingPageCount; page++) {
-        expect($(HomeScreen.joinRequestsKey(member.projectId)), findsNothing);
-        await $.swipeProjectSettings();
-      }
+      expect(await $.anyProjectSettingPage(HomeScreen.joinRequestsKey(member.projectId)), isTrue);
+      expect($.isEnabled(HomeScreen.joinRequestsKey(member.projectId)), isFalse);
     });
 
     phoneCase('R6, D2, G2: approving with ticks lets the person in holding what was ticked', ($) async {

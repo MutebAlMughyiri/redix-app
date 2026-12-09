@@ -43,6 +43,6 @@ Tests are in `test/entries/add_entry_contract_test.dart`.
 | D16: a payment is sent with no receipt; a receipt taken is kept and sent | `_record` | D16: a payment is sent with no receipt; a receipt taken is kept and sent |
 | A disabled contract is not on offer | `GET /entry-tables` | a disabled contract |
 | FR-41: its item's custom columns | `_chooseTable` | FR-41 |
-| Who may | `Project.mayEnterExpenses` | who holds no recordEntries; a finished project |
+| Who may | `Project.mayEnterEntries` | who holds neither recordEntries nor recordRevenue (redix-api #208 D16); a finished project |
 | Fits 360 points wide, in both languages | The screen | `test/settings/account_test.dart`: AC-N03 |
 | The real app against the real API | | `patrol_test/entries/add_contractor_payment_test.dart`: R10 pays 35,000 on a contract of 34,000, sees the alert and sends it; `patrol_test/money/contract_figures_test.dart`: the contract's figures as payments move |

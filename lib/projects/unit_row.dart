@@ -3,22 +3,25 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
+
 import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'project_info_screen.dart';
 import '../ui/row_menu.dart';
 
-/// One unit on More info: its name and, for whoever manages the open project, a menu to rename it and a swipe that removes it (redix-api #102).
+/// One unit on More info: its name and a menu to rename or remove it, each choice gray without its permission (redix-api #208 R6), and for whoever deletes units
+/// in the open project a swipe that removes it (redix-api #102).
 class UnitRow extends StatelessWidget {
-  /// The row of [unit], offering [onRename] and [onRemove] while [mayChange].
-  const UnitRow({super.key, required this.unit, required this.mayChange, required this.onRename, required this.onRemove});
+  /// The row of [unit] in [project], offering [onRename] and [onRemove], each gray without its own permission (redix-api #208 R6, R12).
+  const UnitRow({super.key, required this.project, required this.unit, required this.onRename, required this.onRemove});
+
+  /// The project the unit is in.
+  final Project project;
 
   /// The unit this row shows.
   final Unit unit;
-
-  /// Whether the signed-in user may change it now.
-  final bool mayChange;
 
   /// Asks for its new name.
   final VoidCallback onRename;
@@ -31,18 +34,17 @@ class UnitRow extends StatelessWidget {
     final words = Words.of(context);
     return SwipeToRemove(
       rowKey: ProjectInfoScreen.unitRowKey(unit.id),
-      mayRemove: mayChange,
+      mayRemove: project.mayChange(Permission.deleteUnits),
       onRemove: onRemove,
       child: ListTile(
       key: ProjectInfoScreen.unitRowKey(unit.id),
       dense: true,
       contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
       title: Text(unit.name, key: ProjectInfoScreen.unitKey(unit.id)),
-      trailing: mayChange
-          ? rowMenu(ProjectInfoScreen.unitMenuKey(unit.id), [
-                rowMenuItem(ProjectInfoScreen.renameUnitKey, words.projectsRenameUnit, onRename),
-              ])
-          : null,
+      trailing: rowMenu(ProjectInfoScreen.unitMenuKey(unit.id), [
+        rowMenuItem(ProjectInfoScreen.renameUnitKey, words.projectsRenameUnit, onRename, reason: project.refusal(Permission.editUnits, words)),
+        deleteMenuItem(context, ProjectInfoScreen.unitRowKey(unit.id), unit.name, onRemove, reason: project.refusal(Permission.deleteUnits, words)),
+      ]),
       ),
     );
   }

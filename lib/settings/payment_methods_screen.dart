@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../accounts/accounts.dart';
 import '../projects/project.dart';
 import '../ui/title_bar_add.dart';
@@ -91,7 +92,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           TitleBarAdd(
             buttonKey: PaymentMethodsScreen.addKey,
             tooltip: words.paymentMethodsNew,
-            onPressed: project.mayManageSettings ? () => askForPaymentMethod(context, paymentMethods: paymentMethods, accounts: widget.accounts, method: PaymentMethod.none()) : null,
+            onPressed: () => askForPaymentMethod(context, paymentMethods: paymentMethods, accounts: widget.accounts, method: PaymentMethod.none()),
+            reason: project.refusal(Permission.addPaymentMethods, words),
           ),
         ],
       ),
@@ -107,7 +109,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 physics: ApiListBody.physics,
                 children: rows,
               ),
-              itemBuilder: (method) => PaymentMethodRow(method: method, paymentMethods: paymentMethods, accounts: widget.accounts, mayChange: project.mayManageSettings),
+              itemBuilder: (method) => PaymentMethodRow(project: project, method: method, paymentMethods: paymentMethods, accounts: widget.accounts),
             ),
           ),
         ],

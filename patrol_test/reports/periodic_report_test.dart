@@ -88,8 +88,8 @@ void main() {
       await $.reach($(ReportsScreen.noneIssuedKey));
     });
 
-    phoneCase('redix-api #131: without «يُصدر التقارير» Issue shows gray, moving money or not', ($) async {
-      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.moveMoney]);
+    phoneCase('redix-api #131: without «يُصدر التقارير» Issue shows gray, even to whoever downloads reports', ($) async {
+      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports, Permission.downloadReports]);
       await onReports($, member);
       await $.reach($(ReportsScreen.issueKey));
       expect($.isEnabled(ReportsScreen.issueKey), isFalse);
@@ -117,10 +117,10 @@ void main() {
       }
     });
 
-    phoneCase('redix-api #131: «يُصدر التقارير» takes the files', ($) async {
+    phoneCase('redix-api #131, #208 R3: downloadReports takes the files', ($) async {
       final manager = await Given.manager();
       await Given.reportIssued(manager);
-      final member = await Given.member(manager, permissions: [Permission.seeReports, Permission.generateReports]);
+      final member = await Given.member(manager, permissions: [Permission.seeReports, Permission.downloadReports]);
       await onReports($, member);
       await $.tapOn(ReportsScreen.periodicKey(1));
       await $.tapOn(ReportFileButtons.buttonKey('report-1', ReportFileKind.excel));

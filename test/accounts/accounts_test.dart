@@ -176,26 +176,29 @@ void main() {
     expect(text(tester, AccountsScreen.detailsKey(opened.bank)), 'en accounts.typeBank');
   });
 
-  testWidgets('without manageSettings the accounts show with nothing to change (AC-22.1)', (tester) async {
-    final opened = await openAccounts(tester, permissions: ['readProject']);
+  testWidgets('redix-api #208 R12: a member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray (AC-22.1)', (tester) async {
+    final opened = await openAccounts(tester, permissions: member);
 
     expect(text(tester, AccountsScreen.balanceKey(opened.bank)), '64,250.75');
     expect(text(tester, AccountsScreen.balanceKey(opened.custody)), '2,750.00');
     expect(mayAdd(tester), isFalse);
-    expect(find.byKey(AccountsScreen.menuKey(opened.bank)), findsNothing);
-    expect(find.byKey(AccountsScreen.menuKey(opened.custody)), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.menuKey(opened.bank))));
+    for (final key in [AccountsScreen.editKey, AccountsScreen.disableKey, AccountsScreen.deleteKey]) {
+      expect(isEnabled(tester, key), isFalse, reason: '$key');
+    }
   });
 
-  testWidgets('a finished project shows its accounts with nothing to change', (tester) async {
+  testWidgets('redix-api #208 R12: a finished project shows its accounts with nothing to change, each ⋮ holding its choices gray', (tester) async {
     final opened = await openAccounts(tester, status: 'finished');
 
     expect(find.byKey(AccountsScreen.nameKey(opened.bank)), findsOneWidget);
     expect(mayAdd(tester), isFalse);
-    expect(find.byKey(AccountsScreen.menuKey(opened.bank)), findsNothing);
+    await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.menuKey(opened.bank))));
+    expect(isEnabled(tester, AccountsScreen.editKey), isFalse);
   });
 
   testWidgets('a custodian sees their custody on the home, and nobody else does (AC-22.1)', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject']);
+    final api = FakeApi()..addProject('مشروع A', permissions: member);
     final mine = api.addAccount('project-0', 'كاش مع B', type: 'cashCustody', balance: 2750, custodianId: 'user-b', custodianName: 'B', isMine: true);
     final theirs = api.addAccount('project-0', 'كاش مع D', type: 'cashCustody', balance: 40, custodianId: 'user-d', custodianName: 'D');
     await openProject(tester, api);
@@ -205,7 +208,7 @@ void main() {
   });
 
   testWidgets('a disabled custody leaves the home', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject']);
+    final api = FakeApi()..addProject('مشروع A', permissions: member);
     final mine = api.addAccount('project-0', 'كاش مع B', type: 'cashCustody', custodianId: 'user-b', custodianName: 'B', isMine: true, isActive: false);
     await openProject(tester, api);
 

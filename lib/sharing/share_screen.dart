@@ -1,11 +1,13 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../attachments/attachments.dart';
 import '../attachments/picked_file.dart';
 import '../entries/add_entry_screen.dart';
@@ -108,7 +110,7 @@ class _ShareScreenState extends State<ShareScreen> {
     super.dispose();
   }
 
-  List<Project> get _open => widget.projects.all.where((project) => project.mayEnterExpenses && project.mayAttachFiles).toList();
+  List<Project> get _open => widget.projects.all.where((project) => project.mayChange(Permission.recordEntries) && project.mayChange(Permission.attachInvoices)).toList();
 
   Project get _project => _open.firstWhere((project) => project.id == _projectId, orElse: () => _open.first);
 

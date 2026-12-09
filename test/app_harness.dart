@@ -28,6 +28,7 @@ import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/ui/arabic_spelling.dart';
+import 'package:redix/auth/permission.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/app_language.dart';
@@ -75,14 +76,14 @@ Map<String, String> wordsIn(String language) => {
     'projects.retrieve.part.contracts', 'projects.retrieve.part.accounts', 'projects.retrieve.part.suppliers', 'projects.retrieve.part.items',
     'projects.retrieve.part.attachments', 'projects.retrieve.notAnArchive', 'projects.retrieve.newerArchive',
     'projects.retrieve.archiveDoesNotFit', 'projects.retrieve.noConnection', 'projects.retrieve.refused', 'projects.retrieve.projectFinished', 'history.action.archived',
-    'history.action.retrieved', 'permissions.manageProjectFiles', 'permissions.manageProjectFilesHint',
+    'history.action.retrieved',
     'permissionRequests.ask', 'permissionRequests.title', 'permissionRequests.hint', 'permissionRequests.reason', 'permissionRequests.send',
     'permissionRequests.sent', 'permissionRequests.waiting', 'permissionRequests.approved', 'permissionRequests.withdraw', 'permissionRequests.withdrawn',
     'permissionRequests.listTitle', 'permissionRequests.empty', 'permissionRequests.loadFailed', 'permissionRequests.approve', 'permissionRequests.reject',
     'permissionRequests.rejectReason', 'permissionRequests.reasonRequired', 'permissionRequests.invalidReason', 'approvals.invalidReason', 'registered.reasonRequired', 'users.invalidRoleName', 'permissionRequests.nothingAsked', 'permissionRequests.lastManager', 'permissionRequests.noConnection',
     'permissionRequests.refused', 'notifications.permissionRequested', 'notifications.permissionRequestApproved',
     'notifications.permissionRequestRejected', 'history.thing.permissionRequest',
-    'permissions.readProject', 'permissions.readProjectHint', 'permissions.manageUsers', 'permissions.manageUsersHint', 'permissions.reportsGroup', 'permissions.managerSeesEveryTable', 'permissions.manageProject', 'permissions.manageProjectHint', 'permissions.manageStructure', 'permissions.manageStructureHint', 'permissions.manageSettings', 'permissions.manageSettingsHint', 'permissions.addSupplier', 'permissions.addSupplierHint', 'permissions.chargeAnyAccount', 'permissions.chargeAnyAccountHint', 'permissions.recordEntries', 'permissions.recordEntriesHint', 'permissions.manageAnyEntry', 'permissions.manageAnyEntryHint', 'permissions.deleteEntries', 'permissions.deleteEntriesHint', 'permissions.removeApprovedEntries', 'permissions.removeApprovedEntriesHint', 'permissions.attachFiles', 'permissions.attachFilesHint', 'permissions.approveEntries', 'permissions.approveEntriesHint', 'permissions.moveMoney', 'permissions.moveMoneyHint', 'permissions.seeReports', 'permissions.seeReportsHint', 'permissions.generateReports', 'permissions.generateReportsHint',
+    'permissions.managerSeesEveryTable',
     'users.invalidPermission', 'users.lastManager', 'users.otherProject',
     'projects.unitNameTaken',
     'projects.pending', 'projects.rejected', 'registered.title', 'registered.empty', 'registered.loadFailed', 'registered.approve', 'registered.reject',
@@ -150,7 +151,10 @@ Map<String, String> wordsIn(String language) => {
     'reports.save', 'reports.downloaded',
     'reports.surplus',
     'expenses.loadFailed',
-    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.all', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'permissions.seeProjectHistory', 'permissions.seeProjectHistoryHint', 'history.area.entries', 'history.area.accounts', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.column', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
+    'expenses.deductionNeedsDescription', 'accounts.custodian', 'accounts.noCustodian', 'accounts.disable', 'accounts.enable', 'accounts.disabled', 'accounts.myCustody', 'accounts.counted', 'accounts.history', 'accounts.delete', 'accounts.deleteQuestion', 'accounts.deleteCannotUndo', 'accounts.accountInUse', 'accounts.deleted', 'accounts.banks', 'accounts.custodies', 'transfers.title', 'transfers.button', 'transfers.from', 'transfers.to', 'transfers.balanceNow', 'transfers.amount', 'transfers.date', 'transfers.notes', 'transfers.save', 'transfers.sameAccount', 'transfers.invalidAmount', 'transfers.accountDisabled', 'transfers.insufficientBalance', 'transfers.unknownAccount', 'transfers.invalidNotes', 'transfers.noConnection', 'transfers.refused', 'transfers.projectFinished', 'approvals.accountShort', 'entryShare.accountShort', 'history.account', 'history.all', 'history.projectTitle', 'history.myTitle', 'history.person', 'history.kind', 'history.me', 'history.fromTo', 'history.area.entries', 'history.area.accounts', 'history.area.suppliers', 'history.area.structure', 'history.area.project', 'history.area.people', 'history.area.signIn', 'history.area.biometrics', 'history.area.details', 'history.action.created', 'history.action.changed', 'history.action.deleted', 'history.action.disabled', 'history.action.enabled', 'history.action.drafted', 'history.action.sent', 'history.action.approved', 'history.action.rejected', 'history.action.restored', 'history.action.registered', 'history.action.closed', 'history.action.attached', 'history.action.given', 'history.action.taken', 'history.action.issued', 'history.thing.entry', 'history.thing.invoice', 'history.thing.file', 'history.thing.account', 'history.thing.custody', 'history.thing.transfer', 'history.thing.reconciliation', 'history.thing.paymentMethod', 'history.thing.supplier', 'history.thing.contract', 'history.thing.contractDocument', 'history.thing.category', 'history.thing.item', 'history.thing.column', 'history.thing.project', 'history.thing.unit', 'history.thing.timeZone', 'history.thing.document', 'history.thing.periodicReport', 'history.thing.permission', 'history.thing.person', 'history.thing.roleName', 'history.login.signIn', 'history.login.signOut', 'history.login.fingerprint', 'history.login.google', 'history.login.biometricsOn', 'history.login.biometricsOff', 'history.login.created', 'history.login.changed', 'history.empty', 'history.loadFailed', 'history.unknownAccount', 'history.accountCreated', 'history.accountChanged', 'history.nameWas', 'history.accountDisabled', 'history.accountEnabled', 'history.accountDeleted', 'history.custodianChanged', 'history.transfer', 'history.entryIn', 'history.entryOut', 'history.check', 'history.approvedBy', 'history.more', 'history.entryApproved', 'history.entryRejected', 'approvals.history', 'entries.kind',
+    for (final permission in Permission.values) ...[permission.wordKey, permission.hintKey],
+    for (final group in PermissionGroup.values) group.wordKey,
+    'permissions.needs', 'permissions.needsEveryTable', 'permissions.tableHidden',
   ])
     key: '$language $key',
   'users.lastSeen': '$language users.lastSeen {0}',
@@ -212,14 +216,17 @@ const keptBiometricSession = '{"accessToken": "kept-access", "refreshToken": "ke
 /// What the admin holds everywhere.
 const admin = ['approveProjects'];
 
+/// What joining a project alone gives: reading it, and the seven every member holds (redix-api #208 R5).
+final member = [Permission.readProject.name, for (final permission in Permission.everyMember) permission.name];
+
 /// What a project manager who also does the finance may do in a project.
-const managerAndFinance = ['manageUsers', 'readProject', 'manageProject', 'manageStructure', 'manageSettings', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'chargeAnyAccount', 'approveEntries', 'manageAnyEntry', 'moveMoney', 'seeReports', 'generateReports', 'manageProjectFiles'];
+const managerAndFinance = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'recordRevenue', 'sendEntries', 'describeEntries', 'attachInvoices', 'manageAnyEntry', 'deleteEntries', 'seeApprovals', 'approveEntries', 'rejectEntries', 'seeApprovalHistory', 'seeAccounts', 'seeAccountHistory', 'addAccounts', 'editAccounts', 'disableAccounts', 'deleteAccounts', 'transferMoney', 'reconcileAccounts', 'chargeAnyAccount', 'seeSuppliers', 'addSupplier', 'editSuppliers', 'disableSuppliers', 'approveSuppliers', 'seeContracts', 'addContracts', 'editContracts', 'disableContracts', 'attachContractDocuments', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'generateReports', 'downloadReports', 'seeVat', 'downloadVatStatement', 'seeUsers', 'addUsers', 'editUsers', 'grantPermissions', 'tickTables', 'nameRoles', 'disableUsers', 'seePermissionRequests', 'approvePermissionRequests', 'rejectPermissionRequests', 'seeJoinRequests', 'approveJoinRequests', 'rejectJoinRequests', 'seeStructure', 'addCategories', 'editCategories', 'disableCategories', 'deleteCategories', 'addItems', 'editItems', 'disableItems', 'addTables', 'editTables', 'deleteTables', 'addColumns', 'editColumns', 'deleteColumns', 'seePaymentMethods', 'addPaymentMethods', 'editPaymentMethods', 'disablePaymentMethods', 'deletePaymentMethods', 'editProject', 'addUnits', 'editUnits', 'deleteUnits', 'closeProject', 'seeDocuments', 'addDocuments', 'deleteDocuments', 'exportProjectFile', 'importProjectFile', 'archiveProject', 'retrieveProject'];
 
 /// What someone in the field may do in a project.
-const field = ['readProject', 'addSupplier', 'recordEntries', 'deleteEntries', 'attachFiles', 'seeReports'];
+const field = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'sendEntries', 'describeEntries', 'attachInvoices', 'deleteEntries', 'seeAccounts', 'seeAccountHistory', 'seeSuppliers', 'addSupplier', 'seeContracts', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'seeVat', 'seeDocuments'];
 
 /// What someone who only reads a project may do in it.
-const reader = ['readProject', 'seeReports'];
+const reader = ['readProject', 'seeSummary', 'seeOthersEntries', 'seeAccounts', 'seeAccountHistory', 'seeSuppliers', 'seeContracts', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'seeVat', 'seeDocuments'];
 
 /// A picture of one pixel, which a test can draw.
 const onePixelPng = [
@@ -800,11 +807,14 @@ class FakeApi {
   /// The requests waiting in the project, as the managers' list answers them.
   final waitingPermissionRequests = <Map<String, Object>>[];
 
+  /// The requests to join the project that wait for a decision, as `GET /projects/{id}/join-requests` answers them (UC-075).
+  final joinRequestRows = <Map<String, Object>>[];
+
   /// What asking, withdrawing and deciding answer.
   var permissionRequestAnswer = (status: 200, body: <String, Object>{});
 
   /// A request as the API sends it.
-  static Map<String, Object> permissionRequestRow({String id = 'request-0', String displayName = 'سارة', List<String> gives = const ['moveMoney'], List<String> takes = const ['seeReports'], String reason = 'أنقل المال', String status = 'waiting', String rejectionReason = ''}) =>
+  static Map<String, Object> permissionRequestRow({String id = 'request-0', String displayName = 'سارة', List<String> gives = const ['transferMoney'], List<String> takes = const ['seeReports'], String reason = 'أنقل المال', String status = 'waiting', String rejectionReason = ''}) =>
       {'id': id, 'userId': 'user-9', 'displayName': displayName, 'gives': gives, 'takes': takes, 'reason': reason, 'askedAt': '2026-11-18T10:00:00Z', 'status': status, 'rejectionReason': rejectionReason};
 
   /// Every archive sent to a retrieve (UC-073): its address with its query, and its file's name.
@@ -976,7 +986,7 @@ class FakeApi {
     final held = (project['permissions']! as List<dynamic>).cast<String>();
     final manages = held.contains('manageAnyEntry');
     final status = row['status'];
-    final recordedWith = const ['purchase', 'contractorPayment'].contains(row['kind']) ? 'recordEntries' : 'moveMoney';
+    final recordedWith = const ['purchase', 'contractorPayment'].contains(row['kind']) ? 'recordEntries' : 'recordRevenue';
     final refusal = project['status'] == 'finished'
         ? 'projectFinished'
         : status == 'approved'
@@ -1310,8 +1320,8 @@ class FakeApi {
     final mobile = body['mobile'] as String? ?? '';
     switch (segments.sublist(3)) {
       case []:
-        final keepsSettings = (projects.singleWhere((project) => project['id'] == segments[1])['permissions']! as List<String>).contains('manageSettings');
-        return _json(addSupplier(segments[1], body['name'] as String, vatNumber: vatNumber, mobile: mobile, status: keepsSettings ? 'approved' : 'pendingApproval'), 201);
+        final approves = (projects.singleWhere((project) => project['id'] == segments[1])['permissions']! as List<String>).contains('approveSuppliers');
+        return _json(addSupplier(segments[1], body['name'] as String, vatNumber: vatNumber, mobile: mobile, status: approves ? 'approved' : 'pendingApproval'), 201);
       case [final id, 'disable']:
         list.singleWhere((row) => row['id'] == id)['isActive'] = false;
       case [final id, 'enable']:
@@ -1509,17 +1519,17 @@ class FakeApi {
       {'tables': <Map<String, Object>>[]};
 
   /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101, #193): by active category, each active item with its tables, its active
-  /// contracts' among them. A contract on an item the test never added to a category is listed under one category of its own. A revenue item's tables are whoever moves money's,
-  /// or everyone's when [everyTable].
+  /// contracts' among them. A contract on an item the test never added to a category is listed under one category of its own. A revenue item's tables are whoever records
+  /// revenue's, or everyone's when [everyTable].
   List<Map<String, Object>> entryTablesOf(String projectId, {bool everyTable = false}) {
-    final movesMoney = everyTable || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('moveMoney');
+    final recordsRevenue = everyTable || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('recordRevenue');
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
     Map<String, Object> itemOf(String id, Object name, {required bool isRevenue}) => {
       'id': id,
       'name': name,
       'isRevenue': isRevenue,
       'tables': [
-        if (movesMoney || !isRevenue)
+        if (recordsRevenue || !isRevenue)
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
             {
               for (final key in ['id', 'kind', 'name']) key: table[key]!,
@@ -2018,6 +2028,9 @@ class FakeApi {
     if (request.method == 'GET' && segments.length == 4 && segments[2] == 'entries' && segments[3] != 'mine') {
       return _json(const {'code': 'notFound'}, 404);
     }
+    if (request.method == 'GET' && segments.length == 3 && segments[2] == 'join-requests') {
+      return _json(joinRequestRows, 200);
+    }
     if (segments.length >= 3 && segments[2] == 'permission-requests') {
       final body = request.body.isEmpty ? <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
       final answer = permissionRequestAnswer;
@@ -2214,9 +2227,13 @@ Future<void> showProjectSetting(WidgetTester tester, Key key) async {
   }
 }
 
-/// Scrolls [target] into view. A button of the home's Project settings is brought in by scrolling their card, since scrolling the button itself would also turn
-/// their pages and leave them between two.
+/// Scrolls [target] into view, first down the screen's list until it is built when the list builds only what shows, as the ninety ticks do (redix-api #208). A
+/// button of the home's Project settings is brought in by scrolling their card, since scrolling the button itself would also turn their pages and leave them
+/// between two.
 Future<void> bringIntoView(WidgetTester tester, Finder target) async {
+  if (target.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(target, 500, scrollable: find.byType(Scrollable).first);
+  }
   final inSettings = find.descendant(of: projectSettingPages, matching: target).evaluate().isNotEmpty;
   await tester.ensureVisible(inSettings ? projectSettingPages : target);
   await tester.pumpAndSettle();

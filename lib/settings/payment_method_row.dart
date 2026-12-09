@@ -3,6 +3,9 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
+import '../projects/project.dart';
+
 import '../accounts/accounts.dart';
 import '../ui/messages.dart';
 import '../ui/swipe_to_remove.dart';
@@ -14,10 +17,14 @@ import 'payment_methods_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 
-/// One payment method: its name, whether it is disabled and, for whoever keeps the settings, a menu of what can be done to it.
+/// One payment method: its name, whether it is disabled and a menu of what can be done to it, each choice gray without its permission.
 class PaymentMethodRow extends StatelessWidget {
-  /// The row of [method], changed through [paymentMethods] while [mayChange], naming which of [accounts] it pays from (redix-app #109).
-  const PaymentMethodRow({super.key, required this.method, required this.paymentMethods, required this.accounts, required this.mayChange});
+  /// The row of [method] in [project], changed through [paymentMethods], each change gray without its own permission (redix-api #208 R6, R12), naming which of
+  /// [accounts] it pays from (redix-app #109).
+  const PaymentMethodRow({super.key, required this.project, required this.method, required this.paymentMethods, required this.accounts});
+
+  /// The project the method is in.
+  final Project project;
 
   /// The payment method this row shows.
   final PaymentMethod method;
@@ -28,15 +35,12 @@ class PaymentMethodRow extends StatelessWidget {
   /// The project's accounts, which it pays from some of.
   final Accounts accounts;
 
-  /// Whether the signed-in user may change it now.
-  final bool mayChange;
-
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return SwipeToRemove(
       rowKey: PaymentMethodsScreen.rowKey(method.id),
-      mayRemove: mayChange,
+      mayRemove: project.mayChange(Permission.deletePaymentMethods),
       onRemove: () => paymentMethods.delete(method),
       child: ListTile(
         key: PaymentMethodsScreen.rowKey(method.id),
@@ -59,15 +63,19 @@ class PaymentMethodRow extends StatelessWidget {
             if (!method.isActive) Text(words.paymentMethodsDisabled, key: PaymentMethodsScreen.disabledKey(method.id)),
           ],
         ),
-        trailing: mayChange
-            ? rowMenu(PaymentMethodsScreen.menuKey(method.id), [
-                  rowMenuItem(PaymentMethodsScreen.renameKey, words.paymentMethodsRename, () => askForPaymentMethod(context, paymentMethods: paymentMethods, accounts: accounts, method: method)),
-                  if (method.isActive)
-                    rowMenuItem(PaymentMethodsScreen.disableKey, words.paymentMethodsDisable, () => showRefusalOf(context, paymentMethods.disable(method)))
-                  else
-                    rowMenuItem(PaymentMethodsScreen.enableKey, words.paymentMethodsEnable, () => showRefusalOf(context, paymentMethods.enable(method))),
-                ])
-            : null,
+        trailing: rowMenu(PaymentMethodsScreen.menuKey(method.id), [
+          rowMenuItem(
+            PaymentMethodsScreen.renameKey,
+            words.paymentMethodsRename,
+            () => askForPaymentMethod(context, paymentMethods: paymentMethods, accounts: accounts, method: method),
+            reason: project.refusal(Permission.editPaymentMethods, words),
+          ),
+          if (method.isActive)
+            rowMenuItem(PaymentMethodsScreen.disableKey, words.paymentMethodsDisable, () => showRefusalOf(context, paymentMethods.disable(method)), reason: project.refusal(Permission.disablePaymentMethods, words))
+          else
+            rowMenuItem(PaymentMethodsScreen.enableKey, words.paymentMethodsEnable, () => showRefusalOf(context, paymentMethods.enable(method)), reason: project.refusal(Permission.disablePaymentMethods, words)),
+          deleteMenuItem(context, PaymentMethodsScreen.rowKey(method.id), method.name, () => paymentMethods.delete(method), reason: project.refusal(Permission.deletePaymentMethods, words)),
+        ]),
       ),
     );
   }

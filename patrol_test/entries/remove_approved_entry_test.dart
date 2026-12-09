@@ -14,13 +14,11 @@ import '../support/phone_case.dart';
 import '../support/steps.dart';
 
 /// An approved entry of a new manager, who holds the removal when [removes], standing on the entry's page.
-Future<({Person manager, String entry})> onApproved(PatrolIntegrationTester $, {bool removes = true}) async {
+Future<({Person manager, String entry})> onApproved(PatrolIntegrationTester $, {bool removes = true, bool restores = false}) async {
   final manager = await Given.manager();
   final entry = await Given.entry(manager);
   await Given.entriesApproved(manager, [entry]);
-  if (removes) {
-    await Given.ticked(manager, [Permission.removeApprovedEntries], by: manager);
-  }
+  await Given.ticked(manager, [if (removes) Permission.removeApprovedEntries, if (restores) Permission.restoreEntries], by: manager);
   await $.onTheHome(manager);
   await $.tapOn(EntriesScreen.rowKey(entry));
   await $.reach($(AddEntryScreen.statusKey));
@@ -57,8 +55,8 @@ void main() {
       expect((ids.contains(entry), ids.contains(recorded), ids.length), (false, true, 5));
     });
 
-    phoneCase('redix-api #119: حذف asks in place, and تراجع in the bar brings the entry back to the list', ($) async {
-      final made = await onApproved($);
+    phoneCase('redix-api #119, #208 R5: حذف asks in place, and تراجع in the bar brings the entry back to the list for whoever restores entries', ($) async {
+      final made = await onApproved($, restores: true);
       await $.tapOn(AddEntryScreen.removeKey);
       await $.reach($(AddEntryScreen.removeKey.question));
       await $.tapOn(AddEntryScreen.removeKey.confirm);
@@ -80,9 +78,10 @@ void main() {
       expect((await Given.entries(manager)).map((row) => row['id']), contains(entry));
     });
 
-    phoneCase('AC-50.1: without the removal an approved entry offers no حذف, even to whoever approves', ($) async {
+    phoneCase('AC-50.1, redix-api #208 R1: without the removal an approved entry holds حذف gray, even to whoever approves', ($) async {
       await onApproved($, removes: false);
-      expect($(AddEntryScreen.removeKey), findsNothing);
+      await $.reach($(AddEntryScreen.removeKey));
+      expect($.isEnabled(AddEntryScreen.removeKey), isFalse);
     });
 
     phoneCase('AC-50.1: whoever holds the removal swipes an approved entry off the list', ($) async {

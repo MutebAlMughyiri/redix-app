@@ -45,8 +45,8 @@ void main() {
       expect(api.sentFileReads.single, '/projects/project-0/vat-statement/xlsx?from=2026-07-01&to=2026-09-30');
     });
 
-    testWidgets('redix-api #131: without «يُصدر التقارير» the statement\'s Excel shows gray, never hidden', (tester) async {
-      final api = await openVat(tester, (api) {}, permissions: const ['readProject', 'seeReports']);
+    testWidgets('redix-api #131, #208 R3: without downloadVatStatement the statement\'s Excel shows gray, never hidden', (tester) async {
+      final api = await openVat(tester, (api) {}, permissions: reader);
 
       await act(tester, api, () => tester.tap(find.byKey(YearChips.yearKey(2026))));
       await act(tester, api, () => tester.tap(find.byKey(QuarterPicker.quarterKey(3))));

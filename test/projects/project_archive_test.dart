@@ -126,13 +126,13 @@ void main() {
     expect(isEnabled(tester, archive), isTrue);
   });
 
-  testWidgets('D10: without «ملفات المشروع» neither «أرشفة المشروع» nor «استرجاع المشروع» is there', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'manageProjectFiles') permission]);
+  testWidgets('D10, redix-api #208 R1: without archiving and retrieving the project «أرشفة المشروع» and «استرجاع المشروع» stand gray', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (!['archiveProject', 'retrieveProject'].contains(permission)) permission]);
     await openProject(tester, api);
     await openProjectInfo(tester, api);
 
     for (final key in [archive, retrieve]) {
-      expect(find.byKey(key), findsNothing, reason: '$key');
+      expect(isEnabled(tester, key), isFalse, reason: '$key');
     }
   });
 }

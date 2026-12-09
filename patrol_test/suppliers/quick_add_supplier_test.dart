@@ -70,13 +70,13 @@ void main() {
       expect($.typed(SuppliersScreen.supplierNameKey), '');
     });
 
-    phoneCase('it says a new supplier waits, to whoever does not keep the settings', ($) async {
+    phoneCase('it says a new supplier waits, to whoever does not approve suppliers', ($) async {
       await fieldOnAddEntry($);
       await openQuickAdd($, 'مورد الميدان');
       await $.says(SupplierPicker.pendingHintKey, $.words.suppliersPendingHint);
     });
 
-    phoneCase('whoever keeps the settings adds it approved', ($) async {
+    phoneCase('whoever approves suppliers adds it approved', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
       await openQuickAdd($, 'مورد الإدارة');
@@ -115,14 +115,14 @@ void main() {
       expect($.typed(SupplierPicker.searchKey), 'مورد الميدان');
     });
 
-    phoneCase('without addSupplier there is no quick add', ($) async {
+    phoneCase('redix-api #208 R1: without addSupplier quick add stands gray', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.recordEntries]);
       await $.onAPurchase(member);
       await $.tapOn(AddEntryScreen.supplierKey);
       await $.reach($(SupplierPicker.searchKey));
       await $(SupplierPicker.searchKey).enterText('لا يوجد ${Given.unique()}');
-      await $.pumpAndSettle();
-      expect($(SupplierPicker.quickAddKey), findsNothing);
+      await $.reach($(SupplierPicker.quickAddKey));
+      expect($.isEnabled(SupplierPicker.quickAddKey), isFalse);
     });
   });
 }

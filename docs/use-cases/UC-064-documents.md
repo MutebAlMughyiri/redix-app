@@ -3,7 +3,7 @@
 # UC-064: Keep a project's documents, any file, in optional groups
 
 **What it is for:** keeping a project's papers with it: drawings, permits, quantities, anything under 25 MB, each under a name, and in a group when one is given (redix-api #92, in place of المخططات).
-**Who uses it:** everyone in the project reads and downloads them; whoever manages the project (`manageProject`) keeps and removes them, while the project is open.
+**Who uses it:** everyone in the project reads and downloads them; whoever holds `addDocuments` keeps them and `deleteDocuments` removes them, while the project is open (redix-api #208 R3); a contract's document also takes `attachContractDocuments` (D5).
 **Issue:** redix-app #77; the API side is redix-api #81 and #92.
 
 ## Screen
@@ -12,7 +12,7 @@
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Add a document | `DocumentsScreen.addKey` | Opens the form; gray without `manageProject` or on a closed project |
+| Add a document | `DocumentsScreen.addKey` | Opens the form; gray without `addDocuments` or on a closed project |
 | Its name, its group, its file | `DocumentsScreen.nameKey`, `groupKey`, `fileKey` | The form; the group offers the groups already used |
 | A document | `DocumentsScreen.documentKey(id)` | Opens it: a picture to zoom into, any other file handed to the phone by its own name |
 | A group's heading | `DocumentsScreen.groupHeadingKey(group)` | Documents in no group come first, with no heading |
@@ -38,4 +38,4 @@
 | redix-api #107 R2, R8: what the API's Add would refuse is refused before anything is sent, with its word and in its order: a name empty or past `documentNameMaxLength`, a group past `documentGroupMaxLength`, a file past `fileLimitBytes` | `Documents.add`, `AppConfig.isTooLargeAFile` | `documents_test.dart`: UC-064, redix-api #107 R2 |
 | A document needs its file | `DocumentsScreen` | `documents_test.dart`: a document with no file is not kept |
 | A swipe removes a document once confirmed in its row (redix-api #119), and the list says how; a short swipe springs back (redix-api #102) | `SwipeToRemove` | `documents_test.dart`: redix-api #102 R1, R4; redix-api #102 R5 |
-| A closed project shows its documents with no Add and no Remove (AC-04.1) | `Project.mayManageProject` | `documents_test.dart`: AC-04.1: a closed project shows its documents |
+| A closed project shows its documents with no Add and no Remove (AC-04.1) | `Project.refusal` | `documents_test.dart`: AC-04.1: a closed project shows its documents |

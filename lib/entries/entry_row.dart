@@ -4,6 +4,7 @@
 import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
+import '../words/word_getters.g.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'entry_kind.dart';
@@ -128,7 +129,17 @@ class EntryRow {
       !project.isFinished && !isApproved && project.may(permission) && (isMine ? !isPending || project.may(Permission.manageAnyEntry) : project.may(Permission.manageAnyEntry));
 
   /// Whether the signed-in user may remove it from [project] now: an approved one by its own permission (redix-api #119), any other as [allows] says for deleting.
-  bool mayRemoveIn(Project project) => isApproved ? project.mayRemoveApprovedEntries : allows(project, Permission.deleteEntries);
+  bool mayRemoveIn(Project project) => isApproved ? project.mayChange(Permission.removeApprovedEntries) : allows(project, Permission.deleteEntries);
+
+  /// Why the signed-in user may not remove it from [project] now, empty while they may ([mayRemoveIn]): an approved one by its own permission, any other by deleting
+  /// entries and, for another's or one waiting, by handling others' entries (redix-api #208 R6, R7).
+  String removalRefusal(Project project, WordGetters words) {
+    final removing = project.refusal(isApproved ? Permission.removeApprovedEntries : Permission.deleteEntries, words);
+    return removing.isNotEmpty || isApproved || (isMine && !isPending) ? removing : project.lacking(Permission.manageAnyEntry, words);
+  }
+
+  /// Whether the signed-in user may bring it back into [project] once removed: an approved one, by its own permission (redix-api #208 R5).
+  bool mayRestoreIn(Project project) => isApproved && project.may(Permission.restoreEntries);
 
   /// True while it waits for a decision.
   bool get isPending => status == EntryStatus.pendingApproval;

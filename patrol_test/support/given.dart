@@ -106,7 +106,8 @@ class Given {
     return person;
   }
 
-  /// A new person in the project of [manager], holding [permissions] beside seeing it.
+  /// A new person in the project of [manager], holding [permissions] beside seeing it and the seven every member holds, ticked as the app's form ticks them
+  /// (redix-api #208 R5).
   static Future<Person> member(Person manager, {List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const []}) async {
     final mark = unique();
     final email = 'member-$mark@example.com';
@@ -115,7 +116,7 @@ class Given {
       'email': email,
       'displayName': displayName,
       'mobile': mobile,
-      'permissions': [for (final permission in permissions) permission.name],
+      'permissions': [for (final permission in {...Permission.everyMember, ...permissions}) permission.name],
       'roleName': roleName,
       'unseenTableIds': unseenTables,
     }, await _tokenOf(manager));
@@ -154,10 +155,10 @@ class Given {
   }
 
   /// [person] asks, in their project, for [gives] and to give up [takes], for [reason] (redix-api #112); the request's id is answered.
-  static Future<String> permissionRequested(Person person, {List<String> gives = const ['moveMoney'], List<String> takes = const [], String reason = 'أنقل المال'}) async =>
+  static Future<String> permissionRequested(Person person, {List<String> gives = const ['transferMoney'], List<String> takes = const [], String reason = 'أنقل المال'}) async =>
       (await _post('${person.project}/permission-requests', {'gives': gives, 'takes': takes, 'reason': reason}, await _tokenOf(person)))['id'] as String;
 
-  /// The requests waiting in the project of [by], who manages its users.
+  /// The requests waiting in the project of [by], who sees its permission requests.
   static Future<List<Map<String, dynamic>>> waitingPermissionRequests(Person by) async =>
       (await _getList('${by.project}/permission-requests', await _tokenOf(by))).cast<Map<String, dynamic>>();
 
@@ -199,7 +200,7 @@ class Given {
   /// [by] adds [person] to the project of [by].
   static Future<void> joined(Person person, {required Person by, List<Permission> permissions = const []}) async {
     final token = await _tokenOf(by);
-    await _post('${by.project}/users', {'email': person.email}, token);
+    await _post('${by.project}/users', {'email': person.email, 'permissions': [for (final permission in Permission.everyMember) permission.name]}, token);
     await ticked(person, permissions, by: by);
   }
 
@@ -391,7 +392,7 @@ class Given {
         as String;
   }
 
-  /// [by] adds a supplier, and its id is answered: approved when [by] keeps the settings, otherwise waiting for approval.
+  /// [by] adds a supplier, and its id is answered: approved when [by] holds approveSuppliers, otherwise waiting for approval.
   static Future<String> supplier(Person by, {String name = '', String vatNumber = ''}) async {
     final made = await _post('${by.project}/suppliers', {'name': name.isEmpty ? 'Supplier ${unique()}' : name, 'vatNumber': vatNumber}, await _tokenOf(by));
     return made['id'] as String;

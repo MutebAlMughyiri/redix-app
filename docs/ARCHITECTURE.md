@@ -17,9 +17,9 @@ lib/
     account_menu.dart       What can be done to an account, in its ⋮ menu; Delete is gray, saying why, once something names the account (BR-15)
     transfer_dialog.dart    Moves money from one active account to another (FR-23)
     account_history*.dart   The account history: its lines, their words and icons, the filters and the next page
-    account_row.dart        One account: its type and who holds it, or that it is disabled, what it holds and, for whoever keeps the settings, a menu of what can be done to it
+    account_row.dart        One account: its type and who holds it, or that it is disabled, what it holds and a menu of what can be done to it, each choice gray without its permission
     accounts.dart           A project's accounts and cash custodies, and the one way to change them
-    accounts_screen.dart    A project's bank accounts and cash custodies: everyone with access sees them, and whoever keeps the settings adds, changes and disables them
+    accounts_screen.dart    A project's bank accounts and cash custodies: every member sees them, and each change works with its own permission
     custody_card.dart         What the signed-in user holds, on the project's home: one card per account, and nothing for someone who holds none
     difference_band.dart    The reconciliation difference as a band, red while it is not zero (BR-08), on the summary and on Accounts
     offered_accounts.dart   What the signed-in user's entry may be paid from
@@ -59,10 +59,10 @@ lib/
     contract_figures.dart   What the chosen contract stands at with this payment, before it is saved: its value, what was paid, what waits, what remains after it, and the alert of an overrun
   contracts/
     contract.dart           A contract of a project, as the API answers it
-    contract_card.dart      One contract: its name, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and, for whoever keeps the settings, a menu of what can be done to it
+    contract_card.dart      One contract: its name, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and a menu of what can be done to it
     contract_dialog.dart    Asks for a contract's name, item and terms; no contractor (redix-api #197, #200)
     contracts.dart          A project's contracts, and the one way to change them
-    contracts_screen.dart   A project's contracts: everyone with access follows each one's value, paid and remaining, and whoever keeps the settings adds, amends and disables them
+    contracts_screen.dart   A project's contracts: every member follows each one's value, paid and remaining, and each change works with its own permission
   documents/
     documents.dart          A document kept for the project: any file under a name, in a group when one was given
     documents_screen.dart   A project's documents: each group under its name, those in none first
@@ -140,7 +140,7 @@ lib/
     project.dart            Where a project stands, as the API says it, each knowing its word so no reader needs to tell them apart
     project_archive.dart    What a retrieve's preview counts, now and after, and what the API answered a retrieve (UC-073)
     project_rules.dart      Why a project as typed cannot be started, as the API's newProject answers it, so the form refuses before it sends (redix-api #107)
-    project_settings_card.dart The open project's buttons, four to a page, swiped sideways and going round, with a dot for each page; the four used most first
+    project_settings_card.dart The open project's sixteen buttons, four to a page, swiped sideways and going round, with a dot for each page; the four used most first; each gray, saying why, without its permission (redix-api #208 R1)
     project_file_import.dart What importing a project file brings, as the API answers it
     project_file_loading.dart Exports a project's tables and imports a project file (UC-071): pick the .json, say yes to what it adds, then the bar says what was brought in or the refused list opens
     project_file_refusal.dart One refusal of a project file's import, by where it is in the file, and whose word says why
@@ -151,6 +151,7 @@ lib/
     projects.dart           The projects, and the one way to change them
     projects_screen.dart    The project list, the first screen after sign-in: the projects the user has access to, one to open, and the default project
     registered_project.dart A project waiting for the admin, as the API answers it: what is needed to decide, and nothing more
+    refused_screen.dart     A project's screen opened by its address without its permission: only why, the permission it needs (redix-api #208 D15)
     registered_projects.dart What is waiting for the admin, and the one way to decide it
     registered_projects_screen.dart Registered projects: what is waiting for the admin, with the manager's details and a decision
     unit_row.dart           One unit on More info: its name and, for whoever manages the open project, a menu to rename it and a swipe that removes it
@@ -178,7 +179,7 @@ lib/
     payment_method.dart     A way a project pays, such as شبكة, as the API answers it
     payment_method_dialog.dart A payment method's name and a tick for each account it pays from (redix-app #109)
     account_ticks.dart      The accounts a payment method pays from, a tick each
-    payment_method_row.dart One payment method: its name, whether it is disabled and, for whoever keeps the settings, a menu of what can be done to it
+    payment_method_row.dart One payment method: its name, whether it is disabled and a menu of what can be done to it, each choice gray without its permission
     payment_methods.dart    A project's payment methods, and the one way to change them
     payment_methods_screen.dart A project's payment methods: whoever keeps its settings adds, renames, disables and deletes them; one an expense was paid with is only disabled
     shared_settings_screen.dart    Settings (الإعدادات), one screen: who is signed in, Switch project, the default project, the registered projects for the admin, the language, fingerprint or face, «اسمي وجوالي», «بريدي», «سجلي» and signing out
@@ -196,10 +197,10 @@ lib/
     supplier.dart           Where a supplier stands, as the API names it
     supplier_dialog.dart    Asks for a supplier's name, VAT number or that it has none, and mobile
     supplier_picker.dart    Picks a supplier from a project's register: a sheet that searches by name or VAT number, so free text never names a supplier, and adds a missing one without leaving what is being entered
-    supplier_row.dart       One supplier: its name, what the register says about it and, for whoever keeps the settings, a menu of what can be done to it
+    supplier_row.dart       One supplier: its name, what the register says about it and a menu of what can be done to it, each choice gray without its permission
     supplier_search.dart    What an entry may pick from a project's register: what the API finds for what was typed
     suppliers.dart          A project's supplier register, and the one way to change it
-    suppliers_screen.dart   A project's supplier register: everyone with access sees it, and whoever keeps the settings adds, changes and disables its suppliers
+    suppliers_screen.dart   A project's supplier register: every member sees it, and each change works with its own permission
     vat_number_field.dart   Asks for a supplier's VAT number, which may stay empty, and names the supplier already holding a number that was refused
   ui/
     app_color.dart          Every color the app shows, named for what it is for (a refusal, something quiet, a card's frame, an entry waiting) and taken from the theme; the one place a color is chosen

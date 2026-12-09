@@ -28,12 +28,12 @@ void main() {
     return api;
   }
 
-  testWidgets('only whoever decides entries has a way in', (tester) async {
+  testWidgets('redix-api #208 R1: only whoever sees the approvals has a way in; anyone else finds Approvals gray', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: field);
     await openProject(tester, api);
 
     await showProjectSetting(tester, HomeScreen.approvalsKey('project-0'));
-    expect(find.byKey(HomeScreen.approvalsKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.approvalsKey('project-0')), isFalse);
   });
 
   testWidgets('AC-18.1: what waits shows what Finance needs to decide, in the order the API gives', (tester) async {
@@ -235,12 +235,12 @@ void main() {
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
   });
 
-  testWidgets('a finished project shows what waits, and offers no decision', (tester) async {
+  testWidgets('a finished project shows what waits, its decisions gray', (tester) async {
     await openInbox(tester, (api) => api.addPending(), status: 'finished');
 
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsOneWidget);
-    expect(find.byKey(ApprovalsScreen.approveKey('entry-0')), findsNothing);
-    expect(find.byKey(ApprovalsScreen.rejectKey('entry-0')), findsNothing);
+    expect(isEnabled(tester, ApprovalsScreen.approveKey('entry-0')), isFalse);
+    expect(isEnabled(tester, ApprovalsScreen.rejectKey('entry-0')), isFalse);
   });
 
   testWidgets('AC-18.1: a picture opens to zoom into', (tester) async {

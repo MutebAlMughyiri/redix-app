@@ -49,6 +49,9 @@ class SummaryCard extends StatefulWidget {
   /// The bar of the completion.
   static const completionBarKey = Key('summary.completionBar');
 
+  /// The line saying why the figures are not shown, in place of them (redix-api #208 R4).
+  static const reasonKey = Key('summary.reason');
+
   /// The project.
   final Project project;
 
@@ -69,7 +72,9 @@ class _SummaryCardState extends State<SummaryCard> {
   @override
   void initState() {
     super.initState();
-    widget.summary.loadOnOpen();
+    if (widget.project.may(Permission.seeSummary)) {
+      widget.summary.loadOnOpen();
+    }
   }
 
   Widget _tile(String label, Key key, SummarySide side, SummaryFigures figures) => Expanded(
@@ -121,7 +126,7 @@ class _SummaryCardState extends State<SummaryCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        if (figures.waiting.count > 0 && project.may(Permission.approveEntries))
+        if (figures.waiting.count > 0 && project.may(Permission.seeApprovals))
           Card.filled(
             key: SummaryCard.pendingKey.card,
             margin: EdgeInsets.zero,
@@ -162,6 +167,11 @@ class _SummaryCardState extends State<SummaryCard> {
   Widget build(BuildContext context) => Card.outlined(
     key: SummaryCard.cardKey,
     margin: const EdgeInsets.only(bottom: 12),
-    child: Padding(padding: const EdgeInsets.all(12), child: ApiObjectBody(object: widget.summary, builder: _figures)),
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: widget.project.may(Permission.seeSummary)
+          ? ApiObjectBody(object: widget.summary, builder: _figures)
+          : Text(widget.project.lacking(Permission.seeSummary, Words.of(context)), key: SummaryCard.reasonKey),
+    ),
   );
 }

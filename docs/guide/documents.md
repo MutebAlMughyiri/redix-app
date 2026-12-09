@@ -5,7 +5,7 @@
 ## English
 
 **What it is for:** keeping a project's papers with it: drawings, permits, quantities, any file under 25 MB.
-**Who sees it:** everyone in the project, from **Documents** on the project's home. Whoever manages the project adds and removes documents while it is open; anyone else sees **Add a document** gray.
+**Who sees it:** everyone in the project, from **Documents** on the project's home. Whoever holds «Add documents» adds them and «Delete documents» removes them while it is open; anyone else sees those buttons gray, saying which permission they need.
 
 | To | Do |
 | --- | --- |
@@ -25,7 +25,7 @@ Documents in no group come first; each group follows under its name. A closed pr
 ## العربية
 
 **الغرض:** حفظ أوراق المشروع معه: المخططات والتصاريح والكميات وأي ملف أصغر من 25 ميغابايت.
-**من يراها:** كل من في المشروع، من **المستندات** في رئيسية المشروع. ويضيف المستندات ويحذفها من يدير المشروع ما دام مفتوحاً، ويرى غيره **إضافة مستند** رمادياً.
+**من يراها:** كل من في المشروع، من **المستندات** في رئيسية المشروع. ويضيفها من له «إضافة المستندات» ويحذفها من له «حذف المستندات» ما دام مفتوحاً، ويراها غيره رمادية تقول أي صلاحية تحتاج.
 
 | لكي | افعل |
 | --- | --- |

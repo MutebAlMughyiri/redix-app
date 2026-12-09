@@ -86,8 +86,8 @@ void main() {
       await $.says(VatStatementScreen.toKey.label, formatDate(day));
     });
 
-    phoneCase('redix-api #131: without «يُصدر التقارير» the workbook shows gray, never hidden', ($) async {
-      final member = await Given.member(await Given.manager(), permissions: [Permission.seeReports]);
+    phoneCase('redix-api #131, #208 R3: without downloadVatStatement the workbook shows gray, never hidden', ($) async {
+      final member = await Given.member(await Given.manager(), permissions: [Permission.seeVat]);
       await onStatement($, member);
       await $.reach(excelButton($));
       expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../approvals/approvals.dart';
 import '../projects/project.dart';
 import '../ui/act_once.dart';
@@ -17,8 +18,8 @@ import 'entry_row.dart';
 import 'opened_entry.dart';
 
 /// What an entry read only offers at the bottom of Add entry (redix-app #90, D3, D4): تعديل, grayed with the reason where it cannot work; اعتماد beside it on a waiting
-/// entry, grayed for whoever may not approve (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which removes an approved entry softly, for whoever holds that
-/// permission, asked in place (redix-api #119). Its keys stay [AddEntryScreen]'s (redix-api #148).
+/// entry (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which deletes it, or removes an approved one softly (redix-api #119), asked in place. Each is gray
+/// with its reason without its permission (redix-api #208 R1, R6). Its keys stay [AddEntryScreen]'s (redix-api #148).
 class OpenedEntryActions extends StatefulWidget {
   /// The actions on the entry [opened] holds, of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its
   /// form.
@@ -50,7 +51,10 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final row = widget.opened.value;
-    final mayRemove = row.isApproved && widget.project.mayRemoveApprovedEntries;
+    final project = widget.project;
+    final approving = project.refusal(Permission.approveEntries, words);
+    final sending = project.refusal(Permission.sendEntries, words);
+    final removing = row.removalRefusal(project, words);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -68,16 +72,36 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
             ),
             if (row.isPending)
               Expanded(
-                child: FilledButton.tonal(key: AddEntryScreen.approveKey, onPressed: once(widget.project.mayApproveEntries ? () => _approve(row) : null), child: Text(words.approvalsApprove, key: AddEntryScreen.approveKey.label)),
+                child: Tooltip(
+                  message: approving,
+                  child: FilledButton.tonal(
+                    key: AddEntryScreen.approveKey,
+                    onPressed: approving.isEmpty ? once(() => _approve(row)) : null,
+                    child: Text(words.approvalsApprove, key: AddEntryScreen.approveKey.label),
+                  ),
+                ),
               ),
-            if (row.isDraft && row.mayChange) Expanded(child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: once(_sendDraft), child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label))),
-            if (mayRemove && !_askingRemove)
+            if (row.isDraft && row.mayChange)
               Expanded(
-                child: OutlinedButton(key: AddEntryScreen.removeKey, onPressed: once(() => setState(() => _askingRemove = true)), child: Text(words.entriesRemove, key: AddEntryScreen.removeKey.label)),
+                child: Tooltip(
+                  message: sending,
+                  child: OutlinedButton(key: AddEntryScreen.sendDraftKey, onPressed: sending.isEmpty ? once(_sendDraft) : null, child: Text(words.entriesSend, key: AddEntryScreen.sendDraftKey.label)),
+                ),
+              ),
+            if (!_askingRemove)
+              Expanded(
+                child: Tooltip(
+                  message: removing,
+                  child: OutlinedButton(
+                    key: AddEntryScreen.removeKey,
+                    onPressed: removing.isEmpty ? once(() => setState(() => _askingRemove = true)) : null,
+                    child: Text(words.entriesRemove, key: AddEntryScreen.removeKey.label),
+                  ),
+                ),
               ),
           ],
         )),
-        if (mayRemove && _askingRemove) _removeQuestion(words),
+        if (_askingRemove) _removeQuestion(words),
         if (!row.mayChange) Text(words.text('expenses.${row.changeRefusal}'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
@@ -120,13 +144,14 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     ],
   );
 
-  /// Removes the approved entry read only (redix-api #119), goes back to the list, which reads itself again, and offers تراجع in the bar; what the API refused shows why, and the
-  /// page stays.
+  /// Removes the entry read only, goes back to the list, which reads itself again, and offers تراجع in the bar for an approved one whoever may restore it (redix-api #119,
+  /// #208 R5); what the API refused shows why, and the page stays.
   Future<void> _remove() async {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final opened = widget.opened;
     final readAgain = widget.readAgain;
+    final mayRestore = opened.value.mayRestoreIn(widget.project);
     final refusal = await showRefusalOf(context, opened.remove());
     if (!mounted) {
       return;
@@ -136,6 +161,10 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
       return;
     }
     context.pop(true);
+    if (!mayRestore) {
+      showMessage(messenger, words, 'swipe.removed');
+      return;
+    }
     showMessage(messenger, words, 'swipe.removed', actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
       final undone = await opened.restore();
       if (undone.isNotEmpty) {

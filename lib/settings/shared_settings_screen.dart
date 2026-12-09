@@ -178,11 +178,12 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: parts),
   );
 
-  Widget _row(Key key, String title, VoidCallback onTap, {String subtitle = ''}) => _bordered([
+  Widget _row(Key key, String title, VoidCallback onTap, {String subtitle = '', String reason = ''}) => _bordered([
     ListTile(
       key: key,
+      enabled: reason.isEmpty,
       title: Text(title, key: key.title),
-      subtitle: subtitle.isEmpty ? null : Text(subtitle, key: key.subtitle),
+      subtitle: subtitle.isEmpty && reason.isEmpty ? null : Text(partsLine([subtitle, reason]), key: key.subtitle),
       trailing: Icon(Icons.chevron_right, key: key.trailing),
       onTap: onTap,
     ),
@@ -209,8 +210,12 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             ]),
             _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
             _row(SharedSettingsScreen.defaultProjectKey, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
-            if (session.may(Permission.approveProjects))
-              _row(SharedSettingsScreen.registeredKey, words.registeredTitle, () => context.push(RegisteredProjectsScreen.path)),
+            _row(
+              SharedSettingsScreen.registeredKey,
+              words.registeredTitle,
+              () => context.push(RegisteredProjectsScreen.path),
+              reason: session.may(Permission.approveProjects) ? '' : Permission.approveProjects.lackedIn(words),
+            ),
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.languageKey,

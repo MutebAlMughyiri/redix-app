@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../attachments/attachments.dart';
 import '../attachments/invoice_capture.dart';
 import '../projects/project.dart';
@@ -24,7 +25,7 @@ import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 import '../format/number_format.dart';
 
-/// A project's contracts (UC-020): everyone with access follows each one's value, paid and remaining, and whoever keeps the settings adds, amends and disables them. Nothing is deleted.
+/// A project's contracts (UC-020): everyone with access follows each one's value, paid and remaining, and adding, amending and disabling each asks its own permission (redix-api #208 R3). Nothing is deleted.
 class ContractsScreen extends StatefulWidget {
   /// The screen, showing and changing the [contracts] of [project], picking an item from [items], and keeping a document through [attachments] from what [capture] picks.
   const ContractsScreen({super.key, required this.project, required this.contracts, required this.items, required this.attachments, required this.capture, required this.files});
@@ -148,7 +149,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
   void initState() {
     super.initState();
     widget.contracts.loadOnOpen();
-    if (widget.project.mayManageSettings) {
+    if (widget.project.may(Permission.addContracts) || widget.project.may(Permission.editContracts)) {
       widget.items.loadOnOpen();
     }
   }
@@ -168,7 +169,12 @@ class _ContractsScreenState extends State<ContractsScreen> {
     return SearchScope(
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.contractsTitle, subject: project.name), actions: [SearchIcons.andFilters(filtersInUse: _filter != ContractFilter.all)]),
-        bottomNavigationBar: BottomButton.add(buttonKey: ContractsScreen.addKey, label: words.contractsNew, onPressed: project.mayManageSettings ? () => _ask(Contract.none()) : null),
+        bottomNavigationBar: BottomButton.add(
+          buttonKey: ContractsScreen.addKey,
+          label: words.contractsNew,
+          onPressed: () => _ask(Contract.none()),
+          reason: project.refusal(Permission.addContracts, words),
+        ),
         body: ListenableBuilder(
           listenable: contracts,
           builder: (context, _) => ApiListBody<Contract>(

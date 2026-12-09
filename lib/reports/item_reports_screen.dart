@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
@@ -109,8 +110,12 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
     final rowKey = ItemReportsScreen.itemKey(item.id);
     return ListTile(
       key: rowKey,
+      enabled: widget.project.may(Permission.seeItemReports),
       title: Text(item.name, key: rowKey.title),
-      subtitle: Text(partsLine([words.reportsTablesCount.fill(['${item.tableCount}']), words.reportsEntriesCount.fill(['${item.entryCount}'])]), key: rowKey.subtitle),
+      subtitle: Text(
+        partsLine([words.reportsTablesCount.fill(['${item.tableCount}']), words.reportsEntriesCount.fill(['${item.entryCount}']), widget.project.lacking(Permission.seeItemReports, words)]),
+        key: rowKey.subtitle,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

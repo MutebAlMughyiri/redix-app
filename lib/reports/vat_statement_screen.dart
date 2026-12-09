@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/part_keys.dart';
@@ -147,7 +148,7 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
             files: widget.files,
             address: '/projects/${widget.project.id}/vat-statement?from=$from&to=$to',
             name: VatStatementScreen.fileNameOf(period),
-            mayTake: widget.project.mayTakeReportFiles,
+            reason: widget.project.lacking(Permission.downloadVatStatement, Words.of(context)),
             kinds: const [ReportFileKind.excel],
           ),
         ],

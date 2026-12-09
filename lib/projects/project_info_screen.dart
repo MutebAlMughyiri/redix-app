@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../auth/permission.dart';
 import '../attachments/invoice_capture.dart';
 import '../reports/report_files.dart';
 import 'project_archive.dart';
@@ -105,11 +106,8 @@ class ProjectInfoScreen extends StatefulWidget {
   /// The heading of the description.
   static const descriptionHeadingKey = Key('projectInfo.descriptionHeading');
 
-  /// The field the description is written in, for whoever manages the project.
+  /// The field the description is written in, gray for whoever may not describe the project (redix-api #208 R1).
   static const descriptionKey = Key('projectInfo.description');
-
-  /// The description as it reads for everyone else, or that there is none yet.
-  static const descriptionTextKey = Key('projectInfo.descriptionText');
 
   /// The button that keeps the description.
   static const saveDescriptionKey = Key('projectInfo.saveDescription');
@@ -120,7 +118,7 @@ class ProjectInfoScreen extends StatefulWidget {
   /// The line naming the project's time zone (redix-app #107).
   static const timeZoneKey = Key('projectInfo.timeZone');
 
-  /// The menu of the time zone, for whoever manages the project.
+  /// The menu of the time zone, its choice gray without editProject.
   static const timeZoneMenuKey = Key('projectInfo.timeZoneMenu');
 
   /// Change, in the time zone's menu.
@@ -141,7 +139,7 @@ class ProjectInfoScreen extends StatefulWidget {
   /// No location yet, while the project has none.
   static const noLocationKey = Key('projectInfo.noLocation');
 
-  /// The menu of the location, for whoever manages the project.
+  /// The menu of the location, its choice gray without editProject.
   static const locationMenuKey = Key('projectInfo.locationMenu');
 
   /// Location, in the location's menu: asks for the map link.
@@ -255,7 +253,11 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
   }
 
   /// One of the project's files' buttons: [onPressed] null grays it.
-  Widget _fileButton(Key key, String label, VoidCallback? onPressed) => OutlinedButton(key: key, onPressed: onPressed, child: Text(label, key: key.label));
+  /// A project file button, gray with [reason] for whoever may not use it (redix-api #208 R1).
+  Widget _fileButton(Key key, String label, VoidCallback onPressed, String reason) => Tooltip(
+    message: reason,
+    child: OutlinedButton(key: key, onPressed: reason.isEmpty ? onPressed : null, child: Text(label, key: key.label)),
+  );
 
   Future<void> _saveDescription(Project project) async {
     final words = Words.of(context);
@@ -279,26 +281,29 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
     );
   }
 
-  List<Widget> _descriptionParts(Words words, ThemeData theme, Project project, bool mayChange) => mayChange
-      ? [
-          TextField(
-            key: ProjectInfoScreen.descriptionKey,
-            controller: _description,
-            minLines: 3,
-            maxLines: 8,
-            maxLength: config.fieldLengthOf(Limit.projectDescription),
-            decoration: InputDecoration(helperText: words.projectInfoDescriptionHint),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActOnce(builder: (once) => FilledButton(
-              key: ProjectInfoScreen.saveDescriptionKey,
-              onPressed: once(() => _saveDescription(project)),
-              child: Text(words.projectInfoSave, key: ProjectInfoScreen.saveDescriptionKey.label),
-            )),
-          ),
-        ]
-      : [Text(project.description.isEmpty ? words.projectInfoNoDescription : project.description, key: ProjectInfoScreen.descriptionTextKey, style: theme.textTheme.bodyMedium)];
+  /// The description as a form, its field and Save gray with [reason] for whoever may not describe the project (redix-api #208 R1, R13).
+  List<Widget> _descriptionParts(Words words, String reason) => [
+    TextField(
+      key: ProjectInfoScreen.descriptionKey,
+      controller: _description,
+      enabled: reason.isEmpty,
+      minLines: 3,
+      maxLines: 8,
+      maxLength: config.fieldLengthOf(Limit.projectDescription),
+      decoration: InputDecoration(hintText: words.projectInfoNoDescription, helperText: words.projectInfoDescriptionHint),
+    ),
+    Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Tooltip(
+        message: reason,
+        child: ActOnce(builder: (once) => FilledButton(
+          key: ProjectInfoScreen.saveDescriptionKey,
+          onPressed: reason.isEmpty ? once(() => _saveDescription(widget.projects.latest(widget.project))) : null,
+          child: Text(words.projectInfoSave, key: ProjectInfoScreen.saveDescriptionKey.label),
+        )),
+      ),
+    ),
+  ];
 
   /// Puts [project]'s UUID on the clipboard and says so (R4).
   Future<void> _copyId(Project project) async {
@@ -318,7 +323,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
         listenable: widget.projects,
         builder: (context, _) {
           final project = widget.projects.latest(widget.project);
-          final mayChange = project.mayManageProject;
+          final editing = project.refusal(Permission.editProject, words);
           final startDate = '${words.projectsStartDate} ${formatDate(project.startDate)}';
           return ListView(
             key: ProjectInfoScreen.bodyKey,
@@ -327,7 +332,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               Row(
                 children: [
                   Expanded(child: Text(project.name, key: ProjectInfoScreen.nameKey, style: theme.textTheme.titleLarge)),
-                  if (mayChange) rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project))]),
+                  rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project), reason: editing)]),
                 ],
               ),
               Row(
@@ -359,7 +364,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
-                    if (mayChange) rowMenu(ProjectInfoScreen.timeZoneMenuKey, [rowMenuItem(ProjectInfoScreen.changeTimeZoneKey, words.projectsTimeZone, () => _askForTimeZone(project))]),
+                    rowMenu(ProjectInfoScreen.timeZoneMenuKey, [rowMenuItem(ProjectInfoScreen.changeTimeZoneKey, words.projectsTimeZone, () => _askForTimeZone(project), reason: editing)]),
                   ],
                 ),
               ),
@@ -378,7 +383,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                             ),
                     ),
                   ),
-                  if (mayChange) rowMenu(ProjectInfoScreen.locationMenuKey, [rowMenuItem(ProjectInfoScreen.changeLocationKey, words.projectInfoLocation, () => _askForLocation(project))]),
+                  rowMenu(ProjectInfoScreen.locationMenuKey, [rowMenuItem(ProjectInfoScreen.changeLocationKey, words.projectInfoLocation, () => _askForLocation(project), reason: editing)]),
                 ],
               ),
               const Divider(height: 24),
@@ -386,43 +391,44 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 alignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(words.projectsUnits, key: ProjectInfoScreen.unitsKey, style: theme.textTheme.titleSmall),
-                  if (mayChange)
-                    TextButton(
+                  Tooltip(
+                    message: project.refusal(Permission.addUnits, words),
+                    child: TextButton(
                       key: ProjectInfoScreen.addUnitKey,
-                      onPressed: () => _askForUnit(project),
+                      onPressed: project.mayChange(Permission.addUnits) ? () => _askForUnit(project) : null,
                       child: Text(words.projectsAddUnit, key: ProjectInfoScreen.addUnitKey.label),
                     ),
+                  ),
                 ],
               ),
               if (project.units.isEmpty) Text(words.projectsNoUnits, key: ProjectInfoScreen.noUnitsKey, style: theme.textTheme.bodyMedium),
               for (final unit in project.units)
-                UnitRow(unit: unit, mayChange: mayChange, onRename: () => _askToRenameUnit(project, unit), onRemove: () => widget.projects.deleteUnit(project, unit)),
+                UnitRow(project: project, unit: unit, onRename: () => _askToRenameUnit(project, unit), onRemove: () => widget.projects.deleteUnit(project, unit)),
               const Divider(height: 24),
               Text(words.projectInfoDescription, key: ProjectInfoScreen.descriptionHeadingKey, style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
-              ..._descriptionParts(words, theme, project, mayChange),
-              if (mayChange) ...[
-                const Divider(height: 32),
-                OutlinedButton(
+              ..._descriptionParts(words, editing),
+              const Divider(height: 32),
+              Tooltip(
+                message: project.refusal(Permission.closeProject, words),
+                child: OutlinedButton(
                   key: ProjectInfoScreen.closeKey,
                   style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                  onPressed: () => _askToClose(project),
+                  onPressed: project.mayChange(Permission.closeProject) ? () => _askToClose(project) : null,
                   child: Text(words.projectsClose, key: ProjectInfoScreen.closeKey.label),
                 ),
-              ],
-              if (project.mayHandFiles) ...[
-                const Divider(height: 32),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _fileButton(ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files)),
-                    _fileButton(ProjectInfoScreen.importFileKey, words.projectsImportFile, project.mayBringIn ? () => importProjectFile(context, project, widget.projects, widget.capture) : null),
-                    _fileButton(ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files)),
-                    _fileButton(ProjectInfoScreen.retrieveKey, words.projectsRetrieve, project.mayBringIn ? () => retrieveProject(context, project, widget.projects, widget.capture) : null),
-                  ],
-                ),
-              ],
+              ),
+              const Divider(height: 32),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _fileButton(ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files), project.lacking(Permission.exportProjectFile, words)),
+                  _fileButton(ProjectInfoScreen.importFileKey, words.projectsImportFile, () => importProjectFile(context, project, widget.projects, widget.capture), project.refusal(Permission.importProjectFile, words)),
+                  _fileButton(ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files), project.lacking(Permission.archiveProject, words)),
+                  _fileButton(ProjectInfoScreen.retrieveKey, words.projectsRetrieve, () => retrieveProject(context, project, widget.projects, widget.capture), project.refusal(Permission.retrieveProject, words)),
+                ],
+              ),
             ],
           );
         },

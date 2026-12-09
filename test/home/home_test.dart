@@ -54,7 +54,7 @@ void main() {
   testWidgets('AC-36.2: the buttons follow the permissions in the open project', (tester) async {
     final api = FakeApi()
       ..addProject('مشروع A')
-      ..addProject('مشروع B', permissions: ['readProject']);
+      ..addProject('مشروع B', permissions: member);
     await openHome(tester, api);
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
     expect(find.byKey(HomeScreen.usersKey('project-0')), findsOneWidget);
@@ -62,9 +62,9 @@ void main() {
     await act(tester, api, () => tester.pageBack());
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-1'))));
 
-    for (final (key, shown) in [(HomeScreen.projectInfoKey('project-1'), findsOneWidget), (HomeScreen.usersKey('project-1'), findsNothing)]) {
+    for (final (key, works) in [(HomeScreen.projectInfoKey('project-1'), isTrue), (HomeScreen.usersKey('project-1'), isFalse)]) {
       await showProjectSetting(tester, key);
-      expect(find.byKey(key), shown);
+      expect(isEnabled(tester, key), works);
     }
   });
 
@@ -183,7 +183,7 @@ void main() {
     expect(isEnabled(tester, HomeScreen.addEntryKey('project-0')), isFalse);
   });
 
-  testWidgets('a reader or a field supervisor has More info and their permissions on the home, and nothing that changes the project', (tester) async {
+  testWidgets('redix-api #208 R1: a reader or a field supervisor has More info and their permissions on the home, Users and Payment methods gray', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: reader);
     await openHome(tester, api);
 
@@ -192,31 +192,31 @@ void main() {
     await showProjectSetting(tester, HomeScreen.myPermissionsKey('project-0'));
     expect(find.byKey(HomeScreen.myPermissionsKey('project-0')), findsOneWidget);
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
-    expect(find.byKey(HomeScreen.usersKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.usersKey('project-0')), isFalse);
     await showProjectSetting(tester, HomeScreen.paymentMethodsKey('project-0'));
-    expect(find.byKey(HomeScreen.paymentMethodsKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.paymentMethodsKey('project-0')), isFalse);
   });
 
-  testWidgets('whoever only manages users has Users, and More info offers them no change', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['manageUsers', 'readProject']);
+  testWidgets('redix-api #208 R1: whoever only sees the users has Users, and More info offers them Add unit and Close gray', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [...member, 'seeUsers']);
     await openHome(tester, api);
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
-    expect(find.byKey(HomeScreen.usersKey('project-0')), findsOneWidget);
+    expect(isEnabled(tester, HomeScreen.usersKey('project-0')), isTrue);
     await scrollAndTap(tester, api, HomeScreen.projectInfoKey('project-0'));
-    expect(find.byKey(ProjectInfoScreen.addUnitKey), findsNothing);
-    expect(find.byKey(ProjectInfoScreen.closeKey), findsNothing);
+    expect(isEnabled(tester, ProjectInfoScreen.addUnitKey), isFalse);
+    expect(isEnabled(tester, ProjectInfoScreen.closeKey), isFalse);
   });
 
-  testWidgets('whoever manages the project but not its users has Add unit and Close in More info, but no Users', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject', 'manageProject']);
+  testWidgets('redix-api #208 R1: whoever adds units and closes the project but does not see its users has Add unit and Close in More info, Users gray', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [...member, 'addUnits', 'closeProject']);
     await openHome(tester, api);
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
-    expect(find.byKey(HomeScreen.usersKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.usersKey('project-0')), isFalse);
     await scrollAndTap(tester, api, HomeScreen.projectInfoKey('project-0'));
-    expect(find.byKey(ProjectInfoScreen.addUnitKey), findsOneWidget);
-    expect(find.byKey(ProjectInfoScreen.closeKey), findsOneWidget);
+    expect(isEnabled(tester, ProjectInfoScreen.addUnitKey), isTrue);
+    expect(isEnabled(tester, ProjectInfoScreen.closeKey), isTrue);
   });
 
   testWidgets('findings row 397: while the summary is read for the first time, its card waits with a spinner rather than drawing zeros', (tester) async {
@@ -233,7 +233,7 @@ void main() {
   });
 
   testWidgets('findings row 399: an approved entry swiped away on the home reads the accounts again, so the custody card follows', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: [...managerAndFinance, 'removeApprovedEntries']);
+    final api = FakeApi()..addProject('مشروع A', permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     final entry = api.addEntry(status: 'approved');
     await openHome(tester, api);
     api.sentReads.clear();
@@ -244,14 +244,14 @@ void main() {
   });
 
   testWidgets('Users stays on a finished project, and the list is read again on coming back', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', status: 'finished', permissions: ['manageUsers', 'readProject']);
+    final api = FakeApi()..addProject('مشروع A', status: 'finished', permissions: [...member, 'seeUsers']);
     await openHome(tester, api);
 
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
-    api.projects.single['permissions'] = ['readProject'];
+    api.projects.single['permissions'] = member;
     await act(tester, api, () => tester.pageBack());
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
-    expect(find.byKey(HomeScreen.usersKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.usersKey('project-0')), isFalse);
   });
 }

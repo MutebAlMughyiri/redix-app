@@ -7,17 +7,12 @@ import '../auth/permission.dart';
 import '../words/words.dart';
 import 'permission_tick.dart';
 
-/// Every permission of a project as a tick, in the API's order, each group under its heading (Permission.groupWordKey): the two report ticks under التقارير. The one list the Permissions screen, صلاحياتي, the new-person form and Ask for permissions draw.
+/// Every permission of a project as a tick, in the API's order, each of the sixteen groups under its feature's name (redix-api #208 R15). The one list the Permissions
+/// screen, صلاحياتي, the new-person form and Ask for permissions draw.
 class PermissionTicks extends StatelessWidget {
   /// The ticks, each keyed [keyOf], ticked as [holds] says, changed through [onChangedOf]; a function that answers null leaves that tick read-only.
   /// Only the permissions [shows] keeps are drawn, every one unless a search narrows them (صلاحياتي, the owner, 12 Nov 2026).
-  const PermissionTicks({
-    super.key,
-    required this.keyOf,
-    required this.holds,
-    required this.onChangedOf,
-    this.shows = showsAll,
-  });
+  const PermissionTicks({super.key, required this.keyOf, required this.holds, required this.onChangedOf, this.shows = showsAll});
 
   /// The key of each permission's tick, which each screen names.
   final Key Function(Permission permission) keyOf;
@@ -34,8 +29,8 @@ class PermissionTicks extends StatelessWidget {
   /// Every permission.
   static bool showsAll(Permission permission) => true;
 
-  /// The heading over the two report ticks (redix-api #131).
-  static const reportsGroupKey = Key('permissions.reportsGroup');
+  /// The heading over the ticks of [group] (redix-api #208 R15).
+  static Key groupKey(PermissionGroup group) => Key(group.wordKey);
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +40,10 @@ class PermissionTicks extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (place, permission) in shown.indexed) ...[
-          if (permission.groupWordKey.isNotEmpty && (place == 0 || shown[place - 1].groupWordKey != permission.groupWordKey))
+          if (place == 0 || shown[place - 1].group != permission.group)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 8),
-              child: Text(words.text(permission.groupWordKey), key: Key(permission.groupWordKey), style: Theme.of(context).textTheme.titleSmall),
+              child: Text(words.text(permission.group.wordKey), key: groupKey(permission.group), style: Theme.of(context).textTheme.titleSmall),
             ),
           PermissionTick(key: keyOf(permission), permission: permission, value: holds(permission), onChanged: onChangedOf(permission)),
         ],

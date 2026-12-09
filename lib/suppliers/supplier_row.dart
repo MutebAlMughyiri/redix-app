@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../projects/project.dart';
+import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
 import '../words/words.dart';
@@ -13,10 +15,13 @@ import 'suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 
-/// One supplier: its name, what the register says about it and, for whoever keeps the settings, a menu of what can be done to it.
+/// One supplier: its name, what the register says about it and a menu of what can be done to it, each entry gray without its own permission (redix-api #208 R12).
 class SupplierRow extends StatelessWidget {
-  /// The row of [supplier], changed through [suppliers] while [mayChange].
-  const SupplierRow({super.key, required this.supplier, required this.suppliers, required this.mayChange});
+  /// The row of [supplier] in [project], changed through [suppliers].
+  const SupplierRow({super.key, required this.project, required this.supplier, required this.suppliers});
+
+  /// The project the supplier is in.
+  final Project project;
 
   /// The supplier this row shows.
   final Supplier supplier;
@@ -24,8 +29,6 @@ class SupplierRow extends StatelessWidget {
   /// The way to change it.
   final Suppliers suppliers;
 
-  /// Whether the signed-in user may change it now.
-  final bool mayChange;
 
   @override
   Widget build(BuildContext context) {
@@ -35,25 +38,25 @@ class SupplierRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         key: SuppliersScreen.rowKey(supplier.id).body,
-        contentPadding: EdgeInsetsDirectional.fromSTEB(16, 0, mayChange ? 4 : 16, 0),
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
         title: Text(
           supplier.name,
           key: SuppliersScreen.nameKey(supplier.id),
           style: AppColor.quiet.textUnless(context, supplier.isActive),
         ),
         subtitle: Text(supplier.detailsIn(words), key: SuppliersScreen.detailsKey(supplier.id)),
-        trailing: mayChange
-            ? rowMenu(SuppliersScreen.menuKey(supplier.id), [
-                  rowMenuItem(SuppliersScreen.editKey, words.suppliersEdit, () => showDialog<void>(
-                      context: context,
-                      builder: (_) => SupplierDialog(supplier: supplier, suppliers: suppliers),
-                    )),
-                  if (supplier.isActive)
-                    rowMenuItem(SuppliersScreen.disableKey, words.suppliersDisable, () => showRefusalOf(context, suppliers.disable(supplier)))
-                  else
-                    rowMenuItem(SuppliersScreen.enableKey, words.suppliersEnable, () => showRefusalOf(context, suppliers.enable(supplier))),
-                ])
-            : null,
+        trailing: rowMenu(SuppliersScreen.menuKey(supplier.id), [
+          rowMenuItem(
+            SuppliersScreen.editKey,
+            words.suppliersEdit,
+            () => showDialog<void>(context: context, builder: (_) => SupplierDialog(supplier: supplier, suppliers: suppliers)),
+            reason: project.refusal(Permission.editSuppliers, words),
+          ),
+          if (supplier.isActive)
+            rowMenuItem(SuppliersScreen.disableKey, words.suppliersDisable, () => showRefusalOf(context, suppliers.disable(supplier)), reason: project.refusal(Permission.disableSuppliers, words))
+          else
+            rowMenuItem(SuppliersScreen.enableKey, words.suppliersEnable, () => showRefusalOf(context, suppliers.enable(supplier)), reason: project.refusal(Permission.disableSuppliers, words)),
+        ]),
       ),
     );
   }

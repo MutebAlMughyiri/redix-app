@@ -3,7 +3,7 @@
 # UC-021: Capture the invoice with the camera
 
 **What it is for:** photographing a paper invoice so it is readable and small, and keeping a contract's document.
-**Who uses it:** whoever may enter an expense, from the project's home. Whoever holds `manageSettings` adds a contract's document.
+**Who uses it:** whoever may enter an expense, from the project's home. Whoever holds `addDocuments` or `attachContractDocuments` adds a contract's document (redix-api #208 D5).
 **Issue:** redix-app #40; the API side is redix-api #39.
 
 ## Screens

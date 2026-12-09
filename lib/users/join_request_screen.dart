@@ -68,7 +68,7 @@ class JoinRequestScreen extends StatefulWidget {
 
 class _JoinRequestScreenState extends State<JoinRequestScreen> {
   final _roleName = TextEditingController();
-  final _ticked = {Permission.readProject};
+  final _ticked = {Permission.readProject, ...Permission.everyMember};
   final _unseen = <String>{};
   var _message = '';
 
@@ -115,13 +115,20 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final joiner = _joiner;
+    final naming = widget.project.lacking(Permission.nameRoles, words);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.joinRequestTitle, subject: widget.project.name)),
       bottomNavigationBar: BottomButton(
         buttonKey: JoinRequestScreen.approveKey,
         label: words.permissionRequestsApprove,
         onPressed: _approve,
-        second: BottomAction(key: JoinRequestScreen.rejectKey, label: words.permissionRequestsReject, onPressed: _reject),
+        reason: widget.project.lacking(Permission.approveJoinRequests, words),
+        second: BottomAction(
+          key: JoinRequestScreen.rejectKey,
+          label: words.permissionRequestsReject,
+          onPressed: _reject,
+          reason: widget.project.lacking(Permission.rejectJoinRequests, words),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -137,9 +144,15 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                 subtitle: Text(JoinRequestsScreen.askedBy(joiner, widget.project), key: JoinRequestScreen.personKey.subtitle),
               ),
               const SizedBox(height: 16),
-              TextField(key: JoinRequestScreen.roleNameKey, controller: _roleName, decoration: InputDecoration(labelText: words.usersRoleName)),
+              TextField(
+                key: JoinRequestScreen.roleNameKey,
+                controller: _roleName,
+                enabled: naming.isEmpty,
+                decoration: InputDecoration(labelText: words.usersRoleName, helperText: naming.isEmpty ? null : naming),
+              ),
               const SizedBox(height: 16),
               HoldingTicks(
+                project: widget.project,
                 keyOf: JoinRequestScreen.permissionKey,
                 headingKey: JoinRequestScreen.permissionsHeadingKey,
                 ticked: _ticked,

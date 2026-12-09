@@ -1643,11 +1643,71 @@ mixin WordGetters {
   /// The word `permissionRequests.withdrawn`.
   String get permissionRequestsWithdrawn => text('permissionRequests.withdrawn');
 
+  /// The word `permissions.addAccounts`.
+  String get permissionsAddAccounts => text('permissions.addAccounts');
+
+  /// The word `permissions.addAccountsHint`.
+  String get permissionsAddAccountsHint => text('permissions.addAccountsHint');
+
+  /// The word `permissions.addCategories`.
+  String get permissionsAddCategories => text('permissions.addCategories');
+
+  /// The word `permissions.addCategoriesHint`.
+  String get permissionsAddCategoriesHint => text('permissions.addCategoriesHint');
+
+  /// The word `permissions.addColumns`.
+  String get permissionsAddColumns => text('permissions.addColumns');
+
+  /// The word `permissions.addColumnsHint`.
+  String get permissionsAddColumnsHint => text('permissions.addColumnsHint');
+
+  /// The word `permissions.addContracts`.
+  String get permissionsAddContracts => text('permissions.addContracts');
+
+  /// The word `permissions.addContractsHint`.
+  String get permissionsAddContractsHint => text('permissions.addContractsHint');
+
+  /// The word `permissions.addDocuments`.
+  String get permissionsAddDocuments => text('permissions.addDocuments');
+
+  /// The word `permissions.addDocumentsHint`.
+  String get permissionsAddDocumentsHint => text('permissions.addDocumentsHint');
+
+  /// The word `permissions.addItems`.
+  String get permissionsAddItems => text('permissions.addItems');
+
+  /// The word `permissions.addItemsHint`.
+  String get permissionsAddItemsHint => text('permissions.addItemsHint');
+
+  /// The word `permissions.addPaymentMethods`.
+  String get permissionsAddPaymentMethods => text('permissions.addPaymentMethods');
+
+  /// The word `permissions.addPaymentMethodsHint`.
+  String get permissionsAddPaymentMethodsHint => text('permissions.addPaymentMethodsHint');
+
   /// The word `permissions.addSupplier`.
   String get permissionsAddSupplier => text('permissions.addSupplier');
 
   /// The word `permissions.addSupplierHint`.
   String get permissionsAddSupplierHint => text('permissions.addSupplierHint');
+
+  /// The word `permissions.addTables`.
+  String get permissionsAddTables => text('permissions.addTables');
+
+  /// The word `permissions.addTablesHint`.
+  String get permissionsAddTablesHint => text('permissions.addTablesHint');
+
+  /// The word `permissions.addUnits`.
+  String get permissionsAddUnits => text('permissions.addUnits');
+
+  /// The word `permissions.addUnitsHint`.
+  String get permissionsAddUnitsHint => text('permissions.addUnitsHint');
+
+  /// The word `permissions.addUsers`.
+  String get permissionsAddUsers => text('permissions.addUsers');
+
+  /// The word `permissions.addUsersHint`.
+  String get permissionsAddUsersHint => text('permissions.addUsersHint');
 
   /// The word `permissions.approveEntries`.
   String get permissionsApproveEntries => text('permissions.approveEntries');
@@ -1655,11 +1715,50 @@ mixin WordGetters {
   /// The word `permissions.approveEntriesHint`.
   String get permissionsApproveEntriesHint => text('permissions.approveEntriesHint');
 
+  /// The word `permissions.approveJoinRequests`.
+  String get permissionsApproveJoinRequests => text('permissions.approveJoinRequests');
+
+  /// The word `permissions.approveJoinRequestsHint`.
+  String get permissionsApproveJoinRequestsHint => text('permissions.approveJoinRequestsHint');
+
+  /// The word `permissions.approvePermissionRequests`.
+  String get permissionsApprovePermissionRequests => text('permissions.approvePermissionRequests');
+
+  /// The word `permissions.approvePermissionRequestsHint`.
+  String get permissionsApprovePermissionRequestsHint => text('permissions.approvePermissionRequestsHint');
+
+  /// The word `permissions.approveProjects`.
+  String get permissionsApproveProjects => text('permissions.approveProjects');
+
+  /// The word `permissions.approveSuppliers`.
+  String get permissionsApproveSuppliers => text('permissions.approveSuppliers');
+
+  /// The word `permissions.approveSuppliersHint`.
+  String get permissionsApproveSuppliersHint => text('permissions.approveSuppliersHint');
+
+  /// The word `permissions.archiveProject`.
+  String get permissionsArchiveProject => text('permissions.archiveProject');
+
+  /// The word `permissions.archiveProjectHint`.
+  String get permissionsArchiveProjectHint => text('permissions.archiveProjectHint');
+
+  /// The word `permissions.attachContractDocuments`.
+  String get permissionsAttachContractDocuments => text('permissions.attachContractDocuments');
+
+  /// The word `permissions.attachContractDocumentsHint`.
+  String get permissionsAttachContractDocumentsHint => text('permissions.attachContractDocumentsHint');
+
   /// The word `permissions.attachFiles`.
   String get permissionsAttachFiles => text('permissions.attachFiles');
 
   /// The word `permissions.attachFilesHint`.
   String get permissionsAttachFilesHint => text('permissions.attachFilesHint');
+
+  /// The word `permissions.attachInvoices`.
+  String get permissionsAttachInvoices => text('permissions.attachInvoices');
+
+  /// The word `permissions.attachInvoicesHint`.
+  String get permissionsAttachInvoicesHint => text('permissions.attachInvoicesHint');
 
   /// The word `permissions.chargeAnyAccount`.
   String get permissionsChargeAnyAccount => text('permissions.chargeAnyAccount');
@@ -1667,8 +1766,38 @@ mixin WordGetters {
   /// The word `permissions.chargeAnyAccountHint`.
   String get permissionsChargeAnyAccountHint => text('permissions.chargeAnyAccountHint');
 
+  /// The word `permissions.closeProject`.
+  String get permissionsCloseProject => text('permissions.closeProject');
+
+  /// The word `permissions.closeProjectHint`.
+  String get permissionsCloseProjectHint => text('permissions.closeProjectHint');
+
   /// The word `permissions.count`.
   String get permissionsCount => text('permissions.count');
+
+  /// The word `permissions.deleteAccounts`.
+  String get permissionsDeleteAccounts => text('permissions.deleteAccounts');
+
+  /// The word `permissions.deleteAccountsHint`.
+  String get permissionsDeleteAccountsHint => text('permissions.deleteAccountsHint');
+
+  /// The word `permissions.deleteCategories`.
+  String get permissionsDeleteCategories => text('permissions.deleteCategories');
+
+  /// The word `permissions.deleteCategoriesHint`.
+  String get permissionsDeleteCategoriesHint => text('permissions.deleteCategoriesHint');
+
+  /// The word `permissions.deleteColumns`.
+  String get permissionsDeleteColumns => text('permissions.deleteColumns');
+
+  /// The word `permissions.deleteColumnsHint`.
+  String get permissionsDeleteColumnsHint => text('permissions.deleteColumnsHint');
+
+  /// The word `permissions.deleteDocuments`.
+  String get permissionsDeleteDocuments => text('permissions.deleteDocuments');
+
+  /// The word `permissions.deleteDocumentsHint`.
+  String get permissionsDeleteDocumentsHint => text('permissions.deleteDocumentsHint');
 
   /// The word `permissions.deleteEntries`.
   String get permissionsDeleteEntries => text('permissions.deleteEntries');
@@ -1676,14 +1805,224 @@ mixin WordGetters {
   /// The word `permissions.deleteEntriesHint`.
   String get permissionsDeleteEntriesHint => text('permissions.deleteEntriesHint');
 
+  /// The word `permissions.deletePaymentMethods`.
+  String get permissionsDeletePaymentMethods => text('permissions.deletePaymentMethods');
+
+  /// The word `permissions.deletePaymentMethodsHint`.
+  String get permissionsDeletePaymentMethodsHint => text('permissions.deletePaymentMethodsHint');
+
+  /// The word `permissions.deleteTables`.
+  String get permissionsDeleteTables => text('permissions.deleteTables');
+
+  /// The word `permissions.deleteTablesHint`.
+  String get permissionsDeleteTablesHint => text('permissions.deleteTablesHint');
+
+  /// The word `permissions.deleteUnits`.
+  String get permissionsDeleteUnits => text('permissions.deleteUnits');
+
+  /// The word `permissions.deleteUnitsHint`.
+  String get permissionsDeleteUnitsHint => text('permissions.deleteUnitsHint');
+
+  /// The word `permissions.describeEntries`.
+  String get permissionsDescribeEntries => text('permissions.describeEntries');
+
+  /// The word `permissions.describeEntriesHint`.
+  String get permissionsDescribeEntriesHint => text('permissions.describeEntriesHint');
+
+  /// The word `permissions.disableAccounts`.
+  String get permissionsDisableAccounts => text('permissions.disableAccounts');
+
+  /// The word `permissions.disableAccountsHint`.
+  String get permissionsDisableAccountsHint => text('permissions.disableAccountsHint');
+
+  /// The word `permissions.disableCategories`.
+  String get permissionsDisableCategories => text('permissions.disableCategories');
+
+  /// The word `permissions.disableCategoriesHint`.
+  String get permissionsDisableCategoriesHint => text('permissions.disableCategoriesHint');
+
+  /// The word `permissions.disableContracts`.
+  String get permissionsDisableContracts => text('permissions.disableContracts');
+
+  /// The word `permissions.disableContractsHint`.
+  String get permissionsDisableContractsHint => text('permissions.disableContractsHint');
+
+  /// The word `permissions.disableItems`.
+  String get permissionsDisableItems => text('permissions.disableItems');
+
+  /// The word `permissions.disableItemsHint`.
+  String get permissionsDisableItemsHint => text('permissions.disableItemsHint');
+
+  /// The word `permissions.disablePaymentMethods`.
+  String get permissionsDisablePaymentMethods => text('permissions.disablePaymentMethods');
+
+  /// The word `permissions.disablePaymentMethodsHint`.
+  String get permissionsDisablePaymentMethodsHint => text('permissions.disablePaymentMethodsHint');
+
+  /// The word `permissions.disableSuppliers`.
+  String get permissionsDisableSuppliers => text('permissions.disableSuppliers');
+
+  /// The word `permissions.disableSuppliersHint`.
+  String get permissionsDisableSuppliersHint => text('permissions.disableSuppliersHint');
+
+  /// The word `permissions.disableUsers`.
+  String get permissionsDisableUsers => text('permissions.disableUsers');
+
+  /// The word `permissions.disableUsersHint`.
+  String get permissionsDisableUsersHint => text('permissions.disableUsersHint');
+
+  /// The word `permissions.downloadReports`.
+  String get permissionsDownloadReports => text('permissions.downloadReports');
+
+  /// The word `permissions.downloadReportsHint`.
+  String get permissionsDownloadReportsHint => text('permissions.downloadReportsHint');
+
+  /// The word `permissions.downloadVatStatement`.
+  String get permissionsDownloadVatStatement => text('permissions.downloadVatStatement');
+
+  /// The word `permissions.downloadVatStatementHint`.
+  String get permissionsDownloadVatStatementHint => text('permissions.downloadVatStatementHint');
+
+  /// The word `permissions.editAccounts`.
+  String get permissionsEditAccounts => text('permissions.editAccounts');
+
+  /// The word `permissions.editAccountsHint`.
+  String get permissionsEditAccountsHint => text('permissions.editAccountsHint');
+
+  /// The word `permissions.editCategories`.
+  String get permissionsEditCategories => text('permissions.editCategories');
+
+  /// The word `permissions.editCategoriesHint`.
+  String get permissionsEditCategoriesHint => text('permissions.editCategoriesHint');
+
+  /// The word `permissions.editColumns`.
+  String get permissionsEditColumns => text('permissions.editColumns');
+
+  /// The word `permissions.editColumnsHint`.
+  String get permissionsEditColumnsHint => text('permissions.editColumnsHint');
+
+  /// The word `permissions.editContracts`.
+  String get permissionsEditContracts => text('permissions.editContracts');
+
+  /// The word `permissions.editContractsHint`.
+  String get permissionsEditContractsHint => text('permissions.editContractsHint');
+
+  /// The word `permissions.editItems`.
+  String get permissionsEditItems => text('permissions.editItems');
+
+  /// The word `permissions.editItemsHint`.
+  String get permissionsEditItemsHint => text('permissions.editItemsHint');
+
+  /// The word `permissions.editPaymentMethods`.
+  String get permissionsEditPaymentMethods => text('permissions.editPaymentMethods');
+
+  /// The word `permissions.editPaymentMethodsHint`.
+  String get permissionsEditPaymentMethodsHint => text('permissions.editPaymentMethodsHint');
+
+  /// The word `permissions.editProject`.
+  String get permissionsEditProject => text('permissions.editProject');
+
+  /// The word `permissions.editProjectHint`.
+  String get permissionsEditProjectHint => text('permissions.editProjectHint');
+
+  /// The word `permissions.editSuppliers`.
+  String get permissionsEditSuppliers => text('permissions.editSuppliers');
+
+  /// The word `permissions.editSuppliersHint`.
+  String get permissionsEditSuppliersHint => text('permissions.editSuppliersHint');
+
+  /// The word `permissions.editTables`.
+  String get permissionsEditTables => text('permissions.editTables');
+
+  /// The word `permissions.editTablesHint`.
+  String get permissionsEditTablesHint => text('permissions.editTablesHint');
+
+  /// The word `permissions.editUnits`.
+  String get permissionsEditUnits => text('permissions.editUnits');
+
+  /// The word `permissions.editUnitsHint`.
+  String get permissionsEditUnitsHint => text('permissions.editUnitsHint');
+
+  /// The word `permissions.editUsers`.
+  String get permissionsEditUsers => text('permissions.editUsers');
+
+  /// The word `permissions.editUsersHint`.
+  String get permissionsEditUsersHint => text('permissions.editUsersHint');
+
+  /// The word `permissions.exportProjectFile`.
+  String get permissionsExportProjectFile => text('permissions.exportProjectFile');
+
+  /// The word `permissions.exportProjectFileHint`.
+  String get permissionsExportProjectFileHint => text('permissions.exportProjectFileHint');
+
   /// The word `permissions.generateReports`.
   String get permissionsGenerateReports => text('permissions.generateReports');
 
   /// The word `permissions.generateReportsHint`.
   String get permissionsGenerateReportsHint => text('permissions.generateReportsHint');
 
+  /// The word `permissions.grantPermissions`.
+  String get permissionsGrantPermissions => text('permissions.grantPermissions');
+
+  /// The word `permissions.grantPermissionsHint`.
+  String get permissionsGrantPermissionsHint => text('permissions.grantPermissionsHint');
+
+  /// The word `permissions.group.accounts`.
+  String get permissionsGroupAccounts => text('permissions.group.accounts');
+
+  /// The word `permissions.group.approvals`.
+  String get permissionsGroupApprovals => text('permissions.group.approvals');
+
+  /// The word `permissions.group.contracts`.
+  String get permissionsGroupContracts => text('permissions.group.contracts');
+
+  /// The word `permissions.group.documents`.
+  String get permissionsGroupDocuments => text('permissions.group.documents');
+
+  /// The word `permissions.group.entries`.
+  String get permissionsGroupEntries => text('permissions.group.entries');
+
+  /// The word `permissions.group.home`.
+  String get permissionsGroupHome => text('permissions.group.home');
+
+  /// The word `permissions.group.moreInfo`.
+  String get permissionsGroupMoreInfo => text('permissions.group.moreInfo');
+
+  /// The word `permissions.group.paymentMethods`.
+  String get permissionsGroupPaymentMethods => text('permissions.group.paymentMethods');
+
+  /// The word `permissions.group.project`.
+  String get permissionsGroupProject => text('permissions.group.project');
+
+  /// The word `permissions.group.projectFiles`.
+  String get permissionsGroupProjectFiles => text('permissions.group.projectFiles');
+
+  /// The word `permissions.group.projectHistory`.
+  String get permissionsGroupProjectHistory => text('permissions.group.projectHistory');
+
+  /// The word `permissions.group.reports`.
+  String get permissionsGroupReports => text('permissions.group.reports');
+
+  /// The word `permissions.group.requests`.
+  String get permissionsGroupRequests => text('permissions.group.requests');
+
+  /// The word `permissions.group.structure`.
+  String get permissionsGroupStructure => text('permissions.group.structure');
+
+  /// The word `permissions.group.suppliers`.
+  String get permissionsGroupSuppliers => text('permissions.group.suppliers');
+
+  /// The word `permissions.group.users`.
+  String get permissionsGroupUsers => text('permissions.group.users');
+
   /// The word `permissions.hint`.
   String get permissionsHint => text('permissions.hint');
+
+  /// The word `permissions.importProjectFile`.
+  String get permissionsImportProjectFile => text('permissions.importProjectFile');
+
+  /// The word `permissions.importProjectFileHint`.
+  String get permissionsImportProjectFileHint => text('permissions.importProjectFileHint');
 
   /// The word `permissions.manageAnyEntry`.
   String get permissionsManageAnyEntry => text('permissions.manageAnyEntry');
@@ -1739,11 +2078,29 @@ mixin WordGetters {
   /// The word `permissions.moveMoneyHint`.
   String get permissionsMoveMoneyHint => text('permissions.moveMoneyHint');
 
+  /// The word `permissions.nameRoles`.
+  String get permissionsNameRoles => text('permissions.nameRoles');
+
+  /// The word `permissions.nameRolesHint`.
+  String get permissionsNameRolesHint => text('permissions.nameRolesHint');
+
+  /// The word `permissions.needs`.
+  String get permissionsNeeds => text('permissions.needs');
+
+  /// The word `permissions.needsEveryTable`.
+  String get permissionsNeedsEveryTable => text('permissions.needsEveryTable');
+
   /// The word `permissions.readProject`.
   String get permissionsReadProject => text('permissions.readProject');
 
   /// The word `permissions.readProjectHint`.
   String get permissionsReadProjectHint => text('permissions.readProjectHint');
+
+  /// The word `permissions.reconcileAccounts`.
+  String get permissionsReconcileAccounts => text('permissions.reconcileAccounts');
+
+  /// The word `permissions.reconcileAccountsHint`.
+  String get permissionsReconcileAccountsHint => text('permissions.reconcileAccountsHint');
 
   /// The word `permissions.recordEntries`.
   String get permissionsRecordEntries => text('permissions.recordEntries');
@@ -1751,20 +2108,131 @@ mixin WordGetters {
   /// The word `permissions.recordEntriesHint`.
   String get permissionsRecordEntriesHint => text('permissions.recordEntriesHint');
 
+  /// The word `permissions.recordRevenue`.
+  String get permissionsRecordRevenue => text('permissions.recordRevenue');
+
+  /// The word `permissions.recordRevenueHint`.
+  String get permissionsRecordRevenueHint => text('permissions.recordRevenueHint');
+
+  /// The word `permissions.rejectEntries`.
+  String get permissionsRejectEntries => text('permissions.rejectEntries');
+
+  /// The word `permissions.rejectEntriesHint`.
+  String get permissionsRejectEntriesHint => text('permissions.rejectEntriesHint');
+
+  /// The word `permissions.rejectJoinRequests`.
+  String get permissionsRejectJoinRequests => text('permissions.rejectJoinRequests');
+
+  /// The word `permissions.rejectJoinRequestsHint`.
+  String get permissionsRejectJoinRequestsHint => text('permissions.rejectJoinRequestsHint');
+
+  /// The word `permissions.rejectPermissionRequests`.
+  String get permissionsRejectPermissionRequests => text('permissions.rejectPermissionRequests');
+
+  /// The word `permissions.rejectPermissionRequestsHint`.
+  String get permissionsRejectPermissionRequestsHint => text('permissions.rejectPermissionRequestsHint');
+
   /// The word `permissions.removeApprovedEntries`.
   String get permissionsRemoveApprovedEntries => text('permissions.removeApprovedEntries');
 
   /// The word `permissions.removeApprovedEntriesHint`.
   String get permissionsRemoveApprovedEntriesHint => text('permissions.removeApprovedEntriesHint');
 
-  /// The word `permissions.reportsGroup`.
-  String get permissionsReportsGroup => text('permissions.reportsGroup');
+  /// The word `permissions.restoreEntries`.
+  String get permissionsRestoreEntries => text('permissions.restoreEntries');
+
+  /// The word `permissions.restoreEntriesHint`.
+  String get permissionsRestoreEntriesHint => text('permissions.restoreEntriesHint');
+
+  /// The word `permissions.retrieveProject`.
+  String get permissionsRetrieveProject => text('permissions.retrieveProject');
+
+  /// The word `permissions.retrieveProjectHint`.
+  String get permissionsRetrieveProjectHint => text('permissions.retrieveProjectHint');
+
+  /// The word `permissions.seeAccountHistory`.
+  String get permissionsSeeAccountHistory => text('permissions.seeAccountHistory');
+
+  /// The word `permissions.seeAccountHistoryHint`.
+  String get permissionsSeeAccountHistoryHint => text('permissions.seeAccountHistoryHint');
+
+  /// The word `permissions.seeAccounts`.
+  String get permissionsSeeAccounts => text('permissions.seeAccounts');
+
+  /// The word `permissions.seeAccountsHint`.
+  String get permissionsSeeAccountsHint => text('permissions.seeAccountsHint');
 
   /// The word `permissions.seeAllCapital`.
   String get permissionsSeeAllCapital => text('permissions.seeAllCapital');
 
+  /// The word `permissions.seeApprovalHistory`.
+  String get permissionsSeeApprovalHistory => text('permissions.seeApprovalHistory');
+
+  /// The word `permissions.seeApprovalHistoryHint`.
+  String get permissionsSeeApprovalHistoryHint => text('permissions.seeApprovalHistoryHint');
+
+  /// The word `permissions.seeApprovals`.
+  String get permissionsSeeApprovals => text('permissions.seeApprovals');
+
+  /// The word `permissions.seeApprovalsHint`.
+  String get permissionsSeeApprovalsHint => text('permissions.seeApprovalsHint');
+
   /// The word `permissions.seeChosenCapital`.
   String get permissionsSeeChosenCapital => text('permissions.seeChosenCapital');
+
+  /// The word `permissions.seeContractReports`.
+  String get permissionsSeeContractReports => text('permissions.seeContractReports');
+
+  /// The word `permissions.seeContractReportsHint`.
+  String get permissionsSeeContractReportsHint => text('permissions.seeContractReportsHint');
+
+  /// The word `permissions.seeContracts`.
+  String get permissionsSeeContracts => text('permissions.seeContracts');
+
+  /// The word `permissions.seeContractsHint`.
+  String get permissionsSeeContractsHint => text('permissions.seeContractsHint');
+
+  /// The word `permissions.seeDocuments`.
+  String get permissionsSeeDocuments => text('permissions.seeDocuments');
+
+  /// The word `permissions.seeDocumentsHint`.
+  String get permissionsSeeDocumentsHint => text('permissions.seeDocumentsHint');
+
+  /// The word `permissions.seeExpenses`.
+  String get permissionsSeeExpenses => text('permissions.seeExpenses');
+
+  /// The word `permissions.seeExpensesHint`.
+  String get permissionsSeeExpensesHint => text('permissions.seeExpensesHint');
+
+  /// The word `permissions.seeItemReports`.
+  String get permissionsSeeItemReports => text('permissions.seeItemReports');
+
+  /// The word `permissions.seeItemReportsHint`.
+  String get permissionsSeeItemReportsHint => text('permissions.seeItemReportsHint');
+
+  /// The word `permissions.seeJoinRequests`.
+  String get permissionsSeeJoinRequests => text('permissions.seeJoinRequests');
+
+  /// The word `permissions.seeJoinRequestsHint`.
+  String get permissionsSeeJoinRequestsHint => text('permissions.seeJoinRequestsHint');
+
+  /// The word `permissions.seeOthersEntries`.
+  String get permissionsSeeOthersEntries => text('permissions.seeOthersEntries');
+
+  /// The word `permissions.seeOthersEntriesHint`.
+  String get permissionsSeeOthersEntriesHint => text('permissions.seeOthersEntriesHint');
+
+  /// The word `permissions.seePaymentMethods`.
+  String get permissionsSeePaymentMethods => text('permissions.seePaymentMethods');
+
+  /// The word `permissions.seePaymentMethodsHint`.
+  String get permissionsSeePaymentMethodsHint => text('permissions.seePaymentMethodsHint');
+
+  /// The word `permissions.seePermissionRequests`.
+  String get permissionsSeePermissionRequests => text('permissions.seePermissionRequests');
+
+  /// The word `permissions.seePermissionRequestsHint`.
+  String get permissionsSeePermissionRequestsHint => text('permissions.seePermissionRequestsHint');
 
   /// The word `permissions.seeProjectHistory`.
   String get permissionsSeeProjectHistory => text('permissions.seeProjectHistory');
@@ -1778,8 +2246,65 @@ mixin WordGetters {
   /// The word `permissions.seeReportsHint`.
   String get permissionsSeeReportsHint => text('permissions.seeReportsHint');
 
+  /// The word `permissions.seeRevenue`.
+  String get permissionsSeeRevenue => text('permissions.seeRevenue');
+
+  /// The word `permissions.seeRevenueHint`.
+  String get permissionsSeeRevenueHint => text('permissions.seeRevenueHint');
+
+  /// The word `permissions.seeStructure`.
+  String get permissionsSeeStructure => text('permissions.seeStructure');
+
+  /// The word `permissions.seeStructureHint`.
+  String get permissionsSeeStructureHint => text('permissions.seeStructureHint');
+
+  /// The word `permissions.seeSummary`.
+  String get permissionsSeeSummary => text('permissions.seeSummary');
+
+  /// The word `permissions.seeSummaryHint`.
+  String get permissionsSeeSummaryHint => text('permissions.seeSummaryHint');
+
+  /// The word `permissions.seeSuppliers`.
+  String get permissionsSeeSuppliers => text('permissions.seeSuppliers');
+
+  /// The word `permissions.seeSuppliersHint`.
+  String get permissionsSeeSuppliersHint => text('permissions.seeSuppliersHint');
+
+  /// The word `permissions.seeUsers`.
+  String get permissionsSeeUsers => text('permissions.seeUsers');
+
+  /// The word `permissions.seeUsersHint`.
+  String get permissionsSeeUsersHint => text('permissions.seeUsersHint');
+
+  /// The word `permissions.seeVat`.
+  String get permissionsSeeVat => text('permissions.seeVat');
+
+  /// The word `permissions.seeVatHint`.
+  String get permissionsSeeVatHint => text('permissions.seeVatHint');
+
+  /// The word `permissions.sendEntries`.
+  String get permissionsSendEntries => text('permissions.sendEntries');
+
+  /// The word `permissions.sendEntriesHint`.
+  String get permissionsSendEntriesHint => text('permissions.sendEntriesHint');
+
+  /// The word `permissions.tableHidden`.
+  String get permissionsTableHidden => text('permissions.tableHidden');
+
+  /// The word `permissions.tickTables`.
+  String get permissionsTickTables => text('permissions.tickTables');
+
+  /// The word `permissions.tickTablesHint`.
+  String get permissionsTickTablesHint => text('permissions.tickTablesHint');
+
   /// The word `permissions.title`.
   String get permissionsTitle => text('permissions.title');
+
+  /// The word `permissions.transferMoney`.
+  String get permissionsTransferMoney => text('permissions.transferMoney');
+
+  /// The word `permissions.transferMoneyHint`.
+  String get permissionsTransferMoneyHint => text('permissions.transferMoneyHint');
 
   /// The word `projectInfo.copyId`.
   String get projectInfoCopyId => text('projectInfo.copyId');

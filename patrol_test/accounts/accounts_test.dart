@@ -185,14 +185,17 @@ void main() {
       expect($(AccountsScreen.accountNameKey), findsOneWidget);
     });
 
-    phoneCase('AC-22.1: without manageSettings the accounts show with nothing to change', ($) async {
+    phoneCase('AC-22.1, redix-api #208 R12: a member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       final member = await Given.member(manager);
       await onAccounts($, member);
       await $.reach($(AccountsScreen.nameKey(account)));
       expect($.isEnabled(AccountsScreen.addKey), isFalse);
-      expect($(AccountsScreen.menuKey(account)), findsNothing);
+      await $.tapOn(AccountsScreen.menuKey(account));
+      for (final key in [AccountsScreen.editKey, AccountsScreen.disableKey, AccountsScreen.deleteKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
 
     phoneCase('a list that cannot be read says so', ($) async {

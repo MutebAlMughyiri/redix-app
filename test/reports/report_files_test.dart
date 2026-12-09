@@ -113,7 +113,7 @@ void main() {
       api
         ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
         ..periodicAnswer = issuedReport();
-    }, permissions: const ['readProject', 'seeReports', 'moveMoney']);
+    }, permissions: [...reader, 'transferMoney']);
 
     expect(isEnabled(tester, ReportsScreen.issueKey), isFalse);
     await act(tester, api, () => tester.tap(find.byKey(ReportsScreen.periodicKey(1))));
@@ -125,12 +125,12 @@ void main() {
     expect(api.sentFileReads, isEmpty);
   });
 
-  testWidgets('redix-api #131: «يُصدر التقارير» issues and takes the files without moving money', (tester) async {
+  testWidgets('redix-api #131, #208 R3: generateReports issues and downloadReports takes the files, without moving money', (tester) async {
     final (:api, capture: _) = await openReports(tester, (api) {
       api
         ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
         ..periodicAnswer = issuedReport();
-    }, permissions: const ['readProject', 'seeReports', 'generateReports']);
+    }, permissions: [...reader, 'generateReports', 'downloadReports']);
 
     expect(isEnabled(tester, ReportsScreen.issueKey), isTrue);
     await act(tester, api, () => tester.tap(find.byKey(ReportsScreen.periodicKey(1))));
@@ -140,7 +140,7 @@ void main() {
     }
   });
 
-  testWidgets('redix-api #131: a finished project issues nothing, and «يُصدر التقارير» still takes its files', (tester) async {
+  testWidgets('redix-api #131, #208 R3: a finished project issues nothing, and downloadReports still takes its files', (tester) async {
     final api = FakeApi()..addProject('مشروع A', status: 'finished', units: ['الفلة']);
     api
       ..periodicRows.add({'number': 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 140})
@@ -201,7 +201,7 @@ void main() {
     expect(capture.sharedOut.single, ('البلاط.pdf', 'application/pdf'));
   });
 
-  testWidgets('redix-api #131: without «يُصدر التقارير» an item report\'s PDF and Excel show gray', (tester) async {
+  testWidgets('redix-api #131, #208 R3: without downloadReports an item report\'s PDF and Excel show gray', (tester) async {
     final (:api, capture: _) = await openReports(tester, (api) {
       api.summaryAnswer = {
         ...api.summaryAnswer,
@@ -218,7 +218,7 @@ void main() {
           },
         ],
       };
-    }, permissions: const ['readProject', 'seeReports']);
+    }, permissions: reader);
     await act(tester, api, () => tester.pageBack());
     await scrollAndTap(tester, api, HomeScreen.itemReportsKey('project-0', SummarySide.expenses));
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.categoryKey('category-1'))));

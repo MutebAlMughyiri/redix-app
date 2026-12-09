@@ -61,12 +61,13 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.registeredKey), findsOneWidget);
   });
 
-  testWidgets('anyone else sees Switch project and the default project, and not the registered projects', (tester) async {
+  testWidgets('redix-api #208 R1: anyone else sees Switch project and the default project, and the registered projects gray, saying why', (tester) async {
     await openSettings(tester, FakeApi());
 
     expect(find.byKey(SharedSettingsScreen.switchProjectKey), findsOneWidget);
     expect(find.byKey(SharedSettingsScreen.defaultProjectKey), findsOneWidget);
-    expect(find.byKey(SharedSettingsScreen.registeredKey), findsNothing);
+    expect(isEnabled(tester, SharedSettingsScreen.registeredKey), isFalse);
+    expect(tester.widget<Text>(find.byKey(SharedSettingsScreen.registeredKey.subtitle)).data, 'en permissions.needs «en permissions.approveProjects»');
   });
 
   testWidgets('the owner, 9 Nov 2026: opened from a project, Settings shows the role name typed there beside the email; from the project list, the email alone', (tester) async {
@@ -233,12 +234,12 @@ void main() {
     await searchFor(tester, api, 'approveEntries');
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.approveEntries)), findsOneWidget);
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.recordEntries)), findsNothing);
-    expect(find.byKey(PermissionTicks.reportsGroupKey), findsNothing);
+    expect(find.byKey(PermissionTicks.groupKey(PermissionGroup.reports)), findsNothing);
 
     await searchFor(tester, api, 'seeReportsHint');
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.seeReports)), findsOneWidget);
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.generateReports)), findsNothing);
-    expect(find.byKey(PermissionTicks.reportsGroupKey), findsOneWidget);
+    expect(find.byKey(PermissionTicks.groupKey(PermissionGroup.reports)), findsOneWidget);
 
     await searchFor(tester, api, '');
     expect(find.byKey(MyPermissionsScreen.permissionKey(Permission.inAProject.first)), findsOneWidget);

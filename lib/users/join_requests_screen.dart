@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
@@ -16,7 +17,7 @@ import '../words/words.dart';
 import 'join_request_screen.dart';
 import 'joiners.dart';
 
-/// «طلبات الانضمام» (UC-075, redix-api #202 D3), from the Project settings card, for whoever manages the project's users: each request waiting,
+/// «طلبات الانضمام» (UC-075, redix-api #202 D3), from the Project settings card, for whoever holds seeJoinRequests: each request waiting,
 /// oldest first, who asks and when (R13); Approve opens the ticks to let them in with (D2), Reject asks why (D4).
 class JoinRequestsScreen extends StatefulWidget {
   /// The requests waiting in [project], read and decided through [joiners].
@@ -44,8 +45,7 @@ class JoinRequestsScreen extends StatefulWidget {
   final Joiners joiners;
 
   /// How to reach [joiner] and when they asked, a line each, on [project]'s clock (R13).
-  static String askedBy(Joiner joiner, Project project) =>
-      [joiner.email, joiner.mobile, formatMoment(project.clockOf(joiner.askedAt))].where((line) => line.isNotEmpty).join('\n');
+  static String askedBy(Joiner joiner, Project project) => [joiner.email, joiner.mobile, formatMoment(project.clockOf(joiner.askedAt))].where((line) => line.isNotEmpty).join('\n');
 
   /// Asks why [joiner] is refused and refuses them through [joiners], saying so once done (D4): the one Reject of the list and of the request's
   /// screen. Done once the sheet closes.
@@ -85,6 +85,8 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final project = widget.project;
+    final approving = project.lacking(Permission.approveJoinRequests, words);
+    final rejecting = project.lacking(Permission.rejectJoinRequests, words);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.joinRequestsTitle, subject: project.name)),
       body: ApiListBody(
@@ -100,15 +102,21 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
               Wrap(
                 spacing: 8,
                 children: [
-                  TextButton(
-                    key: JoinRequestsScreen.approveKey(joiner.id),
-                    onPressed: () => context.push(JoinRequestScreen.pathOf(project.id, joiner.id), extra: project),
-                    child: Text(words.permissionRequestsApprove, key: JoinRequestsScreen.approveKey(joiner.id).label),
+                  Tooltip(
+                    message: approving,
+                    child: TextButton(
+                      key: JoinRequestsScreen.approveKey(joiner.id),
+                      onPressed: approving.isEmpty ? () => context.push(JoinRequestScreen.pathOf(project.id, joiner.id), extra: project) : null,
+                      child: Text(words.permissionRequestsApprove, key: JoinRequestsScreen.approveKey(joiner.id).label),
+                    ),
                   ),
-                  TextButton(
-                    key: JoinRequestsScreen.rejectKey(joiner.id),
-                    onPressed: () => JoinRequestsScreen.reject(context, project, widget.joiners, joiner),
-                    child: Text(words.permissionRequestsReject, key: JoinRequestsScreen.rejectKey(joiner.id).label),
+                  Tooltip(
+                    message: rejecting,
+                    child: TextButton(
+                      key: JoinRequestsScreen.rejectKey(joiner.id),
+                      onPressed: rejecting.isEmpty ? () => JoinRequestsScreen.reject(context, project, widget.joiners, joiner) : null,
+                      child: Text(words.permissionRequestsReject, key: JoinRequestsScreen.rejectKey(joiner.id).label),
+                    ),
                   ),
                 ],
               ),

@@ -36,7 +36,7 @@ class User {
   /// The user's mobile, which signs in too (redix-api #190 R16); empty when none.
   final String mobile;
 
-  /// Where a code reaches the user to sign in with (redix-api #190 R1), which whoever manages the users may change (redix-api #127, AC-55.1).
+  /// Where a code reaches the user to sign in with (redix-api #190 R1), which whoever holds editUsers may change (redix-api #127, AC-55.1).
   final String email;
 
   /// What the lists show of them beside their name: their email unless it stands for the name, what they are called in this project, and their mobile.

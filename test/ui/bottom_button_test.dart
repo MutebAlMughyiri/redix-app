@@ -68,7 +68,7 @@ final List<(MainAction, Key)> _twoActions = [
 /// The screens whose add is a + in the title bar, as the actions used less (redix-app #106): each with the word its tooltip says and the permission it grays without, if
 /// the screen opens at all without it.
 final List<(MainAction, String, Permission?)> _titleBarAdds = [
-  ((name: 'Documents', arrange: _nothing, reach: [_card, HomeScreen.documentsKey(_project)], key: DocumentsScreen.addKey, adds: true), 'en documents.add', Permission.manageProject),
+  ((name: 'Documents', arrange: _nothing, reach: [_card, HomeScreen.documentsKey(_project)], key: DocumentsScreen.addKey, adds: true), 'en documents.add', Permission.addDocuments),
   ((name: 'Payment methods', arrange: _nothing, reach: [_card, HomeScreen.paymentMethodsKey(_project)], key: PaymentMethodsScreen.addKey, adds: true), 'en paymentMethods.new', null),
   ((name: 'Users', arrange: _nothing, reach: [_card, HomeScreen.usersKey(_project)], key: UsersScreen.newUserKey, adds: true), 'en users.new', null),
 ];
@@ -119,14 +119,15 @@ void main() {
     });
   }
 
-  for (final (key, permission) in [
-    (HomeScreen.addEntryKey(_project), Permission.recordEntries),
-    (SuppliersScreen.addKey, Permission.manageSettings),
-    (ContractsScreen.addKey, Permission.manageSettings),
+  for (final (key, lacked) in [
+    (HomeScreen.addEntryKey(_project), [Permission.recordEntries, Permission.recordRevenue]),
+    (SuppliersScreen.addKey, [Permission.addSupplier]),
+    (ContractsScreen.addKey, [Permission.addContracts]),
   ]) {
     final action = _mainActions.firstWhere((action) => action.key == key);
-    testWidgets('#85: without ${permission.name}, ${action.name} shows grayed, never hidden', (tester) async {
-      await open(tester, action, permissions: [for (final held in _every) if (held != permission.name) held]);
+    final names = [for (final permission in lacked) permission.name];
+    testWidgets('#85, redix-api #208 D16: without ${names.join(' and ')}, ${action.name} shows grayed, never hidden', (tester) async {
+      await open(tester, action, permissions: [for (final held in _every) if (!names.contains(held)) held]);
 
       expect(isEnabled(tester, action.key), isFalse);
     });

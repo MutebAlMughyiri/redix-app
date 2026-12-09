@@ -81,7 +81,7 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | AC-40.1: a disabled method is not offered | `PaymentMethodField` | a disabled payment method |
 | FR-44: Field reaches the sheet and its quick add from the entry (findings row 79) | `_pickSupplier` | findings row 79; Patrol |
 | AC-43.1: the title over what was used most | `SupplierSearch.leadsWithMostUsed` | `supplier_picker_test`: AC-43.1 |
-| Who may | `Project.mayEnterExpenses` | who holds no recordEntries; a finished project; `permission_gates_test` |
+| Who may | `Project.mayEnterEntries` | who holds neither recordEntries nor recordRevenue (redix-api #208 D16); a finished project; `permission_gates_test` |
 | AC-N03: it fits 360 points wide, in both languages | The screen | `settings/account_test`: AC-N03 |
 
 On a real phone, `patrol_test/entries/add_purchase_test.dart` and `patrol_test/suppliers/quick_add_supplier_test.dart` follow Field from the home through the supplier's quick add to sending for approval, and `patrol_test/entries/add_contractor_payment_test.dart` pays a contractor from the same screen.

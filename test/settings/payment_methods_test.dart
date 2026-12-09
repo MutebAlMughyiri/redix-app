@@ -173,22 +173,22 @@ void main() {
     expect(text(tester, messageKeyOf('paymentMethods.projectFinished').label), 'en paymentMethods.projectFinished');
   });
 
-  testWidgets('a finished project shows its methods with nothing to change', (tester) async {
+  testWidgets('redix-api #208 R12: a finished project shows its methods with nothing to change, each ⋮ holding its choices gray', (tester) async {
     final opened = await openMethods(tester, status: 'finished');
 
     expect(find.byKey(PaymentMethodsScreen.nameKey(opened.card)), findsOneWidget);
     expect(isEnabled(tester, PaymentMethodsScreen.addKey), isFalse);
-    for (final key in [PaymentMethodsScreen.menuKey(opened.card), PaymentMethodsScreen.menuKey(opened.sadad)]) {
-      expect(find.byKey(key), findsNothing);
-    }
+    await act(tester, opened.api, () => tester.tap(find.byKey(PaymentMethodsScreen.menuKey(opened.card))));
+    expect(isEnabled(tester, PaymentMethodsScreen.renameKey), isFalse);
+    expect(isEnabled(tester, PaymentMethodsScreen.rowKey(opened.card).delete), isFalse);
   });
 
-  testWidgets('without manageSettings there is no way in', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject']);
+  testWidgets('redix-api #208 R1: without seeing the payment methods their button stands gray', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: member);
     await openProject(tester, api);
 
     await showProjectSetting(tester, HomeScreen.paymentMethodsKey('project-0'));
-    expect(find.byKey(HomeScreen.paymentMethodsKey('project-0')), findsNothing);
+    expect(isEnabled(tester, HomeScreen.paymentMethodsKey('project-0')), isFalse);
   });
 
   testWidgets('with no network the list shows what was kept, and no failure', (tester) async {

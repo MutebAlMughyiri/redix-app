@@ -288,7 +288,7 @@ void main() {
       await $.says(ApiListBody.emptyKey, $.words.contractsEmpty);
     });
 
-    phoneCase('without keeping the settings there is nothing to change: a contract\'s ⋮ holds its files alone', ($) async {
+    phoneCase('redix-api #208 R12: a member who only sees the contracts finds nothing to change: a contract\'s ⋮ holds Edit gray beside its files', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       final member = await Given.member(manager);
@@ -297,10 +297,10 @@ void main() {
       expect($.isEnabled(ContractsScreen.addKey), isFalse);
       await $.tapOn(ContractsScreen.menuKey(contract.id));
       await $.reach($(ContractsScreen.fileKey(ReportFileKind.pdf)));
-      expect($(ContractsScreen.editKey), findsNothing);
+      expect($.isEnabled(ContractsScreen.editKey), isFalse);
     });
 
-    phoneCase('redix-api #131: without «يُصدر التقارير» a contract\'s PDF and Excel show gray in its ⋮, saying why', ($) async {
+    phoneCase('redix-api #131, #208 R7: without downloadReports a contract\'s PDF and Excel show gray in its ⋮, saying why', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
@@ -309,10 +309,10 @@ void main() {
       await $.reach($(ContractsScreen.fileKey(ReportFileKind.pdf)));
       expect($.isEnabled(ContractsScreen.fileKey(ReportFileKind.pdf)), isFalse);
       expect($.isEnabled(ContractsScreen.fileKey(ReportFileKind.excel)), isFalse);
-      await $.says(ContractsScreen.fileKey(ReportFileKind.pdf).subtitle, $.words.reportsNeedsGenerateReports);
+      await $.says(ContractsScreen.fileKey(ReportFileKind.pdf).subtitle, Permission.downloadReports.lackedIn($.words));
     });
 
-    phoneCase('redix-api #131: without «يرى التقارير» a contract opens no table', ($) async {
+    phoneCase('redix-api #131, #208 R3: without seeContractReports a contract opens no table', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       final member = await Given.member(manager);

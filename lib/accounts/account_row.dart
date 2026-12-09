@@ -12,14 +12,10 @@ import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import 'account_menu.dart';
 
-/// One account: its type and who holds it, or that it is disabled, what was counted at the last check, what it holds and, for whoever keeps the settings, a menu of
-/// what can be done to it.
+/// One account: its type and who holds it, or that it is disabled, what was counted at the last check, what it holds and a menu of what can be done to it.
 class AccountRow extends StatelessWidget {
   /// The row of [account] showing what it holds and [counted], ending in [menu].
   const AccountRow({super.key, required this.account, required this.counted, required this.menu});
-
-  /// The end of a row with no menu: as wide as the menu's own space, so a row's amount lines up the same on every screen.
-  static const noMenu = SizedBox(width: 12);
 
   /// The account this row shows.
   final Account account;
@@ -27,7 +23,7 @@ class AccountRow extends StatelessWidget {
   /// What was counted at the last check, as its line says it; empty when that check did not hold it (redix-app #89).
   final String counted;
 
-  /// What ends the row: its [AccountMenu], or [noMenu].
+  /// What ends the row: its [AccountMenu].
   final Widget menu;
 
   String _details(Words words) => account.isActive ? partsLine([words.text(account.type.wordKey), account.custodianName, counted]) : partsLine([words.accountsDisabled, counted]);

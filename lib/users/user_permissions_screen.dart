@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
 import '../format/parts_line.dart';
+import '../projects/project.dart';
 import '../ui/api_list_body.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
@@ -16,8 +17,8 @@ import 'users.dart';
 
 /// What one person may do in one project: a tick for each permission, saved at once, and under «الجداول» the tables they see (redix-api #106). Unticking See the project takes them out of it.
 class UserPermissionsScreen extends StatefulWidget {
-  /// The screen for the person [userId] among [users], ticking the project's [tables].
-  const UserPermissionsScreen({super.key, required this.userId, required this.users, required this.tables, required this.projectName});
+  /// The screen for the person [userId] among [users] of [project], ticking its [tables]; each tick gray for whoever may not change it (redix-api #208 R1).
+  const UserPermissionsScreen({super.key, required this.userId, required this.users, required this.tables, required this.project});
 
   /// The person.
   final String userId;
@@ -28,8 +29,8 @@ class UserPermissionsScreen extends StatefulWidget {
   /// The project's tables, to tick which this person sees.
   final ProjectTables tables;
 
-  /// The project's name, for the title.
-  final String projectName;
+  /// The project, named in the title, whose permissions the signed-in user ticks.
+  final Project project;
 
   /// The screen's route.
   static const path = '/projects/:projectId/users/:userId/permissions';
@@ -63,7 +64,7 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
     final theme = Theme.of(context);
     final users = widget.users;
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(words.permissionsTitle, subject: widget.projectName)),
+      appBar: AppBar(title: ScreenTitle(words.permissionsTitle, subject: widget.project.name)),
       body: ListenableBuilder(
         listenable: Listenable.merge([users, widget.tables]),
         builder: (context, _) {
@@ -72,8 +73,10 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
             return const SizedBox.shrink();
           }
           final User user = matching.first;
-          // Whoever manages the users sees every table, whatever is ticked (redix-api #184 D2).
-          final managesUsers = user.holds(Permission.manageUsers);
+          // Whoever ticks the tables sees every table, whatever is ticked (redix-api #184 D2, #208 D6).
+          final ticksTables = user.holds(Permission.tickTables);
+          final granting = widget.project.refusal(Permission.grantPermissions, words);
+          final tickingTables = widget.project.refusal(Permission.tickTables, words);
           return RefreshIndicator(
             onRefresh: () => Future.wait([users.load(), widget.tables.load()]),
             child: ListView(
@@ -81,22 +84,20 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(user.displayName, key: UserPermissionsScreen.nameKey, style: theme.textTheme.titleMedium),
-                Text(words.permissionsHint, key: UserPermissionsScreen.hintKey, style: theme.textTheme.bodySmall),
+                Text(partsLine([words.permissionsHint, granting]), key: UserPermissionsScreen.hintKey, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 12),
                 PermissionTicks(
                   keyOf: UserPermissionsScreen.permissionKey,
                   holds: user.holds,
-                  onChangedOf: (permission) => (ticked) => showRefusalOf(context, ticked ? users.give(user, permission) : users.take(user, permission)),
+                  onChangedOf: (permission) =>
+                      granting.isNotEmpty ? null : (ticked) => showRefusalOf(context, ticked ? users.give(user, permission) : users.take(user, permission)),
                 ),
                 TableTicks(
                   heading: words.usersTables,
-                  hint: partsLine([
-                    words.usersTablesHint,
-                    if (managesUsers) words.permissionsManagerSeesEveryTable,
-                  ]),
+                  hint: partsLine([words.usersTablesHint, if (ticksTables) words.permissionsManagerSeesEveryTable, tickingTables]),
                   categories: widget.tables.all,
                   sees: user.seesTable,
-                  onChangedOf: (tableIds) => managesUsers ? null : (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
+                  onChangedOf: (tableIds) => ticksTables || tickingTables.isNotEmpty ? null : (ticked) => showRefusalOf(context, users.seeTables(user, tableIds, ticked)),
                 ),
               ],
             ),

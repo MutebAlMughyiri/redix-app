@@ -176,7 +176,7 @@ void main() {
     expect(opened.picked.single.detailsIn(Words.of(tester.element(find.byKey(ProjectsScreen.sharedSettingsKey)))), startsWith('en suppliers.pendingApproval'));
   });
 
-  testWidgets('the quick add says a new supplier waits for approval to whoever does not keep the settings', (tester) async {
+  testWidgets('the quick add says a new supplier waits for approval to whoever does not approve suppliers', (tester) async {
     final opened = await openPicker(tester, permissions: field);
 
     await quickAdd(tester, opened.api);
@@ -184,7 +184,7 @@ void main() {
     expect(text(tester, SupplierPicker.pendingHintKey), 'en suppliers.pendingHint');
   });
 
-  testWidgets('whoever keeps the settings adds an approved supplier, and is told nothing of waiting', (tester) async {
+  testWidgets('whoever approves suppliers adds an approved supplier, and is told nothing of waiting', (tester) async {
     final opened = await openPicker(tester);
 
     await quickAdd(tester, opened.api);
@@ -219,16 +219,16 @@ void main() {
     expect(opened.picked, isEmpty);
   });
 
-  testWidgets('without a way to add a supplier there is no quick add', (tester) async {
-    await openPicker(tester, permissions: ['readProject']);
+  testWidgets('redix-api #208 R1: without adding suppliers quick add stands gray', (tester) async {
+    await openPicker(tester, permissions: member);
 
-    expect(find.byKey(SupplierPicker.quickAddKey), findsNothing);
+    expect(isEnabled(tester, SupplierPicker.quickAddKey), isFalse);
   });
 
-  testWidgets('a finished project offers no quick add', (tester) async {
+  testWidgets('a finished project offers quick add gray', (tester) async {
     await openPicker(tester, status: 'finished');
 
-    expect(find.byKey(SupplierPicker.quickAddKey), findsNothing);
+    expect(isEnabled(tester, SupplierPicker.quickAddKey), isFalse);
   });
 
   testWidgets('opening again starts with nothing typed', (tester) async {

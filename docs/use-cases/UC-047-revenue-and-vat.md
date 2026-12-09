@@ -6,7 +6,7 @@
 
 **No Revenue screen and no sales invoice** (the owner, 8 Nov 2026: "remove those completely"). Revenue is entered from Add entry, on a revenue item's table, waits for approval, and shows in القيود with every other entry, where an approved one is removed by whoever holds the removal (redix-api #119). The sales invoice, its route and its table went; RedixReal held none. The VAT statement keeps its purchases.
 
-**Who uses it:** everyone in the project sees revenue; whoever moves money records; whoever holds `generateReports` («يُصدر التقارير») takes the statement's workbook, gray for anyone else (redix-api #131).
+**Who uses it:** whoever holds `seeRevenue` sees revenue; whoever holds `recordRevenue` records it; whoever holds `seeVat` opens the statement and `downloadVatStatement` takes its workbook, gray for anyone else (redix-api #131, #208 R3).
 
 Reports is on the project's home. The app shows and stores no VAT (redix-api #96, D4): `VatStatementScreen` chooses a quarter, a half-year or a custom period and hands on its Excel, whose VAT is a formula on each purchase's total (D19, D20).
 

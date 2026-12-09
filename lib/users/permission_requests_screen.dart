@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/act_once.dart';
@@ -15,7 +16,7 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'permission_requests.dart';
 
-/// «طلبات الصلاحيات», from the Project settings card, for whoever manages the project's users (redix-api #112 R3): every request waiting, oldest
+/// «طلبات الصلاحيات», from the Project settings card, for whoever holds seePermissionRequests (redix-api #112 R3): every request waiting, oldest
 /// first, saying who asks, what they ask given and taken, why and when; approving applies it as ticking does (R4), refusing asks why (R8).
 class PermissionRequestsScreen extends StatefulWidget {
   /// The requests waiting in [project], read and decided through [requests].
@@ -93,6 +94,8 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
+    final approving = widget.project.lacking(Permission.approvePermissionRequests, words);
+    final rejecting = widget.project.lacking(Permission.rejectPermissionRequests, words);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.permissionRequestsListTitle, subject: widget.project.name)),
       body: ApiListBody(
@@ -109,8 +112,22 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
                 builder: (once) => Wrap(
                   spacing: 8,
                   children: [
-                    TextButton(key: PermissionRequestsScreen.approveKey(request.id), onPressed: once(() => _approve(context, request)), child: Text(words.permissionRequestsApprove, key: PermissionRequestsScreen.approveKey(request.id).label)),
-                    TextButton(key: PermissionRequestsScreen.rejectKey(request.id), onPressed: once(() => _reject(context, request)), child: Text(words.permissionRequestsReject, key: PermissionRequestsScreen.rejectKey(request.id).label)),
+                    Tooltip(
+                      message: approving,
+                      child: TextButton(
+                        key: PermissionRequestsScreen.approveKey(request.id),
+                        onPressed: approving.isEmpty ? once(() => _approve(context, request)) : null,
+                        child: Text(words.permissionRequestsApprove, key: PermissionRequestsScreen.approveKey(request.id).label),
+                      ),
+                    ),
+                    Tooltip(
+                      message: rejecting,
+                      child: TextButton(
+                        key: PermissionRequestsScreen.rejectKey(request.id),
+                        onPressed: rejecting.isEmpty ? once(() => _reject(context, request)) : null,
+                        child: Text(words.permissionRequestsReject, key: PermissionRequestsScreen.rejectKey(request.id).label),
+                      ),
+                    ),
                   ],
                 ),
               ),

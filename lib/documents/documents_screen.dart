@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/file_kind.dart';
 import '../attachments/invoice_capture.dart';
@@ -22,12 +23,13 @@ import 'documents.dart';
 import '../ui/act_once.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
+import '../ui/row_menu.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
 import 'document_dialog.dart';
 
-/// A project's documents (UC-064): each group under its name, those in none first. Everyone opens them; whoever manages the project keeps and removes them.
+/// A project's documents (UC-064): each group under its name, those in none first. Everyone opens them; whoever holds addDocuments keeps them and deleteDocuments removes them (redix-api #208 R3).
 class DocumentsScreen extends StatefulWidget {
   /// The documents of [project], kept through [documents], with files chosen through [capture].
   const DocumentsScreen({super.key, required this.project, required this.documents, required this.capture, required this.files});
@@ -58,6 +60,9 @@ class DocumentsScreen extends StatefulWidget {
 
   /// The button that keeps the file of the document [id] in the phone's Downloads (redix-api #102).
   static Key downloadKey(String id) => Key('documents.download.$id');
+
+  /// The ⋮ of the document [id] (redix-api #208 R6).
+  static Key menuKey(String id) => Key('documents.menu.$id');
 
   /// What the file field asks, or why the file was refused.
   static const fileHintKey = Key('documents.fileHint');
@@ -99,19 +104,27 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   Widget _tile(Document document, Words words) => SwipeToRemove(
         rowKey: DocumentsScreen.documentKey(document.id),
-        mayRemove: widget.project.mayManageProject,
+        mayRemove: widget.project.mayChange(Permission.deleteDocuments),
         onRemove: () => widget.documents.remove(document),
         child: ListTile(
           key: DocumentsScreen.documentKey(document.id),
           leading: Icon(FileKind.of(document.contentType).icon, key: DocumentsScreen.documentKey(document.id).icon),
           title: Text(document.name, key: DocumentsScreen.documentKey(document.id).title),
           subtitle: Text('${document.fileName} · ${formatDate(widget.project.clockOf(document.uploadedAt))}', key: DocumentsScreen.documentKey(document.id).subtitle),
-          trailing: ActOnce(builder: (once) => IconButton(
-            key: DocumentsScreen.downloadKey(document.id),
-            tooltip: words.documentsDownload,
-            icon: Icon(Icons.download_outlined, key: DocumentsScreen.downloadKey(document.id).icon),
-            onPressed: once(() => _download(document)),
-          )),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ActOnce(builder: (once) => IconButton(
+                key: DocumentsScreen.downloadKey(document.id),
+                tooltip: words.documentsDownload,
+                icon: Icon(Icons.download_outlined, key: DocumentsScreen.downloadKey(document.id).icon),
+                onPressed: once(() => _download(document)),
+              )),
+              rowMenu(DocumentsScreen.menuKey(document.id), [
+                deleteMenuItem(context, DocumentsScreen.documentKey(document.id), document.name, () => widget.documents.remove(document), reason: widget.project.refusal(Permission.deleteDocuments, words)),
+              ]),
+            ],
+          ),
           onTap: () => context.push(AttachmentScreen.pathOf(widget.project.id, document.attachmentId, fileName: document.fileName), extra: document.contentType),
         ),
       );
@@ -125,7 +138,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           title: ScreenTitle(words.documentsTitle, subject: widget.project.name),
           actions: [
             const SearchIcons(),
-            TitleBarAdd(buttonKey: DocumentsScreen.addKey, tooltip: words.documentsAdd, onPressed: widget.project.mayManageProject ? () => showDialog<void>(context: context, builder: (_) => DocumentDialog(documents: widget.documents, capture: widget.capture)) : null),
+            TitleBarAdd(
+              buttonKey: DocumentsScreen.addKey,
+              tooltip: words.documentsAdd,
+              onPressed: () => showDialog<void>(context: context, builder: (_) => DocumentDialog(documents: widget.documents, capture: widget.capture)),
+              reason: widget.project.refusal(Permission.addDocuments, words),
+            ),
           ],
         ),
         body: ApiListBody<Document>(

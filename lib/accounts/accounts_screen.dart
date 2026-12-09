@@ -4,7 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../format/parts_line.dart';
 import '../format/number_format.dart';
+import '../auth/permission.dart';
 import '../projects/members.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
@@ -27,7 +29,7 @@ import 'account_menu.dart';
 
 /// A project's bank accounts and cash custodies with their actual balances, on one screen (UC-015, redix-app #89): the surplus, the counted total and the difference on
 /// top; each account, grouped by type, with what it holds and what was counted at the last check. Transfer and Update the actual balances are the bottom bar, for whoever
-/// moves money; Add account and History sit in the top bar. Whoever keeps the settings adds, changes, disables and deletes accounts.
+/// moves money; Add account and History sit in the top bar. Adding, changing, disabling and deleting an account each asks its own permission, gray without it (redix-api #208 R3).
 class AccountsScreen extends StatefulWidget {
   /// The screen, showing and changing the [accounts] of [project] against its [reconciliations], choosing a custodian among [members].
   const AccountsScreen({super.key, required this.project, required this.accounts, required this.reconciliations, required this.members});
@@ -114,7 +116,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
     super.initState();
     widget.accounts.loadOnOpen();
     widget.reconciliations.loadOnOpen();
-    if (widget.project.mayManageSettings) {
+    if (widget.project.may(Permission.addAccounts) || widget.project.may(Permission.editAccounts)) {
       widget.members.loadOnOpen();
     }
   }
@@ -143,12 +145,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
       appBar: AppBar(
         title: ScreenTitle(words.accountsTitle, subject: project.name),
         actions: [
-          TitleBarAdd(buttonKey: AccountsScreen.addKey, tooltip: words.accountsNew, onPressed: project.mayManageSettings ? _add : null),
+          TitleBarAdd(buttonKey: AccountsScreen.addKey, tooltip: words.accountsNew, onPressed: _add, reason: project.refusal(Permission.addAccounts, words)),
           IconButton(
             key: AccountsScreen.historyKey,
-            tooltip: words.accountsHistory,
+            tooltip: partsLine([words.accountsHistory, project.lacking(Permission.seeAccountHistory, words)]),
             icon: Icon(Icons.history, key: AccountsScreen.historyKey.icon),
-            onPressed: () => context.push(AccountHistoryScreen.pathOf(project.id), extra: project),
+            onPressed: project.may(Permission.seeAccountHistory) ? () => context.push(AccountHistoryScreen.pathOf(project.id), extra: project) : null,
           ),
         ],
       ),
@@ -157,11 +159,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
         builder: (context, _) => BottomButton(
           buttonKey: AccountsScreen.transferKey,
           label: words.transfersButton,
-          onPressed: project.mayMoveMoney && accounts.bankAndCash.length > 1 ? _transfer : null,
+          onPressed: accounts.bankAndCash.length > 1 ? _transfer : null,
+          reason: project.refusal(Permission.transferMoney, words),
           second: BottomAction(
             key: AccountsScreen.updateKey,
             label: words.accountsReconcile,
-            onPressed: project.mayMoveMoney ? () => context.push(ReconcileScreen.pathOf(project.id), extra: project) : null,
+            onPressed: () => context.push(ReconcileScreen.pathOf(project.id), extra: project),
+            reason: project.seesEveryTable ? project.refusal(Permission.reconcileAccounts, words) : words.permissionsNeedsEveryTable,
           ),
         ),
       ),
@@ -176,7 +180,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
             itemBuilder: (account) => AccountRow(
               account: account,
               counted: counted[account.id] ?? '',
-              menu: project.mayManageSettings ? AccountMenu(account: account, accounts: accounts, members: widget.members) : AccountRow.noMenu,
+              menu: AccountMenu(project: project, account: account, accounts: accounts, members: widget.members),
             ),
             listOf: (rows) => ListView(
               padding: ApiListBody.padding,

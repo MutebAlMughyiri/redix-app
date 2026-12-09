@@ -3,7 +3,7 @@
 # UC-006: Manage projects and units
 
 **What it is for:** creating a project with its units and description, keeping its own record on one page, More info, where units are added and the project is renamed, described and closed (FR-04, redix-api #93).
-**Who uses it:** whoever registers a project becomes its manager (UC-066); whoever holds `manageProject` in it, which Finance does, renames it, adds, renames and deletes units, keeps its description, and closes it; everyone with a role in it reads More info (UC-009).
+**Who uses it:** whoever registers a project becomes its manager (UC-066); `editProject` renames it and keeps its time zone, location and description, `addUnits`, `editUnits` and `deleteUnits` add, rename and delete units, and `closeProject` closes it, which Finance holds (redix-api #208 R3); each control is drawn for everyone, gray with its reason without its permission (R1); everyone with a role in it reads More info (UC-009).
 **Issue:** redix-app #26 and redix-api #93; the API side is redix-api #24.
 
 ## Screens
@@ -27,35 +27,35 @@ More info opens from a project's home (`HomeScreen.projectInfoKey`), for everyon
 | Name | `ProjectInfoScreen.nameKey` | The project's name |
 | UUID | `ProjectInfoScreen.projectIdKey` | The project's UUID, which someone types to ask to join it (UC-075, redix-api #202 R4) |
 | Copy UUID | `ProjectInfoScreen.copyIdKey` | For everyone in the project: copies the UUID and says so (D5) |
-| Rename | `ProjectInfoScreen.renameKey` | Active projects, with `manageProject`: asks for the name, starting from the current one (BR-38) |
+| Rename | `ProjectInfoScreen.renameKey` | Active projects, with `editProject`: asks for the name, starting from the current one (BR-38) |
 | Details | `ProjectInfoScreen.detailsKey` | The start date, and Read-only once finished |
 | Status | `ProjectInfoScreen.statusKey` | Active or Finished |
 | Units | `ProjectInfoScreen.unitsKey` | The heading of the units |
-| Add unit | `ProjectInfoScreen.addUnitKey` | Active projects, with `manageProject`: asks for a name and adds the unit at the end |
+| Add unit | `ProjectInfoScreen.addUnitKey` | Active projects, with `addUnits`: asks for a name and adds the unit at the end |
 | Unit name, in the Add unit dialog | `OneFieldDialog.fieldKey` | |
 | Add unit, in the dialog | `ChangeDialog.saveKey` | Sends the unit; disabled while waiting |
 | Message, in the dialog | `ChangeDialog.messageKey` | One line saying why the unit was refused |
 | A unit | `ProjectInfoScreen.unitKey(id)` | The project's units, in order |
 | No units yet | `ProjectInfoScreen.noUnitsKey` | Shown while the project has no units |
-| A unit's menu | `ProjectInfoScreen.unitMenuKey(id)` | Active projects, with `manageProject`; the shared unit is not on the list |
-| Rename unit, in the menu | `ProjectInfoScreen.renameUnitKey` | Asks for the name, starting from the current one |
-| A unit's swipe | `ProjectInfoScreen.unitRowKey(id).swipe` | Active projects, with `manageProject`: swiped from its end toward its start, it is deleted once confirmed in its row (redix-api #119); one in use comes back and the refusal says why (redix-api #102) |
+| A unit's menu | `ProjectInfoScreen.unitMenuKey(id)` | Always there; the shared unit is not on the list |
+| Rename unit, in the menu | `ProjectInfoScreen.renameUnitKey` | Active projects, with `editUnits`: asks for the name, starting from the current one |
+| Delete, in the menu | `ProjectInfoScreen.unitRowKey(id).delete` | Active projects, with `deleteUnits`: asks, then deletes it (redix-api #208 R6) |
+| A unit's swipe | `ProjectInfoScreen.unitRowKey(id).swipe` | Active projects, with `deleteUnits`: swiped from its end toward its start, it is deleted once confirmed in its row (redix-api #119); one in use comes back and the refusal says why (redix-api #102) |
 | The red bar | `ProjectInfoScreen.unitRowKey(id).bar` | Inside each unit's card, for whoever may delete it (redix-app #88) |
 | The name, in the rename dialogs | `OneFieldDialog.fieldKey` | |
 | Save, in the rename dialogs | `ChangeDialog.saveKey` | Sends the name; a refusal stays in the dialog (`ChangeDialog.messageKey`) |
 | Time zone | `ProjectInfoScreen.timeZoneKey` | The zone the project's entries count their today in, with its UTC offset (redix-app #107) |
-| The time zone's menu | `ProjectInfoScreen.timeZoneMenuKey` | Active projects, with `manageProject` |
+| The time zone's menu | `ProjectInfoScreen.timeZoneMenuKey` | Always there; its choice works in active projects, with `editProject` |
 | Time zone, in the menu | `ProjectInfoScreen.changeTimeZoneKey` | Opens the sheet of the zones the API offers (`ProjectInfoScreen.timeZonesKey`), each `ProjectInfoScreen.timeZoneOptionKey(name)` |
 | Location | `ProjectInfoScreen.locationKey` | Where the project's real estate is (redix-api #194) |
 | Open in maps | `ProjectInfoScreen.openLocationKey` | Once a map link is kept: opens it in the phone's maps app or browser |
 | No location yet | `ProjectInfoScreen.noLocationKey` | Shown while the project has no map link |
-| The location's menu | `ProjectInfoScreen.locationMenuKey` | Active projects, with `manageProject` |
+| The location's menu | `ProjectInfoScreen.locationMenuKey` | Always there; its choice works in active projects, with `editProject` |
 | Location, in the menu | `ProjectInfoScreen.changeLocationKey` | Asks for the map link, starting from the kept one; empty removes it; a link that is not https is refused in the dialog (`ChangeDialog.messageKey`) |
 | Description | `ProjectInfoScreen.descriptionHeadingKey` | The heading of the description |
-| The description's field | `ProjectInfoScreen.descriptionKey` | Active projects, with `manageProject`: up to 2,000 characters, counted; starts from the kept description, and reading the project again never replaces what is typed |
+| The description's field | `ProjectInfoScreen.descriptionKey` | For everyone, holding the kept description or "No description yet."; it takes typing in active projects, with `editProject`: up to 2,000 characters, counted, and reading the project again never replaces what is typed |
 | Save description | `ProjectInfoScreen.saveDescriptionKey` | Sends it; says "Description saved." (`messageKeyOf('projectInfo.saved')`), or why it was refused, keeping what was typed |
-| The description, to read | `ProjectInfoScreen.descriptionTextKey` | For everyone else and in a finished project: the description, or "No description yet." |
-| Close project | `ProjectInfoScreen.closeKey` | Active projects, with `manageProject`: asks first |
+| Close project | `ProjectInfoScreen.closeKey` | Active projects, with `closeProject`: asks first |
 | The project's name, in the question | `ConfirmDialog.subjectKey` | Which project is being closed |
 | What closing means, in the question | `ConfirmDialog.explanationKey` | It becomes read-only, and this cannot be undone |
 | Close project, in the question | `ConfirmDialog.confirmKey` | Closes the project; the page turns read-only |
@@ -113,16 +113,16 @@ All go through `Session`, which renews an expired access token once and sends ag
 | The home shows no start date, status or units; More info shows them, the units in order (redix-api #93 R1) | `ProjectSettingsCard`, `ProjectInfoScreen` | `home_test.dart`: R1; `project_info_test.dart`: R1 |
 | redix-api #107 R2, R8: what the API's project rules would refuse is refused before anything is sent, with the API's word: a new project as `refusalOfProject` mirrors `newProject` (the name, the description past `projectDescriptionMaxLength`, two units of one name; the last found, as the API keeps it); a rename, a unit's name or a new unit the naming rule refuses (`isNamed`); a description too long. Both description fields take their `maxLength` from the API's limit | `Projects`, `project_rules.dart`, `naming.dart`, `AppConfig.fieldLengthOf` | `project_rules_test.dart`; `new_project_test.dart`, `project_info_test.dart`: redix-api #107 R2 |
 | A finished project's home says in one line that it is finished and read-only (R13) | `ProjectSettingsCard` | `home_test.dart`: R13; `project_info_test.dart`: closing makes it finished |
-| Everyone in the project reads More info and its description; only `manageProject` changes it, and only while it is open (R8, AC-04.1) | `Project.mayManageProject`, `ProjectInfoScreen` | `project_info_test.dart`: R8; a finished project shows read-only; whoever manages an open project has Rename, Add unit…; `permission_gates_test.dart`: More info's five gates |
+| Everyone in the project reads More info and its description; only its permissions change it, and only while it is open, every control gray otherwise (R8, AC-04.1, redix-api #208 R1) | `Project.refusal`, `ProjectInfoScreen` | `project_info_test.dart`: R8; a finished project shows read-only; whoever manages an open project has Rename, Add unit…; `permission_gates_test.dart`: More info's five gates |
 | The description is kept, empty clears it, and saving says "Description saved." (R3, R12) | `Projects.describe`, `ProjectInfoScreen` | `project_info_test.dart`: R3, R12; the description kept starts the field |
 | A description has at most 2,000 characters, counted, on More info and New project (R10) | `Limit.projectDescription`, from `GET /config` | `project_info_test.dart`: R10; `new_project_test.dart`: R10 |
 | A refused or unsent description says why and keeps what was typed; reading the project again never replaces it (R14) | `ProjectInfoScreen` | `project_info_test.dart`: R14, three tests |
 | A description can be written when the project is made, and none is needed (R5) | `Projects.create` | `new_project_test.dart`: R5, two tests |
 | The admin reads the description before deciding; a project with none shows no line (R11) | `RegisteredProjectsScreen` | `registered_projects_test.dart`: R11, two tests |
-| A new project is in Riyadh; whoever holds `manageProject` puts it in another zone the API offers, and everyone else reads it (redix-app #107 R2, D3) | `Projects.setTimeZone`, `ProjectInfoScreen` | Patrol `time_zone_test.dart`: R2; D3, two cases |
-| Whoever holds `manageProject` keeps one map link as the project's location, and More info offers to open it (redix-api #194 R2, R7) | `Projects.locate`, `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R2, R7 |
+| A new project is in Riyadh; whoever holds `editProject` puts it in another zone the API offers, and everyone else reads it (redix-app #107 R2, D3) | `Projects.setTimeZone`, `ProjectInfoScreen` | Patrol `time_zone_test.dart`: R2; D3, two cases |
+| Whoever holds `editProject` keeps one map link as the project's location, and More info offers to open it (redix-api #194 R2, R7) | `Projects.locate`, `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R2, R7 |
 | A location is empty, which removes it, or an https link with no space of at most `projectLocationMaxLength` characters; any other is refused in the dialog with the API's word, nothing sent (redix-api #194 R9) | `isMapLink`, `Limit.projectLocation` | Patrol `more_info_test.dart`: redix-api #194 R9 |
-| Everyone in the project reads the location; only `manageProject` changes it (redix-api #194 R6) | `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R6 |
+| Everyone in the project reads the location; only `editProject` changes it (redix-api #194 R6) | `ProjectInfoScreen` | Patrol `more_info_test.dart`: redix-api #194 R6 |
 | A project is created with its units, at once | `Projects.create`; `ProjectsEndpoints.Create` in the API | `new_project_test.dart`: a project is created with its units; Patrol |
 | A unit typed but not yet added goes with the project | `NewProjectScreen` | `new_project_test.dart`: a unit typed but not yet added |
 | A project needs no units | `NewProjectScreen` | `new_project_test.dart`: a project needs no units |
@@ -139,9 +139,9 @@ All go through `Session`, which renews an expired access token once and sends ag
 | The list says when it is empty, and when it cannot load | `ApiList.load`, `ApiListBody` | `projects_test.dart`: with no projects yet; without a network |
 | The list is read again after every answer, so someone else's change shows | `ApiList.change` | `project_info_test.dart`: a project someone else closed |
 | A unit's name that repeats is refused with its own word, on the form and in Add unit (BR-37) | The API; the words `projects.unitNameTaken`, `register.unitNameTaken` | `new_project_test.dart`: a unit name the project already has; `project_info_test.dart`: BR-37, two tests |
-| Whoever holds `manageProject` renames the open project and its units, each starting from the current name; More info and the home follow (BR-38) | `Projects.rename`, `Projects.renameUnit`, `OneFieldDialog` | `project_info_test.dart`: whoever manages the project renames it; a unit is renamed from its menu |
+| Whoever holds `editProject` renames the open project, and `editUnits` its units, each starting from the current name; More info and the home follow (BR-38) | `Projects.rename`, `Projects.renameUnit`, `OneFieldDialog` | `project_info_test.dart`: whoever edits the project renames it; a unit is renamed from its menu |
 | A unit is deleted by a swipe once confirmed in its row (redix-api #119); a refused one comes back and the refusal says why (BR-38, redix-api #102) | `Projects.deleteUnit`, `SwipeToRemove` | `project_info_test.dart`: a unit is removed by a swipe; a refused unit comes back |
-| Nothing offers a unit change without `manageProject` or in a finished project | `UnitRow` | `project_info_test.dart`: without manageProject; a finished project shows read-only |
+| A unit's ⋮ holds Rename and Delete gray without `editUnits` and `deleteUnits` or in a finished project, and it does not swipe away (redix-api #208 R6) | `UnitRow` | `project_info_test.dart`: `BR-38, redix-api #208 R6: without editing and deleting units …`; a finished project shows read-only |
 | More info shows the project it was opened from | `Projects.latest` | `project_info_test.dart`: More info of a second project |
 | A project with entries waiting for approval stays open, and the refusal says why (BR-35) | `showRefusalOf`, the word `projects.pendingEntries` | `project_info_test.dart`: BR-35; Patrol |
 | Arabic names show as typed | `jsonOf` | `projects_test.dart`: Arabic names |

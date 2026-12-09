@@ -19,10 +19,10 @@ import 'package:redix/users/permission_requests_screen.dart';
 
 import '../app_harness.dart';
 
-/// redix-api #112: a person asks from صلاحياتي to change their own permissions, and whoever manages the project's users approves or refuses it.
+/// redix-api #112: a person asks from صلاحياتي to change their own permissions, and whoever holds approvePermissionRequests or rejectPermissionRequests approves or refuses it.
 void main() {
   const project = 'project-0';
-  const sara = ['readProject', 'seeReports'];
+  const sara = reader;
 
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
@@ -49,16 +49,16 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
     expect(isEnabled(tester, PermissionRequestScreen.sendKey), isFalse, reason: 'nothing asked yet');
 
-    await tick(tester, Permission.moveMoney);
+    await tick(tester, Permission.transferMoney);
     await tick(tester, Permission.seeReports);
     await act(tester, api, () => tester.tap(find.byKey(PermissionRequestScreen.sendKey)));
-    expect(text(tester, PermissionRequestScreen.askedKey), 'en permissionRequests.gives en permissions.moveMoney\nen permissionRequests.takes en permissions.seeReports');
+    expect(text(tester, PermissionRequestScreen.askedKey), 'en permissionRequests.gives en permissions.transferMoney\nen permissionRequests.takes en permissions.seeReports');
     await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'أنقل المال');
     await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
     expect(api.sentPermissionRequests, [
       {
-        'gives': ['moveMoney'],
+        'gives': ['transferMoney'],
         'takes': ['seeReports'],
         'reason': 'أنقل المال',
       },
@@ -71,14 +71,14 @@ void main() {
     final api = await onMyPermissions(tester);
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
 
-    for (final permission in [Permission.seeReports, Permission.seeReports, Permission.approveEntries, Permission.approveEntries, Permission.moveMoney]) {
+    for (final permission in [Permission.seeReports, Permission.seeReports, Permission.approveEntries, Permission.approveEntries, Permission.transferMoney]) {
       await tick(tester, permission);
     }
     await act(tester, api, () => tester.tap(find.byKey(PermissionRequestScreen.sendKey)));
     await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'أنقل المال');
     await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
 
-    expect(api.sentPermissionRequests.single['gives'], ['moveMoney']);
+    expect(api.sentPermissionRequests.single['gives'], ['transferMoney']);
     expect(api.sentPermissionRequests.single['takes'], isEmpty);
   });
 
@@ -87,7 +87,7 @@ void main() {
     addTearDown(() => config.apply({}));
     final api = await onMyPermissions(tester);
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
-    await tick(tester, Permission.moveMoney);
+    await tick(tester, Permission.transferMoney);
     await act(tester, api, () => tester.tap(find.byKey(PermissionRequestScreen.sendKey)));
 
     await tester.enterText(find.byKey(OneFieldDialog.fieldKey), 'أنقل المال');
@@ -98,7 +98,7 @@ void main() {
   });
 
   testWidgets('R1: being in the project is not asked for', (tester) async {
-    final api = await onMyPermissions(tester, permissions: const ['readProject']);
+    final api = await onMyPermissions(tester, permissions: member);
     await act(tester, api, () => tester.tap(find.byKey(MyPermissionsScreen.askKey)));
 
     expect(tester.widget<CheckboxListTile>(find.byKey(PermissionRequestScreen.permissionKey(Permission.readProject).body)).onChanged, isNull);
@@ -118,7 +118,7 @@ void main() {
 
     expect(text(tester, MyPermissionsScreen.requestKey), [
       'en permissionRequests.waiting',
-      'en permissionRequests.gives en permissions.moveMoney',
+      'en permissionRequests.gives en permissions.transferMoney',
       'en permissionRequests.takes en permissions.seeReports',
       'أنقل المال',
       '18.11.2026 13:00',
@@ -150,7 +150,7 @@ void main() {
     final api = await onRequests(tester);
 
     expect(text(tester, PermissionRequestsScreen.rowKey('request-0').title), 'سارة');
-    expect(text(tester, PermissionRequestsScreen.rowKey('request-0').subtitle), startsWith('en permissionRequests.gives en permissions.moveMoney\n'));
+    expect(text(tester, PermissionRequestsScreen.rowKey('request-0').subtitle), startsWith('en permissionRequests.gives en permissions.transferMoney\n'));
     await act(tester, api, () => tester.tap(find.byKey(PermissionRequestsScreen.approveKey('request-0'))));
 
     expect(api.permissionDecisions.single.$1, '/projects/$project/permission-requests/request-0/approve');
@@ -180,12 +180,12 @@ void main() {
     expect(api.permissionDecisions, isEmpty);
   });
 
-  testWidgets('R3: without «إدارة المستخدمين» the card has no «طلبات الصلاحيات»', (tester) async {
+  testWidgets('R3, redix-api #208 R1: without seeing the permission requests the card holds «طلبات الصلاحيات» gray', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: sara);
     await openProject(tester, api);
     await showProjectSetting(tester, HomeScreen.permissionRequestsKey(project));
 
-    expect(find.byKey(HomeScreen.permissionRequestsKey(project)), findsNothing);
+    expect(isEnabled(tester, HomeScreen.permissionRequestsKey(project)), isFalse);
   });
 
   for (final (kind, screen) in [('permissionRequested', PermissionRequestsScreen), ('permissionRequestRejected', MyPermissionsScreen)]) {

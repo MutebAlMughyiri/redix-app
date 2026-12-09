@@ -6,8 +6,8 @@
 
 ## English
 
-**What it is for:** joining a project you are not in yet, by its UUID; whoever manages the project's users lets you in (redix-api #202).
-**Who sees it:** everyone signed in asks, from **Access existing project** on the project list. Whoever holds «إدارة المستخدمين» (Manage users) answers from **Join requests** on the project's home. Everyone in a project finds its UUID on **More info**.
+**What it is for:** joining a project you are not in yet, by its UUID; whoever holds «Approve join requests» lets you in (redix-api #202).
+**Who sees it:** everyone signed in asks, from **Access existing project** on the project list. Whoever holds «يرى طلبات الانضمام» (See join requests) finds them in **Join requests** on the project's home, and «Approve join requests» or «Reject join requests» answers them; anyone else sees the button gray. Everyone in a project finds its UUID on **More info**.
 
 | To | Do |
 | --- | --- |
@@ -19,15 +19,15 @@
 
 | Message | Meaning |
 | --- | --- |
-| Your request was sent and waits for approval. | It waits for whoever manages the project's users. |
+| Your request was sent and waits for approval. | It waits for whoever approves the project's join requests. |
 | Type the project UUID as it was copied | The UUID is not complete; paste it again. |
 | No project has this UUID. | Check the UUID with whoever sent it. |
 | You are in this project. | Open it from your project list. |
 
 ## العربية
 
-**الغرض:** الانضمام إلى مشروع لست فيه، برقمه (UUID)؛ ويُدخلك من يدير مستخدمي المشروع (redix-api #202).
-**من يراه:** كل من سجّل دخوله يطلب، من **الوصول لمشروع قائم** في قائمة المشاريع. ويجيب من له «إدارة المستخدمين» من **طلبات الانضمام** على رئيسية المشروع. ويجد كل من في المشروع رقمه في **معلومات المشروع**.
+**الغرض:** الانضمام إلى مشروع لست فيه، برقمه (UUID)؛ ويُدخلك من له «قبول طلبات الانضمام» (redix-api #202).
+**من يراه:** كل من سجّل دخوله يطلب، من **الوصول لمشروع قائم** في قائمة المشاريع. ويجدها من له «يرى طلبات الانضمام» في **طلبات الانضمام** على رئيسية المشروع، ويجيب عنها من له «قبول طلبات الانضمام» أو «رفض طلبات الانضمام»؛ ويرى غيره الزر رمادياً. ويجد كل من في المشروع رقمه في **معلومات المشروع**.
 
 | لكي | افعل |
 | --- | --- |
@@ -39,7 +39,7 @@
 
 | الرسالة | معناها |
 | --- | --- |
-| أُرسل طلبك، وينتظر الموافقة. | ينتظر من يدير مستخدمي المشروع. |
+| أُرسل طلبك، وينتظر الموافقة. | ينتظر من يقبل طلبات الانضمام في المشروع. |
 | اكتب رقم المشروع كما نُسخ | الرقم ناقص؛ الصقه مرة أخرى. |
 | لا يوجد مشروع بهذا الرقم. | تحقّق من الرقم مع من أرسله. |
 | أنت في هذا المشروع. | افتحه من قائمة مشاريعك. |

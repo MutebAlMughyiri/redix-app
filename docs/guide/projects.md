@@ -27,7 +27,7 @@ On a project's home, open **More info**. It shows the project's name, its UUID w
 - **Add a unit:** tap **Add unit**, type its name, and tap **Add unit**. To rename a unit, use the menu on its row; to delete it, swipe its row. Entries and contracts belong to the project, not a unit, so any unit can be deleted.
 - **Description:** write what the project is, up to 2,000 characters, and tap **Save description**. "Description saved." confirms it. Saving it empty clears it.
 
-Under **Close project**, whoever holds «ملفات المشروع» (Project files) also finds the project's files: **[Export tables and Import a file](project-file.md)**, and **[Archive the project and Retrieve the project](archive-and-retrieve.md)**. Import and Retrieve are gray in a closed project.
+Under **Close project** stand the project's files, each working for whoever holds its own permission and gray, saying which, for anyone else: **[Export tables and Import a file](project-file.md)**, and **[Archive the project and Retrieve the project](archive-and-retrieve.md)**. Import and Retrieve are gray in a closed project.
 
 **Close a finished project**
 
@@ -68,7 +68,7 @@ A closed project shows **Finished · Read-only** on its home, stays in the list,
 - **إضافة وحدة:** اضغط **إضافة وحدة**، واكتب اسمها، ثم اضغط **إضافة وحدة**. ولتعديل اسم وحدة استخدم القائمة في سطرها، ولحذفها اسحب سطرها؛ فالقيود والعقود للمشروع لا للوحدة، فتُحذف أي وحدة.
 - **الوصف:** اكتب ما هو المشروع، حتى 2000 حرف، واضغط **حفظ الوصف**، فتظهر "تم حفظ الوصف.". وحفظه فارغاً يمسحه.
 
-وتحت **إغلاق المشروع** يجد من له «ملفات المشروع» ملفات المشروع: **[تصدير الجداول واستيراد ملف](project-file.md)**، و**[أرشفة المشروع واسترجاع المشروع](archive-and-retrieve.md)**. ويظهر الاستيراد والاسترجاع رماديين في المشروع المغلق.
+وتحت **إغلاق المشروع** ملفات المشروع، يعمل كل زر منها لمن له صلاحيته ويراه غيره رمادياً يقول أيها: **[تصدير الجداول واستيراد ملف](project-file.md)**، و**[أرشفة المشروع واسترجاع المشروع](archive-and-retrieve.md)**. ويظهر الاستيراد والاسترجاع رماديين في المشروع المغلق.
 
 **إغلاق مشروع منتهٍ**
 

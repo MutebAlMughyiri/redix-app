@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
@@ -20,7 +21,7 @@ import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 
 /// One contract: its name and item, how it stands, its value, paid and remaining, with a bar of how much is paid. Tapped, it opens its own table (the owner, 12 Nov
-/// 2026) for whoever holds «يرى التقارير». Its ⋮ holds what can be done to it, for whoever keeps the settings, and its PDF and Excel, gray with the reason for whoever
+/// 2026) for whoever holds «يرى التقارير». Its ⋮ holds what can be done to it, each gray without its permission, and its PDF and Excel, gray with the reason for whoever
 /// does not hold «يُصدر التقارير» (redix-api #131: gray, never hidden).
 class ContractCard extends StatelessWidget {
   /// The card of [contract] in [project], changed through [contracts] by whoever keeps its settings, where [onAmend] opens its dialog; its files are got
@@ -68,7 +69,7 @@ class ContractCard extends StatelessWidget {
       shape: contract.isOverrun ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColor.refusal.of(context))) : null,
       child: InkWell(
         key: ContractsScreen.nameKey(contract.id).body,
-        onTap: project.maySeeReports ? () => context.push(_address, extra: project) : null,
+        onTap: project.may(Permission.seeContractReports) && project.seesTable(contract.id) ? () => context.push(_address, extra: project) : null,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 16),
           child: Column(
@@ -101,19 +102,17 @@ class ContractCard extends StatelessWidget {
                     ),
                   ),
                   rowMenu(ContractsScreen.menuKey(contract.id), [
-                    if (project.mayManageSettings) ...[
-                      rowMenuItem(ContractsScreen.editKey, words.contractsEdit, onAmend),
-                      if (contract.isActive)
-                        rowMenuItem(ContractsScreen.disableKey, words.contractsDisable, () => showRefusalOf(context, contracts.disable(contract)))
-                      else
-                        rowMenuItem(ContractsScreen.enableKey, words.contractsEnable, () => showRefusalOf(context, contracts.enable(contract))),
-                    ],
+                    rowMenuItem(ContractsScreen.editKey, words.contractsEdit, onAmend, reason: project.refusal(Permission.editContracts, words)),
+                    if (contract.isActive)
+                      rowMenuItem(ContractsScreen.disableKey, words.contractsDisable, () => showRefusalOf(context, contracts.disable(contract)), reason: project.refusal(Permission.disableContracts, words))
+                    else
+                      rowMenuItem(ContractsScreen.enableKey, words.contractsEnable, () => showRefusalOf(context, contracts.enable(contract)), reason: project.refusal(Permission.disableContracts, words)),
                     for (final kind in const [ReportFileKind.pdf, ReportFileKind.excel])
                       rowMenuItem(
                         ContractsScreen.fileKey(kind),
                         words.text(kind.wordKey),
                         () => handReportFile(context, files, _address, contract.name, kind),
-                        reason: project.mayTakeWholeFiles ? '' : words.reportsNeedsGenerateReports,
+                        reason: project.wholeLacking(Permission.downloadReports, words),
                       ),
                   ]),
                 ],

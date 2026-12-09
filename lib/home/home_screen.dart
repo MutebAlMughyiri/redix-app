@@ -1,11 +1,13 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/permission.dart';
 import '../accounts/accounts.dart';
 import '../accounts/custody_card.dart';
 import '../auth/session.dart';
@@ -98,7 +100,7 @@ class HomeScreen extends StatefulWidget {
     if (!project.mayOpen) {
       return ProjectsScreen.path;
     }
-    return project.mayEnterExpenses ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);
+    return project.mayEnterEntries ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);
   }
 
   /// The card of the project [id].
@@ -179,7 +181,7 @@ class HomeScreen extends StatefulWidget {
   /// «طلبات الصلاحيات» of the project [id], beside its users, for whoever manages them (redix-api #112 R3).
   static Key permissionRequestsKey(String id) => Key('home.permissionRequests.$id');
 
-  /// «طلبات الانضمام» of the project [id], beside its permission requests, for whoever manages its users (redix-api #202 D3, G7).
+  /// «طلبات الانضمام» of the project [id], beside its permission requests, gray without seeJoinRequests (redix-api #202 D3, G7, #208 R1).
   static Key joinRequestsKey(String id) => Key('home.joinRequests.$id');
 
   /// The way into the payment methods of the project [id], moved from Settings (the owner, 9 Nov 2026).
@@ -282,7 +284,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           bottomNavigationBar: project.isNone
               ? const SizedBox.shrink()
-              : BottomButton.add(buttonKey: HomeScreen.addEntryKey(widget.projectId), label: words.entriesNew, onPressed: project.mayEnterExpenses ? () => _open(AddEntryScreen.pathOf(widget.projectId), project) : null),
+              : BottomButton.add(
+                  buttonKey: HomeScreen.addEntryKey(widget.projectId),
+                  label: words.entriesNew,
+                  onPressed: () => _open(AddEntryScreen.pathOf(widget.projectId), project),
+                  reason: project.mayEnterEntries ? '' : project.refusal(Permission.recordEntries, words),
+                ),
           body: ApiListBody(
             list: widget.projects,
             emptyText: '',

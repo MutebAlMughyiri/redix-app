@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../attachments/picked_file.dart';
 import '../projects/project.dart';
 import '../words/words.dart';
@@ -11,7 +12,7 @@ import '../ui/part_keys.dart';
 import '../ui/app_color.dart';
 import '../ui/refusal_text.dart';
 
-/// The file of a new expense, its invoice or its receipt: its picture, and the ways to take it again or pick it from the phone's files. Not shown to whoever may not attach files in [project].
+/// The file of a new expense, its invoice or its receipt: its picture, and the ways to take it again or pick it from the phone's files. Its buttons stand gray, saying why, for whoever does not hold attachInvoices in [project] (redix-api #208 R1).
 class InvoiceSection extends StatelessWidget {
   /// The section of [project] showing [file], or [emptyLabel] until there is one, with [message] saying why the last try gave none, calling [onCamera] and [onFiles].
   const InvoiceSection({super.key, required this.project, required this.file, required this.emptyLabel, required this.message, required this.onCamera, required this.onFiles, this.isReading = false});
@@ -59,10 +60,11 @@ class InvoiceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isReading ? file.isNone : !project.mayAttachFiles) {
+    if (isReading && file.isNone) {
       return const SizedBox.shrink();
     }
     final words = Words.of(context);
+    final attaching = project.refusal(Permission.attachInvoices, words);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -84,13 +86,19 @@ class InvoiceSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    OutlinedButton(
-                      key: AddEntryScreen.cameraKey,
-                      onPressed: onCamera,
-                      child: Text(file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, key: AddEntryScreen.cameraKey.label),
+                    Tooltip(
+                      message: attaching,
+                      child: OutlinedButton(
+                        key: AddEntryScreen.cameraKey,
+                        onPressed: attaching.isEmpty ? onCamera : null,
+                        child: Text(file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, key: AddEntryScreen.cameraKey.label),
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    OutlinedButton(key: AddEntryScreen.filesKey, onPressed: onFiles, child: Text(words.attachmentsPickFile, key: AddEntryScreen.filesKey.label)),
+                    Tooltip(
+                      message: attaching,
+                      child: OutlinedButton(key: AddEntryScreen.filesKey, onPressed: attaching.isEmpty ? onFiles : null, child: Text(words.attachmentsPickFile, key: AddEntryScreen.filesKey.label)),
+                    ),
                   ],
                 ),
               ),

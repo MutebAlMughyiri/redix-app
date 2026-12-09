@@ -72,14 +72,13 @@ class PermissionRequest {
   /// True for no request.
   bool get isNone => id.isEmpty;
 
-  static List<Permission> _permissionsIn(Object? sent) => [for (final name in sent! as List<dynamic>) Permission.values.byName(name as String)];
+  static List<Permission> _permissionsIn(Object? sent) => Permission.named(sent! as List<dynamic>);
 }
 
-/// The requests waiting in a project, oldest first, for whoever manages its users to approve or refuse (redix-api #112 R3).
+/// The requests waiting in a project, oldest first, for whoever holds approvePermissionRequests to approve or rejectPermissionRequests to refuse (redix-api #112 R3).
 class PermissionRequests extends ApiList<PermissionRequest> {
   /// The requests of the project [projectId], read through [session].
-  PermissionRequests(Session session, this.projectId)
-    : super(session, '/projects/$projectId/permission-requests', 'permissionRequests', PermissionRequest.fromJson);
+  PermissionRequests(Session session, this.projectId) : super(session, '/projects/$projectId/permission-requests', 'permissionRequests', PermissionRequest.fromJson);
 
   /// The project.
   final String projectId;
@@ -97,8 +96,7 @@ class PermissionRequests extends ApiList<PermissionRequest> {
 /// The signed-in person's latest request in a project, waiting or decided (redix-api #112 R1): a list of one, or none.
 class MyPermissionRequest extends ApiList<PermissionRequest> {
   /// The person's request in the project [projectId], read through [session].
-  MyPermissionRequest(Session session, this.projectId)
-    : super(session, '/projects/$projectId/permission-requests/mine', 'permissionRequests', PermissionRequest.fromJson);
+  MyPermissionRequest(Session session, this.projectId) : super(session, '/projects/$projectId/permission-requests/mine', 'permissionRequests', PermissionRequest.fromJson);
 
   /// The project.
   final String projectId;

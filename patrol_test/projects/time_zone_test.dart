@@ -17,7 +17,7 @@ void main() {
       await $.says(ProjectInfoScreen.timeZoneKey, '${$.words.projectsTimeZone}: ${$.words.timeZoneRiyadh} (UTC+3)');
     });
 
-    phoneCase('D3: whoever manages the project puts it in another zone, which stays after a restart', ($) async {
+    phoneCase('D3: whoever edits the project puts it in another zone, which stays after a restart', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
       await $.menuChoice(ProjectInfoScreen.timeZoneMenuKey, ProjectInfoScreen.changeTimeZoneKey);
@@ -30,12 +30,13 @@ void main() {
       await $.says(ProjectInfoScreen.timeZoneKey, '${$.words.projectsTimeZone}: ${$.words.timeZoneBeijing} (UTC+8)');
     });
 
-    phoneCase('D3: a member reads the zone and cannot change it', ($) async {
+    phoneCase('D3, redix-api #208 R12: a member reads the zone, its ⋮ holding the change gray', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await $.onMoreInfo(member);
       await $.says(ProjectInfoScreen.timeZoneKey, '${$.words.projectsTimeZone}: ${$.words.timeZoneRiyadh} (UTC+3)');
-      expect($(ProjectInfoScreen.timeZoneMenuKey), findsNothing);
+      await $.tapOn(ProjectInfoScreen.timeZoneMenuKey);
+      expect($.isEnabled(ProjectInfoScreen.changeTimeZoneKey), isFalse);
     });
   });
 }

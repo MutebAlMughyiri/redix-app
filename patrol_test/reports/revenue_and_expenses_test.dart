@@ -123,11 +123,11 @@ void main() {
       await $.shareSheetOffers('.pdf');
     });
 
-    phoneCase('redix-api #131: without «يُصدر التقارير» an item report\'s PDF and Excel show gray', ($) async {
+    phoneCase('redix-api #131, #208 R3: without downloadReports an item report\'s PDF and Excel show gray', ($) async {
       final manager = await Given.manager();
       await Given.entriesApproved(manager, [await Given.entry(manager)]);
       final table = await Given.firstPurchaseTable(manager);
-      final member = await Given.member(manager, permissions: [Permission.seeReports]);
+      final member = await Given.member(manager, permissions: [Permission.seeExpenses, Permission.seeItemReports]);
       await onReports($, member);
       await openCategory($, member, table.category);
       await $.tapOn(ItemReportsScreen.itemKey(table.itemId));
@@ -147,7 +147,7 @@ void main() {
 
     phoneCase("BR-31, redix-api #184: with a table unticked someone sees only the others", ($) async {
       final manager = await Given.manager();
-      final member = await Given.member(manager, permissions: [Permission.seeReports]);
+      final member = await Given.member(manager, permissions: [Permission.seeRevenue, Permission.seeItemReports]);
       final own = await Given.capitalTable(manager, 'B');
       final other = await Given.capitalTable(manager, 'C');
       await Given.tableUnticked(manager, member, other);

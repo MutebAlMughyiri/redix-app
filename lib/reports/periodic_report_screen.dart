@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
@@ -93,7 +94,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
             files: widget.files,
             address: '/projects/${project.id}/periodic-reports/${report.number}',
             name: 'report-${report.number}',
-            mayTake: project.mayTakeReportFiles,
+            reason: project.wholeLacking(Permission.downloadReports, Words.of(context)),
             kinds: const [ReportFileKind.pdf, ReportFileKind.excel, ReportFileKind.print],
           ),
         ),

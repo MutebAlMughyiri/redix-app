@@ -43,26 +43,30 @@ void main() {
       await $.reach($(ReportsScreen.noneIssuedKey));
     });
 
-    phoneCase('More info offers no Add unit and no Close', ($) async {
+    phoneCase('redix-api #208 R1: More info holds Add unit and Close gray', ($) async {
       final manager = await Given.manager();
       await Given.closed(manager);
       await $.onMoreInfo(manager);
-      await $.reach($(ProjectInfoScreen.descriptionTextKey));
-      expect($(ProjectInfoScreen.addUnitKey), findsNothing);
-      expect($(ProjectInfoScreen.closeKey), findsNothing);
+      await $.reach($(ProjectInfoScreen.addUnitKey));
+      expect($.isEnabled(ProjectInfoScreen.addUnitKey), isFalse);
+      await $.reach($(ProjectInfoScreen.closeKey));
+      expect($.isEnabled(ProjectInfoScreen.closeKey), isFalse);
     });
 
-    phoneCase('payment methods offer nothing to change', ($) async {
+    phoneCase('redix-api #208 R12: payment methods offer nothing to change, each ⋮ holding its choices gray', ($) async {
       final manager = await Given.manager();
+      final method = (await Given.paymentMethods(manager)).first['id'] as String;
       await Given.closed(manager);
       await $.onTheHome(manager);
       await $.tapOn(HomeScreen.paymentMethodsKey(manager.projectId));
-      await $.reach($(PaymentMethodsScreen.addKey));
+      await $.reach($(PaymentMethodsScreen.nameKey(method)));
       expect($.isEnabled(PaymentMethodsScreen.addKey), isFalse);
-      expect($(keyedBy(PaymentMethodsScreen.menuKey)), findsNothing);
+      await $.tapOn(PaymentMethodsScreen.menuKey(method));
+      expect($.isEnabled(PaymentMethodsScreen.renameKey), isFalse);
+      expect($.isEnabled(PaymentMethodsScreen.disableKey), isFalse);
     });
 
-    phoneCase('accounts offer nothing to change', ($) async {
+    phoneCase('redix-api #208 R12: accounts offer nothing to change, each ⋮ holding its choices gray', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       await Given.closed(manager);
@@ -70,20 +74,26 @@ void main() {
       await $.tapOn(HomeScreen.accountsKey(manager.projectId));
       await $.reach($(AccountsScreen.nameKey(account)));
       expect($.isEnabled(AccountsScreen.addKey), isFalse);
-      expect($(AccountsScreen.menuKey(account)), findsNothing);
+      await $.tapOn(AccountsScreen.menuKey(account));
+      for (final key in [AccountsScreen.editKey, AccountsScreen.disableKey, AccountsScreen.deleteKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
 
-    phoneCase('suppliers offer nothing to change', ($) async {
+    phoneCase('redix-api #208 R12: suppliers offer nothing to change, each ⋮ holding its choices gray', ($) async {
       final manager = await Given.manager();
+      final supplier = await Given.supplier(manager);
       await Given.closed(manager);
       await $.onTheHome(manager);
       await $.tapOn(HomeScreen.suppliersKey(manager.projectId));
-      await $.reach($(SuppliersScreen.addKey));
+      await $.reach($(SuppliersScreen.nameKey(supplier)));
       expect($.isEnabled(SuppliersScreen.addKey), isFalse);
-      expect($(keyedBy(SuppliersScreen.menuKey)), findsNothing);
+      await $.tapOn(SuppliersScreen.menuKey(supplier));
+      expect($.isEnabled(SuppliersScreen.editKey), isFalse);
+      expect($.isEnabled(SuppliersScreen.disableKey), isFalse);
     });
 
-    phoneCase('contracts offer nothing to change: a contract\'s ⋮ holds its files alone (the owner, 12 Nov 2026)', ($) async {
+    phoneCase('redix-api #208 R12: contracts offer nothing to change: a contract\'s ⋮ holds Edit and Disable gray beside its files', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       await Given.closed(manager);
@@ -93,8 +103,8 @@ void main() {
       expect($.isEnabled(ContractsScreen.addKey), isFalse);
       await $.tapOn(ContractsScreen.menuKey(contract.id));
       await $.reach($(ContractsScreen.fileKey(ReportFileKind.pdf)));
-      expect($(ContractsScreen.editKey), findsNothing);
-      expect($(ContractsScreen.disableKey), findsNothing);
+      expect($.isEnabled(ContractsScreen.editKey), isFalse);
+      expect($.isEnabled(ContractsScreen.disableKey), isFalse);
     });
 
     phoneCase('documents offer no Add and no Remove', ($) async {

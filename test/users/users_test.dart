@@ -277,7 +277,7 @@ void main() {
 
   testWidgets('without a network the list says so, and Try again reads it', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
-    api.give(api.addUser('A', email: 'owner@example.com'), 'project-0', const ['manageUsers', 'readProject']);
+    api.give(api.addUser('A', email: 'owner@example.com'), 'project-0', [...member, 'seeUsers']);
     await openProject(tester, api);
     api.online = false;
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));

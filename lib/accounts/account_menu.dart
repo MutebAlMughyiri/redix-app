@@ -3,7 +3,9 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../projects/members.dart';
+import '../projects/project.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
 import '../words/words.dart';
@@ -11,12 +13,17 @@ import 'account.dart';
 import 'account_dialog.dart';
 import 'accounts.dart';
 import 'accounts_screen.dart';
+import '../format/parts_line.dart';
 import '../ui/row_menu.dart';
 
-/// What can be done to an account, for whoever keeps the settings: its ⋮ menu. Delete stays in it gray, saying why, once something names the account (BR-15).
+/// What can be done to an account: its ⋮ menu, each choice gray without its permission (redix-api #208 R12). Delete stays in it gray, saying why, once something names the account (BR-15).
 class AccountMenu extends StatelessWidget {
-  /// The menu of [account], changed through [accounts], choosing a custodian among [members].
-  const AccountMenu({super.key, required this.account, required this.accounts, required this.members});
+  /// The menu of [account] in [project], changed through [accounts], choosing a custodian among [members]; each entry gray without its own permission
+  /// (redix-api #208 R12).
+  const AccountMenu({super.key, required this.project, required this.account, required this.accounts, required this.members});
+
+  /// The project the account is in.
+  final Project project;
 
   /// The account.
   final Account account;
@@ -50,12 +57,22 @@ class AccountMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return rowMenu(AccountsScreen.menuKey(account.id), [
-      rowMenuItem(AccountsScreen.editKey, words.accountsEdit, () => showDialog<void>(context: context, builder: (_) => AccountDialog(account: account, accounts: accounts, members: members))),
+      rowMenuItem(
+        AccountsScreen.editKey,
+        words.accountsEdit,
+        () => showDialog<void>(context: context, builder: (_) => AccountDialog(account: account, accounts: accounts, members: members)),
+        reason: project.refusal(Permission.editAccounts, words),
+      ),
       if (account.isActive)
-        rowMenuItem(AccountsScreen.disableKey, words.accountsDisable, () => showRefusalOf(context, accounts.disable(account)))
+        rowMenuItem(AccountsScreen.disableKey, words.accountsDisable, () => showRefusalOf(context, accounts.disable(account)), reason: project.refusal(Permission.disableAccounts, words))
       else
-        rowMenuItem(AccountsScreen.enableKey, words.accountsEnable, () => showRefusalOf(context, accounts.enable(account))),
-      rowMenuItem(AccountsScreen.deleteKey, words.accountsDelete, () => _askToDelete(context), reason: account.isUsed ? words.accountsAccountInUse : ''),
+        rowMenuItem(AccountsScreen.enableKey, words.accountsEnable, () => showRefusalOf(context, accounts.enable(account)), reason: project.refusal(Permission.disableAccounts, words)),
+      rowMenuItem(
+        AccountsScreen.deleteKey,
+        words.accountsDelete,
+        () => _askToDelete(context),
+        reason: partsLine([project.refusal(Permission.deleteAccounts, words), if (account.isUsed) words.accountsAccountInUse]),
+      ),
     ]);
   }
 }

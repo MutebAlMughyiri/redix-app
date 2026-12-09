@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../projects/project.dart';
 import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
@@ -19,7 +20,10 @@ import '../ui/act_once.dart';
 /// mobile, none of these three required.
 class NewUserScreen extends StatefulWidget {
   /// The form, adding to the project's [users], ticking which of its [tables] the new one sees (redix-api #106).
-  const NewUserScreen({super.key, required this.users, required this.tables});
+  const NewUserScreen({super.key, required this.project, required this.users, required this.tables});
+
+  /// The project the person is added to.
+  final Project project;
 
   /// The users the new one joins.
   final Users users;
@@ -67,7 +71,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
   final _email = TextEditingController();
   final _roleName = TextEditingController();
   var _message = '';
-  final _ticked = {Permission.readProject};
+  final _ticked = {Permission.readProject, ...Permission.everyMember};
   final _unseen = <String>{};
 
   @override
@@ -101,8 +105,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    InputDecoration field(String label, {String helper = ''}) =>
-        InputDecoration(labelText: label, helperText: helper.isEmpty ? null : helper, helperMaxLines: 2);
+    InputDecoration field(String label, {String helper = ''}) => InputDecoration(labelText: label, helperText: helper.isEmpty ? null : helper, helperMaxLines: 2);
     return Scaffold(
       appBar: AppBar(title: Text(words.usersNew, key: ScreenTitle.titleKey)),
       body: SafeArea(
@@ -120,11 +123,17 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 decoration: field(words.usersName, helper: words.usersNameHint),
               ),
               const SizedBox(height: 16),
-              TextField(key: NewUserScreen.roleNameKey, controller: _roleName, decoration: field(words.usersRoleName)),
+              TextField(
+                key: NewUserScreen.roleNameKey,
+                controller: _roleName,
+                enabled: widget.project.may(Permission.nameRoles),
+                decoration: field(words.usersRoleName, helper: widget.project.lacking(Permission.nameRoles, words)),
+              ),
               const SizedBox(height: 16),
               TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
               const SizedBox(height: 16),
               HoldingTicks(
+                project: widget.project,
                 keyOf: NewUserScreen.permissionKey,
                 headingKey: NewUserScreen.permissionsHeadingKey,
                 ticked: _ticked,
@@ -133,12 +142,14 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 change: setState,
               ),
               const SizedBox(height: 24),
-              ActOnce(builder: (once) => FilledButton(
-                key: NewUserScreen.submitKey,
-                onPressed: once(_add),
-                style: formButtonStyle,
-                child: Text(words.usersAdd, key: NewUserScreen.submitKey.label),
-              )),
+              ActOnce(
+                builder: (once) => FilledButton(
+                  key: NewUserScreen.submitKey,
+                  onPressed: once(_add),
+                  style: formButtonStyle,
+                  child: Text(words.usersAdd, key: NewUserScreen.submitKey.label),
+                ),
+              ),
             ],
           ),
         ),

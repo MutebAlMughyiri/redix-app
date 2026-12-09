@@ -478,23 +478,23 @@ void main() {
     expect(text(tester, ApiListBody.emptyKey), 'en contracts.empty');
   });
 
-  testWidgets('without keeping the settings the contracts show with nothing to change: a contract\'s ⋮ holds its files alone', (tester) async {
+  testWidgets('redix-api #208 R1: without editing contracts they show with nothing to change: a contract\'s ⋮ holds Edit gray beside its files', (tester) async {
     final opened = await openContracts(tester, permissions: field);
 
     expect(text(tester, ContractsScreen.remainingKey(opened.running)), '4,000.00');
     expect(isEnabled(tester, ContractsScreen.addKey), isFalse);
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
-    expect(find.byKey(ContractsScreen.editKey), findsNothing);
+    expect(isEnabled(tester, ContractsScreen.editKey), isFalse);
     expect(find.byKey(ContractsScreen.fileKey(ReportFileKind.pdf)), findsOneWidget);
   });
 
-  testWidgets('a finished project shows its contracts with nothing to change: a contract\'s ⋮ holds its files alone', (tester) async {
+  testWidgets('a finished project shows its contracts with nothing to change: a contract\'s ⋮ holds Edit and Disable gray beside its files', (tester) async {
     final opened = await openContracts(tester, status: 'finished');
 
     expect(isEnabled(tester, ContractsScreen.addKey), isFalse);
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
-    expect(find.byKey(ContractsScreen.editKey), findsNothing);
-    expect(find.byKey(ContractsScreen.disableKey), findsNothing);
+    expect(isEnabled(tester, ContractsScreen.editKey), isFalse);
+    expect(isEnabled(tester, ContractsScreen.disableKey), isFalse);
     expect(find.byKey(ContractsScreen.fileKey(ReportFileKind.pdf)), findsOneWidget);
   });
 
@@ -519,8 +519,8 @@ void main() {
     expect(opened.api.itemReportReads.last, '/projects/project-0/reports/contracts/${opened.running}');
   });
 
-  testWidgets('redix-api #131: without «يرى التقارير» a contract shows and opens no table, its report being a report', (tester) async {
-    final opened = await openContracts(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'seeReports') permission]);
+  testWidgets('redix-api #131, #208 R3: without seeContractReports a contract shows and opens no table, its report being a report', (tester) async {
+    final opened = await openContracts(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'seeContractReports') permission]);
 
     expect(isEnabled(tester, ContractsScreen.nameKey(opened.running).body), isFalse);
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.nameKey(opened.running))));
@@ -540,15 +540,15 @@ void main() {
     expect(find.byKey(ReportFileButtons.handingKey('مبلط الغربية', ReportFileKind.pdf, FileHandling.share)), findsOneWidget);
   });
 
-  testWidgets('redix-api #131: without «يُصدر التقارير» a contract\'s ⋮ shows its PDF and Excel gray, saying why, beside what keeping the settings allows', (tester) async {
-    final opened = await openContracts(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'generateReports') permission]);
+  testWidgets('redix-api #131, #208 R3: without downloadReports a contract\'s ⋮ shows its PDF and Excel gray, saying why, beside what its other permissions allow', (tester) async {
+    final opened = await openContracts(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'downloadReports') permission]);
 
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.menuKey(opened.running))));
 
     expect(find.byKey(ContractsScreen.editKey), findsOneWidget);
     expect(isEnabled(tester, ContractsScreen.fileKey(ReportFileKind.pdf)), isFalse);
     expect(isEnabled(tester, ContractsScreen.fileKey(ReportFileKind.excel)), isFalse);
-    expect((text(tester, ContractsScreen.fileKey(ReportFileKind.pdf).subtitle), text(tester, ContractsScreen.fileKey(ReportFileKind.excel).subtitle)), ('en reports.needsGenerateReports', 'en reports.needsGenerateReports'));
+    expect((text(tester, ContractsScreen.fileKey(ReportFileKind.pdf).subtitle), text(tester, ContractsScreen.fileKey(ReportFileKind.excel).subtitle)), ('en permissions.needs «en permissions.downloadReports»', 'en permissions.needs «en permissions.downloadReports»'));
     await act(tester, opened.api, () => tester.tap(find.byKey(ContractsScreen.fileKey(ReportFileKind.pdf)), warnIfMissed: false));
     expect(opened.api.sentFileReads, isEmpty);
   });

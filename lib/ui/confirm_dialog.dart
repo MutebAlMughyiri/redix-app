@@ -72,7 +72,7 @@ class ConfirmDialog extends StatelessWidget {
             Text(subject, key: subjectKey, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
           ],
-          Text(explanation, key: explanationKey),
+          if (explanation.isNotEmpty) Text(explanation, key: explanationKey),
         ],
       ),
       actions: [

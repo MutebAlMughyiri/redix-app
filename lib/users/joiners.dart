@@ -9,7 +9,7 @@ import 'holding_ticks.dart';
 import 'permission_requests.dart';
 import 'person_rules.dart';
 
-/// Someone asking to join a project by its UUID, as whoever manages its users sees them (UC-075, redix-api #202 R13): who, and when.
+/// Someone asking to join a project by its UUID, as whoever holds seeJoinRequests sees them (UC-075, redix-api #202 R13): who, and when.
 class Joiner {
   /// A request as the API sends it.
   Joiner.fromJson(Map<String, dynamic> json)
@@ -41,7 +41,7 @@ class Joiner {
   bool get isNone => id.isEmpty;
 }
 
-/// The join requests waiting in a project, oldest first (D3), for whoever manages its users to approve, holding what they tick, or reject.
+/// The join requests waiting in a project, oldest first (D3), for whoever holds approveJoinRequests to approve, holding what they tick, or rejectJoinRequests to reject.
 class Joiners extends ApiList<Joiner> {
   /// The requests of the project [projectId], read through [session].
   Joiners(Session session, this.projectId) : super(session, '/projects/$projectId/join-requests', 'permissionRequests', Joiner.fromJson);

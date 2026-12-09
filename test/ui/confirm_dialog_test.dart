@@ -16,7 +16,7 @@ Color? _filledWith(WidgetTester tester) => tester.widget<FilledButton>(find.byKe
 
 void main() {
   testWidgets('findings row 276: closing a project, which destroys, asks with a red button', (tester) async {
-    final api = FakeApi()..addProject('مشروع A', permissions: ['readProject', 'manageProject']);
+    final api = FakeApi()..addProject('مشروع A', permissions: [...member, 'closeProject']);
     await openProject(tester, api);
     await scrollAndTap(tester, api, HomeScreen.projectInfoKey('project-0'));
 

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
@@ -158,7 +159,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, mayTake: widget.project.mayTakeReportFiles, kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
+        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
       ),
       for (final table in report.tables)
         if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children))

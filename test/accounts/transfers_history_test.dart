@@ -226,7 +226,7 @@ void main() {
     }
 
     testWidgets('R17: History opens from the top bar for everyone who reads the project, and its lines say what, who and when, newest first', (tester) async {
-      final api = await openHistory(tester, permissions: const ['readProject'], arrange: (api) {
+      final api = await openHistory(tester, permissions: member, arrange: (api) {
         api
           ..addHistoryLine('project-0', 'check', amount: 1200)
           ..addHistoryLine('project-0', 'transfer', by: 'ريم', amount: 500, otherAccount: 'كاش مع B')

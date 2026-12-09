@@ -123,16 +123,16 @@ void main() {
     expect((await tableTick(tester, tableNamed(api, 'سعد'))).value, isTrue);
   });
 
-  testWidgets('redix-api #131: the two report ticks sit under التقارير', (tester) async {
+  testWidgets('redix-api #208 R15: the ticks of each feature sit under its name, the report ticks under التقارير', (tester) async {
     await openScreen(tester);
-    final heading = find.byKey(PermissionTicks.reportsGroupKey);
+    final heading = find.byKey(PermissionTicks.groupKey(PermissionGroup.reports));
 
     await tester.scrollUntilVisible(find.byKey(UserPermissionsScreen.permissionKey(Permission.generateReports)), 100);
 
     expect(heading, findsOneWidget);
     final above = tester.getTopLeft(heading).dy;
     expect(above, lessThan(tester.getTopLeft(find.byKey(UserPermissionsScreen.permissionKey(Permission.seeReports))).dy));
-    expect(tester.getTopLeft(find.byKey(UserPermissionsScreen.permissionKey(Permission.moveMoney))).dy, lessThan(above));
+    expect(tester.getTopLeft(find.byKey(UserPermissionsScreen.permissionKey(Permission.transferMoney))).dy, lessThan(above));
   });
 
   testWidgets('redix-api #184: unticking a table sends it unseen at once, and ticking it sends it seen', (tester) async {
@@ -149,8 +149,8 @@ void main() {
     expect(api.sentUserChanges.last.$2, {'seen': true, 'tableIds': [khaled]});
   });
 
-  testWidgets('redix-api #184 D2: for someone managing the users every table stands gray, the hint saying they see every one', (tester) async {
-    final api = await openScreen(tester, permissions: const ['readProject', 'manageUsers']);
+  testWidgets('redix-api #184 D2, #208 D6: for someone who ticks the tables every table stands gray, the hint saying they see every one', (tester) async {
+    final api = await openScreen(tester, permissions: [...member, 'tickTables']);
 
     expect((await tableTick(tester, tableNamed(api, 'سعد'))).onChanged, isNull);
     expect(tester.widget<Text>(find.byKey(TableTicks.headingKey.subtitle)).data, contains('en permissions.managerSeesEveryTable'));

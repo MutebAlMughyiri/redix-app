@@ -2,10 +2,10 @@
 
 # UC-009: Follow what the user may do
 
-**What it is for:** showing each person the controls their role allows in each project, with no role's rights written in the app.
+**What it is for:** showing each person every control in each project, each working when its permission is held and gray, saying which permission it needs, when it is not (redix-api #208 "Every control shown, gray without its permission, and a permission for every feature").
 
-**Who uses it:** everyone. A project manager gives roles.
-**Issue:** redix-app #75; the API side is redix-api #27.
+**Who uses it:** everyone. Whoever holds `grantPermissions` ticks each person's permissions.
+**Issue:** redix-app #75; the API side is redix-api #27 and #208, whose UC-009 lists every permission.
 
 ## What it does
 
@@ -13,32 +13,37 @@
 | --- | --- | --- |
 | Projects | Only the projects with access, each with the person's roles | Always |
 | Projects | Register new project | Always |
-| A project's card | Users | The project says `manageUsers` |
-| A project's card | Reports, المصروفات, الإيرادات, working; gray, never hidden, without it | The project says `seeReports` (redix-api #131) |
+| A project's card | Its sixteen buttons, four to a page, each working; gray, its reason in its tooltip, never hidden, without its permission | The project says the button's permission, Reports `seeReports`, المصروفات `seeExpenses`, الإيرادات `seeRevenue`, Users `seeUsers` and so on (redix-api #208 R1, D14) |
 | Reports | Issue, working; gray without it | The project says `generateReports` and is active (redix-api #131) |
 | Every report, and a contract's menu | PDF, Excel and Print, working; gray without it | The project says `generateReports` (redix-api #131) |
-| Contracts | A contract's card opens its own table | The project says `seeReports` (redix-api #131) |
-| More info | Rename, Add unit, a unit's menu, the description's field and Save, Close project | The project says `manageProject` and is active |
+| Contracts | A contract's card opens its own table | The project says `seeContractReports` (redix-api #131, #208 R3) |
+| More info | Rename, Add unit, a unit's Rename and Delete, the description's field and Save, Close project, and the project file's four buttons, each always drawn | Each works with its own permission while the project is active (`editProject`, `addUnits`, `editUnits`, `deleteUnits`, `closeProject`, `exportProjectFile`, `importProjectFile`, `archiveProject`, `retrieveProject`) |
+| Every list's ⋮ | Every choice, gray with its reason underneath | The choice's own permission, and an active project (redix-api #208 R12) |
+| A screen opened by its address, from a link or a notice | Only why: the permission it needs (`RefusedScreen.reasonKey`) | The project lacks the screen's permission (redix-api #208 D15) |
 | Settings | Switch project, the default project, the language and the account | Always |
-| Settings | Registered projects | The session says `approveProjects` |
+| Settings | Registered projects, working; gray, saying why, without it | The session says `approveProjects` |
 | A project's Users | New user, Add an existing user; a menu on each row | Always, on this screen |
-| Roles | A tick for each project role, as the API lists them | Always, on this screen |
+| A person's permissions, the new-user form | A tick for each permission, under its group's heading, sixteen groups (redix-api #208 R15); the form starts with the seven every member holds ticked (R5); a tick beyond those gray without `grantPermissions`, the tables gray without `tickTables`, the role name gray without `nameRoles` (D20) | Always, on these screens |
 | A person's permissions, the new-user form | «الجداول»: each category folded, each item ticking its tables at once, half-ticked while some are, each table ticked while the person sees it (redix-api #106 D8) | Always, on these screens |
 | صلاحياتي | «الجداول التي تراها», read only, and under it that the periodic report is for whoever sees every table (redix-api #106 D9) | Always |
 | A project's card | Reports gray, never hidden, for someone who does not see every table; المصروفات and الإيرادات stay | The project's `unseenTables` is not empty (redix-api #106 R7) |
 | Contracts | The statement's PDF and Excel gray for someone who does not see every table | The project's `unseenTables` is not empty (redix-api #106 R12) |
 
-A new person starts at the last project role the API lists. The app names no role: a role is a row from the API with a word of its own, so a role added in the database appears here with no release.
+`Permission` lists the API's permissions, each with its word and its group; a name the app does not know reads as nothing (redix-api #208 R14), so a permission the API adds is held by no control until the app names it.
 
 ## Rules and where they are proven
 
 | Rule | Test |
 | --- | --- |
 | Anyone signed in can register a project | `projects_test.dart` |
-| Users on a project's home shows only with `manageUsers` | `home_test.dart` |
-| Rename, Add unit, the unit menus, the description and Close show only with `manageProject` | `project_info_test.dart`, `permission_gates_test.dart` |
+| redix-api #208 R1, D14: every control is drawn; without its permission it stands gray, saying why, and works once it is held | `permission_gates_test.dart`, `project_settings_test.dart`, Patrol `buttons_test.dart` |
+| redix-api #208 R1, R3: More info's controls work with their own permissions and stand gray, saying why, without them | `project_info_test.dart`, `permission_gates_test.dart` |
+| redix-api #208 D15: a screen opened by its address without its permission shows only why; with it, the screen opens as it is | Patrol `buttons_test.dart`: redix-api #208 D15, two cases |
+| redix-api #208 R5: the new-user form ticks the seven every member holds | `new_user_test.dart`: redix-api #208 R5 |
+| redix-api #208 R15: the ticks of each feature sit under its group's name | `user_permissions_test.dart`: redix-api #208 R15 |
+| redix-api #208 D20: without `grantPermissions` only the seven every-member ticks work, without `tickTables` the tables stand gray, without `nameRoles` the role name | `permission_gates_test.dart` |
 | A project shows under its name what the signed-in user may do in it | `projects_test.dart` |
-| Settings shows Registered projects only with `approveProjects` | `shared_settings_test.dart` |
+| Settings shows Registered projects gray, saying why, without `approveProjects` (redix-api #208 R1) | `shared_settings_test.dart`, `account_test.dart` |
 | A project's Users lists only its people | `users_test.dart` |
 | Every permission a project can give is ticked one by one, at once (redix-api #89) | `user_permissions_test.dart` |
 | A refusal shows its word, and nothing changes | `user_permissions_test.dart` |

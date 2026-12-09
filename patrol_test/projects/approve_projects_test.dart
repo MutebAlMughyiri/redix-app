@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
@@ -91,12 +92,13 @@ void main() {
       await $.says(ProjectsScreen.reasonKey(manager.projectId), 'الاسم مكرر');
     });
 
-    phoneCase('whoever does not approve projects has no Registered projects in Settings', ($) async {
+    phoneCase('redix-api #208 R1: whoever does not approve projects finds Registered projects gray in Settings, saying why', ($) async {
       final manager = await Given.manager();
       await $.onTheList(manager);
       await $(ProjectsScreen.sharedSettingsKey).tap();
-      await $.reach($(SharedSettingsScreen.whoKey));
-      expect($(SharedSettingsScreen.registeredKey), findsNothing);
+      await $.reach($(SharedSettingsScreen.registeredKey));
+      expect($.isEnabled(SharedSettingsScreen.registeredKey), isFalse);
+      await $.says(SharedSettingsScreen.registeredKey.subtitle, Permission.approveProjects.lackedIn($.words));
     });
 
     phoneCase('a rejected project offers its owner nothing', ($) async {

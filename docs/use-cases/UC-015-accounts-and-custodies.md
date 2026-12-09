@@ -3,7 +3,7 @@
 # UC-015: Manage accounts and custodies
 
 **What it is for:** defining a project's bank accounts and cash custodies, moving money between them, seeing what each holds against what was really counted in it, and tracing what was done to them (FR-22, FR-23, AC-22.1, redix-app #89).
-**Who uses it:** whoever holds `manageSettings` adds, changes, disables and deletes accounts; whoever holds `moveMoney` transfers and types the actual balances; everyone with access sees them and their history, an entry's line only when its table is ticked for them (BR-31, redix-api #184).
+**Who uses it:** `addAccounts`, `editAccounts`, `disableAccounts` and `deleteAccounts` each work their own choice; `transferMoney` transfers and `reconcileAccounts` types the actual balances (redix-api #208 R3); every member sees the accounts (`seeAccounts`) and their history (`seeAccountHistory`), an entry's line only when its table is ticked for them (BR-31, redix-api #184).
 **Issue:** redix-app #34 and #89; the API side is redix-api #33.
 
 ## Screens
@@ -22,16 +22,16 @@ The project's home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Add account, in the top bar | `AccountsScreen.addKey` | Opens the dialog; gray without `manageSettings` |
+| Add account, in the top bar | `AccountsScreen.addKey` | Opens the dialog; gray without `addAccounts` |
 | History, in the top bar | `AccountsScreen.historyKey` | Opens the account history |
 | The card | `ReconciliationCard.cardKey` | The surplus, the total counted at the last check, and the difference |
 | A type's heading | `AccountsScreen.groupKey(type)` | Bank accounts, then cash custodies |
 | An account's name | `AccountsScreen.nameKey(id)` | |
 | Its type and custodian, or Disabled, and what the last check counted | `AccountsScreen.detailsKey(id)` | Nothing counted for an account that check did not hold |
 | What it holds | `AccountsScreen.balanceKey(id)` | Its approved entries and transfers; no opening balance |
-| Its menu | `AccountsScreen.menuKey(id)` | Edit `editKey`, Disable `disableKey` or Enable `enableKey`, Delete `deleteKey`, gray with its reason once something names the account; shown with `manageSettings` |
-| Transfer, at the bottom | `AccountsScreen.transferKey` | Opens the transfer; gray without `moveMoney` or with fewer than two active accounts |
-| Update, at the bottom | `AccountsScreen.updateKey` | Opens the typing of the actual balances; gray without `moveMoney` |
+| Its menu | `AccountsScreen.menuKey(id)` | Always there: Edit `editKey` (`editAccounts`), Disable `disableKey` or Enable `enableKey` (`disableAccounts`), Delete `deleteKey` (`deleteAccounts`), each gray with its reason without its permission, in a finished project, or once something names the account (redix-api #208 R12) |
+| Transfer, at the bottom | `AccountsScreen.transferKey` | Opens the transfer; gray without `transferMoney` or with fewer than two active accounts |
+| Update, at the bottom | `AccountsScreen.updateKey` | Opens the typing of the actual balances; gray without `reconcileAccounts` |
 | The type, in Add account | `AccountsScreen.typeKey(type)` | One choice per type; it never changes |
 | The name, in the dialog | `AccountsScreen.accountNameKey` | |
 | The custodian, in the dialog | `AccountsScreen.custodianKey` | A `MemberPicker`: one choice for nobody, `MemberPicker.optionKey('')`, and one for each person in the project; the closed field shows the chosen one's name as `MemberPicker.optionKey(id).label` |
@@ -59,7 +59,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | --- | --- |
 | `GET /projects/{id}/accounts` | Opening the home or the screen, and after every change |
 | `GET /projects/{id}/reconciliations/latest` | Opening Accounts, and pulling it down |
-| `GET /projects/{id}/members` | Opening the screen with `manageSettings`, after the accounts |
+| `GET /projects/{id}/members` | Opening the screen with `addAccounts` or `editAccounts`, after the accounts |
 | `POST /projects/{id}/accounts`, `.../{accountId}`, `.../{accountId}/disable`, `.../{accountId}/enable`, `.../{accountId}/delete` | Adding, editing, disabling, enabling and deleting |
 | `POST /projects/{id}/transfers` | A transfer |
 | `GET /projects/{id}/accounts/history?account=&mine=&before=` | Opening History, choosing a filter, and More |
@@ -83,8 +83,8 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | Notes longer than the API's `transferNotesMaxLength` are refused in the dialog with the API's word, before anything is sent (FR-23, redix-api #107 R2, R8) | `TransferDialog._save`, `AppConfig.isTooLong` | `transfers_history_test.dart`: FR-23, redix-api #107 R2, R8 |
 | FR-23, FR-24, redix-api #107 R2: a transfer's amount not above zero or with more than two decimals, and a balance typed with more than two decimals, are refused before anything is sent, in the API's words; a balance below zero is taken | `TransferDialog._save`, `ReconcileScreen._save`, `isMoney` | `transfers_history_test.dart`, `money_test.dart`: redix-api #107 R2 |
 | History reads by its project alone, every account or one, everyone or What I did, a page at a time (R17-R22) | `AccountHistory`, `AccountHistoryScreen` | `transfers_history_test.dart`: the History group; the isolation cases H1-H15 in redix-api `internal/entries/account_history_test.go` |
-| Without `manageSettings` the accounts show with nothing to change (AC-22.1) | `Project.mayManageSettings` | `accounts_test.dart`: `without manageSettings the accounts show with nothing to change (AC-22.1)` |
-| A finished project shows them with nothing to change (AC-04.1) | `Project.mayManageSettings` | `accounts_test.dart`: `a finished project shows its accounts with nothing to change` |
+| A member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray (AC-22.1, redix-api #208 R12) | `Project.refusal`, `AccountMenu` | `accounts_test.dart`, Patrol `accounts_test.dart`: `redix-api #208 R12: a member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray` |
+| A finished project shows them with nothing to change (AC-04.1) | `Project.refusal` | `accounts_test.dart`: `redix-api #208 R12: a finished project shows its accounts with nothing to change, each ⋮ holding its choices gray` |
 | A custodian sees their custody on the home, and nobody else does (AC-22.1) | `CustodyCard`, `Accounts.mine` | `accounts_test.dart`: `a custodian sees their custody on the home, and nobody else does (AC-22.1)` |
 | A disabled custody leaves the home | `Accounts.mine` | `accounts_test.dart`: `a disabled custody leaves the home` |
 | Each control shows to whoever holds its permission, and is gray or absent without it | The screen | `permission_gates_test.dart`: Add an account, تحديث on Accounts, Transfer on Accounts |
