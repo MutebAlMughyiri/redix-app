@@ -732,7 +732,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     final status = _row.status;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(words.text(_row.statusWordKey), key: AddEntryScreen.statusKey, style: TextStyle(color: status.isMarked ? status.color.of(context) : null, fontWeight: FontWeight.w600)),
+      child: Text(words.text(_row.status.wordKey), key: AddEntryScreen.statusKey, style: TextStyle(color: status.isMarked ? status.color.of(context) : null, fontWeight: FontWeight.w600)),
     );
   }
 

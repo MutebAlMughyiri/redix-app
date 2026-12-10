@@ -227,7 +227,7 @@ void main() {
     final api = await openInbox(tester, (api) => api.addPending());
     await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.rejectKey('entry-0'))));
 
-    await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.quickReasonKey(1))));
+    await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.quickReasonKey(1))));
     await act(tester, api, () => tester.tap(find.byKey(ReasonSheet.sendKey)));
 
     expect(api.sentRejections.single, ('entry-0', 'en approvals.reasonAmount'));

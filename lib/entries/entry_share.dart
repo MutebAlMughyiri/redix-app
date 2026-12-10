@@ -24,7 +24,7 @@ abstract final class EntryShare {
     if (entry.supplierName.isNotEmpty) '${words.entryShareSupplier}: ${entry.supplierName}',
     '${words.entryShareAmount}: ${formatMoney(entry.amount)}',
     '${words.entryShareDate}: ${formatDate(entry.date)}',
-    '${words.entryShareStatus}: ${words.text(entry.statusWordKey)}',
+    '${words.entryShareStatus}: ${words.text(entry.status.wordKey)}',
     if (entry.accountName.isNotEmpty) '${words.entryShareAccount}: ${entry.accountName}',
     if (entry.accountShortBy > 0) words.entryShareAccountShort,
     if (entry.paymentMethodName.isNotEmpty) '${words.entrySharePaymentMethod}: ${entry.paymentMethodName}',

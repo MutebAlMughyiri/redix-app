@@ -22,7 +22,6 @@ import '../ui/notice_box.dart';
 import '../words/words.dart';
 import 'approvals.dart';
 import 'pending_approval.dart';
-import 'reject_sheet.dart';
 import '../ui/app_color.dart';
 import '../format/parts_line.dart';
 import '../ui/refusal_text.dart';
@@ -92,9 +91,6 @@ class ApprovalsScreen extends StatefulWidget {
 
   /// The line saying why the entry [id] could not be approved.
   static Key failedKey(String id) => Key('approvals.failed.$id');
-
-  /// The quick reason at [index].
-  static Key quickReasonKey(int index) => ReasonSheet.quickReasonKey(index);
 
   /// The item of the entry [id].
   static Key itemKey(String id) => Key('approvals.item.$id');
@@ -176,7 +172,22 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     });
   }
 
-  void _askToReject(PendingApproval entry) => RejectSheet.show(context, entry, widget.approvals);
+  /// Asks why, then rejects [entry] (AC-19.1): the reason sheet, with the entry it is about and the quick reasons; the reason returns to who entered it.
+  void _askToReject(PendingApproval entry) {
+    final words = Words.of(context);
+    ReasonSheet.show(
+      context,
+      ReasonSheet(
+        title: words.approvalsRejectTitle,
+        about: partsLine([entry.title, entry.supplierName, formatMoney(entry.amount)]),
+        quickReasons: [words.approvalsReasonUnclear, words.approvalsReasonAmount, words.approvalsReasonItem, words.approvalsReasonDuplicate],
+        reasonLabel: words.approvalsReason,
+        reasonHint: words.approvalsReasonHint,
+        sendLabel: words.approvalsRejectSend,
+        onSend: (reason) => widget.approvals.reject(entry.id, reason),
+      ),
+    );
+  }
 
   Widget _details(BuildContext context, PendingApproval entry) {
     final words = Words.of(context);

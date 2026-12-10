@@ -281,8 +281,8 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             ),
             _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.email),
             _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
-            _row(LegalPage.privacy.key, LegalPage.privacy.nameIn(words), LegalPage.privacy.open),
-            _row(LegalPage.terms.key, LegalPage.terms.nameIn(words), LegalPage.terms.open),
+            _row(LegalPage.privacy.key, words.text(LegalPage.privacy.wordKey), LegalPage.privacy.open),
+            _row(LegalPage.terms.key, words.text(LegalPage.terms.wordKey), LegalPage.terms.open),
             _row(SharedSettingsScreen.licensesKey, words.legalLicenses, () => showLicensePage(context: context)),
             _bordered([
               ListTile(

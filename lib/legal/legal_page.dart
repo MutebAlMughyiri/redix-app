@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
-import '../words/words.dart';
 
 /// The two pages the API serves to anyone, in Arabic and English (redix-api #143 R3, R4, R7): opened in the phone's browser, so the app shows
 /// the one copy the stores link to and never keeps a second.
@@ -26,9 +25,6 @@ enum LegalPage {
 
   /// The key of whatever opens it.
   Key get key => Key(wordKey);
-
-  /// What it is called, in the language in use.
-  String nameIn(Words words) => words.text(wordKey);
 
   /// Opens it in the phone's browser.
   Future<void> open() => launchUrl(Uri.parse('$apiBaseUrl$path'), mode: LaunchMode.externalApplication);

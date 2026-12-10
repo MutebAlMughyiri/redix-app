@@ -39,15 +39,13 @@ enum FileHandling {
   /// Sent to the phone's printer, with a preview.
   print('reports.print', _print);
 
-  const FileHandling(this.wordKey, this._hand);
+  const FileHandling(this.wordKey, this.handTo);
 
   /// The key of the word that names it.
   final String wordKey;
 
-  final Future<String> Function(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) _hand;
-
-  /// Does it with [bytes] of [mimeType], named [name], through [capture]. Returns the word key of what to tell the person; empty when there is nothing to say.
-  Future<String> handTo(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) => _hand(capture, bytes, name, mimeType);
+  /// Does it with bytes of a mime type, named as given, through a capture. Returns the word key of what to tell the person; empty when there is nothing to say.
+  final Future<String> Function(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) handTo;
 }
 
 /// A kind of file a report comes as, and what can be done with it.

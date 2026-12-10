@@ -144,7 +144,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _link(Words words, ThemeData theme, LegalPage page) => InkWell(
     key: page.key,
     onTap: page.open,
-    child: Text(page.nameIn(words), key: page.key.label, style: theme.textTheme.bodySmall?.copyWith(color: AppColor.link.of(context))),
+    child: Text(words.text(page.wordKey), key: page.key.label, style: theme.textTheme.bodySmall?.copyWith(color: AppColor.link.of(context))),
   );
 
   /// «أو» and Google's button, where the instance offers it.

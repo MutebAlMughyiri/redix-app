@@ -67,9 +67,8 @@ class EntryRecording {
 
   /// Sends [body] to the API, as a new entry or a change of the entry [editing]; kept on the phone with no network, its row saying [title] and [details]. Returns an empty string
   /// once recorded or kept, otherwise the word key of the refusal.
-  Future<String> record(Map<String, Object> body, {String editing = '', String title = '', String details = ''}) => _send(_routeOf(editing), body, title, details);
-
-  Future<String> _send(String route, Map<String, Object> body, String title, String details) async {
+  Future<String> record(Map<String, Object> body, {String editing = '', String title = '', String details = ''}) async {
+    final route = _routeOf(editing);
     _refusedColumnKey = '';
     _wasKept = false;
     try {

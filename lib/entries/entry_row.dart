@@ -142,7 +142,4 @@ class EntryRow {
 
   /// True when it was rejected.
   bool get isRejected => status == EntryStatus.rejected;
-
-  /// The word key of where it stands.
-  String get statusWordKey => status.wordKey;
 }
