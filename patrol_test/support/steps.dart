@@ -351,8 +351,9 @@ extension Steps on PatrolIntegrationTester {
     return find.byKey(key).evaluate().isNotEmpty;
   }
 
-  /// The list a step scrolls: the first that scrolls up and down, since the text field of a search line above a list scrolls sideways (redix-app #104).
-  Finder get scrolledList => find.byWidgetPredicate((widget) => widget is Scrollable && axisDirectionToAxis(widget.axisDirection) == Axis.vertical).first;
+  /// The list a step scrolls: the first that scrolls up and down, since the text field of a search line above a list scrolls sideways (redix-app #104), and that a touch
+  /// reaches, so with a sheet open it is the sheet's list, not the one behind it (findings row 480).
+  Finder get scrolledList => find.byWidgetPredicate((widget) => widget is Scrollable && axisDirectionToAxis(widget.axisDirection) == Axis.vertical).hitTestable().first;
 
   /// Brings [finder] into view, above or below what shows now: one not built yet is further down the list, or on another page of the Project settings.
   Future<void> goTo(PatrolFinder finder) async {
