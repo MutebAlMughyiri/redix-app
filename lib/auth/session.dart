@@ -342,7 +342,7 @@ class Session extends ChangeNotifier {
       return http.Response.bytes(utf8.encode(copy), 200, headers: {if (moment.isNotEmpty) 'date': moment});
     }
     if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json') && KeptCopies.keepsCopyOf(path)) {
-      await copies.keepCopy(path, utf8.decode(response.bodyBytes));
+      unawaited(copies.keepCopy(path, utf8.decode(response.bodyBytes)));
     }
     return response;
   }
