@@ -122,7 +122,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> {
           Expanded(child: Text(_asked, key: widget.rowKey.question.label)),
           ActOnce(builder: (once) => FilledButton(
             key: widget.rowKey.confirm,
-            style: FilledButton.styleFrom(backgroundColor: AppColor.refusal.of(context)),
+            style: AppColor.removing(context),
             onPressed: once(_remove),
             child: Text(words.swipeRemove, key: widget.rowKey.confirm.label),
           )),

@@ -132,7 +132,7 @@ class _ReasonSheetState extends State<ReasonSheet> {
             ),
             ActOnce(builder: (once) => FilledButton(
               key: ReasonSheet.sendKey,
-              style: FilledButton.styleFrom(backgroundColor: AppColor.refusal.of(context), foregroundColor: AppColor.onRefusal.of(context)),
+              style: AppColor.removing(context),
               onPressed: once(_send),
               child: Text(widget.sendLabel, key: ReasonSheet.sendKey.label),
             )),

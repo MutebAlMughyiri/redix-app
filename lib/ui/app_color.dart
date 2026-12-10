@@ -74,6 +74,9 @@ enum AppColor {
   /// A text style of this color unless [condition] holds, when the text keeps the theme's own: a disabled name is quiet, an active one is not.
   TextStyle? textUnless(BuildContext context, bool condition) => condition ? null : TextStyle(color: of(context));
 
+  /// The look of every button that removes: [refusal], its label in [onRefusal] (findings row 499).
+  static ButtonStyle removing(BuildContext context) => FilledButton.styleFrom(backgroundColor: refusal.of(context), foregroundColor: onRefusal.of(context));
+
   static Color _error(ColorScheme colors) => colors.error;
 
   static Color _onError(ColorScheme colors) => colors.onError;

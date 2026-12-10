@@ -117,7 +117,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
           Expanded(
             child: FilledButton(
               key: AddEntryScreen.removeKey.confirm,
-              style: FilledButton.styleFrom(backgroundColor: AppColor.refusal.of(context)),
+              style: AppColor.removing(context),
               onPressed: once(_remove),
               child: Text(words.swipeRemove, key: AddEntryScreen.removeKey.confirm.label),
             ),

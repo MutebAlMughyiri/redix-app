@@ -79,7 +79,7 @@ class ConfirmDialog extends StatelessWidget {
         TextButton(key: cancelKey, onPressed: navigator.pop, child: Text(Words.of(context).commonCancel, key: cancelKey.label)),
         FilledButton(
           key: confirmKey,
-          style: destroys ? FilledButton.styleFrom(backgroundColor: AppColor.refusal.of(context)) : null,
+          style: destroys ? AppColor.removing(context) : null,
           onPressed: () {
             navigator.pop();
             onConfirm();
