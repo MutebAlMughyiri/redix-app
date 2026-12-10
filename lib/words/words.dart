@@ -47,8 +47,8 @@ class Words with WordGetters {
     final fetch = _fetch(preferences, language, kept.language == language ? kept.etag : '');
     if (kept.language == language) {
       unawaited(
-        fetch.then((_) {
-          if (!mapEquals(_kept(preferences).words, kept.words)) {
+        fetch.then((stored) {
+          if (stored && !mapEquals(_kept(preferences).words, kept.words)) {
             onRefreshed();
           }
         }),
@@ -67,7 +67,9 @@ class Words with WordGetters {
     return (language: kept['language'] as String, etag: kept['etag'] as String, words: Map<String, String>.from(kept['words'] as Map));
   }
 
-  static Future<void> _fetch(SharedPreferences preferences, String language, String etag) async {
+  /// Fetches the words of [language] unless they are still [etag], and keeps them; true when new words were kept, so an unchanged answer
+  /// (304) is not read again to be compared (redix-api #160 A11).
+  static Future<bool> _fetch(SharedPreferences preferences, String language, String etag) async {
     try {
       final response = await timed(http.get(
         apiUri('/translations/$language'),
@@ -75,11 +77,12 @@ class Words with WordGetters {
       ));
       if (response.statusCode == 200) {
         final kept = {'language': language, 'etag': response.headers['etag'] ?? '', 'words': jsonOf(response)};
-        await preferences.setString(_keptKey, jsonEncode(kept));
+        return await preferences.setString(_keptKey, jsonEncode(kept));
       }
     } on Exception catch (error) {
       debugPrint('Words for $language not fetched: $error');
     }
+    return false;
   }
 }
 
