@@ -325,10 +325,7 @@ class FakeCapture extends InvoiceCapture {
   Future<PickedFile> fromAnyFile() async => files;
 
   @override
-  Future<PickedFile> fromProjectFiles() async => files;
-
-  @override
-  Future<PickedFile> fromArchives() async => files;
+  Future<PickedFile> fromJsonFiles() async => files;
 }
 
 /// The phone's own fingerprint or face prompt, as the app's tests see it.

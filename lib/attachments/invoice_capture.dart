@@ -83,11 +83,8 @@ class InvoiceCapture {
   /// Opens the phone's files for any file, kept as it is: a project's document (UC-064).
   Future<PickedFile> fromAnyFile() => _keptAsItIs(() => FilePicker.pickFile(type: FileType.any));
 
-  /// Opens the phone's files for a project's file, a `.json` kept as it is (UC-071, redix-api #132).
-  Future<PickedFile> fromProjectFiles() => _keptAsItIs(() => FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['json']));
-
-  /// Opens the phone's files for a project's archive, a `.json` kept as it is (UC-073).
-  Future<PickedFile> fromArchives() => _keptAsItIs(() => FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['json']));
+  /// Opens the phone's files for a `.json` kept as it is: a project's file (UC-071, redix-api #132) or its archive (UC-073).
+  Future<PickedFile> fromJsonFiles() => _keptAsItIs(() => FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['json']));
 
   /// The file [pick] chose from the phone's files, kept as it is; none when nothing was chosen, and unreadable when it could not be read.
   static Future<PickedFile> _keptAsItIs(Future<PlatformFile?> Function() pick) async {

@@ -89,7 +89,7 @@ Future<void> archiveProject(BuildContext context, Project project, ReportFiles f
 Future<void> retrieveProject(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final file = await whileBusy(context, capture.fromArchives());
+  final file = await whileBusy(context, capture.fromJsonFiles());
   if (file.failure.isNotEmpty) {
     showMessage(messenger, words, file.failure);
   }

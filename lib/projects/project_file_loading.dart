@@ -27,7 +27,7 @@ Future<void> exportProjectTables(BuildContext context, Project project, ReportFi
 /// or the rows it refused, on a screen of their own (redix-api #132, #193 R13).
 Future<void> importProjectFile(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
   final words = Words.of(context);
-  final file = await whileBusy(context, capture.fromProjectFiles());
+  final file = await whileBusy(context, capture.fromJsonFiles());
   if (!context.mounted) {
     return;
   }
