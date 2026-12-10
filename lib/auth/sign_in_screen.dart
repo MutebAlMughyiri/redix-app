@@ -111,7 +111,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   /// Asks for the code, and opens the screen it is typed on once asked.
   Future<void> _sendCode() async {
-    final refusal = await widget.session.askForCode(_login.text, widget.localConfig.install, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.session.askForCode(_login.text, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }

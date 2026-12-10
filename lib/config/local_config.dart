@@ -64,8 +64,7 @@ class LocalConfig extends ChangeNotifier {
     await preferences.setInt(_codeAskedAtKey, askedAt);
   }
 
-  /// What names this install of the app, made at its first start: a code to sign in with is asked for with it, so one device asking for many logins is told from many
-  /// people asking for theirs (redix-api #190 B7, D14).
+  /// What names this install of the app, made at its first start: the device a sign-in opens is made on it (redix-api #190 D14).
   String get install => _install;
 
   /// True while the home shows the conclusion and the project's buttons.

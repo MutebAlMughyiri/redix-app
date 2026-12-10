@@ -105,7 +105,7 @@ void main() {
     expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
   });
 
-  testWidgets("redix-api #190 R1, R14, D14: Send code asks for a code in the phone's language with this install, and opens the screen that says where it went", (tester) async {
+  testWidgets("redix-api #190 R1, R14: Send code asks for a code in the phone's language, and opens the screen that says where it went", (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api, locale: const Locale('ar'));
 
@@ -113,7 +113,7 @@ void main() {
 
     final (path, body, language) = api.sentCodeRequests.single;
     expect([path, language], ['/auth/email-code', 'ar']);
-    expect(body, {'login': 'b@example.com', 'install': (await SharedPreferences.getInstance()).getString('install_id')});
+    expect(body, {'login': 'b@example.com'});
     expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'ar signIn.codeTitle');
     expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'ar signIn.codeSent b@example.com');
   });
@@ -126,18 +126,6 @@ void main() {
 
     expect(api.sentCodeRequests.single.$2['login'], '0500000000');
     expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'en signIn.codeSentForMobile');
-  });
-
-  testWidgets('redix-api #190 B1, B3, B4, B5, B7: a code that is not sent says why on the sign-in screen, and no code screen opens', (tester) async {
-    final api = FakeApi();
-    await pumpRedix(tester, api);
-    for (final code in ['tooManyCodes', 'codesPaused', 'deviceBlocked']) {
-      api.codeAnswers['/auth/email-code'] = (status: 429, code: code);
-      await askForCode(tester, api);
-      expect(message(tester), 'en signIn.$code');
-      expectErrorAbove(tester, SignInScreen.messageKey, SignInScreen.loginKey);
-    }
-    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
   });
 
   testWidgets('FR-01, NFR-09: the right code opens home and keeps the session in secure storage', (tester) async {
@@ -248,37 +236,18 @@ void main() {
     });
   });
 
-  testWidgets('redix-api #190 B1: another code waits a minute, its button counting down; then it asks again and counts again', (tester) async {
+  testWidgets('the owner, 11 Dec 2026: another code is asked for at once, as often as it is tapped', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api);
     await askForCode(tester, api);
     TextButton another() => tester.widget<TextButton>(find.byKey(EmailCodeScreen.anotherKey));
-    String anotherLabel() => tester.widget<Text>(find.byKey(EmailCodeScreen.anotherKey.label)).data!;
 
-    await tester.pump(const Duration(seconds: 15));
-    expect(anotherLabel(), 'en signIn.anotherCodeIn 0:45');
-    expect(another().onPressed, isNull);
-
-    await tester.pump(const Duration(seconds: 45));
-    expect(anotherLabel(), 'en signIn.anotherCode');
+    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.anotherKey.label)).data, 'en signIn.anotherCode');
+    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
     await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
 
-    expect(api.sentCodeRequests, hasLength(2));
-    expect(another().onPressed, isNull);
-    expect(anotherLabel(), startsWith('en signIn.anotherCodeIn 0:'));
-  });
-
-  testWidgets('redix-api #190 B2: another code that is not sent says why, and the button stays to be tapped again', (tester) async {
-    final api = FakeApi();
-    await pumpRedix(tester, api);
-    await askForCode(tester, api);
-    await tester.pump(const Duration(seconds: 60));
-
-    api.codeAnswers['/auth/email-code'] = (status: 429, code: 'tooManyCodes');
-    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
-
-    expect(codeMessage(tester), 'en signIn.tooManyCodes');
-    expect(tester.widget<TextButton>(find.byKey(EmailCodeScreen.anotherKey)).onPressed, isNotNull);
+    expect(api.sentCodeRequests, hasLength(3));
+    expect(another().onPressed, isNotNull);
   });
 
   testWidgets('redix-api #190 R1: the code screen opened with no email to sign in as leads to sign-in', (tester) async {

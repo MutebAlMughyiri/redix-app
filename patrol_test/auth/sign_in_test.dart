@@ -66,12 +66,12 @@ void main() {
       expect($(SignInScreen.loginKey), findsNothing);
     });
 
-    phoneCase('redix-api #190 R6: the code screen names the email the code went to, and another code waits a minute', ($) async {
+    phoneCase('redix-api #190 R6: the code screen names the email the code went to, and another code may be asked for at once', ($) async {
       final manager = await Given.manager();
       await $.startApp();
       await $.askForCode(manager.email);
       await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
-      expect($.isEnabled(EmailCodeScreen.anotherKey), isFalse);
+      expect($.isEnabled(EmailCodeScreen.anotherKey), isTrue);
       await $.picture('sign-in-code');
     });
 

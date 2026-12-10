@@ -29,7 +29,7 @@
 | Where the code went | `EmailCodeScreen.sentKey` | Names the email typed; for a mobile it names none |
 | Code | `EmailCodeScreen.codeKey` | The four digits, on a number keyboard, offered by the phone that read them |
 | Sign in | `EmailCodeScreen.submitKey` | Sends the code |
-| Send another code | `EmailCodeScreen.anotherKey` | Counts down its minute, then asks again |
+| Send another code | `EmailCodeScreen.anotherKey` | Asks again, whenever tapped |
 | Message | `EmailCodeScreen.messageKey` | Why a code was refused, or not sent again |
 | Back | The bar's arrow | The email, as it was typed |
 
@@ -53,10 +53,9 @@
 | The session is kept only in the Keychain or Keystore (NFR-09) | `Session`, `flutter_secure_storage` | `sign_in_test.dart`: FR-01, NFR-09 |
 | One field takes an email or a mobile; what is neither is refused here before anything is sent, with the API's word (R16, redix-api #107 R2) | `Session.askForCode`, `person_rules.dart` | `sign_in_test.dart`: redix-api #190 R1, R16; `person_rules_test.dart`: redix-api #190 R16 |
 | A mobile typed in Arabic digits is sent in Western digits, and the next screen names no email (R16) | `Session.askForCode`, `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 R16; `patrol_test/auth/sign_in_test.dart`: redix-api #190 R17 |
-| A code that is not sent says why on the sign-in screen, and no code screen opens (B1, B3, B4, B5, B7) | `SignInScreen`, the API's `code` | `sign_in_test.dart`: redix-api #190 B1, B3, B4, B5, B7 |
 | A wrong code says so above the code, which stays to be typed again; one that cannot be right is refused here, spending none of the API's tries (R6, R18) | `EmailCodeScreen`, `Session.signIn`, `email_code.dart` | `sign_in_test.dart`: redix-api #190 R6, R18; `patrol_test/auth/sign_in_test.dart`: redix-api #190 R6 |
 | The code field opens the number keyboard, offers the code the phone read, and is ready to type in; the arrow goes back to the email as it was typed (R14) | `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 R14, two tests |
-| Another code waits a minute, counting down, then asks again; one that is not sent says why (B1, B2) | `EmailCodeScreen` | `sign_in_test.dart`: redix-api #190 B1, B2 |
+| Another code is asked for at once, as often as tapped (the owner, 11 Dec 2026) | `EmailCodeScreen` | `sign_in_test.dart`: the owner, 11 Dec 2026 |
 | The code is asked in the phone's language (AC-02.10) | `Session.askForCode`, `Accept-Language` | `my_email_test.dart`: redix-api #127 AC-56.1, AC-02.10 |
 | The code screen opened with no email to sign in as leads to sign-in | The route's redirect | `sign_in_test.dart`: redix-api #190 R1 |
 | An email no account holds gets its account as its code is typed, and a list to start a project from (R19) | The API; `ProjectsScreen` | `patrol_test/auth/sign_in_test.dart`: redix-api #190 R19 |

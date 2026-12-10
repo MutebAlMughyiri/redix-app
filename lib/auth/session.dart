@@ -171,16 +171,15 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Asks for a code to sign in with, sent to the email [login] is or to the email of the account whose mobile it is (redix-api #190 R1, R16), typed on this phone's
-  /// [install] (D14), in [language], the phone's (AC-02.10). Returns an empty string once asked, otherwise the word key of the refusal: `signIn.invalidLogin`,
-  /// `signIn.tooManyCodes`, `signIn.codesPaused`, `signIn.deviceBlocked` or `signIn.noConnection`. What is neither is refused here first, as the API refuses it
-  /// (redix-api #107 R2).
-  Future<String> askForCode(String login, String install, String language) async {
+  /// Asks for a code to sign in with, sent to the email [login] is or to the email of the account whose mobile it is (redix-api #190 R1, R16), in [language],
+  /// the phone's (AC-02.10); every ask sends one (the owner, 11 Dec 2026). Returns an empty string once asked, otherwise the word key of the refusal:
+  /// `signIn.invalidLogin` or `signIn.noConnection`. What is neither is refused here first, as the API refuses it (redix-api #107 R2).
+  Future<String> askForCode(String login, String language) async {
     if (!isLogin(login)) {
       return 'signIn.invalidLogin';
     }
     try {
-      final body = jsonEncode({'login': loginAsSent(login), 'install': install});
+      final body = jsonEncode({'login': loginAsSent(login)});
       final response = await timed(http.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
@@ -278,8 +277,8 @@ class Session extends ChangeNotifier {
   String get mobile => _mobile;
 
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
-  /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken`,
-  /// `signIn.tooManyCodes`, `signIn.codesPaused` or `users.noConnection`.
+  /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken` or
+  /// `users.noConnection`.
   /// An email that cannot be an address is refused here first (redix-api #107 R2).
   Future<String> askEmailCode(String email, String language) async {
     if (refusalOfEmail(email).isNotEmpty) {
@@ -287,7 +286,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final response = await post('/me/email', {'email': email}, language: language);
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), response.statusCode == 429 ? 'signIn' : 'users');
+      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'users');
     } on Exception catch (error) {
       debugPrint('Email code not asked: $error');
       return 'users.noConnection';

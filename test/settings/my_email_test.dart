@@ -120,16 +120,11 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.myEmailCodeKey), findsNothing);
   });
 
-  testWidgets('redix-api #190 B2: asking too often says so, and an address the confirmation finds taken says that', (tester) async {
+  testWidgets('AC-56.1: an address the confirmation finds taken says so', (tester) async {
     final api = await openSettings(tester);
-    api.codeAnswers['/me/email'] = (status: 429, code: 'tooManyCodes');
+    api.codeAnswers['/me/email/confirm'] = (status: 409, code: 'emailTaken');
 
     await askCode(tester, api, 'owner@redix.sa');
-    expect(text(tester, ChangeDialog.messageKey), 'en signIn.tooManyCodes');
-
-    api.codeAnswers['/me/email'] = (status: 202, code: '');
-    api.codeAnswers['/me/email/confirm'] = (status: 409, code: 'emailTaken');
-    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
     await enterEmailCode(tester, api, '4829');
     expect(text(tester, ChangeDialog.messageKey), 'en users.emailTaken');
   });

@@ -34,9 +34,6 @@ class EmailCodeScreen extends StatefulWidget {
   /// The screen's route.
   static const path = '/sign-in/code';
 
-  /// How many seconds a code waits before another may be asked for (B1).
-  static const anotherWaits = 60;
-
   /// Where the code went.
   static const sentKey = Key('signIn.codeSent');
 
@@ -46,7 +43,7 @@ class EmailCodeScreen extends StatefulWidget {
   /// The button that signs in.
   static const submitKey = Key('signIn.submit');
 
-  /// The button that sends another code, counting down until it may.
+  /// The button that sends another code, whenever tapped (the owner, 11 Dec 2026).
   static const anotherKey = Key('signIn.anotherCode');
 
   /// The line that says why the code was refused.
@@ -59,31 +56,12 @@ class EmailCodeScreen extends StatefulWidget {
 class _EmailCodeScreenState extends State<EmailCodeScreen> {
   final _code = TextEditingController();
   var _message = '';
-  late Timer _countDown;
-
-  @override
-  void initState() {
-    super.initState();
-    _startCountDown();
-  }
 
   @override
   void dispose() {
-    _countDown.cancel();
     _code.dispose();
     super.dispose();
   }
-
-  /// Counts the minute after a code down. A timer's ticks count the seconds the phone slept through too.
-  void _startCountDown() => _countDown = Timer.periodic(const Duration(seconds: 1), (timer) {
-    setState(() {});
-    if (_left <= 0) {
-      timer.cancel();
-    }
-  });
-
-  /// The seconds left before another code may be asked for.
-  int get _left => EmailCodeScreen.anotherWaits - _countDown.tick;
 
   Future<void> _signIn() async {
     final refusal = await widget.session.signIn(widget.login, widget.localConfig.install, _code.text);
@@ -96,25 +74,19 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   }
 
   Future<void> _sendAnother() async {
-    final refusal = await widget.session.askForCode(widget.login, widget.localConfig.install, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.session.askForCode(widget.login, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }
     if (refusal.isEmpty) {
       unawaited(widget.localConfig.keepCodeAskedFor(widget.login));
     }
-    setState(() {
-      _message = refusal;
-      if (refusal.isEmpty) {
-        _startCountDown();
-      }
-    });
+    setState(() => _message = refusal);
   }
 
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final waits = _countDown.isActive;
     return ActOnce(builder: (once) => Scaffold(
       appBar: AppBar(title: Text(words.signInCodeTitle, key: ScreenTitle.titleKey)),
       body: SafeArea(
@@ -145,11 +117,8 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               const SizedBox(height: 16),
               TextButton(
                 key: EmailCodeScreen.anotherKey,
-                onPressed: once(waits ? null : _sendAnother),
-                child: Text(
-                  waits ? words.signInAnotherCodeIn.fill(['0:${'$_left'.padLeft(2, '0')}']) : words.signInAnotherCode,
-                  key: EmailCodeScreen.anotherKey.label,
-                ),
+                onPressed: once(_sendAnother),
+                child: Text(words.signInAnotherCode, key: EmailCodeScreen.anotherKey.label),
               ),
             ],
           ),
