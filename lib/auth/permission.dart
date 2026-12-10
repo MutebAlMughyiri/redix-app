@@ -183,10 +183,10 @@ enum Permission {
   /// See contracts' reports.
   seeContractReports(PermissionGroup.reports),
 
-  /// The Reports screen: the periodic reports (also needs every table).
+  /// The Reports screen: the periodic reports, whichever tables one sees (findings row 498).
   seeReports(PermissionGroup.reports),
 
-  /// Issue the next periodic report (also needs every table).
+  /// Issue the next periodic report, whichever tables one sees (findings row 498).
   generateReports(PermissionGroup.reports),
 
   /// The Excel and PDF of every report.

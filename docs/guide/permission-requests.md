@@ -9,7 +9,7 @@
 **What it is for:** asking for a permission you need, or to give one up, with your reason; whoever holds «Approve permission requests» or «Reject permission requests» decides (redix-api #112).
 **Who sees it:** everyone in a project, from **My permissions** on its home. Whoever holds «يرى طلبات الصلاحيات» (See permission requests) finds them in **Permission requests** on the home; anyone else sees the button gray.
 
-**My permissions** lists what you hold and the tables you see, read only. When a table is hidden from you, it says the periodic report is for those who see every table.
+**My permissions** lists what you hold and the tables you see, read only.
 
 | To | Do |
 | --- | --- |

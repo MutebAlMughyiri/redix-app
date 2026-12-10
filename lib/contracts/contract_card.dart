@@ -112,7 +112,7 @@ class ContractCard extends StatelessWidget {
                         ContractsScreen.fileKey(kind),
                         words.text(kind.wordKey),
                         () => handReportFile(context, files, _address, contract.name, kind),
-                        reason: project.wholeLacking(Permission.downloadReports, words),
+                        reason: project.lacking(Permission.downloadReports, words),
                       ),
                   ]),
                 ],

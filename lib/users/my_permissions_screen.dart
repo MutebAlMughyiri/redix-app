@@ -149,7 +149,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
                         ),
                         TableTicks(
                           heading: words.permissionsMineTables,
-                          hint: latest.seesEveryTable ? '' : words.reportsPeriodicNotForYou,
+                          hint: '',
                           categories: widget.tables.all,
                           sees: latest.seesTable,
                           onChangedOf: (_) => null,

@@ -4,6 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/reports/periodic_report_screen.dart';
+import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/users/table_ticks.dart';
 import 'package:redix/users/users_screen.dart';
@@ -36,7 +38,7 @@ void main() {
       expect([for (final entry in await Given.entries(member)) entry['id']], [seen]);
     });
 
-    phoneCase('D9, R7: صلاحياتي shows the tables one sees, read only, and that the periodic report is for whoever sees every table', ($) async {
+    phoneCase('D9: صلاحياتي shows the tables one sees, read only', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.seeReports]);
       final table = await Given.firstPurchaseTable(manager);
@@ -50,8 +52,18 @@ void main() {
       expect($.isTicked(TableTicks.tableKey(table.tableId)), isTrue);
       expect($.canTick(TableTicks.tableKey(table.tableId)), isFalse);
       expect($(TableTicks.tableKey(columns)), findsNothing);
-      await $.saysContaining(TableTicks.headingKey.subtitle, $.words.reportsPeriodicNotForYou);
       await $.picture('my-tables');
+    });
+
+    phoneCase('findings row 498: someone who sees only some tables opens Reports with seeReports, and reads the whole periodic report', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager, permissions: [Permission.seeReports]);
+      final table = await Given.firstPurchaseTable(manager);
+      await Given.tableUnticked(manager, member, await Given.table(manager, table.itemId, 'الأعمدة'));
+      await Given.reportIssued(manager);
+      await $.fromTheHome(member, HomeScreen.reportsKey(member.projectId));
+      await $.tapOn(ReportsScreen.periodicKey(1));
+      await $.reach($(PeriodicReportScreen.surplusKey));
     });
   });
 }

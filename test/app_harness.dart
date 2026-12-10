@@ -56,7 +56,7 @@ DateTime riyadhToday({Duration behind = Duration.zero}) {
 Map<String, String> wordsIn(String language) => {
   for (final key in [
     'app.title', 'app.version',
-    'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.periodicNotForYou', 'reports.tables', 'tables.isContract', 'tables.name', 'users.roleName', 'users.tables', 'users.tablesHint',
+    'categories.changeSide', 'categories.tableHasEntries', 'categories.invalidValue', 'permissions.mineTables', 'reports.ofItem', 'reports.tables', 'tables.isContract', 'tables.name', 'users.roleName', 'users.tables', 'users.tablesHint',
     'legal.privacy', 'legal.terms', 'legal.licenses',
     'entries.share', 'entries.notFound', 'approvals.showAll', 'entryShare.item', 'entryShare.supplier', 'entryShare.amount',
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',

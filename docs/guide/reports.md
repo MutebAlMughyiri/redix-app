@@ -6,7 +6,7 @@
 
 **What it is for:** seeing the project's money at a glance, and the reports that replace the manual statement.
 
-**Who sees it:** everyone in the project sees the home; the reports are for whoever holds **See reports**. Whoever holds **Generate reports** issues the periodic report and takes every report's PDF and Excel. The periodic report is only for whoever sees every table; a sheet's report shows the tables its reader sees, each with its share when the sheet calculates it. Without the permission, its button shows gray.
+**Who sees it:** everyone in the project sees the home; the reports are for whoever holds **See reports**. Whoever holds **Generate reports** issues the periodic report and takes every report's PDF and Excel. The periodic report is the whole project's, whichever tables you see; a sheet's report shows the tables its reader sees, each with its share when the sheet calculates it. Without the permission, its button shows gray.
 
 **The home** shows what waits for your approval, the surplus, revenue and expenses, the reconciliation difference, completion and cost, and expenses by category. Tap a category for its items, and an item for its report. The manager sets the completion with the pencil.
 

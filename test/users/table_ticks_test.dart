@@ -105,7 +105,7 @@ void main() {
     expect(api.sentUserChanges.single.$2['unseenTableIds'], [finishing]);
   });
 
-  testWidgets('D9, R7: صلاحياتي shows the tables one sees, read only, and says the periodic report is for whoever sees every table', (tester) async {
+  testWidgets('D9: صلاحياتي shows the tables one sees, read only', (tester) async {
     final api = project();
     api.projects.single['unseenTables'] = [columns];
     await openProject(tester, api);
@@ -114,16 +114,15 @@ void main() {
 
     expect((ticked(tester, TableTicks.tableKey(general)), ticked(tester, TableTicks.tableKey(columns))), (true, false));
     expect(tester.widget<CheckboxListTile>(find.byKey(TableTicks.tableKey(general).body)).onChanged, isNull);
-    expect(tester.widget<Text>(find.byKey(TableTicks.headingKey.subtitle)).data, isNotEmpty);
   });
 
-  testWidgets('R7: the periodic reports button is gray for someone who does not see every table', (tester) async {
+  testWidgets('findings row 498: the periodic reports button opens for someone holding seeReports who does not see every table', (tester) async {
     final api = project();
     api.projects.single['unseenTables'] = [columns];
     await openProject(tester, api);
 
     await showProjectSetting(tester, HomeScreen.reportsKey('project-0'));
-    expect(tester.widget<TextButton>(find.byKey(HomeScreen.reportsKey('project-0'))).onPressed, isNull);
+    expect(tester.widget<TextButton>(find.byKey(HomeScreen.reportsKey('project-0'))).onPressed, isNotNull);
   });
 }
 

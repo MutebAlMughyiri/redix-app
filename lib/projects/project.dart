@@ -119,7 +119,8 @@ class Project {
   /// Whether the signed-in user sees the table [tableId], a group or a contract: every one but those unticked for them (redix-api #106 D1, D9).
   bool seesTable(String tableId) => !_unseenTables.contains(tableId);
 
-  /// True while nothing is unticked for the signed-in user, so the periodic report, its files and the contracts' and VAT statements are theirs (redix-api #106 R7, R12).
+  /// True while nothing is unticked for the signed-in user, so the VAT statement and the reconciliation, one document for everyone, are theirs (redix-api #106 R12); the
+  /// periodic report asks no more than its permissions (findings row 498).
   bool get seesEveryTable => _unseenTables.isEmpty;
 
   /// True once the admin has let it in (BR-34).
@@ -143,7 +144,7 @@ class Project {
   String refusal(Permission permission, WordGetters words) => isFinished ? words.projectsProjectFinished : lacking(permission, words);
 
   /// Why the signed-in user may not use what [permission] allows over the whole project, empty while they may: one document for everyone needs every
-  /// table first (redix-api #106 R7, R12), then [permission].
+  /// table first (redix-api #106 R12), then [permission].
   String wholeLacking(Permission permission, WordGetters words) => seesEveryTable ? lacking(permission, words) : words.permissionsNeedsEveryTable;
 
   /// Whether the signed-in user may record an expense or revenue here now, which opens Add entry (redix-api #208 D16).

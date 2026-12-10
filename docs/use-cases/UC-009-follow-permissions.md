@@ -25,9 +25,8 @@
 | A project's Users | New user, Add an existing user; a menu on each row | Always, on this screen |
 | A person's permissions, the new-user form | A tick for each permission, under its group's heading, sixteen groups (redix-api #208 R15); the form starts with the seven every member holds ticked (R5); a tick beyond those gray without `grantPermissions`, the tables gray without `tickTables`, the role name gray without `nameRoles` (D20) | Always, on these screens |
 | A person's permissions, the new-user form | «الجداول»: each category folded, each item ticking its tables at once, half-ticked while some are, each table ticked while the person sees it (redix-api #106 D8) | Always, on these screens |
-| صلاحياتي | «الجداول التي تراها», read only, and under it that the periodic report is for whoever sees every table (redix-api #106 D9) | Always |
-| A project's card | Reports gray, never hidden, for someone who does not see every table; المصروفات and الإيرادات stay | The project's `unseenTables` is not empty (redix-api #106 R7) |
-| Contracts | The statement's PDF and Excel gray for someone who does not see every table | The project's `unseenTables` is not empty (redix-api #106 R12) |
+| صلاحياتي | «الجداول التي تراها», read only (redix-api #106 D9) | Always |
+| VAT statement | Its Excel gray for someone who does not see every table, as the API refuses it | The project's `unseenTables` is not empty (redix-api #106 R12) |
 
 `Permission` lists the API's permissions, each with its word and its group; a name the app does not know reads as nothing (redix-api #208 R14), so a permission the API adds is held by no control until the app names it.
 
@@ -53,5 +52,6 @@
 | redix-api #106 R4: unticking a table sends it and half-ticks its item; ticking it again sends it back | `table_ticks_test.dart` |
 | redix-api #106 D8: an item's tick unticks all its tables at once | `table_ticks_test.dart` |
 | redix-api #106 R3: a new person is added with the tables the form left unticked | `table_ticks_test.dart` |
-| redix-api #106 D9, R7: صلاحياتي shows the tables one sees, read only, and the periodic reports button is gray for someone narrowed | `table_ticks_test.dart` |
+| redix-api #106 D9: صلاحياتي shows the tables one sees, read only | `table_ticks_test.dart` |
+| Findings row 498: someone who sees only some tables opens Reports with `seeReports`, and reads the whole periodic report | `users/table_sight_test.dart` |
 | redix-api #106 on a real phone: a manager unticks a table and its entry leaves the person's القيود; صلاحياتي shows what one sees | `patrol_test/users/table_sight_test.dart` |

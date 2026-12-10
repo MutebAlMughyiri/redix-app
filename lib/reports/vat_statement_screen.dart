@@ -148,7 +148,7 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
             files: widget.files,
             address: '/projects/${widget.project.id}/vat-statement?from=$from&to=$to',
             name: VatStatementScreen.fileNameOf(period),
-            reason: widget.project.lacking(Permission.downloadVatStatement, Words.of(context)),
+            reason: widget.project.wholeLacking(Permission.downloadVatStatement, Words.of(context)),
             kinds: const [ReportFileKind.excel],
           ),
         ],

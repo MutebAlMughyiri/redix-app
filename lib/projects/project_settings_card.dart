@@ -99,7 +99,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     String lacking(Permission permission) => project.lacking(permission, words);
     final buttons = [
       _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), lacking(Permission.seeContracts)),
-      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), project.wholeLacking(Permission.seeReports, words)),
+      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), lacking(Permission.seeReports)),
       _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), lacking(Permission.seeExpenses)),
       _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), lacking(Permission.seeRevenue)),
       _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), lacking(Permission.seeSuppliers)),

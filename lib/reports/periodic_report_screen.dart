@@ -94,7 +94,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
             files: widget.files,
             address: '/projects/${project.id}/periodic-reports/${report.number}',
             name: 'report-${report.number}',
-            reason: project.wholeLacking(Permission.downloadReports, Words.of(context)),
+            reason: project.lacking(Permission.downloadReports, Words.of(context)),
             kinds: const [ReportFileKind.pdf, ReportFileKind.excel, ReportFileKind.print],
           ),
         ),
