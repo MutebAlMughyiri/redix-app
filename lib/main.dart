@@ -154,6 +154,10 @@ class RedixApp extends StatefulWidget {
 }
 
 class _RedixAppState extends State<RedixApp> {
+  /// The two looks, built once rather than at each build of the root (redix-api #160 A10).
+  static final _lightTheme = appThemeOf(Brightness.light);
+  static final _darkTheme = appThemeOf(Brightness.dark);
+
   var _wordsAttempt = 0;
   var _shared = PickedFile.none();
 
@@ -600,8 +604,8 @@ class _RedixAppState extends State<RedixApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: [for (final language in Words.languages) Locale(language)],
-        theme: appThemeOf(Brightness.light),
-        darkTheme: appThemeOf(Brightness.dark),
+        theme: _lightTheme,
+        darkTheme: _darkTheme,
         themeMode: widget.localConfig.themeMode,
         builder: (context, child) => withInspectorButton(
           Words.of(context).isEmpty ? NoWordsScreen(onRetry: _reloadWords) : child ?? const SizedBox.shrink(),

@@ -339,7 +339,7 @@ enum Permission {
   final PermissionGroup group;
 
   /// What can be ticked in a project, in this order: every permission but the system's own.
-  static List<Permission> get inAProject => values.where((permission) => permission.group != PermissionGroup.everywhere).toList();
+  static final List<Permission> inAProject = [for (final permission in values) if (permission.group != PermissionGroup.everywhere) permission];
 
   /// The seven every member holds, which the form adding a person ticks (redix-api #208 R5).
   static const everyMember = [seeSummary, seeOthersEntries, seeAccounts, seeAccountHistory, seeSuppliers, seeContracts, seeDocuments];
