@@ -56,6 +56,9 @@ class Pc {
     throw StateError('No code was mailed to $email');
   }
 
+  /// Keeps [value] as the API's setting [key], as an instance's settings file does through setup.sh (redix-app #129); the API answers it at the next /config.
+  static Future<void> keepSetting(String key, String value) => _ask('setting?${Uri.encodeComponent('$key=$value')}');
+
   /// Keeps one line about a case in a file on the PC: whether it passed, how long it took, and why it failed.
   static Future<void> note(String line) => _ask('note?${Uri.encodeComponent(line.length > 1500 ? line.substring(0, 1500) : line)}');
 

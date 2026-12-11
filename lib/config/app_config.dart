@@ -4,6 +4,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appBuildNumber;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,6 +86,8 @@ class AppConfig extends ChangeNotifier {
   var _pageSize = 0;
   var _pageMost = 0;
   var _googleSignIn = 0;
+  var _minimumBuild = 0;
+  var _updateLink = '';
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -116,6 +119,16 @@ class AppConfig extends ChangeNotifier {
 
   /// Whether the API's instance offers signing in with Google, its googleSignIn (redix-api #188 R7): the sign-in screen shows Google's button only then.
   bool get offersGoogleSignIn => _googleSignIn == 1;
+
+  /// This build's number, which every test build carries as its GitHub run number (redix-app #129 D1); 0 for a build that names none.
+  static final thisBuild = int.tryParse(appBuildNumber ?? '') ?? 0;
+
+  /// Whether this build is below the lowest the API serves, its appMinimumBuild, so the update screen alone opens (redix-app #129 R1, R7); never while
+  /// the minimum is 0.
+  bool get mustUpdate => thisBuild < _minimumBuild;
+
+  /// Where the update screen's Update button sends the phone, the API's appUpdateLink (redix-app #129 R4); empty until the instance names one.
+  String get updateLink => _updateLink;
 
   /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (redix-api #190 R18, #107 R8). Any code has it before
   /// the config was first read.
@@ -159,6 +172,8 @@ class AppConfig extends ChangeNotifier {
     _pageSize = _wholeOf(values, 'pageSize');
     _pageMost = _wholeOf(values, 'pageMost');
     _googleSignIn = _wholeOf(values, 'googleSignIn');
+    _minimumBuild = _wholeOf(values, 'appMinimumBuild');
+    _updateLink = '${values['appUpdateLink'] ?? ''}';
     notifyListeners();
   }
 

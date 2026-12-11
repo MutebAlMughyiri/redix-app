@@ -2,8 +2,10 @@
 # Use of this file is governed by the LICENSE file at the root of this repository.
 
 # What a Patrol case on the phone cannot do for itself. The Patrol run starts this on the PC, and a case asks it over port 5011 (patrol_test/support/pc.dart).
-# The run names the phone, the file each case's line is kept in and the folder the API keeps its emails in, so no path on a PC sits in the repo (redix-api #118).
-param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Emails)
+# The run names the phone, the file each case's line is kept in, the folder the API keeps its emails in, and the API's program and database, so no path on a PC sits in
+# the repo (redix-api #118).
+param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Emails, [Parameter(Mandatory)][string]$Server,
+  [Parameter(Mandatory)][string]$Database)
 # The app Patrol runs: always dev (redix-app #95). Its activity keeps the code's own package, redix.
 $App = 'com.techdetails.redix.dev.local'
 # The phone's own dark mode as it was before a case first changed it, so /phone/restore puts back whatever the owner chose (redix-app #97); empty while nothing changed it.
@@ -66,6 +68,13 @@ while ($true) {
         Where-Object { (Get-Content $_.FullName -TotalCount 1) -eq $to })
       if ($mails.Count -gt 0) { $body = [regex]::Match(((Get-Content $mails[0].FullName | Select-Object -Skip 3) -join "`n"), '\b\d{4}\b').Value }
       if ($body) { $mails | Remove-Item } else { $answer = '404 Not Found' }
+    }
+    # Keeps a setting, key=value, in the API's database through the program's own settings import, as setup.sh keeps an instance's (redix-app #129); /config answers it
+    # at once.
+    '/setting' {
+      $env:REDIX_Database__Path = $Database
+      "REDIX_$([uri]::UnescapeDataString($query))" | & $Server settings import 2>&1 | Out-Null
+      if ($LASTEXITCODE -ne 0) { $answer = '500 Internal Server Error' }
     }
     '/note' { Add-Content -Path $Results -Value ([uri]::UnescapeDataString($query)) -Encoding UTF8 }
     default { $answer = '404 Not Found' }

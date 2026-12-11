@@ -93,6 +93,7 @@ import 'config/app_config.dart';
 import 'config/local_config.dart';
 import 'entries/entry_link_screen.dart';
 import 'ui/app_theme.dart';
+import 'update/update_screen.dart';
 import 'accounts/account_history.dart';
 import 'accounts/account_history_screen.dart';
 import 'users/my_permissions_screen.dart';
@@ -165,7 +166,8 @@ class _RedixAppState extends State<RedixApp> {
   var _afterSignIn = '';
   late final StreamSubscription<PickedFile> _sharing;
 
-  /// Renews the session each time the app comes back to the screen, so it learns soon what changed while it was away (redix-api #126 R6).
+  /// Renews the session and reads the config each time the app comes back to the screen, so it learns soon what changed while it was away (redix-api #126 R6,
+  /// redix-app #129 R3).
   late final AppLifecycleListener _lifecycle;
   late final _projects = Projects(widget.session);
   late final _joinRequests = JoinRequests(widget.session);
@@ -211,7 +213,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _router = GoRouter(
     navigatorKey: inspectorNavigatorKey,
     initialLocation: HomeScreen.landingOf(widget.session),
-    refreshListenable: widget.session.access,
+    refreshListenable: Listenable.merge([widget.session.access, config]),
     redirect: (context, state) => _redirect(state.matchedLocation) ?? _refusal(state),
     routes: [
       GoRoute(path: ProjectsScreen.path, builder: (context, state) => ProjectsScreen(projects: _projects, joins: _joinRequests, session: widget.session, notifications: _notifications)),
@@ -226,6 +228,7 @@ class _RedixAppState extends State<RedixApp> {
           onDone: _letGoOfShared,
         ),
       ),
+      GoRoute(path: UpdateScreen.path, builder: (context, state) => const UpdateScreen()),
       GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: widget.session, language: widget.language, localConfig: widget.localConfig)),
       GoRoute(
         path: EmailCodeScreen.path,
@@ -526,8 +529,17 @@ class _RedixAppState extends State<RedixApp> {
     return needs.isEmpty || project.isNone || needs.any(project.may) ? null : RefusedScreen.pathOf(project.id, needs.first);
   }
 
+  /// Where [location] leads: the update screen alone while this build is below the API's minimum, and away from it once it is not (redix-app #129 R1, R7); then
+  /// sign-in while the session is closed, and on from sign-in once it opens.
   String? _redirect(String location) {
+    final onUpdate = location == UpdateScreen.path;
+    if (config.mustUpdate) {
+      return onUpdate ? null : UpdateScreen.path;
+    }
     final session = widget.session;
+    if (onUpdate) {
+      return HomeScreen.landingOf(session);
+    }
     if (!session.isOpen) {
       if (location == SignInScreen.path || location == EmailCodeScreen.path || location == GoogleSignedInScreen.path) {
         return null;
@@ -560,9 +572,15 @@ class _RedixAppState extends State<RedixApp> {
     super.initState();
     unawaited(_outbox.start());
     _sharing = widget.capture.shared().listen(_openShared);
-    _lifecycle = AppLifecycleListener(onResume: widget.session.renew);
+    _lifecycle = AppLifecycleListener(onResume: _renew);
     unawaited(LauncherAddEntry.listen(_router.go));
     widget.session.access.addListener(_forgetEntriesOnceClosed);
+  }
+
+  /// On coming back to the screen, renews the session and reads the config again, which may now require a newer build (redix-app #129 R3, D4).
+  void _renew() {
+    unawaited(widget.session.renew());
+    unawaited(config.refresh());
   }
 
   /// Empties the home-screen widget's rows however the session ends, signed out or refused (redix-app #86 R10).

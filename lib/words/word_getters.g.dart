@@ -3245,6 +3245,18 @@ mixin WordGetters {
   /// The word `transfers.unknownAccount`.
   String get transfersUnknownAccount => text('transfers.unknownAccount');
 
+  /// The word `update.button`.
+  String get updateButton => text('update.button');
+
+  /// The word `update.noLink`.
+  String get updateNoLink => text('update.noLink');
+
+  /// The word `update.title`.
+  String get updateTitle => text('update.title');
+
+  /// The word `update.why`.
+  String get updateWhy => text('update.why');
+
   /// The word `users.add`.
   String get usersAdd => text('users.add');
 

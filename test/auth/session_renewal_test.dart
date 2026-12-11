@@ -63,7 +63,7 @@ void main() {
     await bringBack(tester, api);
 
     expect(api.refreshes, 1);
-    expect(api.sentReads, isEmpty);
+    expect(api.sentReads, ['/config'], reason: 'coming back reads only the config, which may require a newer build (redix-app #129 R3)');
   });
 
   testWidgets('redix-api #126 R6: an API that refuses even a renewed token renews once for the refused project list and reads it once more, never renewing and reading in a loop', (tester) async {
