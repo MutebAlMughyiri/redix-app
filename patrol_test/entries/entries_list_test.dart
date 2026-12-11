@@ -18,6 +18,7 @@ import 'package:redix/ui/search_icons.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/search_steps.dart';
 import '../support/steps.dart';
@@ -37,6 +38,16 @@ Future<void> findNumber(PatrolIntegrationTester $, int number) async {
 
 void main() {
   phoneClass('The list of entries (UC-033)', () {
+    phoneCase('redix-api #1 AC-N05: a project of 1,000 entries opens its list within 2 seconds', ($) async {
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      final entries = [for (var entry = 1; entry <= 1000; entry++) await Given.entry(manager, accountId: account)];
+      await $.onTheHome(manager);
+      final opened = await $.timeFromTap(HomeScreen.searchEntriesKey(manager.projectId), find.descendant(of: find.byType(EntriesScreen), matching: find.byKey(EntriesScreen.rowKey(entries.last))));
+      await Pc.note('AC-N05: the list of 1,000 entries opened in ${opened.inMilliseconds} ms');
+      expect(opened, lessThan(const Duration(seconds: 2)));
+    });
+
     phoneCase('the owner, 12 Nov 2026: everyone sees all entries from the start, and قيودي keeps their own', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);

@@ -304,6 +304,18 @@ extension Steps on PatrolIntegrationTester {
     await this(key).enterText(text);
   }
 
+  /// How long [shown] takes to be built once [tapped] is tapped, counted from the tap and looked at frame by frame, so the time holds no wait of the
+  /// steps' own (redix-api #1 AC-N05); 30 seconds at most. [tapped] is brought into view first.
+  Future<Duration> timeFromTap(Key tapped, Finder shown) async {
+    await goTo(this(tapped));
+    final clock = Stopwatch()..start();
+    await tester.tap(find.byKey(tapped));
+    while (shown.evaluate().isEmpty && clock.elapsed < const Duration(seconds: 30)) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    return clock.elapsed;
+  }
+
   /// Brings [key] into view and taps it.
   Future<void> tapOn(Key key) async {
     await goTo(this(key));

@@ -45,6 +45,18 @@ void main() {
       await $.reach($(ReportsScreen.periodicKey(1)));
     });
 
+    phoneCase('redix-api #1 AC-N05: a project of 1,000 approved entries issues its periodic report within 5 seconds', ($) async {
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      await Given.entriesApproved(manager, [for (var entry = 1; entry <= 1000; entry++) await Given.entry(manager, accountId: account)]);
+      await onReports($, manager);
+      await $.tapOn(ReportsScreen.issueKey);
+      await $.reach($(ConfirmDialog.confirmKey));
+      final issued = await $.timeFromTap(ConfirmDialog.confirmKey, find.byKey(ReportsScreen.periodicKey(1)));
+      await Pc.note('AC-N05: the periodic report of 1,000 approved entries was issued in ${issued.inMilliseconds} ms');
+      expect(issued, lessThan(const Duration(seconds: 5)));
+    });
+
     phoneCase('a report opens as it was issued, with the difference from the last', ($) async {
       await onReportOne($);
       await $.reach($(PeriodicReportScreen.titleKey));
