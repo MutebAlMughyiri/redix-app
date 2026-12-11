@@ -568,7 +568,7 @@ void main() {
           ..addEntry(status: 'rejected', rejectionReason: 'الصورة غير واضحة')
           ..entryDetails['entry-0'] = {
             'tableId': FakeApi.firstTableOf(item),
-            'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': '{}', 'paymentMethodId': method['id']!, 'supplierId': supplier['id']!},
+            'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': amount, 'movement': amount < 0 ? 'minus' : 'plus', 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': '{}', 'paymentMethodId': method['id']!, 'supplierId': supplier['id']!},
             'isOutsideContract': false,
             'attachments': [fileOf(attachmentId), ...moreFiles],
           };
@@ -724,7 +724,7 @@ void main() {
           ..addEntry(kind: 'contractorPayment', status: 'rejected', rejectionReason: 'المبلغ خطأ')
           ..entryDetails['entry-0'] = {
             'tableId': contract['id']!,
-            'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': 500, 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}', 'paymentMethodId': method['id']!},
+            'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': 500, 'movement': 'plus', 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}', 'paymentMethodId': method['id']!},
             'isOutsideContract': true,
             'attachments': const <Object>[],
           };
@@ -756,7 +756,7 @@ void main() {
           ..addEntry(kind: 'contractorPayment', status: status, amount: amount)
           ..entryDetails['entry-0'] = {
             'tableId': contract['id']!,
-            'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': status, 'entryDate': '2026-11-05', 'amount': amount, 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}'},
+            'entry': {'id': 'entry-0', 'kind': 'contractorPayment', 'status': status, 'entryDate': '2026-11-05', 'amount': amount, 'movement': amount < 0 ? 'minus' : 'plus', 'accountId': account['id']!, 'description': 'دفعة', 'columnValues': '{}'},
             'isOutsideContract': isOutside,
             'attachments': const <Object>[],
           };

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'entry_attachment.dart';
 import 'entry_status.dart';
+import 'movement_type.dart';
 
 /// An entry as the API keeps it, whatever its table, read to fill Add entry when it is changed (UC-033, findings row 165, redix-api #110).
 class SavedEntry {
@@ -16,6 +17,7 @@ class SavedEntry {
       tableId: json['tableId'] as String,
       status: EntryStatus.values.byName(entry['status'] as String),
       amount: (entry['amount'] as num).toDouble(),
+      movement: MovementType.values.byName(entry['movement'] as String),
       date: DateTime.parse(entry['entryDate'] as String),
       description: entry['description'] as String,
       accountId: entry['accountId'] as String? ?? '',
@@ -32,6 +34,7 @@ class SavedEntry {
     : tableId = '',
       status = EntryStatus.draft,
       amount = 0,
+      movement = MovementType.none,
       date = DateTime(1),
       description = '',
       accountId = '',
@@ -45,6 +48,7 @@ class SavedEntry {
     required this.tableId,
     required this.status,
     required this.amount,
+    required this.movement,
     required this.date,
     required this.description,
     required this.accountId,
@@ -61,8 +65,11 @@ class SavedEntry {
   /// Where it stands.
   final EntryStatus status;
 
-  /// Its total; negative for a credit note or a deduction.
+  /// Its total as counted, turned by the action of every column it sets on (redix-api #211 R2); typed above zero, so Add entry shows it unsigned.
   final double amount;
+
+  /// «نوع الحركة» as it was chosen, none when its table does not ask it (redix-api #211 R6, D8).
+  final MovementType movement;
 
   /// Its date.
   final DateTime date;

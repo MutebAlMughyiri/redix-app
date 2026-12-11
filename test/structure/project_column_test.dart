@@ -16,6 +16,7 @@ void main() {
     'key': 'custom.area',
     'name': 'المساحة',
     'holds': holds,
+    'action': 'none',
     'isRequired': false,
     'showInReports': true,
     'choices': choices,
@@ -47,7 +48,7 @@ void main() {
   });
 
   test('redix-api #196 R8: a value is what a project may hold more than once', () {
-    expect([for (final holds in ColumnHolds.values) if (holds.isValue) holds], [ColumnHolds.text, ColumnHolds.number, ColumnHolds.money, ColumnHolds.date, ColumnHolds.list]);
+    expect([for (final holds in ColumnHolds.values) if (holds.isValue) holds], [ColumnHolds.text, ColumnHolds.number, ColumnHolds.money, ColumnHolds.date, ColumnHolds.list, ColumnHolds.toggle]);
   });
 
   test('redix-api #193 D4: a new entry is offered no stopped choice, and one that chose it keeps it', () {
@@ -60,7 +61,7 @@ void main() {
   test('redix-api #196 R8: an entry table requires the columns it names, marked on their fields, and no other', () {
     final table = EntryTable.fromJson({'id': 'table-0', 'kind': 'table', 'name': 'الحفر', 'columnKeys': ['custom.area', 'description'], 'requiredKeys': ['custom.area']}, itemId: 'item-0', itemName: 'الحفر', isRevenue: false);
     final area = columnOf('number');
-    final note = ProjectColumn.fromJson({'id': 'column-1', 'key': 'description', 'name': 'الوصف', 'holds': 'description', 'showInReports': true, 'choices': <Object>[]});
+    final note = ProjectColumn.fromJson({'id': 'column-1', 'key': 'description', 'name': 'الوصف', 'holds': 'description', 'action': 'none', 'showInReports': true, 'choices': <Object>[]});
 
     expect((table.requires(area), table.labelOf(area)), (true, 'المساحة *'));
     expect((table.requires(note), table.labelOf(note)), (false, 'الوصف'));

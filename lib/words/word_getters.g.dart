@@ -107,6 +107,12 @@ mixin WordGetters {
   /// The word `accounts.unknownCustodian`.
   String get accountsUnknownCustodian => text('accounts.unknownCustodian');
 
+  /// The word `action.negate`.
+  String get actionNegate => text('action.negate');
+
+  /// The word `action.none`.
+  String get actionNone => text('action.none');
+
   /// The word `app.title`.
   String get appTitle => text('app.title');
 
@@ -266,6 +272,9 @@ mixin WordGetters {
   /// The word `biometrics.useCode`.
   String get biometricsUseCode => text('biometrics.useCode');
 
+  /// The word `categories.actionCounted`.
+  String get categoriesActionCounted => text('categories.actionCounted');
+
   /// The word `categories.categoryHasItems`.
   String get categoriesCategoryHasItems => text('categories.categoryHasItems');
 
@@ -383,6 +392,12 @@ mixin WordGetters {
   /// The word `categories.unknownSupplier`.
   String get categoriesUnknownSupplier => text('categories.unknownSupplier');
 
+  /// The word `columns.action`.
+  String get columnsAction => text('columns.action');
+
+  /// The word `columns.actionCounted`.
+  String get columnsActionCounted => text('columns.actionCounted');
+
   /// The word `columns.choiceName`.
   String get columnsChoiceName => text('columns.choiceName');
 
@@ -415,6 +430,9 @@ mixin WordGetters {
 
   /// The word `columns.inReports`.
   String get columnsInReports => text('columns.inReports');
+
+  /// The word `columns.invalidAction`.
+  String get columnsInvalidAction => text('columns.invalidAction');
 
   /// The word `columns.invalidHolds`.
   String get columnsInvalidHolds => text('columns.invalidHolds');
@@ -520,6 +538,9 @@ mixin WordGetters {
 
   /// The word `columns.typeText`.
   String get columnsTypeText => text('columns.typeText');
+
+  /// The word `columns.typeToggle`.
+  String get columnsTypeToggle => text('columns.typeToggle');
 
   /// The word `columns.usedBy`.
   String get columnsUsedBy => text('columns.usedBy');
@@ -932,9 +953,6 @@ mixin WordGetters {
   /// The word `expenses.date`.
   String get expensesDate => text('expenses.date');
 
-  /// The word `expenses.deductionNeedsDescription`.
-  String get expensesDeductionNeedsDescription => text('expenses.deductionNeedsDescription');
-
   /// The word `expenses.description`.
   String get expensesDescription => text('expenses.description');
 
@@ -970,9 +988,6 @@ mixin WordGetters {
 
   /// The word `expenses.loadFailed`.
   String get expensesLoadFailed => text('expenses.loadFailed');
-
-  /// The word `expenses.movementNeeded`.
-  String get expensesMovementNeeded => text('expenses.movementNeeded');
 
   /// The word `expenses.noAccount`.
   String get expensesNoAccount => text('expenses.noAccount');
@@ -3187,6 +3202,9 @@ mixin WordGetters {
 
   /// The word `timeZone.riyadh`.
   String get timeZoneRiyadh => text('timeZone.riyadh');
+
+  /// The word `toggle.on`.
+  String get toggleOn => text('toggle.on');
 
   /// The word `transfers.accountDisabled`.
   String get transfersAccountDisabled => text('transfers.accountDisabled');

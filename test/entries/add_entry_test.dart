@@ -510,22 +510,19 @@ void main() {
     expect(opened.api.sentEntries, isEmpty);
   });
 
-  testWidgets('redix-api #193 R47: the movement type starts empty, and an entry without one is refused, draft or sent, its field marked', (tester) async {
+  testWidgets('redix-api #211 D2, D8: the movement type starts empty; a table requiring it refuses to send without it, its field marked, and keeps a draft', (tester) async {
     final opened = await openExpense(tester);
     await pickItem(tester, opened.api, opened.item);
     await type(tester, AddEntryScreen.amountKey, '6000');
     expect(tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
     expect(shown(tester, AddEntryScreen.movementKey.label), 'نوع الحركة *');
 
-    for (final button in [AddEntryScreen.draftKey, AddEntryScreen.sendKey]) {
-      await tapVisible(tester, opened.api, button);
-      expect(shown(tester, AddEntryScreen.movementErrorKey), 'en expenses.movementNeeded', reason: '$button');
-    }
+    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
+    expect(shown(tester, AddEntryScreen.movementErrorKey), 'en expenses.requiredColumnMissing');
     expect(opened.api.sentEntries, isEmpty);
 
-    await chooseMovement(tester, opened.api, MovementType.plus);
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
-    expect(opened.api.sentEntries.single['movement'], 'plus');
+    expect(opened.api.sentEntries.single.containsKey('movement'), isFalse);
   });
 
   testWidgets('redix-api #193 R47: a movement type chosen is changed for the other, never taken back', (tester) async {
@@ -843,7 +840,7 @@ void main() {
     expect(opened.api.sentEntries, isEmpty);
   });
 
-  testWidgets("D14: a deduction that does not say why is refused here with the API's word, where its table asks a description", (tester) async {
+  testWidgets('redix-api #211 R14, D5: a deduction is kept without saying why', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
     await chooseMovement(tester, opened.api, MovementType.minus);
@@ -851,8 +848,8 @@ void main() {
 
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
-    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.deductionNeedsDescription');
-    expect(opened.api.sentEntries, isEmpty);
+    final sent = opened.api.sentEntries.single;
+    expect((sent['movement'], sent['amount'], sent['description']), ('minus', 136, ''));
   });
 
   testWidgets('who holds no recordEntries has no way in', (tester) async {

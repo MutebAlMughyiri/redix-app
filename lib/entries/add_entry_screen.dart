@@ -60,10 +60,10 @@ import '../ui/refusal_text.dart';
 import '../ui/act_once.dart';
 
 /// إضافة قيد (UC-022, UC-027, redix-app #84, redix-api #110, #193): one form adds an entry to any table, and the table chosen says what it is. It asks its file, where a column
-/// holds one, its table, then every other column of the table's set in the set's order (D7): the date, the movement type, the account and the amount, which every set has, and the description, the supplier,
-/// the payment method, inside or outside the contract, and values of its own, only where the set has them. A contract's payment shows the contract's figures
-/// under its amount, where going beyond its value only warns. The movement type says whether the amount, typed above zero, is added to the table or taken out (R47, R48), and an
-/// expense's taken out is a deduction, which says why in its description. It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
+/// holds one, its table, then every other column of the table's set in the set's order (D7): the date, the account and the amount, which every set has, and the description,
+/// the movement type, the supplier, the payment method, inside or outside the contract, toggles and values of its own, only where the set has them. A contract's payment shows
+/// the contract's figures under its amount, where going beyond its value only warns. The amount, typed above zero, counts turned by the action of every column the entry sets
+/// on (redix-api #211 R2). It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
 class AddEntryScreen extends StatefulWidget {
   /// The screen entering an entry in [project], recorded through [recording], into one of [tables], showing a contract's figures from [contracts], picking from [accounts] or
   /// [projectAccounts], [paymentMethods] and [suppliers], asking the project's [columns] each table ticks, keeping the file through [attachments]
@@ -354,7 +354,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         ..accountId = saved.accountId
         ..paymentMethodId = saved.paymentMethodId;
       _date = saved.date;
-      _movement = MovementType.of(saved.amount);
+      _movement = saved.movement;
       _amount.text = formatPlain(saved.amount.abs());
       _file.attachmentId = saved.attachmentId;
       _columnValues.addAll(saved.columnValues);
@@ -427,8 +427,15 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     return number.isNaN ? 0 : number;
   }
 
-  /// Whether it is a deduction that says why: an expense's amount taken out, in a table whose set holds a description (D14), as the API's refusalOfTyped asks it.
-  bool get _isDeduction => _table.isExpense && _movement == MovementType.minus && _asks(ColumnHolds.description);
+  /// The amount as the entry counts it: as typed, turned by the action of every column it sets on - a toggle ticked, «نوع الحركة» at «سحب مبلغ» - as the API's
+  /// entries.Request.Counted counts it (redix-api #211 D11).
+  double get _counted => _asked.where(_setsOn).fold(_typedAmount, (amount, column) => column.applied(amount));
+
+  bool _setsOn(ProjectColumn column) => switch (column.holds) {
+    ColumnHolds.movement => _movement == MovementType.minus,
+    ColumnHolds.toggle => _valueOf(column) == ProjectColumn.on,
+    _ => false,
+  };
 
   /// The contract of the table chosen; none for any other table.
   Contract get _contract => widget.contracts.all.where((contract) => _table.asksContract && contract.id == _table.id).firstOrNull ?? Contract.none();
@@ -438,7 +445,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     'id': _entryId,
     if (!_table.isNone) ...{'itemId': _table.itemId, 'tableId': _table.id},
     'date': apiDate(_date),
-    if (_movement != MovementType.none) 'movement': _movement.name,
+    if (_asks(ColumnHolds.movement) && _movement != MovementType.none) 'movement': _movement.name,
     if (_amount.text.trim().isNotEmpty) 'amount': parseNumber(_amount.text),
     if (_asks(ColumnHolds.description)) 'description': _description.text,
     if (_asks(ColumnHolds.supplier) && _supplier.id.isNotEmpty) 'supplierId': _supplier.id,
@@ -460,13 +467,14 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     ColumnHolds.account => _accountId.isEmpty,
     ColumnHolds.paymentMethod => _payment.paymentMethodId.isEmpty,
     ColumnHolds.file => _file.picked.isNone && _file.attachmentId.isEmpty,
-    ColumnHolds.entryDate || ColumnHolds.movement || ColumnHolds.entryAmount || ColumnHolds.agreement => false,
+    ColumnHolds.movement => _movement == MovementType.none,
+    ColumnHolds.entryDate || ColumnHolds.entryAmount || ColumnHolds.agreement => false,
     _ => _valueOf(column).trim().isEmpty,
   };
 
   /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about, in the API's order (redix-api #107 R2): no table; an amount that is
-  /// no number or has more than two decimals; a description longer than an entry keeps (BR-11); no movement type (R47); a deduction without its reason (D14); an amount not above
-  /// zero (R48); a value its column refuses (FR-41); or, when [submit], the first of the required columns left empty. The refusal is empty when nothing does.
+  /// no number or has more than two decimals; a description longer than an entry keeps (BR-11); an amount not above zero (R48); a value its column refuses (FR-41); or,
+  /// when [submit], the first of the required columns left empty, the movement type among them (redix-api #211 D2). The refusal is empty when nothing does.
   ({String refusal, String columnKey}) _whatIsWrong(bool submit) {
     String keyOf(Iterable<ProjectColumn> columns) => columns.map((column) => column.key).firstOrNull ?? '';
     if (_table.isNone) {
@@ -480,12 +488,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     }
     if (config.isTooLong(_description.text, Limit.entryDescription)) {
       return (refusal: 'expenses.invalidDescription', columnKey: '');
-    }
-    if (_movement == MovementType.none) {
-      return (refusal: 'expenses.movementNeeded', columnKey: keyOf(_asked.where((column) => column.holds == ColumnHolds.movement)));
-    }
-    if (_isDeduction && _description.text.trim().isEmpty) {
-      return (refusal: 'expenses.deductionNeedsDescription', columnKey: '');
     }
     if (_typedAmount <= 0) {
       return (refusal: 'expenses.invalidAmount', columnKey: '');
@@ -580,6 +582,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         onChanged: draw,
       ),
       ColumnHolds.agreement => _agreementField(column, words),
+      ColumnHolds.toggle => _toggleField(column),
       _ => ColumnValueField(
         column: column,
         label: _table.labelOf(column),
@@ -591,7 +594,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     };
   }
 
-  /// «نوع الحركة»: none chosen until the person says (R47).
+  /// «نوع الحركة»: none chosen until the person says (redix-api #211 D2).
   Widget _movementField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
@@ -612,6 +615,16 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     ],
   );
 
+  /// A toggle, «نعم أو لا»: off on a new entry, never required (redix-api #211 R16); ticking it redraws a contract's figures.
+  Widget _toggleField(ProjectColumn column) => CheckboxListTile(
+    key: AddEntryScreen.columnKey(column.key),
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    title: Text(_table.labelOf(column)),
+    value: _valueOf(column) == ProjectColumn.on,
+    onChanged: (ticked) => setState(() => _columnValues[column.key] = ticked ?? false ? ProjectColumn.on : ''),
+  );
+
   /// The amount, and for a contract's payment the contract's figures with it counted under it.
   Widget _amountField(ProjectColumn column) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -620,7 +633,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       _textField(AddEntryScreen.amountKey, _amount, column, isNumber: true),
       if (_table.asksContract)
         // Only the contract's figures follow the amount as it is typed; a keystroke draws them again, never the whole form (redix-api findings row 404).
-        ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _movement.kept(_typedAmount)) - _saved.heldBy(_table.id))),
+        ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _counted) - _saved.heldBy(_table.id))),
     ],
   );
 

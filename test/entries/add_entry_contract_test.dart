@@ -118,7 +118,7 @@ void main() {
     expect(opened.api.sentEntries.single['isOutsideContract'], isTrue);
   });
 
-  testWidgets('AC-14.1, D14, redix-api #193 R48: a deduction is money taken out, which raises what remains and says why in its notes', (tester) async {
+  testWidgets('AC-14.1, redix-api #211 R12: a deduction is money taken out, which raises what remains', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
 
@@ -126,10 +126,6 @@ void main() {
     await type(tester, AddEntryScreen.amountKey, '136');
 
     expect(shown(tester, AddEntryScreen.remainingKey), '4,136.00');
-
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
-    expect(opened.api.sentEntries, isEmpty);
-    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.deductionNeedsDescription');
 
     await type(tester, AddEntryScreen.descriptionKey, 'خصم من المبلط');
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);

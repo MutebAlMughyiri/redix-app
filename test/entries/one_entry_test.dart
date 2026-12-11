@@ -309,7 +309,7 @@ void main() {
       ..addEntry(kind: 'revenue', status: 'rejected', rejectionReason: 'أرفق الإيصال', tableName: 'شريك أ (رأس المال)', amount: -300)
       ..entryDetails['entry-0'] = {
         'tableId': capital,
-        'entry': {'id': 'entry-0', 'kind': 'revenue', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': -300, 'accountId': account, 'description': 'سحب', 'columnValues': '{}'},
+        'entry': {'id': 'entry-0', 'kind': 'revenue', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': -300, 'movement': 'minus', 'accountId': account, 'description': 'سحب', 'columnValues': '{}'},
         'isOutsideContract': false,
         'attachments': const <Object>[],
       };

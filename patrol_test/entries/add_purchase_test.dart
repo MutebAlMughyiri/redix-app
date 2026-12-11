@@ -248,23 +248,24 @@ void main() {
       await $.says(AddEntryScreen.messageKey, $.words.expensesRequiredColumnMissing);
     });
 
-    phoneCase('redix-api #193 R47: the movement type starts empty, and an entry without one is refused', ($) async {
+    phoneCase('redix-api #211 D2: the movement type starts empty, and a table requiring it does not send an entry without one', ($) async {
       final made = await onPurchase($);
       await $.goTo($(AddEntryScreen.movementKey));
       expect($.tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
       await $.fill(AddEntryScreen.amountKey, '50');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
-      await $.says(AddEntryScreen.movementErrorKey, $.words.expensesMovementNeeded);
+      await $.says(AddEntryScreen.movementErrorKey, $.words.expensesRequiredColumnMissing);
       expect(await Given.entries(made.manager), isEmpty);
     });
 
-    phoneCase('D14: a deduction with no notes is refused', ($) async {
+    phoneCase('redix-api #211 R14: a deduction with no notes is sent, counted below zero', ($) async {
       final made = await onPurchase($);
       await $.fillAmount('50', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
-      await $.says(AddEntryScreen.messageKey, $.words.expensesDeductionNeedsDescription);
+      await $.messageShows('expenses.sent');
+      expect((await Given.entries(made.manager)).single['amount'], -50);
     });
 
     phoneCase('open question 4: without chargeAnyAccount only the accounts held are offered', ($) async {

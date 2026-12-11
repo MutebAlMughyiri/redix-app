@@ -21,10 +21,13 @@ enum ColumnHolds {
   /// One of the column's own choices (redix-api #196, D4).
   list,
 
+  /// «نعم أو لا», on or off: kept as [ProjectColumn.on] when on, nothing when off (redix-api #211 D9).
+  toggle,
+
   /// The entry's date, which every table has (R7).
   entryDate,
 
-  /// «نوع الحركة», whether the entry adds its amount or takes it out, which every table has (R7).
+  /// «نوع الحركة», whether the entry adds its amount or takes it out, which a table asks or not (redix-api #211 D7).
   movement,
 
   /// The entry's amount, which every table has (R7).
@@ -50,7 +53,16 @@ enum ColumnHolds {
 
   /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
   /// column of each per project (G4).
-  bool get isValue => index <= list.index;
+  bool get isValue => index <= toggle.index;
+}
+
+/// What a column does to its entry's amount when the entry sets it on (redix-api #211 R2, D6), as the API names it.
+enum ColumnAction {
+  /// Nothing: the column is a label.
+  none,
+
+  /// The amount × −1.
+  negate,
 }
 
 /// One choice of a list column: its id, which an entry keeps, its name, and whether an entry is still offered it (redix-api #196, D4).
@@ -82,11 +94,15 @@ class ProjectColumn {
         json['key'] as String,
         json['name'] as String,
         ColumnHolds.values.byName(json['holds'] as String),
+        ColumnAction.values.byName(json['action'] as String),
         [for (final choice in json['choices'] as List<dynamic>? ?? const []) ColumnChoice.fromJson(choice as Map<String, dynamic>)],
       );
 
 
-  ProjectColumn._(this.id, this.key, this.name, this.holds, this.choices);
+  ProjectColumn._(this.id, this.key, this.name, this.holds, this.action, this.choices);
+
+  /// What a toggle keeps when it is on (redix-api #211 D9).
+  static const on = 'true';
 
   /// The column's id.
   final String id;
@@ -99,6 +115,12 @@ class ProjectColumn {
 
   /// What it holds, which never changes (D6).
   final ColumnHolds holds;
+
+  /// What it does to the amount of an entry that sets it on (redix-api #211 R2, R12).
+  final ColumnAction action;
+
+  /// [amount] turned by the column's action, as the API's structure.Action.Applied turns it (redix-api #211 D11).
+  double applied(double amount) => action == ColumnAction.negate ? -amount : amount;
 
   /// A list column's choices, a stopped one included, in order; empty for any other.
   final List<ColumnChoice> choices;

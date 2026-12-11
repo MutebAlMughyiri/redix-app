@@ -146,12 +146,13 @@ void main() {
       expect($(TablePicker.optionKey(contract.id)), findsNothing);
     });
 
-    phoneCase('D14: a deduction with no notes is refused', ($) async {
+    phoneCase('redix-api #211 R14: a deduction with no notes is sent, counted below zero', ($) async {
       final made = await onPayment($);
       await $.fillAmount('100', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
-      await $.says(AddEntryScreen.messageKey, $.words.expensesDeductionNeedsDescription);
+      await $.messageShows('expenses.sent');
+      expect((await Given.entries(made.manager)).single['amount'], -100);
     });
   });
 }

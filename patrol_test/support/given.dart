@@ -280,9 +280,9 @@ class Given {
       if (names.contains(column['name'])) {'columnId': column['id'] as String, 'isRequired': false},
   ];
 
-  /// [manager] adds a text column [name] to the project, which no table ticks yet, and it is answered.
-  static Future<Map<String, dynamic>> column(Person manager, String name) async {
-    await _post('${manager.project}/columns', {'name': name, 'holds': 'text', 'showInReports': false}, await _tokenOf(manager));
+  /// [manager] adds a column [name] holding [holds], a text unless said, with [action] (redix-api #211 R3), to the project, which no table ticks yet, and it is answered.
+  static Future<Map<String, dynamic>> column(Person manager, String name, {String holds = 'text', String action = 'none'}) async {
+    await _post('${manager.project}/columns', {'name': name, 'holds': holds, 'showInReports': false, 'action': action}, await _tokenOf(manager));
     return columnNamed(manager, name);
   }
 
@@ -443,8 +443,8 @@ class Given {
   }
 
   /// A purchase by [by] on the first table a purchase can go to, sent for approval or, when [sent] is false, kept as a draft; a credit note when [creditNote], its
-  /// money taken out (redix-api #193, R47). Its id is answered.
-  static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false}) async {
+  /// money taken out (redix-api #193, R47); keeping [columnValues] under their columns' keys (redix-api #211 R1). Its id is answered.
+  static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false, Map<String, String> columnValues = const {}}) async {
     final token = await _tokenOf(by);
     final table = await firstPurchaseTable(by);
     return _record(by, token, {
@@ -458,6 +458,7 @@ class Given {
       'description': creditNote && notes.isEmpty ? 'مرتجع' : notes,
       if (date.isNotEmpty) 'date': date,
       if (creditNote) 'movement': 'minus',
+      if (columnValues.isNotEmpty) 'columnValues': columnValues,
     });
   }
 
