@@ -1,8 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
+import '../config/app_config.dart';
 import '../config/local_config.dart';
 import 'entry_row.dart';
 import 'project_entries.dart';
@@ -39,9 +42,14 @@ class NewestEntries extends ProjectEntries {
 
   @override
   Future<void> load() {
+    _pages = min(_pages, _mostPages);
     pointAt(_pathOf({'take': '$_asked'}));
     return super.load();
   }
+
+  /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most
+  /// and keeps Show more (redix-api #212 R8); as many as show before pageMost is first read.
+  int get _mostPages => config.pageMost == 0 ? _pages : max(1, config.pageMost ~/ _localConfig.entriesShown);
 
   String _pathOf(Map<String, String> page) => Uri(path: '/projects/$projectId/entries', queryParameters: {...query, ...page}).toString();
 

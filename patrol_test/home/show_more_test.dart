@@ -3,6 +3,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/config/app_config.dart';
+import 'package:redix/config/local_config.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
@@ -54,6 +56,29 @@ void main() {
 
       await chooseEntriesShown($, manager.projectId, 5);
       expect(entriesShown(entries), 5);
+    });
+
+    phoneCase('redix-api #212 R8: a list read past the API\'s pageMost comes back to the most, and Show more stays for the older entries left out', ($) async {
+      await config.refresh();
+      final shown = LocalConfig.entriesShownChoices.last;
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      final oldestFirst = [for (var entry = 0; entry <= config.pageMost; entry++) await Given.entry(manager, accountId: account)];
+      await $.onTheHome(manager);
+      await chooseEntriesShown($, manager.projectId, shown);
+      for (var page = 1; page <= config.pageMost ~/ shown; page++) {
+        await $.goTo($(HomeScreen.moreEntriesKey(manager.projectId)));
+        await $.tapOn(HomeScreen.moreEntriesKey(manager.projectId));
+      }
+      await $.goTo($(EntriesScreen.rowKey(oldestFirst.first)));
+      expect($(HomeScreen.moreEntriesKey(manager.projectId)), findsNothing);
+
+      await chooseEntriesShown($, manager.projectId, shown);
+      await $.goTo($(HomeScreen.moreEntriesKey(manager.projectId)));
+      expect($(EntriesScreen.rowKey(oldestFirst.first)), findsNothing);
+      await $.tapOn(HomeScreen.moreEntriesKey(manager.projectId));
+      await $.reach($(EntriesScreen.rowKey(oldestFirst.first)));
+      expect($(HomeScreen.moreEntriesKey(manager.projectId)), findsNothing);
     });
   });
 }

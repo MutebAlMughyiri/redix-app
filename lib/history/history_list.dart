@@ -62,7 +62,7 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
   bool get isFiltered => _chosenId.isNotEmpty || _by.isNotEmpty;
 
   /// True while the last page read was full, by the API's page size, so another may follow.
-  bool get mayHaveMore => all.isNotEmpty && config.historyPageSize > 0 && all.length % config.historyPageSize == 0;
+  bool get mayHaveMore => all.isNotEmpty && config.pageSize > 0 && all.length % config.pageSize == 0;
 
   /// Shows every line from the newest, nothing filtered or typed, as a history screen opens: a search does not outlive its screen.
   Future<void> open() {

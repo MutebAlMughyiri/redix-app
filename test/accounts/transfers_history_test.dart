@@ -218,7 +218,7 @@ void main() {
 
   group('History', () {
     Future<FakeApi> openHistory(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store, String pageSize = '50'}) async {
-      config.apply({'historyPageSize': pageSize});
+      config.apply({'pageSize': pageSize});
       addTearDown(() => config.apply({}));
       final opened = await openAccounts(tester, arrange: arrange, permissions: permissions, store: store);
       await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.historyKey)));
@@ -316,7 +316,7 @@ void main() {
       expect(find.byKey(AccountHistoryScreen.lineKey(1000)), findsOneWidget);
     });
 
-    testWidgets('redix-api #97 row 6: a page is full by the API\'s historyPageSize, so fifty lines offer More at fifty and none at sixty', (tester) async {
+    testWidgets('redix-api #97 row 6: a page is full by the API\'s pageSize, so fifty lines offer More at fifty and none at sixty', (tester) async {
       void sixty(FakeApi api) {
         for (var i = 0; i < 60; i++) {
           api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');

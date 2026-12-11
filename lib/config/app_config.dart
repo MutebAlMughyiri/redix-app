@@ -82,7 +82,8 @@ class AppConfig extends ChangeNotifier {
   var _limits = const <Limit, int>{};
   var _codeDigits = 0;
   var _codeLifetime = Duration.zero;
-  var _historyPageSize = 0;
+  var _pageSize = 0;
+  var _pageMost = 0;
   var _googleSignIn = 0;
 
   /// How long any request waits for its answer before the app says there is no connection.
@@ -107,8 +108,11 @@ class AppConfig extends ChangeNotifier {
   /// Whether a file of [bytes] is larger than a document's may be, the API's fileLimitBytes (NFR-06, redix-api #97 D2, #107 R2). Never before it is first read.
   bool isTooLargeAFile(int bytes) => _fileLimitBytes > 0 && bytes > _fileLimitBytes;
 
-  /// How many lines a page of a history holds, the API's historyPageSize (redix-api #97 row 6); zero until it is first read, when no page counts as full.
-  int get historyPageSize => _historyPageSize;
+  /// How many rows a page of a history holds, the API's pageSize (redix-api #97 row 6, #212 R7); zero until it is first read, when no page counts as full.
+  int get pageSize => _pageSize;
+
+  /// The most entries one read may ask, the API's pageMost (redix-api #212 R6, R8); zero until it is first read, when a read asks as many as it shows.
+  int get pageMost => _pageMost;
 
   /// Whether the API's instance offers signing in with Google, its googleSignIn (redix-api #188 R7): the sign-in screen shows Google's button only then.
   bool get offersGoogleSignIn => _googleSignIn == 1;
@@ -152,7 +156,8 @@ class AppConfig extends ChangeNotifier {
     _limits = {for (final limit in Limit.values) limit: _wholeOf(values, limit.key)};
     _codeDigits = _wholeOf(values, 'codeDigits');
     _codeLifetime = Duration(minutes: _wholeOf(values, 'codeLifetimeMinutes'));
-    _historyPageSize = _wholeOf(values, 'historyPageSize');
+    _pageSize = _wholeOf(values, 'pageSize');
+    _pageMost = _wholeOf(values, 'pageMost');
     _googleSignIn = _wholeOf(values, 'googleSignIn');
     notifyListeners();
   }
