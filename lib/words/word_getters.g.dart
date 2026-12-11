@@ -683,6 +683,12 @@ mixin WordGetters {
   /// The word `contracts.valueNotSet`.
   String get contractsValueNotSet => text('contracts.valueNotSet');
 
+  /// The word `copyCode.copied`.
+  String get copyCodeCopied => text('copyCode.copied');
+
+  /// The word `copyCode.copy`.
+  String get copyCodeCopy => text('copyCode.copy');
+
   /// The word `documents.add`.
   String get documentsAdd => text('documents.add');
 
@@ -739,18 +745,6 @@ mixin WordGetters {
 
   /// The word `documents.title`.
   String get documentsTitle => text('documents.title');
-
-  /// The word `email.confirmBody`.
-  String get emailConfirmBody => text('email.confirmBody');
-
-  /// The word `email.confirmSubject`.
-  String get emailConfirmSubject => text('email.confirmSubject');
-
-  /// The word `email.signInBody`.
-  String get emailSignInBody => text('email.signInBody');
-
-  /// The word `email.signInSubject`.
-  String get emailSignInSubject => text('email.signInSubject');
 
   /// The word `entries.approved`.
   String get entriesApproved => text('entries.approved');
