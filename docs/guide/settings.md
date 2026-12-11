@@ -27,7 +27,7 @@
 | Sign out | Everyone | Leaves this phone, after you confirm |
 | Version 1.0.0 (abc1234) | Everyone | The version of REDIX on this phone and the build it came from, at the foot of the list; nothing to tap |
 
-**My email:** tap it, type the new address and tap **Send the code**. A code goes to the new address; type it and tap **Save**. Only then does the new address replace the old one.
+**My email:** tap it, type the new address and tap **Send the code**. A code goes to the new address; type it and tap **Save**, within the 2 minutes counted down under it. Only then does the new address replace the old one. Once the minutes are out, **Save** grays: tap **Cancel** and start again.
 
 **Sign out:** you will need a new code to sign in again. Your language and the dark mode stay, and your other phones stay signed in.
 
@@ -52,7 +52,7 @@
 | تسجيل الخروج | الجميع | يغادر هذا الجوال بعد أن تؤكّد |
 | الإصدار 1.0.0 (abc1234) | الجميع | إصدار REDIX على هذا الجوال والبناء الذي جاء منه، في آخر القائمة؛ لا يُضغط |
 
-**بريدي:** اضغطه، واكتب العنوان الجديد، واضغط **أرسل الرمز**. يصل رمز إلى العنوان الجديد؛ اكتبه واضغط **حفظ**. وعندها فقط يحل العنوان الجديد محل القديم.
+**بريدي:** اضغطه، واكتب العنوان الجديد، واضغط **أرسل الرمز**. يصل رمز إلى العنوان الجديد؛ اكتبه واضغط **حفظ** خلال الدقيقتين المعدودتين تحته. وعندها فقط يحل العنوان الجديد محل القديم. وإذا انتهت الدقيقتان صار **حفظ** رماديًا: اضغط **إلغاء** وابدأ من جديد.
 
 **تسجيل الخروج:** ستحتاج إلى رمز جديد للدخول مرة أخرى. تبقى لغتك والوضع الداكن، وتبقى جوالاتك الأخرى مسجّلة.
 

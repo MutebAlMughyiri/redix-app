@@ -126,6 +126,9 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The code, in «بريدي»'s second step.
   static const myEmailCodeKey = Key('sharedSettings.myEmailCode');
 
+  /// The line under it that counts the code's time down, and then says it has expired (redix-api findings row 508).
+  static const myEmailTimerKey = Key('sharedSettings.myEmailCodeTimer');
+
   /// The way into «سجلي», one's own login's history (redix-api #86).
   static const myHistoryKey = Key('sharedSettings.myHistory');
 

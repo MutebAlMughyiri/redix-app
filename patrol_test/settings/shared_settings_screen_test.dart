@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
@@ -63,6 +64,24 @@ void main() {
       await $.says(ChangeDialog.messageKey, $.words.signInCodeWrong);
       await $(ChangeDialog.cancelKey).tap();
       await $.says(SharedSettingsScreen.myEmailKey.subtitle, email);
+    });
+
+    phoneCase('redix-api findings row 508: the code that confirms a new email counts down, and once its time is past the line says it has expired and Save grays', ($) async {
+      final manager = await Given.manager();
+      final changed = 'changed-${Given.unique()}@example.com';
+      await $.onTheList(manager);
+      await $(ProjectsScreen.sharedSettingsKey).tap();
+      await $.tapOn(SharedSettingsScreen.myEmailKey);
+      await $.fill(SharedSettingsScreen.myEmailFieldKey, changed);
+      await $(ChangeDialog.saveKey).tap();
+      await $.reach($(SharedSettingsScreen.myEmailTimerKey));
+      expect($(SharedSettingsScreen.myEmailTimerKey).text, isNot($.words.signInCodeExpired));
+      expect($.isEnabled(ChangeDialog.saveKey), isTrue);
+      await Future<void>.delayed(config.codeLifetime);
+      await $.says(SharedSettingsScreen.myEmailTimerKey, $.words.signInCodeExpired);
+      expect($.isEnabled(ChangeDialog.saveKey), isFalse);
+      await $(ChangeDialog.cancelKey).tap();
+      await $.says(SharedSettingsScreen.myEmailKey.subtitle, manager.email);
     });
 
     phoneCase('redix-api #190 R7: the code mailed to the new address changes the email, which signs in from then on', ($) async {

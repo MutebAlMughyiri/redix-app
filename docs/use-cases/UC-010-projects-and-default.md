@@ -42,6 +42,7 @@ Settings has **«بريدي»** (`SharedSettingsScreen.myEmailKey`, `.title`, `.
 | --- | --- | --- |
 | The new address | `SharedSettingsScreen.myEmailFieldKey` | Starts from the email; «أرسل الرمز» (`ChangeDialog.saveKey`) sends a code to it in the phone's language (`POST /me/email`) |
 | The sentence | `SharedSettingsScreen.myEmailSentToKey` | «أدخل الرمز المرسل إلى {0}.» with the new address |
+| Its time | `SharedSettingsScreen.myEmailTimerKey` | Counts the code's minutes down from when the dialog opened, «تنتهي صلاحية الرمز بعد 1:59», as sign-in's does (`CodeCountdown`); once they are out it says «انتهت صلاحية الرمز. أرسل رمزًا آخر.» in the error's style and «حفظ» is gray (redix-api findings row 508) |
 | Code | `SharedSettingsScreen.myEmailCodeKey` | «حفظ» (`ChangeDialog.saveKey`) makes the address the email (`POST /me/email/confirm`), then the session is renewed and «بريدي» shows it; until then the old one holds |
 | Message | `ChangeDialog.messageKey` | Why a step was refused, keeping what was typed |
 
@@ -73,5 +74,6 @@ The button beside Settings, `HomeScreen.collapseKey`, hides the conclusion (`Sum
 | Switch project reaches the list | `shared_settings_test.dart` |
 | redix-api #127 AC-56.1: «بريدي» shows the session's email; a new address is sent a code in the phone's language, its sentence names it, the code makes it the email and «بريدي» shows it; until then the old one stays | `SharedSettingsScreen`, `MyEmailDialog`, `MyEmailCodeDialog`, `Session.askEmailCode`, `Session.confirmEmail` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
 | redix-api #107 R2, R8: an address that cannot be one is refused before a code is asked, and a code that is not the API's `codeDigits` digits before it is sent, spending none of its tries; a code in Arabic digits is sent in Western digits | `Session.askEmailCode`, `Session.confirmEmail`, `email_code.dart` | `my_email_test.dart`: redix-api #107 R2 |
+| redix-api findings row 508: the code that confirms a new email counts its minutes down, and once they are out says it has expired and «حفظ» grays | `MyEmailCodeDialog`, `CodeCountdown`, `ChangeDialog.canSave` | `patrol_test/settings/shared_settings_screen_test.dart` |
 | redix-api #127: a wrong code stays in its dialog saying so; an address another account holds is refused in the first step, and no code is asked; asking too often says so | `MyEmailDialog`, `MyEmailCodeDialog` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
 | On a real phone, against the real API | `patrol_test/projects/project_list_test.dart`, `patrol_test/projects/default_project_test.dart`, `patrol_test/home/collapse_home_test.dart` |

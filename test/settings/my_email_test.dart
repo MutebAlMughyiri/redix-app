@@ -12,6 +12,8 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
+  tearDown(() => config.apply({}));
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   Future<FakeApi> openSettings(WidgetTester tester, {String email = 'owner@example.com', Locale locale = const Locale('en')}) async {
@@ -69,8 +71,7 @@ void main() {
   });
 
   testWidgets("redix-api #107 R2, R8: a code that is not the API's codeDigits digits is refused in the dialog, spending none of its tries; one in Arabic digits is sent in Western digits", (tester) async {
-    config.apply({'codeDigits': '4'});
-    addTearDown(() => config.apply({}));
+    config.apply({'codeDigits': '4', 'codeLifetimeMinutes': '2'});
     final api = await openSettings(tester);
     await askCode(tester, api, 'owner@redix.sa');
 

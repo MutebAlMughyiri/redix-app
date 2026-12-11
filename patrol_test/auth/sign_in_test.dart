@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/email_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/legal/legal_page.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -63,6 +64,21 @@ void main() {
       await $.reach($(EmailCodeScreen.timerKey));
       expect($(EmailCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
       expect($.isEnabled(EmailCodeScreen.submitKey), isTrue);
+      await $.enterCode(await Pc.codeFor(manager.email));
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+    });
+
+    phoneCase('the owner, 11 Dec 2026: once the code\'s time is past the line says it has expired and Sign in grays, and another code counts again and signs in', ($) async {
+      final manager = await Given.manager();
+      await $.startApp();
+      await $.askForCode(manager.email);
+      await $.reach($(EmailCodeScreen.timerKey));
+      await Future<void>.delayed(config.codeLifetime);
+      await $.says(EmailCodeScreen.timerKey, $.words.signInCodeExpired);
+      expect($.isEnabled(EmailCodeScreen.submitKey), isFalse);
+      await $.tapOn(EmailCodeScreen.anotherKey);
+      await $.until(() => $.isEnabled(EmailCodeScreen.submitKey));
+      expect($(EmailCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
       await $.enterCode(await Pc.codeFor(manager.email));
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
