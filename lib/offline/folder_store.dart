@@ -16,11 +16,18 @@ class FolderStore extends LocalStore {
 
   final Future<Directory> Function() _root;
 
-  /// Each folder under each root, found and made once rather than on every read and write (redix-api #160 A13); clear forgets the one it deletes.
+  /// Each folder under each root, found and made once rather than on every read and write (redix-api #160 A13); clear forgets the one it deletes,
+  /// and one that could not be made is tried again at the next read or write.
   static final _folders = <(Future<Directory> Function(), String), Future<Directory>>{};
 
-  Future<Directory> _folder(String folder) =>
-      _folders.putIfAbsent((_root, folder), () async => Directory('${(await _root()).path}/$folder').create(recursive: true));
+  Future<Directory> _folder(String folder) => _folders.putIfAbsent((_root, folder), () async {
+    try {
+      return await Directory('${(await _root()).path}/$folder').create(recursive: true);
+    } on Exception {
+      _folders.remove((_root, folder));
+      rethrow;
+    }
+  });
 
   Future<File> _file(String folder, String name) async => File('${(await _folder(folder)).path}/${base64Url.encode(utf8.encode(name))}');
 
