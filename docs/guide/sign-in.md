@@ -13,7 +13,7 @@
 2. Tap **Send sign-in code**. A code of four digits goes to your email.
 3. Type the code and tap **Sign in**. You land on your [projects](projects.md), or directly on your default project if you chose that.
 
-If the phone closes REDIX while you read the mail, open it again within the code's 15 minutes: it opens where you type the code.
+If the phone closes REDIX while you read the mail, open it again within the code's 2 minutes: it opens where you type the code. The screen counts the minutes down under where the code went, and once they are out says **The code has expired. Send another code.** and grays Sign in.
 
 Signing in agrees to REDIX's terms of use and privacy policy, as the line under **Send sign-in code** says; tap either name to read it in the phone's browser.
 
@@ -28,7 +28,7 @@ If you turned on fingerprint or face in [Settings](settings.md), the app asks fo
 | Message | Meaning |
 | --- | --- |
 | Enter an email or a mobile number. | What you typed is neither. |
-| The code is wrong or has expired. | A code works once, within 15 minutes and 5 tries. Send another. |
+| The code is wrong or has expired. | A code works once, within 2 minutes and 5 tries. Send another. |
 | You asked for many codes for this email. Try again later. | 5 codes an hour, or 10 in a day, were sent to it. |
 | Sign-in codes are paused until tomorrow. Sign in another way or try tomorrow. | REDIX sent all the codes it may send today. |
 | Too many different addresses from this device. Try again in an hour. | Codes were asked for 6 different logins within an hour. |
@@ -49,7 +49,7 @@ At the foot of the screen, **Version 1.0.0 (abc1234)** says which version of RED
 2. اضغط **أرسل رمز الدخول**، فيصل رمز من أربعة أرقام إلى بريدك.
 3. اكتب الرمز واضغط **دخول**، فتنتقل إلى [مشاريعك](projects.md)، أو مباشرة إلى مشروعك الافتراضي إن اخترت ذلك.
 
-إذا أغلق الجوال REDIX وأنت تقرأ البريد، فافتحه من جديد خلال دقائق الرمز الخمس عشرة: يُفتح حيث تكتب الرمز.
+إذا أغلق الجوال REDIX وأنت تقرأ البريد، فافتحه من جديد خلال دقيقتي الرمز: يُفتح حيث تكتب الرمز. تعدّ الشاشة الوقت الباقي تحت مكان إرسال الرمز، وإذا انتهى قالت **انتهت صلاحية الرمز. أرسل رمزًا آخر.** وصار زر الدخول رماديًا.
 
 تسجيل الدخول موافقة على شروط استخدام REDIX وسياسة الخصوصية، كما يقول السطر تحت **أرسل رمز الدخول**؛ اضغط أيّ الاسمين لتقرأه في متصفح الجوال.
 
@@ -64,7 +64,7 @@ At the foot of the screen, **Version 1.0.0 (abc1234)** says which version of RED
 | الرسالة | معناها |
 | --- | --- |
 | أدخل بريدًا إلكترونيًا أو رقم جوال. | ما كتبته ليس أيًا منهما. |
-| الرمز غير صحيح أو انتهت صلاحيته. | يعمل الرمز مرة واحدة خلال 15 دقيقة و5 محاولات. اطلب غيره. |
+| الرمز غير صحيح أو انتهت صلاحيته. | يعمل الرمز مرة واحدة خلال دقيقتين و5 محاولات. اطلب غيره. |
 | طلبت رموزًا كثيرة لهذا البريد. حاول لاحقًا. | أُرسل إليه 5 رموز في ساعة، أو 10 في يوم. |
 | توقف إرسال رموز الدخول حتى الغد. ادخل بطريقة أخرى أو حاول غدًا. | أرسل REDIX كل ما يُسمح له من رموز اليوم. |
 | جرّبت عناوين كثيرة من هذا الجهاز. حاول بعد ساعة. | طُلبت رموز لستة عناوين مختلفة خلال ساعة. |

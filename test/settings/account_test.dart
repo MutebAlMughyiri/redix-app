@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/accounts/account.dart';
@@ -45,6 +46,8 @@ import 'package:redix/ui/screen_title.dart';
 import 'package:redix/ui/reason_sheet.dart';
 
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
+  tearDown(() => config.apply({}));
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   TextDirection direction(WidgetTester tester, Key key) => Directionality.of(tester.element(find.byKey(key)));

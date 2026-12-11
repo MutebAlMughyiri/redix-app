@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/session.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
@@ -14,6 +15,8 @@ import '../app_harness.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
+  tearDown(() => config.apply({}));
   String message(WidgetTester tester) => tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data!;
 
   FakeApi apiWithBiometrics() => FakeApi()..usesBiometrics = true;

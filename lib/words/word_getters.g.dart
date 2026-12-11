@@ -2942,6 +2942,12 @@ mixin WordGetters {
   /// The word `signIn.anotherCode`.
   String get signInAnotherCode => text('signIn.anotherCode');
 
+  /// The word `signIn.codeExpired`.
+  String get signInCodeExpired => text('signIn.codeExpired');
+
+  /// The word `signIn.codeExpiresIn`.
+  String get signInCodeExpiresIn => text('signIn.codeExpiresIn');
+
   /// The word `signIn.codeSent`.
   String get signInCodeSent => text('signIn.codeSent');
 

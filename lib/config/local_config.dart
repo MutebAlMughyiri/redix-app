@@ -48,7 +48,14 @@ class LocalConfig extends ChangeNotifier {
   /// The email or mobile the newest code was asked for on this phone, while that code may still be typed: [lifetime] from when it was asked, so a phone that
   /// closed the app while the person read the mail reopens at the code screen (redix-api findings row 445). Empty once that time is past, or once the code
   /// signed in.
-  String loginWaitingForCode(Duration lifetime) => DateTime.now().millisecondsSinceEpoch < _codeAskedAt + lifetime.inMilliseconds ? _codeLogin : '';
+  String loginWaitingForCode(Duration lifetime) => codeTimeLeft(lifetime) > Duration.zero ? _codeLogin : '';
+
+  /// How long the newest code asked for on this phone may still be typed: [lifetime] from when it was asked, zero once that is past, which the code's
+  /// screen counts down (the owner, 11 Dec 2026).
+  Duration codeTimeLeft(Duration lifetime) {
+    final left = Duration(milliseconds: _codeAskedAt + lifetime.inMilliseconds - DateTime.now().millisecondsSinceEpoch);
+    return left.isNegative ? Duration.zero : left;
+  }
 
   /// Keeps [login] as the one a code was just asked for, now: only the newest code counts.
   Future<void> keepCodeAskedFor(String login) => _keepCodeAsked(login, DateTime.now().millisecondsSinceEpoch);

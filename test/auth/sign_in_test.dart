@@ -20,6 +20,8 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import '../app_harness.dart';
 
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
+  tearDown(() => config.apply({}));
   String message(WidgetTester tester) => tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data!;
 
   String codeMessage(WidgetTester tester) => tester.widget<Text>(find.byKey(EmailCodeScreen.messageKey)).data!;
@@ -154,8 +156,7 @@ void main() {
   });
 
   testWidgets("redix-api #107 R2, #190 R18: a code that is not the API's codeDigits digits is refused here, spending none of its tries; Arabic digits are sent in Western digits", (tester) async {
-    config.apply({'codeDigits': '4'});
-    addTearDown(() => config.apply({}));
+    config.apply({'codeDigits': '4', 'codeLifetimeMinutes': '2'});
     final api = FakeApi();
     await pumpRedix(tester, api);
     await askForCode(tester, api);
@@ -191,14 +192,11 @@ void main() {
   });
 
   group('redix-api findings row 445: the phone keeps the email or mobile it asked a code for, and when', () {
-    setUp(() => config.apply({'codeLifetimeMinutes': '15'}));
-    tearDown(() => config.apply({}));
-
     Map<String, Object> askedAgo(Duration ago) => {'codeLogin': 'b@example.com', 'codeAskedAt_ms': DateTime.now().subtract(ago).millisecondsSinceEpoch};
 
     testWidgets("reopened within the code's minutes, the app opens at the code screen, the email under it as typed", (tester) async {
       final api = FakeApi();
-      await pumpRedix(tester, api, preferences: askedAgo(const Duration(minutes: 14)));
+      await pumpRedix(tester, api, preferences: askedAgo(const Duration(minutes: 1)));
 
       expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'en signIn.codeSent b@example.com');
       await act(tester, api, tester.pageBack);
@@ -207,7 +205,7 @@ void main() {
     });
 
     testWidgets("reopened after the code's minutes, the app opens at sign-in, empty", (tester) async {
-      await pumpRedix(tester, FakeApi(), preferences: askedAgo(const Duration(minutes: 16)));
+      await pumpRedix(tester, FakeApi(), preferences: askedAgo(const Duration(minutes: 3)));
 
       expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
       expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).controller!.text, '');

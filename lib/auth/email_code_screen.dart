@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import '../config/local_config.dart';
 import '../ui/act_once.dart';
 import '../ui/form_button_style.dart';
@@ -46,6 +47,9 @@ class EmailCodeScreen extends StatefulWidget {
   /// The button that sends another code, whenever tapped (the owner, 11 Dec 2026).
   static const anotherKey = Key('signIn.anotherCode');
 
+  /// The line that says how long the code may still be typed, counted down, and then that it has expired (the owner, 11 Dec 2026).
+  static const timerKey = Key('signIn.codeTimer');
+
   /// The line that says why the code was refused.
   static const messageKey = Key('signIn.codeMessage');
 
@@ -55,10 +59,18 @@ class EmailCodeScreen extends StatefulWidget {
 
 class _EmailCodeScreenState extends State<EmailCodeScreen> {
   final _code = TextEditingController();
+  late final Timer _ticking;
   var _message = '';
 
   @override
+  void initState() {
+    super.initState();
+    _ticking = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
   void dispose() {
+    _ticking.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -87,6 +99,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
+    final left = widget.localConfig.codeTimeLeft(config.codeLifetime);
     return ActOnce(builder: (once) => Scaffold(
       appBar: AppBar(title: Text(words.signInCodeTitle, key: ScreenTitle.titleKey)),
       body: SafeArea(
@@ -96,6 +109,11 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(isMobile(widget.login) ? words.signInCodeSentForMobile : words.signInCodeSent.fill([loginAsSent(widget.login)]), key: EmailCodeScreen.sentKey),
+              const SizedBox(height: 8),
+              if (left > Duration.zero)
+                Text(words.signInCodeExpiresIn.fill([_clockOf(left)]), key: EmailCodeScreen.timerKey)
+              else
+                FormError(text: words.signInCodeExpired, textKey: EmailCodeScreen.timerKey),
               const SizedBox(height: 16),
               if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: EmailCodeScreen.messageKey),
               TextField(
@@ -105,12 +123,12 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                 keyboardType: TextInputType.number,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 decoration: InputDecoration(labelText: words.authCode),
-                onSubmitted: (_) => once(_signIn)?.call(),
+                onSubmitted: (_) => left > Duration.zero ? once(_signIn)?.call() : null,
               ),
               const SizedBox(height: 24),
               FilledButton(
                 key: EmailCodeScreen.submitKey,
-                onPressed: once(_signIn),
+                onPressed: left > Duration.zero ? once(_signIn) : null,
                 style: formButtonStyle,
                 child: Text(words.signInSubmit, key: EmailCodeScreen.submitKey.label),
               ),
@@ -126,4 +144,10 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
       ),
     ));
   }
+}
+
+/// [left] as minutes and seconds, the seconds rounded up, as the web's code form counts: 2:00, 1:59 ... 0:01.
+String _clockOf(Duration left) {
+  final seconds = (left.inMilliseconds / 1000).ceil();
+  return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }
