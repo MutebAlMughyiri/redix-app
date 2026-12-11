@@ -8,6 +8,7 @@ import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/legal/legal_page.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/words/no_words_screen.dart';
 
 import '../support/given.dart';
 import '../support/pc.dart';
@@ -45,6 +46,23 @@ void main() {
       await $.askForCode(manager.email);
       await $.restartApp();
       await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
+      await $.enterCode(await Pc.codeFor(manager.email));
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+    });
+
+    phoneCase('redix-api findings row 507: after a first start with no network, the code asked for once it is back counts down and still signs in', ($) async {
+      final manager = await Given.manager();
+      await $.startApp();
+      await $.forgetTheSettings();
+      await Pc.cutNetwork();
+      await $.restartApp();
+      await $.reach($(NoWordsScreen.retryKey));
+      await Pc.restoreNetwork();
+      await $(NoWordsScreen.retryKey).tap();
+      await $.askForCode(manager.email);
+      await $.reach($(EmailCodeScreen.timerKey));
+      expect($(EmailCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
+      expect($.isEnabled(EmailCodeScreen.submitKey), isTrue);
       await $.enterCode(await Pc.codeFor(manager.email));
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });

@@ -181,6 +181,7 @@ class Session extends ChangeNotifier {
     try {
       final body = jsonEncode({'login': loginAsSent(login)});
       final response = await timed(http.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      await config.holdCodeLifetime();
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
       debugPrint('Code not asked: $error');

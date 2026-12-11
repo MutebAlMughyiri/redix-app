@@ -138,12 +138,10 @@ class AppConfig extends ChangeNotifier {
   /// 445). Zero until it is first read, when it never does.
   Duration get codeLifetime => _codeLifetime;
 
-  /// Takes the values kept from the last start.
+  /// Takes the values kept from the last start, none on a first start.
   Future<void> restore() async {
-    final kept = (await SharedPreferences.getInstance()).getString(_keptKey) ?? '';
-    if (kept.isNotEmpty) {
-      apply(jsonDecode(kept) as Map<String, dynamic>);
-    }
+    final kept = (await SharedPreferences.getInstance()).getString(_keptKey) ?? '{}';
+    apply(jsonDecode(kept) as Map<String, dynamic>);
   }
 
   /// Reads the values from the API and keeps them for the next start; without a network the kept ones stay.
@@ -156,6 +154,14 @@ class AppConfig extends ChangeNotifier {
       }
     } on Exception catch (error) {
       debugPrint('Config not read: $error');
+    }
+  }
+
+  /// Reads the values again when no code lifetime is held, as after a first start with no network: a code asked for then would show as
+  /// expired at once, and Sign in stay gray until the app restarts (redix-api findings row 507).
+  Future<void> holdCodeLifetime() async {
+    if (_codeLifetime == Duration.zero) {
+      await refresh();
     }
   }
 
