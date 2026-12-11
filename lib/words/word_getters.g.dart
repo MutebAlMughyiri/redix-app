@@ -683,12 +683,6 @@ mixin WordGetters {
   /// The word `contracts.valueNotSet`.
   String get contractsValueNotSet => text('contracts.valueNotSet');
 
-  /// The word `copyCode.copied`.
-  String get copyCodeCopied => text('copyCode.copied');
-
-  /// The word `copyCode.copy`.
-  String get copyCodeCopy => text('copyCode.copy');
-
   /// The word `documents.add`.
   String get documentsAdd => text('documents.add');
 
