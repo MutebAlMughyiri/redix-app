@@ -213,7 +213,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _router = GoRouter(
     navigatorKey: inspectorNavigatorKey,
     initialLocation: HomeScreen.landingOf(widget.session),
-    refreshListenable: Listenable.merge([widget.session.access, config]),
+    refreshListenable: Listenable.merge([widget.session.access, config.mustUpdateTurns]),
     redirect: (context, state) => _redirect(state.matchedLocation) ?? _refusal(state),
     routes: [
       GoRoute(path: ProjectsScreen.path, builder: (context, state) => ProjectsScreen(projects: _projects, joins: _joinRequests, session: widget.session, notifications: _notifications)),

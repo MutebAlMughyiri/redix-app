@@ -86,8 +86,8 @@ class AppConfig extends ChangeNotifier {
   var _pageSize = 0;
   var _pageMost = 0;
   var _googleSignIn = 0;
-  var _minimumBuild = 0;
   var _updateLink = '';
+  final _mustUpdate = ValueNotifier(false);
 
   /// How long any request waits for its answer before the app says there is no connection.
   Duration get requestTimeout => _requestTimeout;
@@ -125,7 +125,11 @@ class AppConfig extends ChangeNotifier {
 
   /// Whether this build is below the lowest the API serves, its appMinimumBuild, so the update screen alone opens (redix-app #129 R1, R7); never while
   /// the minimum is 0.
-  bool get mustUpdate => thisBuild < _minimumBuild;
+  bool get mustUpdate => _mustUpdate.value;
+
+  /// Whether [mustUpdate] holds, for the router to follow. Like the session's access, it tells its listeners only when that changes: a router refresh on each
+  /// config read gave every pushed screen a new route future (flutter/flutter#128122), so the home did not read again on coming back (findings row 516).
+  Listenable get mustUpdateTurns => _mustUpdate;
 
   /// Where the update screen's Update button sends the phone, the API's appUpdateLink (redix-app #129 R4); empty until the instance names one.
   String get updateLink => _updateLink;
@@ -178,7 +182,7 @@ class AppConfig extends ChangeNotifier {
     _pageSize = _wholeOf(values, 'pageSize');
     _pageMost = _wholeOf(values, 'pageMost');
     _googleSignIn = _wholeOf(values, 'googleSignIn');
-    _minimumBuild = _wholeOf(values, 'appMinimumBuild');
+    _mustUpdate.value = thisBuild < _wholeOf(values, 'appMinimumBuild');
     _updateLink = '${values['appUpdateLink'] ?? ''}';
     notifyListeners();
   }
