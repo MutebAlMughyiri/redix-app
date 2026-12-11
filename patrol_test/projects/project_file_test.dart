@@ -44,6 +44,7 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
               {
                 'name': 'بند الاختبار',
                 'columns': [
+                  {'name': 'نوع الحركة'},
                   {'name': 'طريقة الدفع'},
                 ],
                 'rows': [
