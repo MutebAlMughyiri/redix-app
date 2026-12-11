@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/config/app_config.dart';
@@ -16,12 +17,14 @@ import '../support/steps.dart';
 /// How many of [entries] the home shows.
 int entriesShown(List<String> entries) => entries.where((entry) => find.byKey(EntriesScreen.rowKey(entry)).evaluate().isNotEmpty).length;
 
-/// Chooses [count] as the number of entries shown at a time, in Settings opened from the home of [projectId], and comes back to the home.
+/// Chooses [count] as the number of entries shown at a time, in Settings opened from the home of [projectId], and comes back to the home. The open
+/// menu builds only the choices its screen shows, 5 to 18 on the HUAWEI, so it is scrolled to [count] first.
 Future<void> chooseEntriesShown(PatrolIntegrationTester $, String projectId, int count) async {
   await $.tapOn(HomeScreen.sharedSettingsKey(projectId));
   await $.tapOn(SharedSettingsScreen.entriesShownChoiceKey);
-  await $.tester.tap(find.byKey(SharedSettingsScreen.entriesShownOptionKey(count)));
-  await $.pumpAndSettle();
+  final option = $(SharedSettingsScreen.entriesShownOptionKey(count));
+  await option.scrollTo(view: find.ancestor(of: find.byType(DropdownMenuItem<int>), matching: find.byType(Scrollable)).first);
+  await option.tap();
   await $.back();
   await $.reach($(HomeScreen.titleKey));
 }
