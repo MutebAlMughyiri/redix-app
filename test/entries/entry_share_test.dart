@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/approvals/approvals_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
@@ -18,6 +19,7 @@ import 'package:redix/ui/api_list_body.dart';
 
 /// Sharing an entry as text, with a link that opens it for approval (redix-app #83).
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
   final date = formatDate(DateTime(2026, 11, 5));
 
   String linkOf(String entryId) => 'https://redix.test/projects/project-0/entries/$entryId/open';

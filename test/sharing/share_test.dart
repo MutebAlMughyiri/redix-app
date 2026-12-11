@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
@@ -21,6 +22,7 @@ import '../app_harness.dart';
 PickedFile _picture() => PickedFile('invoice.png', '', Uint8List.fromList(onePixelPng));
 
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
   Future<({FakeApi api, FakeCapture capture})> share(WidgetTester tester, void Function(FakeApi api) arrange, {PickedFile? file, List<String> permissions = field, bool signedIn = true, Size screen = const Size(800, 2400), double textScale = 1}) async {
     tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/auth/sign_in_screen.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/launcher/launcher_add_entry.dart';
@@ -14,6 +15,7 @@ import '../app_harness.dart';
 
 /// Where «إضافة قيد» from the icon's menu or the home-screen widget lands: the one link `/add-entry`, resolved by the session (redix-app #86, the rule).
 void main() {
+  setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
   const keptWithDefault = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "defaultProjectId": "project-0"}';
 
   /// The API holding مشروع A, where the signed-in user holds [permissions], their default project unless [hasDefault] is false.
