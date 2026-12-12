@@ -178,6 +178,9 @@ enum HistoryThing {
   /// The project.
   project,
 
+  /// The project's location, a change of which is a line of its own, since a map link reads as no text (redix-api findings row 523).
+  projectLocation,
+
   /// A unit.
   unit,
 

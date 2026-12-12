@@ -1301,6 +1301,9 @@ mixin WordGetters {
   /// The word `history.thing.project`.
   String get historyThingProject => text('history.thing.project');
 
+  /// The word `history.thing.projectLocation`.
+  String get historyThingProjectLocation => text('history.thing.projectLocation');
+
   /// The word `history.thing.reconciliation`.
   String get historyThingReconciliation => text('history.thing.reconciliation');
 

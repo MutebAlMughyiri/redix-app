@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/format/parts_line.dart';
 import 'package:redix/history/my_history_screen.dart';
 import 'package:redix/history/project_history_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -40,6 +41,44 @@ void main() {
       await $.reach($(ProjectHistoryScreen.lineKey(account)));
       await $.chooseIn(ProjectHistoryScreen.personChoiceKey, ProjectHistoryScreen.personKey(reader.id));
       await $.gone($(ProjectHistoryScreen.lineKey(account)));
+    });
+
+    phoneCase('redix-api #212 R1, R7: the project history comes a page of the API\'s page size at a time, and Show more reads the next', ($) async {
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      for (var entry = 1; entry <= 50; entry++) {
+        await Given.entry(manager, amount: entry, accountId: account);
+      }
+      final firstPage = await Given.history(manager, 'history');
+      final nextPageFirst = (await Given.history(manager, 'history?before=${firstPage.last['id']}')).first['id'] as int;
+      await $.fromTheHome(manager, HomeScreen.projectHistoryKey(manager.projectId));
+      await $.goTo($(ProjectHistoryScreen.moreKey));
+      expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsNothing);
+      await $.tapOn(ProjectHistoryScreen.moreKey);
+      await $.goTo($(ProjectHistoryScreen.lineKey(nextPageFirst)));
+      expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsOneWidget);
+    });
+
+    phoneCase('findings row 465: a choice added to a list column on its own is a line of its own, «خيار العمود», naming its column', ($) async {
+      final manager = await Given.manager();
+      final column = 'Grade ${Given.unique()}';
+      final grade = await Given.column(manager, column, holds: 'list', choices: ['A']);
+      final choice = 'B ${Given.unique()}';
+      await Given.choice(manager, grade['id'] as String, choice);
+      final line = (await Given.history(manager, 'history')).firstWhere((line) => line['thing'] == 'columnChoice');
+      expect([line['action'], line['name'], line['about']], ['created', choice, column]);
+      await $.fromTheHome(manager, HomeScreen.projectHistoryKey(manager.projectId));
+      await $.reach($(SearchIcons.searchKey));
+      await $.says(ProjectHistoryScreen.lineKey(line['id'] as int).title, partsLine(['${$.words.historyActionCreated} ${$.words.historyThingColumnChoice} $choice', column]));
+    });
+
+    phoneCase('redix-api findings row 523: a changed location is a line of its own kind, «موقع المشروع», naming the project', ($) async {
+      final manager = await Given.manager();
+      await Given.located(manager, 'https://maps.app.goo.gl/${Given.unique()}');
+      final line = (await Given.history(manager, 'history')).firstWhere((line) => line['thing'] == 'projectLocation');
+      await $.fromTheHome(manager, HomeScreen.projectHistoryKey(manager.projectId));
+      await $.reach($(SearchIcons.searchKey));
+      await $.says(ProjectHistoryScreen.lineKey(line['id'] as int).title, '${$.words.historyActionChanged} ${$.words.historyThingProjectLocation} ${manager.projectName}');
     });
 
     phoneCase('R9: «سجلي» opens from Shared settings and shows one\'s own sign-in', ($) async {
