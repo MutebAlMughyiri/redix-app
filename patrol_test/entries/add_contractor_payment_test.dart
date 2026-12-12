@@ -93,12 +93,11 @@ void main() {
       await $.says(AddEntryScreen.remainingKey, '1,000.00');
     });
 
-    phoneCase('AC-14.1, redix-api #193 R48: a deduction is money taken out, raises what remains, and says why in its notes', ($) async {
+    phoneCase('AC-14.1, redix-api findings row 517 R3, #211 R14: a deduction is money taken out, raises what remains, and is sent with no description', ($) async {
       final made = await onPayment($, value: 1000);
       await $.fillAmount('100', movement: MovementType.minus);
       await $.pumpAndSettle();
       await $.says(AddEntryScreen.remainingKey, '1,100.00');
-      await $.fill(AddEntryScreen.descriptionKey, 'خصم جودة');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');

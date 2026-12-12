@@ -18,7 +18,7 @@
 | The bar | `progressKey` | Gone for a contract with no value yet |
 | The alert | `overrunKey` | Shows when this payment goes beyond the value; saving still works |
 | Inside, Outside | `insideKey`, `outsideKey`, `outsideExplainKey` | Outside leaves the remaining alone |
-| Amount | `amountKey` | Labelled by its column; typed above zero, under its movement type (UC-022, redix-api #193 R48) |
+| Amount | `amountKey` | Labelled by its column; typed above zero, under its movement type (UC-022, redix-api UC-013) |
 | The receipt | `cameraKey`, `filesKey` | The same `InvoiceSection` as the purchase, named for a receipt |
 
 On a contract's card: `ContractsScreen.pendingKey(id)`.
@@ -39,7 +39,7 @@ Tests are in `test/entries/add_entry_contract_test.dart`.
 | What waits shows beside what was paid, and counts | `Contract.pending` | what waits for approval; `contracts_test`: BR-10 |
 | AC-07.2, redix-api #197 R2: a contract with no value yet has no remaining, bar or alert | `ContractFigures` | AC-07.2 |
 | AC-13.1: outside, the remaining does not change | `_isOutside` | AC-13.1 |
-| AC-14.1, D14, redix-api #193 R48: a deduction is money taken out, raises what remains, and says why in its description | `_isDeduction`, `_whatIsWrong` | AC-14.1, D14, redix-api #193 R48 |
+| AC-14.1, redix-api findings row 517 R3, #211 R14: a deduction is money taken out, raises what remains, and needs no description | `AddEntryScreen` | `add_entry_contract_test.dart`: AC-14.1, redix-api findings row 517 R3; Patrol `add_contractor_payment_test.dart`: AC-14.1, redix-api findings row 517 R3, #211 R14 |
 | D16: a payment is sent with no receipt; a receipt taken is kept and sent | `_record` | D16: a payment is sent with no receipt; a receipt taken is kept and sent |
 | A disabled contract is not on offer | `GET /entry-tables` | a disabled contract |
 | FR-41: its item's custom columns | `_chooseTable` | FR-41 |

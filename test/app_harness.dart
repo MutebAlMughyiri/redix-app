@@ -2322,7 +2322,7 @@ Future<void> actWhileWaiting(WidgetTester tester, FakeApi api, Future<void> Func
 /// which it finds by its English tooltip alone.
 Future<void> pressBack(WidgetTester tester, FakeApi api) => act(tester, api, () => tester.binding.handlePopRoute());
 
-/// Chooses [movement] as the entry's movement type (redix-api #193, R47).
+/// Chooses [movement] as the entry's movement type (redix-api findings row 517 R3).
 /// Scrolls the widget [key] into view and taps it, with the app's requests reaching [api].
 Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
   await tester.ensureVisible(find.byKey(key));

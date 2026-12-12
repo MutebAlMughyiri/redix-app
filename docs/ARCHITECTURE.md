@@ -85,7 +85,7 @@ lib/
     entry_card.dart         An entry on a list: what it was for, how much, who entered it when someone else did, and its number
     swipeable_entry_card.dart An entry on the project's list: tapping it opens it read only, and swiping it removes it where the person may
     latest_entries.dart     The project's entries on its home: the newest by anyone, as many at a time as Settings chooses, a search beside the heading, and Show more for as many again
-    movement_type.dart      Whether an entry's amount is added to its table or taken out (redix-api #193 R47)
+    movement_type.dart      Whether an entry's amount is added to its table or taken out (redix-api findings row 517 R3)
     newest_entries.dart     The one owner of reading entries a page at a time: the home's newest, each Show more reading as many again
     opened_entry.dart       The entry a page opened, read by its id as the lists show it, whichever list opened it: where it stands, sending, removing and restoring it (findings row 201)
     project_entries.dart    A project's entries, newest first: everyone who reads the project sees them all, and only their own drafts

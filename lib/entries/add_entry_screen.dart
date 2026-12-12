@@ -337,7 +337,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   /// Fills the form from the entry being changed (UC-033), in its table, whatever its kind, reading the lists it needs once - not first on opening
-  /// as a new entry does (findings row 402). Its amount shows as typed, above zero, under its movement type (R48).
+  /// as a new entry does (findings row 402). Its amount shows as typed, above zero, under its movement type (redix-api UC-013).
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
     await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.projectAccounts.load(), widget.suppliers.load(), widget.opened.open(widget.editingId)]);
@@ -473,7 +473,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   };
 
   /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about, in the API's order (redix-api #107 R2): no table; an amount that is
-  /// no number or has more than two decimals; a description longer than an entry keeps (BR-11); an amount not above zero (R48); a value its column refuses (FR-41); or,
+  /// no number or has more than two decimals; a description longer than an entry keeps (BR-11); an amount not above zero (redix-api UC-013); a value its column refuses (FR-41); or,
   /// when [submit], the first of the required columns left empty, the movement type among them (redix-api #211 D2). The refusal is empty when nothing does.
   ({String refusal, String columnKey}) _whatIsWrong(bool submit) {
     String keyOf(Iterable<ProjectColumn> columns) => columns.map((column) => column.key).firstOrNull ?? '';

@@ -32,7 +32,7 @@ Future<({Person manager, String account, String bill, String supplier})> onCredi
 
 void main() {
   phoneClass('A credit note (UC-026)', () {
-    phoneCase('AC-14.2, D4, redix-api #193 R48: a credit note sends a plain amount taken out, names no bill, and is kept as a minus row', ($) async {
+    phoneCase('AC-14.2, D4, redix-api findings row 517 R3: a credit note sends a plain amount taken out, names no bill, and is kept as a minus row', ($) async {
       final made = await onCreditNote($);
       await $.fillAmount('100', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);

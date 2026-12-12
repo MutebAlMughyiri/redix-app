@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:redix/auth/permission.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:uuid/uuid.dart';
 
 import 'pc.dart';
@@ -444,8 +445,9 @@ class Given {
   }
 
   /// A purchase by [by] on the first table a purchase can go to, sent for approval or, when [sent] is false, kept as a draft; a credit note when [creditNote], its
-  /// money taken out (redix-api #193, R47); keeping [columnValues] under their columns' keys (redix-api #211 R1). Its id is answered.
-  static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false, Map<String, String> columnValues = const {}}) async {
+  /// money taken out (redix-api findings row 517 R3); keeping [columnValues] under their columns' keys (redix-api #211 R1); [movement] «بدون» for a table that asks no
+  /// «نوع الحركة» (findings row 517). Its id is answered.
+  static Future<String> entry(Person by, {bool sent = true, num amount = 100, String accountId = '', String supplierId = '', String notes = '', String itemId = '', String tableId = '', String date = '', bool creditNote = false, Map<String, String> columnValues = const {}, MovementType movement = MovementType.plus}) async {
     final token = await _tokenOf(by);
     final table = await firstPurchaseTable(by);
     return _record(by, token, {
@@ -460,10 +462,10 @@ class Given {
       if (date.isNotEmpty) 'date': date,
       if (creditNote) 'movement': 'minus',
       if (columnValues.isNotEmpty) 'columnValues': columnValues,
-    });
+    }, movement: movement);
   }
 
-  /// A payment by [manager] on [contract], sent for approval unless [sent] is false, or a deduction from it when [deduction] is true (#193 R47). Its id is
+  /// A payment by [manager] on [contract], sent for approval unless [sent] is false, or a deduction from it when [deduction] is true (redix-api findings row 517 R3). Its id is
   /// answered.
   static Future<String> contractorPayment(Person manager, MadeContract contract, {bool sent = true, num amount = 100, String accountId = '', bool outside = false, String notes = '', bool deduction = false}) async {
     final token = await _tokenOf(manager);
@@ -605,9 +607,10 @@ class Given {
   /// The id of the person called [displayName] in [person]'s project.
   static Future<String> userNamed(Person person, String displayName) => idNamed(person, '${person.project}/users', displayName, field: 'displayName');
 
-  static Future<String> _record(Person by, String token, Map<String, Object> body) async {
+  /// Records [body] as an entry by [by], money added unless [movement] or the body says otherwise, or naming no movement at «بدون».
+  static Future<String> _record(Person by, String token, Map<String, Object> body, {MovementType movement = MovementType.plus}) async {
     final id = const Uuid().v7();
-    await _post('${by.project}/entries', {'id': id, 'date': _today, 'movement': 'plus', ...body}, token);
+    await _post('${by.project}/entries', {'id': id, 'date': _today, if (movement != MovementType.none) 'movement': movement.name, ...body}, token);
     return id;
   }
 

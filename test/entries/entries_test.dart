@@ -624,7 +624,7 @@ void main() {
       expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
     });
 
-    testWidgets('redix-api #119 D4, #193 R48: a saved entry of money taken out opens with «سحب مبلغ» chosen and its amount typed above zero, and is sent again as one', (tester) async {
+    testWidgets('redix-api #119 D4, UC-013: a saved entry of money taken out opens with «سحب مبلغ» chosen and its amount typed above zero, and is sent again as one', (tester) async {
       final api = await openRejected(tester, amount: -320);
 
       expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.minus);

@@ -190,10 +190,9 @@ void main() {
       await $.goTo($(AccountField.accountKey(second)));
     });
 
-    phoneCase('AC-14.1, redix-api #193 R48: a deduction is money taken out, sent with why in its notes', ($) async {
+    phoneCase('AC-14.1, redix-api findings row 517 R3, #211 R14: a deduction is money taken out, sent with no description', ($) async {
       final made = await onPurchase($);
       await $.fillAmount('50', movement: MovementType.minus);
-      await $.fill(AddEntryScreen.descriptionKey, 'خصم جودة');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');

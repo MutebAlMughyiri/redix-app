@@ -32,7 +32,7 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('redix-api #110, #193 R36, R47: with «سحب مبلغ» chosen in «نوع الحركة», it takes out', ($) async {
+    phoneCase('redix-api #110, #193 R36, findings row 517 R3: with «سحب مبلغ» chosen in «نوع الحركة», it takes out', ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager);

@@ -48,7 +48,7 @@ extension EntrySteps on PatrolIntegrationTester {
     await pumpAndSettle();
   }
 
-  /// Chooses [movement] as the movement type (redix-api #193, R47), and types [amount].
+  /// Chooses [movement] as the movement type (redix-api findings row 517 R3), and types [amount].
   Future<void> fillAmount(String amount, {MovementType movement = MovementType.plus}) async {
     await tapOn(AddEntryScreen.movementChoiceKey(movement));
     await fill(AddEntryScreen.amountKey, amount);

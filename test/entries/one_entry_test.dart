@@ -120,7 +120,7 @@ void main() {
       expect((lines.first, lines[1], lines.last), ('en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)', 'https://redix.test/projects/project-0/entries/$id/open'));
     });
 
-    testWidgets('R7, redix-api #193 R47: «سحب مبلغ» of «نوع الحركة» makes it a withdrawal', (tester) async {
+    testWidgets('R7, redix-api findings row 517 R3: «سحب مبلغ» of «نوع الحركة» makes it a withdrawal', (tester) async {
       final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
       await pickTable(tester, api, capital);
@@ -166,7 +166,7 @@ void main() {
   });
 
   group('a revenue item', () {
-    testWidgets('R3, redix-api #193 R47: revenue is sent for approval on its item and table, its movement type asked as in every table', (tester) async {
+    testWidgets('R3, redix-api #211 R11: revenue is sent for approval on its item and table, its movement type asked where its table asks it', (tester) async {
       final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
       await pickTable(tester, api, refund);
 

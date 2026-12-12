@@ -65,7 +65,7 @@ class SavedEntry {
   /// Where it stands.
   final EntryStatus status;
 
-  /// Its total as counted, turned by the action of every column it sets on (redix-api #211 R2); typed above zero, so Add entry shows it unsigned.
+  /// Its total as counted, below zero while it sets its table's minus column on (redix-api findings row 517 R3); typed above zero, so Add entry shows it unsigned.
   final double amount;
 
   /// «نوع الحركة» as it was chosen, none when its table does not ask it (redix-api #211 R6, D8).

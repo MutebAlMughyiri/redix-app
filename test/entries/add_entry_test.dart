@@ -519,7 +519,7 @@ void main() {
     expect(opened.api.sentEntries.single.containsKey('movement'), isFalse);
   });
 
-  testWidgets('redix-api #193 R47: a movement type chosen is changed for the other, never taken back', (tester) async {
+  testWidgets('redix-api #211 D2: a movement type chosen is changed for the other, never taken back', (tester) async {
     final opened = await openExpense(tester);
     await pickItem(tester, opened.api, opened.item);
     MovementType? chosen() => tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue;
@@ -629,7 +629,7 @@ void main() {
     expect((opened.api.sentEntries.single['columnValues'] as Map<String, dynamic>).keys, isNot(contains('custom.area')));
   });
 
-  testWidgets("redix-api #193 R11: another table asking the same column keeps what was typed", (tester) async {
+  testWidgets("redix-api #196 D5: another table asking the same column keeps what was typed", (tester) async {
     final opened = await openExpense(tester, arrange: (api, itemColumns) => api.addColumn(itemColumns, 'custom.area', holds: 'number'));
     await fill(tester, opened);
     await type(tester, AddEntryScreen.columnKey('custom.area'), '12');
@@ -805,7 +805,7 @@ void main() {
     expect(shown(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
   });
 
-  testWidgets('AC-14.1, AC-14.2, redix-api #193 R48: money taken out is sent with its amount as typed, above zero, and why, naming no bill', (tester) async {
+  testWidgets('AC-14.1, AC-14.2, redix-api UC-013, findings row 517 R3: money taken out is sent with its amount as typed, above zero, and its description, naming no bill', (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
     await chooseMovement(tester, opened.api, MovementType.minus);
@@ -820,7 +820,7 @@ void main() {
     expect(sent.containsKey('originalEntryId'), isFalse);
   });
 
-  testWidgets("redix-api #193 R48: an amount below zero is refused here with the API's word, added or taken out, and nothing is sent", (tester) async {
+  testWidgets("redix-api UC-013: an amount below zero is refused here with the API's word, added or taken out, and nothing is sent", (tester) async {
     final opened = await openExpense(tester);
     await fill(tester, opened);
     await type(tester, AddEntryScreen.amountKey, '-320');

@@ -112,7 +112,7 @@ void main() {
     expect(opened.api.sentEntries.single['isOutsideContract'], isTrue);
   });
 
-  testWidgets('AC-14.1, redix-api #211 R12: a deduction is money taken out, which raises what remains', (tester) async {
+  testWidgets('AC-14.1, redix-api findings row 517 R3: a deduction is money taken out, which raises what remains', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
 
