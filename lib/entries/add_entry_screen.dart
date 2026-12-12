@@ -280,6 +280,10 @@ class AddEntryScreen extends StatefulWidget {
   /// The button removing an approved entry softly, which reads حذف (the owner, 9 Nov 2026; redix-api #119).
   static const removeKey = Key('addEntry.remove');
 
+  /// «تعديل الوصف», changing the description alone, an approved entry's too, gray without «وصف القيود» (AC-50.2, redix-api findings row 525); its field is
+  /// [PartKeys.field].
+  static const describeKey = Key('addEntry.describe');
+
   /// The button approving an entry read only that waits, beside تعديل; grayed for whoever may not approve (the owner, 9 Nov 2026).
   static const approveKey = Key('addEntry.approve');
 
@@ -725,7 +729,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             if (_reading) ..._files(words),
             const SizedBox(height: 16),
             if (!_reading) _formActions(words) else if (!_row.isNone)
-              OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, onEdit: () => setState(() => _reading = false)),
+              OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, description: _description, onEdit: () => setState(() => _reading = false)),
           ],
         ),
       ),

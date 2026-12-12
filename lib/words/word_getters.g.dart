@@ -770,6 +770,9 @@ mixin WordGetters {
   /// The word `entries.edit`.
   String get entriesEdit => text('entries.edit');
 
+  /// The word `entries.editDescription`.
+  String get entriesEditDescription => text('entries.editDescription');
+
   /// The word `entries.empty`.
   String get entriesEmpty => text('entries.empty');
 

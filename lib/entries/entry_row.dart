@@ -123,6 +123,13 @@ class EntryRow {
   /// True while it is not sent yet.
   bool get isDraft => status == EntryStatus.draft;
 
+  /// Why the signed-in user may not change its description in [project] now, empty while they may, as the API decides it, approved or not (AC-50.2): the project
+  /// finished or «وصف القيود» missing, then another's entry without handling others' entries (redix-api findings row 525).
+  String descriptionRefusal(Project project, WordGetters words) {
+    final describing = project.refusal(Permission.describeEntries, words);
+    return describing.isNotEmpty || isMine ? describing : project.lacking(Permission.manageAnyEntry, words);
+  }
+
   /// Why the signed-in user may not remove it from [project] now, empty while they may: an approved one by its own permission (redix-api #119), any other by deleting
   /// entries and, for another's or one waiting, by handling others' entries (redix-api #102, #208 R6, R7); whether it may change is the API's [changeRefusal]
   /// (redix-api findings row 398).

@@ -1,14 +1,17 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
+import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/messages.dart';
 
+import '../support/entry_steps.dart';
 import '../support/given.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
@@ -66,6 +69,29 @@ void main() {
       expect((await Given.entries(made.manager)).map((entry) => entry['id']), contains(made.entry));
     });
 
+    phoneCase("AC-50.2, redix-api findings row 525: «تعديل الوصف» changes an approved entry's description alone, which it keeps approved and shows", ($) async {
+      final made = await onApproved($, removes: false);
+      final description = 'الدفعة الثانية ${Given.unique()}';
+      await $.tapOn(AddEntryScreen.describeKey);
+      await $.fill(AddEntryScreen.describeKey.field, description);
+      await $.tapOn(ChangeDialog.saveKey);
+      await $.gone($(ChangeDialog.dialogKey));
+      final kept = (await Given.entries(made.manager)).firstWhere((entry) => entry['id'] == made.entry);
+      expect((kept['description'], kept['status'], $.typed(AddEntryScreen.descriptionKey)), (description, 'approved', description));
+    });
+
+    phoneCase('redix-api findings row 525, #208 R1: without «وصف القيود» تعديل الوصف stands gray, saying it needs that permission, and the description stays', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
+      final entry = await Given.entry(member, accountId: await Given.account(manager), notes: 'الدفعة الأولى');
+      await $.onTheEntry(member, entry);
+      await $.reach($(AddEntryScreen.describeKey));
+      final reason = $.tester.widget<Tooltip>(find.ancestor(of: find.byKey(AddEntryScreen.describeKey), matching: find.byType(Tooltip)).first).message;
+      expect(($.isEnabled(AddEntryScreen.describeKey), reason), (false, Permission.describeEntries.lackedIn($.words)));
+      await $.tester.tap(find.byKey(AddEntryScreen.describeKey), warnIfMissed: false);
+      expect(($(ChangeDialog.dialogKey).exists, $.typed(AddEntryScreen.descriptionKey)), (false, 'الدفعة الأولى'));
+    });
+
     phoneCase('redix-api #119: إلغاء in the row puts it back, and nothing is removed', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
@@ -101,6 +127,15 @@ void main() {
       await $.onTheHome(manager);
       await $.reach($(EntriesScreen.rowKey(entry)));
       expect($(EntriesScreen.rowKey(entry).bar), findsNothing);
+    });
+
+    phoneCase('redix-api #208 D29: without restoreEntries the removal says so with no تراجع', ($) async {
+      final made = await onApproved($);
+      await $.tapOn(AddEntryScreen.removeKey);
+      await $.tapOn(AddEntryScreen.removeKey.confirm);
+      await $.gone($(EntriesScreen.rowKey(made.entry)));
+      await $.messageShows('swipe.removed');
+      expect($(messageKeyOf('swipe.removed').icon), findsNothing);
     });
   });
 }

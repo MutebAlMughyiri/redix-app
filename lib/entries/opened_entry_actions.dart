@@ -15,16 +15,18 @@ import '../ui/part_keys.dart';
 import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
 import 'add_entry_screen.dart';
+import 'entry_description_dialog.dart';
 import 'entry_row.dart';
 import 'opened_entry.dart';
 
 /// What an entry read only offers at the bottom of Add entry (redix-app #90, D3, D4): تعديل, grayed with the reason where it cannot work; اعتماد beside it on a waiting
-/// entry (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; and حذف, which deletes it, or removes an approved one softly (redix-api #119), asked in place. Each is gray
-/// with its reason without its permission (redix-api #208 R1, R6). Its keys stay [AddEntryScreen]'s (redix-api #148).
+/// entry (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; حذف, which deletes it, or removes an approved one softly (redix-api #119), asked in place; and under them
+/// تعديل الوصف (AC-50.2, redix-api findings row 525). Each is gray with its reason without its permission (redix-api #208 R1, R6). Its keys stay [AddEntryScreen]'s
+/// (redix-api #148).
 class OpenedEntryActions extends StatefulWidget {
   /// The actions on the entry [opened] holds, of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its
   /// form.
-  const OpenedEntryActions({super.key, required this.project, required this.approvals, required this.opened, required this.readAgain, required this.onEdit});
+  const OpenedEntryActions({super.key, required this.project, required this.approvals, required this.opened, required this.readAgain, required this.description, required this.onEdit});
 
   /// The project the entry is in.
   final Project project;
@@ -37,6 +39,9 @@ class OpenedEntryActions extends StatefulWidget {
 
   /// Reads the list again once a removal is undone.
   final Future<void> Function() readAgain;
+
+  /// The description the screen shows, which تعديل الوصف starts from and sets once kept.
+  final TextEditingController description;
 
   /// Turns the screen from reading to its form, for تعديل.
   final VoidCallback onEdit;
@@ -56,6 +61,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     final approving = project.refusal(Permission.approveEntries, words);
     final sending = project.refusal(Permission.sendEntries, words);
     final removing = row.removalRefusal(project, words);
+    final describing = row.descriptionRefusal(project, words);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -86,6 +92,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
           ],
         )),
         if (_askingRemove) _removeQuestion(words),
+        reasonedButton(OutlinedButton.new, AddEntryScreen.describeKey, words.entriesEditDescription, () => showDialog<void>(context: context, builder: (_) => EntryDescriptionDialog(opened: widget.opened, description: widget.description)), reason: describing),
         if (!row.mayChange) Text(words.text('expenses.${row.changeRefusal}'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
