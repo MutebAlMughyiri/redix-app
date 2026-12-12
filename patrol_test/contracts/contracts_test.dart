@@ -126,7 +126,7 @@ void main() {
       await standsAs($, contract.id, $.words.contractsNoValue);
     });
 
-    phoneCase('redix-api #197 R2, R3: a value left empty adds a contract with no value yet; the dialog has no open-value switch', ($) async {
+    phoneCase('redix-api #197 R2: a value left empty adds a contract with no value yet; the dialog has no open-value switch', ($) async {
       final manager = await Given.manager();
       await onContracts($, manager);
       await $.tapOn(ContractsScreen.addKey);
@@ -228,6 +228,7 @@ void main() {
       await Given.entriesApproved(manager, [await Given.contractorPayment(manager, contract, amount: 400)]);
       await onContracts($, manager);
       await $.goTo($(ContractsScreen.nameKey(contract.id)));
+      expect($(ContractsScreen.nameKey(contract.id).subtitle), findsNothing);
       await $.tapOn(ContractsScreen.nameKey(contract.id).body);
       await $.reach($(ItemReportScreen.tableKey(contract.id)));
       await $.says(ItemReportScreen.tableKey(contract.id).title, contract.name);
@@ -303,7 +304,7 @@ void main() {
     phoneCase('redix-api #131, #208 R7: without downloadReports a contract\'s PDF and Excel show gray in its ⋮, saying why', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
-      final member = await Given.member(manager, permissions: [Permission.recordEntries]);
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.seeContractReports]);
       await onContracts($, member);
       await $.tapOn(ContractsScreen.menuKey(contract.id));
       await $.reach($(ContractsScreen.fileKey(ReportFileKind.pdf)));
@@ -312,13 +313,35 @@ void main() {
       await $.says(ContractsScreen.fileKey(ReportFileKind.pdf).subtitle, Permission.downloadReports.lackedIn($.words));
     });
 
-    phoneCase('redix-api #131, #208 R3: without seeContractReports a contract opens no table', ($) async {
+    phoneCase("redix-api findings row 527: holding downloadReports but not seeContractReports, a contract's PDF and Excel show gray, saying it needs seeContractReports", ($) async {
+      final manager = await Given.manager();
+      final contract = await Given.contract(manager);
+      final member = await Given.member(manager, permissions: [Permission.downloadReports]);
+      await onContracts($, member);
+      await $.tapOn(ContractsScreen.menuKey(contract.id));
+      await $.reach($(ContractsScreen.fileKey(ReportFileKind.excel)));
+      expect(($.isEnabled(ContractsScreen.fileKey(ReportFileKind.pdf)), $.isEnabled(ContractsScreen.fileKey(ReportFileKind.excel))), (false, false));
+      await $.says(ContractsScreen.fileKey(ReportFileKind.pdf).subtitle, Permission.seeContractReports.lackedIn($.words));
+    });
+
+    phoneCase('redix-api #131, #208 R3, R7: without seeContractReports a contract opens no table, saying it needs that permission', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       final member = await Given.member(manager);
       await onContracts($, member);
       await $.reach($(ContractsScreen.nameKey(contract.id)));
       expect($.isEnabled(ContractsScreen.nameKey(contract.id).body), isFalse);
+      await $.says(ContractsScreen.nameKey(contract.id).subtitle, Permission.seeContractReports.lackedIn($.words));
+    });
+
+    phoneCase('redix-api #208 R7, R13: a contract whose table is hidden from the person opens no table, saying the table is hidden, though they hold seeContractReports', ($) async {
+      final manager = await Given.manager();
+      final contract = await Given.contract(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeContractReports], unseenTables: [contract.id]);
+      await onContracts($, member);
+      await $.reach($(ContractsScreen.nameKey(contract.id)));
+      expect($.isEnabled(ContractsScreen.nameKey(contract.id).body), isFalse);
+      await $.says(ContractsScreen.nameKey(contract.id).subtitle, $.words.permissionsTableHidden);
     });
 
     phoneCase('a list that cannot be read says so', ($) async {
@@ -328,6 +351,19 @@ void main() {
       await $.openProject(manager.projectId);
       await $.tapOn(HomeScreen.contractsKey(manager.projectId));
       await $.says(ApiListBody.messageKey, $.words.contractsLoadFailed);
+    });
+
+    phoneCase('redix-api #208 R1, R6: someone who edits contracts but neither disables them nor attaches their documents finds Disable and Add document gray', ($) async {
+      final manager = await Given.manager();
+      final contract = await Given.contract(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeContracts, Permission.editContracts]);
+      await onContracts($, member);
+      await $.tapOn(ContractsScreen.menuKey(contract.id));
+      await $.reach($(ContractsScreen.disableKey));
+      expect($.isEnabled(ContractsScreen.disableKey), isFalse);
+      await $(ContractsScreen.editKey).tap();
+      await $.goTo($(ContractsScreen.addDocumentKey));
+      expect($.isEnabled(ContractsScreen.addDocumentKey), isFalse);
     });
   });
 }

@@ -21,8 +21,8 @@ import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 
 /// One contract: its name and item, how it stands, its value, paid and remaining, with a bar of how much is paid. Tapped, it opens its own table (the owner, 12 Nov
-/// 2026) for whoever holds «يرى التقارير». Its ⋮ holds what can be done to it, each gray without its permission, and its PDF and Excel, gray with the reason for whoever
-/// does not hold «يُصدر التقارير» (redix-api #131: gray, never hidden).
+/// 2026) for whoever holds «يرى تقارير العقود» and sees the table; anyone else reads why under its name (redix-api #208 R7, R13). Its ⋮ holds what can be done to it, each gray without its permission, and its PDF and Excel, gray with the reason for whoever
+/// does not see its report first, then for whoever does not hold «تنزيل التقارير» (redix-api #131: gray, never hidden; findings row 527).
 class ContractCard extends StatelessWidget {
   /// The card of [contract] in [project], changed through [contracts] by whoever keeps its settings, where [onAmend] opens its dialog; its files are got
   /// through [files].
@@ -62,6 +62,7 @@ class ContractCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final theme = Theme.of(context);
+    final reportRefusal = project.tableLacking(contract.id, Permission.seeContractReports, words);
     return Card.outlined(
       key: ContractsScreen.nameKey(contract.id).card,
       margin: const EdgeInsets.only(bottom: 8),
@@ -69,7 +70,7 @@ class ContractCard extends StatelessWidget {
       shape: contract.isOverrun ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColor.refusal.of(context))) : null,
       child: InkWell(
         key: ContractsScreen.nameKey(contract.id).body,
-        onTap: project.may(Permission.seeContractReports) && project.seesTable(contract.id) ? () => context.push(_address, extra: project) : null,
+        onTap: reportRefusal.isEmpty ? () => context.push(_address, extra: project) : null,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 16),
           child: Column(
@@ -89,6 +90,7 @@ class ContractCard extends StatelessWidget {
                             Text(contract.name, key: ContractsScreen.nameKey(contract.id), style: theme.textTheme.titleSmall),
                             Text(_terms(), key: ContractsScreen.termsKey(contract.id), style: theme.textTheme.bodySmall),
                             if (contract.notes.isNotEmpty) Text(contract.notes, key: ContractsScreen.contractNotesKey(contract.id), style: theme.textTheme.bodySmall),
+                            if (reportRefusal.isNotEmpty) Text(reportRefusal, key: ContractsScreen.nameKey(contract.id).subtitle, style: theme.textTheme.bodySmall),
                           ],
                         ),
                         Chip(
@@ -112,7 +114,7 @@ class ContractCard extends StatelessWidget {
                         ContractsScreen.fileKey(kind),
                         words.text(kind.wordKey),
                         () => handReportFile(context, files, _address, contract.name, kind),
-                        reason: project.lacking(Permission.downloadReports, words),
+                        reason: reportRefusal.isNotEmpty ? reportRefusal : project.lacking(Permission.downloadReports, words),
                       ),
                   ]),
                 ],
