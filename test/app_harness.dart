@@ -504,9 +504,6 @@ class FakeApi {
 
 
 
-  /// The changes of the structure the app sent, as `path` and body: none, the web sets it up (redix-app #126).
-  final sentStructureChanges = <(String, Map<String, dynamic>)>[];
-
   /// The columns some tables tick, by the address [columnsPathOf] names for them, all among their project's (redix-api #196 R3).
   final columns = <String, List<Map<String, Object>>>{};
 
@@ -1580,7 +1577,6 @@ class FakeApi {
           },
       ], 200);
     }
-    sentStructureChanges.add((_written(request), _bodyOf(request)));
     return _json({}, 404);
   }
 
@@ -1658,7 +1654,6 @@ class FakeApi {
     if (request.method == 'GET') {
       return _json(rows, 200);
     }
-    sentStructureChanges.add((_written(request), _bodyOf(request)));
     return _json({}, 404);
   }
 
