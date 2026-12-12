@@ -157,14 +157,16 @@ void main() {
       expect($(ProjectInfoScreen.noLocationKey), findsNothing);
     });
 
-    phoneCase('redix-api #194 R9: a link that is not https is refused in the dialog, with nothing sent', ($) async {
+    phoneCase('redix-api #194 R9: a link that is not https, holds a space or passes 2,000 characters is refused in the dialog, with nothing sent', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
       await $.menuChoice(ProjectInfoScreen.locationMenuKey, ProjectInfoScreen.changeLocationKey);
       await Pc.cutNetwork();
-      await $.saveName('حي الياسمين، الرياض');
-      await $.says(ChangeDialog.messageKey, $.words.projectsInvalidLocation);
-      expect($.typed(OneFieldDialog.fieldKey), 'حي الياسمين، الرياض');
+      for (final link in ['حي الياسمين، الرياض', 'https://maps.google.com/?q=Al Yasmin', 'https://${'a' * 1993}']) {
+        await $.saveName(link);
+        await $.says(ChangeDialog.messageKey, $.words.projectsInvalidLocation);
+        expect($.typed(OneFieldDialog.fieldKey), link);
+      }
     });
 
     phoneCase('redix-api #194 R6, #208 R12: everyone in the project reads the location, its ⋮ holding the change gray', ($) async {
@@ -175,6 +177,18 @@ void main() {
       await $.says(ProjectInfoScreen.openLocationKey.label, $.words.projectInfoOpenLocation);
       await $.tapOn(ProjectInfoScreen.locationMenuKey);
       expect($.isEnabled(ProjectInfoScreen.changeLocationKey), isFalse);
+    });
+
+    phoneCase('redix-api #208 R1, R6: without editing or deleting units a unit\'s ⋮ holds Rename and Delete gray', ($) async {
+      final manager = await Given.manager(units: ['الفلة الغربية']);
+      final unit = await Given.unitNamed(manager, 'الفلة الغربية');
+      final member = await Given.member(manager);
+      await $.onMoreInfo(member);
+      await $.reach($(ProjectInfoScreen.unitKey(unit)));
+      await $.tapOn(ProjectInfoScreen.unitMenuKey(unit));
+      for (final key in [ProjectInfoScreen.renameUnitKey, ProjectInfoScreen.unitRowKey(unit).delete]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
   });
 }

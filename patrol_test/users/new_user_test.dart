@@ -6,7 +6,9 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/ui/part_keys.dart';
 import 'package:redix/users/new_user_screen.dart';
+import 'package:redix/users/permission_ticks.dart';
 import 'package:redix/users/users_screen.dart';
 
 import '../support/given.dart';
@@ -125,6 +127,29 @@ void main() {
       await Pc.cutNetwork();
       await send($);
       await $.says(NewUserScreen.messageKey, $.words.usersNoConnection);
+    });
+
+    phoneCase('redix-api #208 R5, D20: whoever adds people but neither grants permissions nor names roles finds the seven ticked and free, every tick past them and the role name gray', ($) async {
+      final manager = await Given.manager();
+      final adder = await Given.member(manager, permissions: [Permission.seeUsers, Permission.addUsers]);
+      await $.fromTheHome(adder, HomeScreen.usersKey(adder.projectId));
+      await $.tapOn(UsersScreen.newUserKey);
+      await $.reach($(NewUserScreen.nameKey));
+      expect($.isEnabled(NewUserScreen.roleNameKey), isFalse);
+      await $.goTo($(NewUserScreen.permissionKey(Permission.seeSummary)));
+      expect($.isTicked(NewUserScreen.permissionKey(Permission.seeSummary)), isTrue);
+      expect($.isEnabled(NewUserScreen.permissionKey(Permission.seeSummary).body), isTrue);
+      await $.goTo($(NewUserScreen.permissionKey(Permission.recordEntries)));
+      expect($.isEnabled(NewUserScreen.permissionKey(Permission.recordEntries).body), isFalse);
+    });
+
+    phoneCase('redix-api #208 R15: the form holds the project\'s permissions under sixteen group headings, each in reach', ($) async {
+      await onTheForm($);
+      final groups = PermissionGroup.values.where((group) => group != PermissionGroup.everywhere).toList();
+      expect(groups, hasLength(16));
+      for (final group in groups) {
+        await $.goTo($(PermissionTicks.groupKey(group)));
+      }
     });
   });
 }

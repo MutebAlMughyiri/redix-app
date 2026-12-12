@@ -67,5 +67,16 @@ void main() {
       await $.saysContaining(MyPermissionsScreen.requestKey, 'ليس الآن');
       expect(await Given.permissionsOf(manager, member.email), isNot(contains('transferMoney')));
     });
+
+    phoneCase('redix-api #208 R1, R6: a member who sees the permission requests but decides none finds Approve and Reject gray', ($) async {
+      final manager = await Given.manager();
+      final request = await Given.permissionRequested(await Given.member(manager));
+      final member = await Given.member(manager, permissions: [Permission.seePermissionRequests]);
+      await $.fromTheHome(member, HomeScreen.permissionRequestsKey(member.projectId));
+      await $.reach($(PermissionRequestsScreen.rowKey(request)));
+      for (final key in [PermissionRequestsScreen.approveKey(request), PermissionRequestsScreen.rejectKey(request)]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
+    });
   });
 }

@@ -193,6 +193,7 @@ void main() {
       await $.reach($(AccountsScreen.nameKey(account)));
       expect($.isEnabled(AccountsScreen.addKey), isFalse);
       await $.tapOn(AccountsScreen.menuKey(account));
+      await $.reach($(AccountsScreen.editKey));
       for (final key in [AccountsScreen.editKey, AccountsScreen.disableKey, AccountsScreen.deleteKey]) {
         expect($.isEnabled(key), isFalse, reason: '$key');
       }

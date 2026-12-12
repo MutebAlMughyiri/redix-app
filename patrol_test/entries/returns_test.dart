@@ -51,10 +51,12 @@ void main() {
       expect((await Given.entries(made.manager)).single['amount'], -50);
     });
 
-    phoneCase('«نوع الحركة» is radio buttons, «بدون» chosen where not required, and «سحب مبلغ» counts the amount below zero', ($) async {
+    phoneCase('R2: «نوع الحركة» is radio buttons, «بدون» chosen where not required, and «سحب مبلغ» counts the amount below zero', ($) async {
       final manager = await Given.manager(project: 'مشروع B');
       final account = await Given.account(manager, name: 'حساب المؤسسة');
       final table = await Given.firstPurchaseTable(manager);
+      final movement = await Given.columnNamed(manager, 'نوع الحركة');
+      await Given.columnTicked(manager, table.itemId, table.tableId, movement['id'] as String, instead: movement['id'] as String);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
@@ -69,9 +71,21 @@ void main() {
       expect((await Given.entries(manager)).single['amount'], -50);
     });
 
+    phoneCase('R2: a table requiring «نوع الحركة» offers no «بدون», and chooses nothing for the person', ($) async {
+      final manager = await Given.manager(project: 'مشروع B');
+      final table = await Given.firstPurchaseTable(manager);
+      await $.onAddEntry(manager);
+      await $.pickTable(table.tableId);
+      await $.chooseANewSupplier(manager);
+      await $.goTo($(AddEntryScreen.movementKey));
+      expect(find.byKey(AddEntryScreen.movementChoiceKey(MovementType.none)), findsNothing);
+      expect(find.byKey(AddEntryScreen.movementChoiceKey(MovementType.plus)), findsOneWidget);
+      expect(movementChosen($), MovementType.none);
+    });
+
     phoneCase('R6: an entry reopened shows its toggle as it kept it, and saved again keeps its amount', ($) async {
       final made = await withReturns();
-      final entry = await Given.entry(made.manager, sent: false, amount: 100, columnValues: {made.key: 'true'});
+      final entry = await Given.entry(made.manager, sent: false, amount: 100, columnValues: {made.key: 'true'}, movement: MovementType.none);
       await $.onTheEntry(made.manager, entry);
       await $.tapOn(AddEntryScreen.changeKey);
       await $.reach($(AddEntryScreen.amountKey));

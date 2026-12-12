@@ -158,5 +158,17 @@ void main() {
       await $.reach($(ItemReportScreen.rowsKey(own)));
       expect($(ItemReportScreen.rowsKey(other)), findsNothing);
     });
+
+    phoneCase('redix-api #208 R1, R3: without seeItemReports an item\'s row is gray, saying it needs that permission', ($) async {
+      final manager = await Given.manager();
+      await Given.entriesApproved(manager, [await Given.entry(manager)]);
+      final table = await Given.firstPurchaseTable(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeExpenses]);
+      await onReports($, member);
+      await openCategory($, member, table.category);
+      await $.reach($(ItemReportsScreen.itemKey(table.itemId)));
+      expect($.isEnabled(ItemReportsScreen.itemKey(table.itemId)), isFalse);
+      await $.saysContaining(ItemReportsScreen.itemKey(table.itemId).subtitle, Permission.seeItemReports.lackedIn($.words));
+    });
   });
 }

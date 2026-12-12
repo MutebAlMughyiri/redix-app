@@ -181,5 +181,17 @@ void main() {
       expect($(AddEntryScreen.statusKey), findsOneWidget);
       expect(enabled($, AddEntryScreen.approveKey), isTrue);
     });
+
+    phoneCase('redix-api #208 R1, R6: the author of a draft without sendEntries and deleteEntries finds إرسال and حذف gray', ($) async {
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
+      final draft = await Given.entry(member, sent: false, accountId: account);
+      await $.onTheEntry(member, draft);
+      for (final key in [AddEntryScreen.sendDraftKey, AddEntryScreen.removeKey]) {
+        await $.reach($(key));
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
+    });
   });
 }

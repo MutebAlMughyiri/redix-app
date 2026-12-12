@@ -25,7 +25,10 @@
 | R1, R3, R16: Access existing project stands beside Register new project; a UUID out of shape is refused on the form before anything is sent (`isProjectId`), and the API checks it again | `patrol_test/projects/join_project_test.dart`: R1, R3, R8, R16 |
 | R8, D4: a waiting request shows on the person's list with the UUID they typed and no project's name, until approved | `patrol_test/projects/join_project_test.dart`: R1, R3, R8, R16 |
 | R7, D3, G7, redix-api #208 R1: «طلبات الانضمام» works on the home's Project settings only for whoever holds `seeJoinRequests`, gray for anyone else | `patrol_test/projects/join_project_test.dart`: R7, D3, G7 |
-| R6, D2, G2: approving ticks what the person holds as New user does, one widget drawing both (`HoldingTicks`) | `patrol_test/projects/join_project_test.dart`: R6, D2, G2 |
+| R6, D2, G2: approving ticks what the person holds as New user does, one widget drawing both (`HoldingTicks`) | `patrol_test/projects/join_project_test.dart`: R6, D2, G2, R8 |
+| R8: approved, the project takes the request's place on the person's list | `patrol_test/projects/join_project_test.dart`: R6, D2, G2, R8 |
 | D4: a rejection's reason shows on the person's row until Dismiss; Withdraw takes a waiting request back | `patrol_test/projects/join_project_test.dart`: D4 |
 | R4, R9, D5: More info shows the UUID and copies it, for anyone in the project | `patrol_test/projects/join_project_test.dart`: R4, R9, D5 |
 | G6: a rejection's notification names no project and opens the project list; a request opens Join requests, an approval the project's home | `NotificationsScreen`'s `_screens` |
+| redix-api #208 D32, R1: someone who sees the join requests but holds neither approving nor rejecting finds Approve and Reject gray | `patrol_test/projects/join_project_test.dart`: redix-api #208 D32 |
+| redix-api #208 D20: approving without `grantPermissions` or `nameRoles` leaves the seven every member holds tickable and grays every tick past them and the role name | `patrol_test/projects/join_project_test.dart`: redix-api #208 D20 |

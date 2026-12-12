@@ -10,6 +10,7 @@ import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
@@ -91,6 +92,16 @@ void main() {
       await $.reach($(ProjectsScreen.titleKey));
       await $.until(() => bellCount($) == 0);
       expect(bellCount($), 0);
+    });
+
+    phoneCase('redix-api #208 R9, D31: what waits, tapped by someone who approves but may not see Approvals, opens the reason and nothing else', ($) async {
+      final manager = await Given.manager();
+      final decider = await Given.member(manager, permissions: [Permission.approveEntries]);
+      await Given.entry(manager);
+      await $.onTheList(decider);
+      await openTold($, decider, 'entrySubmitted');
+      await $.says(RefusedScreen.reasonKey, Permission.seeApprovals.lackedIn($.words));
+      expect($(ApprovalsScreen.allKey), findsNothing);
     });
   });
 }

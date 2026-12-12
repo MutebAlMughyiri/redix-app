@@ -300,5 +300,15 @@ void main() {
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(table.tableId)), findsNothing);
     });
+
+    phoneCase('redix-api #208 R1, R6: without attachInvoices a purchase\'s camera and file buttons stand gray', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
+      await $.onAPurchase(member);
+      for (final key in [AddEntryScreen.cameraKey, AddEntryScreen.filesKey]) {
+        await $.goTo($(key));
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
+    });
   });
 }

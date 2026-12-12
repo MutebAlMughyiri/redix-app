@@ -10,6 +10,7 @@ import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/update/update_screen.dart';
 
 import '../support/given.dart';
+import '../support/offline_steps.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
@@ -89,6 +90,26 @@ void main() {
       await config.restore();
       await $.pumpAndSettle();
       expect($(UpdateScreen.titleKey), findsOneWidget);
+    });
+
+    updateCase('R6: an entry kept on the phone is not lost to the update screen, and reaches the server once the app opens again', ($) async {
+      final made = await offlineProject();
+      await readyOnTheHome($, made);
+      await Pc.cutNetwork();
+      await keepOnPhone($, made);
+      await Pc.keepSetting('appMinimumBuild', '$newerBuild');
+      await Pc.restoreNetwork();
+      await config.refresh();
+      await $.reach($(UpdateScreen.titleKey));
+      await requireBuild(0);
+      await $.gone($(UpdateScreen.titleKey));
+      var sent = <String>[];
+      for (var tries = 0; tries < 30 && sent.isEmpty; tries++) {
+        await $.tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+        await $.pump();
+        sent = await Given.waitingIds(made.manager);
+      }
+      expect(sent, hasLength(1));
     });
 
     updateCase('R7: a build at the minimum opens as today', ($) async {

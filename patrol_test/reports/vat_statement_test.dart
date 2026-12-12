@@ -92,5 +92,18 @@ void main() {
       await $.reach(excelButton($));
       expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);
     });
+
+    phoneCase('findings row 498, redix-api #106 R12, BR-26: the workbook is whoever sees every table\'s, gray once a table is unticked for them', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager, permissions: [Permission.seeVat, Permission.downloadVatStatement]);
+      await onStatement($, member);
+      await $.reach(excelButton($));
+      expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isTrue);
+      final table = await Given.firstPurchaseTable(manager);
+      await Given.tableUnticked(manager, member, await Given.table(manager, table.itemId, 'الأعمدة'));
+      await onStatement($, member);
+      await $.reach(excelButton($));
+      expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);
+    });
   });
 }

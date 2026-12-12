@@ -37,10 +37,18 @@
 | Anyone signed in can register a project | `projects_test.dart` |
 | redix-api #208 R1, D14: every control is drawn; without its permission it stands gray, saying why, and works once it is held | `permission_gates_test.dart`, `project_settings_test.dart`, Patrol `buttons_test.dart` |
 | redix-api #208 R1, R3: More info's controls work with their own permissions and stand gray, saying why, without them | `project_info_test.dart`, `permission_gates_test.dart` |
-| redix-api #208 D15: a screen opened by its address without its permission shows only why; with it, the screen opens as it is | Patrol `buttons_test.dart`: redix-api #208 D15, two cases |
-| redix-api #208 R5: the new-user form ticks the seven every member holds | `new_user_test.dart`: redix-api #208 R5 |
+| redix-api #208 D15: a screen opened by its address without its permission shows only why; with it, the screen opens as it is | Patrol `buttons_test.dart`: redix-api #208 D15, two cases; `notifications_test.dart`: redix-api #208 R9, D31, the same page reached from a notification |
+| redix-api #208 R1, R4: a person holding none of the seven every member holds finds Accounts, Suppliers, Contracts and Documents gray and the summary saying it needs «يرى الملخص»; Project history, Permission requests and Join requests stand gray without theirs | Patrol `buttons_test.dart`: redix-api #208 R1, R4; redix-api #208 R1 |
+| redix-api #208 R1, R6, R12: a member who may open Approvals, Users, Payment methods or Documents but holds nothing more finds every control there gray: Approve, Reject and the history; New user and a person's Edit and Disable; Add and a method's Rename and Disable; Add and a document's Delete | Patrol `approve_entries_test.dart`, `change_user_test.dart`, `payment_methods_test.dart`, `documents_test.dart`: redix-api #208 R1 |
+| redix-api #208 R1, R6: someone who sees the permission requests but holds neither approving nor rejecting finds Approve and Reject gray | Patrol `permission_requests_test.dart`: redix-api #208 R1, R6 |
+| redix-api #208 R1, R6: the author of a draft who holds neither `sendEntries` nor `deleteEntries` finds إرسال and حذف gray on the opened entry | Patrol `open_and_change_test.dart`: redix-api #208 R1, R6 |
+| redix-api #208 R1, R6: without `attachInvoices` a purchase's camera and file buttons stand gray on Add entry | Patrol `add_purchase_test.dart`: redix-api #208 R1, R6 |
+| redix-api #208 R1, R3: without `seeItemReports` an item's row on المصروفات or الإيرادات stands gray, saying it needs that permission | Patrol `revenue_and_expenses_test.dart`: redix-api #208 R1, R3 |
+| redix-api #208 R1, R6: someone who edits contracts but holds neither `disableContracts` nor `attachContractDocuments` finds Disable in a contract's ⋮ and Add document in its dialog gray; without `editUnits` and `deleteUnits` a unit's ⋮ holds Rename and Delete gray | Patrol `contracts_test.dart`, `more_info_test.dart`: redix-api #208 R1, R6 |
+| redix-api #208 R5: the new-user form ticks the seven every member holds | `new_user_test.dart`: redix-api #208 R5; Patrol `new_user_test.dart`: redix-api #208 R5, D20 |
+| redix-api #208 R15: the form holds the project's permissions under sixteen group headings | Patrol `new_user_test.dart`: redix-api #208 R15 |
 | redix-api #208 R15: the ticks of each feature sit under its group's name | `user_permissions_test.dart`: redix-api #208 R15 |
-| redix-api #208 D20: without `grantPermissions` only the seven every-member ticks work, without `tickTables` the tables stand gray, without `nameRoles` the role name | `permission_gates_test.dart` |
+| redix-api #208 D20: without `grantPermissions` only the seven every-member ticks work, without `tickTables` the tables stand gray, without `nameRoles` the role name | `permission_gates_test.dart`; Patrol `join_project_test.dart`, `new_user_test.dart`: redix-api #208 D20 |
 | A project shows under its name what the signed-in user may do in it | `projects_test.dart` |
 | Settings shows Registered projects gray, saying why, without `approveProjects` (redix-api #208 R1) | `shared_settings_test.dart`, `account_test.dart` |
 | A project's Users lists only its people | `users_test.dart` |

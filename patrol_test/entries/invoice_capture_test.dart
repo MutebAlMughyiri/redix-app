@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -80,6 +81,18 @@ void main() {
       await $.sendEntry();
       await $.reach($(AddEntryScreen.messageKey));
       expect($(AddEntryScreen.sendKey), findsOneWidget);
+    });
+
+    phoneCase('findings row 518: the invoice stands where its column stands in the project\'s order, below the amount, and above it once moved first', ($) async {
+      final manager = await Given.manager();
+      double top(Key key) => $.tester.getTopLeft(find.byKey(key)).dy;
+      await $.onAPurchase(manager);
+      expect(top(AddEntryScreen.filesKey), greaterThan(top(AddEntryScreen.amountKey)));
+      final columns = await Given.columns(manager);
+      final file = columns.firstWhere((column) => column['holds'] == 'file')['id'] as String;
+      await Given.columnsOrdered(manager, [file, for (final column in columns) if (column['id'] != file) column['id'] as String]);
+      await $.onAPurchase(manager);
+      expect(top(AddEntryScreen.filesKey), lessThan(top(AddEntryScreen.amountKey)));
     });
   });
 }

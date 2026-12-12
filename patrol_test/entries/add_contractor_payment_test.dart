@@ -153,5 +153,14 @@ void main() {
       await $.messageShows('expenses.sent');
       expect((await Given.entries(made.manager)).single['amount'], -100);
     });
+
+    phoneCase('redix-api #197 R3, D1: a contract\'s table asks no supplier, even where it ticks المورد', ($) async {
+      final manager = await Given.manager();
+      final contract = await Given.contract(manager, columns: ['المورد']);
+      await $.onAddEntry(manager);
+      await $.pickTable(contract.id, search: contract.name);
+      await $.reach($(AddEntryScreen.amountKey));
+      expect($(AddEntryScreen.supplierKey), findsNothing);
+    });
   });
 }

@@ -108,8 +108,8 @@ class Given {
   }
 
   /// A new person in the project of [manager], holding [permissions] beside seeing it and the seven every member holds, ticked as the app's form ticks them
-  /// (redix-api #208 R5).
-  static Future<Person> member(Person manager, {List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const []}) async {
+  /// (redix-api #208 R5); when [bare], [permissions] alone, none of the seven (#208 R4).
+  static Future<Person> member(Person manager, {List<Permission> permissions = const [], String name = '', String mobile = '', String roleName = '', List<String> unseenTables = const [], bool bare = false}) async {
     final mark = unique();
     final email = 'member-$mark@example.com';
     final displayName = name.isEmpty ? 'Member $mark' : name;
@@ -117,7 +117,7 @@ class Given {
       'email': email,
       'displayName': displayName,
       'mobile': mobile,
-      'permissions': [for (final permission in {...Permission.everyMember, ...permissions}) permission.name],
+      'permissions': [for (final permission in {if (!bare) ...Permission.everyMember, ...permissions}) permission.name],
       'roleName': roleName,
       'unseenTableIds': unseenTables,
     }, await _tokenOf(manager));
@@ -272,6 +272,11 @@ class Given {
   /// The project's columns of [person]'s project, in their one order (redix-api #196 D3).
   static Future<List<Map<String, dynamic>>> columns(Person person) async => (await _getList('${person.project}/columns', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
+  /// [manager] puts the project's columns in the order of [ids], each named once, as «الأعمدة» drags them (redix-api #196 D3).
+  static Future<void> columnsOrdered(Person manager, List<String> ids) async {
+    await _post('${manager.project}/columns/reorder', {'ids': ids}, await _tokenOf(manager));
+  }
+
   /// The project's column named [name].
   static Future<Map<String, dynamic>> columnNamed(Person person, String name) async => (await columns(person)).singleWhere((column) => column['name'] == name);
 
@@ -281,10 +286,16 @@ class Given {
       if (names.contains(column['name'])) {'columnId': column['id'] as String, 'isRequired': false},
   ];
 
-  /// [manager] adds a column [name] holding [holds], a text unless said, to the project, which no table ticks yet, and it is answered.
-  static Future<Map<String, dynamic>> column(Person manager, String name, {String holds = 'text'}) async {
-    await _post('${manager.project}/columns', {'name': name, 'holds': holds, 'showInReports': false}, await _tokenOf(manager));
+  /// [manager] adds a column [name] holding [holds], a text unless said, with [choices] when it is a list, to the project, which no table ticks yet,
+  /// and it is answered.
+  static Future<Map<String, dynamic>> column(Person manager, String name, {String holds = 'text', List<String> choices = const []}) async {
+    await _post('${manager.project}/columns', {'name': name, 'holds': holds, 'showInReports': false, if (choices.isNotEmpty) 'choices': choices}, await _tokenOf(manager));
     return columnNamed(manager, name);
+  }
+
+  /// [manager] adds the choice [name] to the list column [columnId], in a request of its own.
+  static Future<void> choice(Person manager, String columnId, String name) async {
+    await _post('${manager.project}/columns/$columnId/choices', {'name': name}, await _tokenOf(manager));
   }
 
   /// [manager] has the table [tableId] of the item [itemId], not a contract's, tick the column [columnId] too, [required] or not, in place of the column

@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/confirm_dialog.dart';
@@ -99,6 +100,18 @@ void main() {
       await $(ChangeDialog.saveKey).tap();
       await $.says(ChangeDialog.messageKey, $.words.usersInvalidName);
       expect($.typed(UsersScreen.editNameKey), tooLong);
+    });
+
+    phoneCase('redix-api #208 R1, R12: a member who sees the people but changes nothing finds New user gray and a person\'s ⋮ holding Edit and Disable gray', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager, permissions: [Permission.seeUsers]);
+      await $.fromTheHome(member, HomeScreen.usersKey(member.projectId));
+      await $.reach($(UsersScreen.nameKey(manager.id)));
+      expect($.isEnabled(UsersScreen.newUserKey), isFalse);
+      await $.tapOn(UsersScreen.menuKey(manager.id));
+      for (final key in [UsersScreen.editKey, UsersScreen.disableKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
   });
 }

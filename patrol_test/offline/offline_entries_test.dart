@@ -2,7 +2,6 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:patrol/patrol.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/auth/sign_in_screen.dart';
@@ -15,48 +14,15 @@ import 'package:redix/suppliers/supplier_picker.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';
+import '../support/offline_steps.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
-/// What every case here needs: a manager, an account, and a purchase table.
-Future<({Person manager, String account, String tableId, String supplier})> project() async {
-  final manager = await Given.manager();
-  final account = await Given.account(manager);
-  return (manager: manager, account: account, tableId: (await Given.firstPurchaseTable(manager)).tableId, supplier: await Given.supplier(manager));
-}
-
-/// With the network cut, fills in a purchase and sends it, keeping it on the phone.
-Future<void> keepOnPhone(PatrolIntegrationTester $, ({Person manager, String account, String tableId, String supplier}) made, {String amount = '100'}) async {
-  await $.reach($(HomeScreen.addEntryKey(made.manager.projectId)));
-  await $(HomeScreen.addEntryKey(made.manager.projectId)).tap();
-  await $.pickTable(made.tableId);
-  await $.chooseSupplier(made.supplier);
-  await $.fillAmount(amount);
-  await $.choosePayment(made.manager, made.account, methodId: methods.first);
-  await $.sendEntry();
-  await $.messageShows('expenses.keptOnPhone');
-}
-
-/// The payment methods a case read before the network was cut.
-var methods = <String>[];
-
-/// Signs the manager in, reads what Add entry needs while there is a network, and stands on the home.
-Future<void> readyOnTheHome(PatrolIntegrationTester $, ({Person manager, String account, String tableId, String supplier}) made) async {
-  methods = [for (final method in await Given.paymentMethods(made.manager)) method['id'] as String];
-  await $.onTheHome(made.manager);
-  await $.tapOn(HomeScreen.addEntryKey(made.manager.projectId));
-  await $.pickTable(made.tableId);
-  await $.chooseSupplier(made.supplier);
-  await $.choosePayment(made.manager, made.account);
-  await $.back();
-  await $.reach($(HomeScreen.titleKey));
-}
-
 void main() {
   phoneClass('Entries with no network (UC-029)', () {
     phoneCase('without a network an entry is kept, whatever its table, and the person is told', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await Pc.cutNetwork();
       await keepOnPhone($, made);
@@ -65,7 +31,7 @@ void main() {
     });
 
     phoneCase('AC-16.1: five expenses go within a minute of the network returning', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await Pc.cutNetwork();
       for (var entry = 1; entry <= 5; entry++) {
@@ -84,7 +50,7 @@ void main() {
     });
 
     phoneCase('FR-16: a list read once answers with no network', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       final name = 'Supplier ${Given.unique()}';
       await Given.supplier(made.manager, name: name);
       await $.onTheHome(made.manager);
@@ -97,7 +63,7 @@ void main() {
     });
 
     phoneCase('opening a project keeps every list the sync answers', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await Pc.cutNetwork();
       await $.tapOn(HomeScreen.accountsKey(made.manager.projectId));
@@ -105,7 +71,7 @@ void main() {
     });
 
     phoneCase('a typed search looks in what was kept, whichever way the name is spelled', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       final supplier = await Given.supplier(made.manager, name: 'أحمد للمقاولات');
       await readyOnTheHome($, made);
       await $.tapOn(HomeScreen.addEntryKey(made.manager.projectId));
@@ -120,7 +86,7 @@ void main() {
     });
 
     phoneCase('what waits survives a sign-out', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await Pc.cutNetwork();
       await keepOnPhone($, made);
@@ -136,7 +102,7 @@ void main() {
     });
 
     phoneCase('signing out forgets what was kept of the lists', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await $.signOutFromTheHome(made.manager.projectId);
       await $.reach($(SignInScreen.loginKey));
@@ -147,7 +113,7 @@ void main() {
     });
 
     phoneCase('what someone else entered neither shows nor goes', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       final other = await otherPerson(made.manager);
       await readyOnTheHome($, made);
       await Pc.cutNetwork();
@@ -163,7 +129,7 @@ void main() {
     });
 
     phoneCase('an entry the API refuses waits for its author, and is not tried again', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       await readyOnTheHome($, made);
       await Given.supplierDisabled(made.manager, made.supplier);
       await Pc.cutNetwork();
@@ -177,7 +143,7 @@ void main() {
     });
 
     phoneCase('AC-16.2: a change made offline that arrives after approval says it was not applied', ($) async {
-      final made = await project();
+      final made = await offlineProject();
       final entry = await Given.entry(made.manager, sent: false, accountId: made.account);
       await readyOnTheHome($, made);
       await $.tapOn(EntriesScreen.rowKey(entry));

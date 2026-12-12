@@ -8,10 +8,14 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/projects/project_file_loading.dart';
 import 'package:redix/projects/project_file_refusals_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
+import 'package:redix/reports/report_file_buttons.dart';
+import 'package:redix/reports/report_files.dart';
 import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/phone_screens.dart';
 import '../support/project_tables.dart';
@@ -95,7 +99,7 @@ void main() {
       expect($.isEnabled(ProjectInfoScreen.importFileKey), isTrue);
     });
 
-    phoneCase('redix-api #193 G7: a file the project has everything of says so and adds nothing', ($) async {
+    phoneCase('redix-api #193 R13, R16: a file the project has everything of says so and adds nothing', ($) async {
       final manager = await Given.manager();
 
       await pickToImport($, manager, utf8.encode(projectTables));
@@ -137,6 +141,17 @@ void main() {
         await $.reach($(button));
         expect($.isEnabled(button), isFalse, reason: '$button');
       }
+    });
+
+    phoneCase('AC-57.1, redix-app #126 R4: تصدير الجداول saves the project\'s tables as its file in the phone\'s Download folder', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.exportTablesKey));
+      await $.tapOn(ProjectInfoScreen.exportTablesKey);
+      final name = $.words.projectsTablesFileName.fill([manager.projectName]);
+      await $.tapOn(ReportFileButtons.handingKey(name, ReportFileKind.tables, FileHandling.save));
+      await $.messageShows('reports.downloaded');
+      await Pc.expectDownloaded(name);
     });
   });
 }

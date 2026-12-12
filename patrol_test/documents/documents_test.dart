@@ -100,5 +100,16 @@ void main() {
       await $.pumpAndSettle();
       expect($(DocumentsScreen.documentKey(document).title), findsOneWidget);
     });
+
+    phoneCase('redix-api #208 R1, R6: a member who reads the documents but changes nothing finds Add gray and a document\'s ⋮ holding Delete gray', ($) async {
+      final manager = await Given.manager();
+      final document = await Given.document(manager);
+      final member = await Given.member(manager);
+      await $.fromTheHome(member, HomeScreen.documentsKey(member.projectId));
+      await $.reach($(DocumentsScreen.documentKey(document)));
+      expect($.isEnabled(DocumentsScreen.addKey), isFalse);
+      await $.tapOn(DocumentsScreen.menuKey(document));
+      expect($.isEnabled(DocumentsScreen.documentKey(document).delete), isFalse);
+    });
   });
 }

@@ -10,6 +10,7 @@ import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/home/summary_card.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
@@ -111,6 +112,23 @@ void main() {
       await grayButton($, member, HomeScreen.paymentMethodsKey(member.projectId));
     });
 
+    phoneCase('redix-api #208 R1: without their permissions, Project history, Permission requests and Join requests are gray', ($) async {
+      final member = await onTheHomeHolding($, []);
+      for (final button in [HomeScreen.projectHistoryKey(member.projectId), HomeScreen.permissionRequestsKey(member.projectId), HomeScreen.joinRequestsKey(member.projectId)]) {
+        await grayButton($, member, button);
+      }
+    });
+
+    phoneCase('redix-api #208 R1, R4: holding none of the seven, Accounts, Suppliers, Contracts and Documents are gray and the summary says what it needs', ($) async {
+      final member = await Given.member(await Given.manager(), bare: true);
+      await $.onTheHome(member);
+      await $.says(SummaryCard.reasonKey, Permission.seeSummary.lackedIn($.words));
+      for (final button in [HomeScreen.accountsKey(member.projectId), HomeScreen.suppliersKey(member.projectId), HomeScreen.contractsKey(member.projectId), HomeScreen.documentsKey(member.projectId)]) {
+        await $.goTo($(button));
+        expect($.isEnabled(button), isFalse, reason: '$button');
+      }
+    });
+
     phoneCase('without seeApprovals, Waiting for approval is gray', ($) async {
       final member = await onTheHomeHolding($, []);
       await grayButton($, member, HomeScreen.approvalsKey(member.projectId));
@@ -142,6 +160,16 @@ void main() {
       for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey, ProjectInfoScreen.archiveKey, ProjectInfoScreen.retrieveKey]) {
         await $.reach($(button));
         expect($.isEnabled(button), isFalse, reason: '$button');
+      }
+    });
+
+    phoneCase('redix-app #126 R1, R2, D3: a manager\'s Project settings hold no Main categories, Items or Columns: the web alone sets up a project', ($) async {
+      await $.onTheHome(await Given.manager());
+      for (var page = 0; page < $.projectSettingPageCount; page++) {
+        for (final setup in [$.words.categoriesTitle, $.words.categoriesItems, $.words.columnsTitle]) {
+          expect(find.descendant(of: $.projectSettingPages, matching: find.text(setup)), findsNothing, reason: setup);
+        }
+        await $.swipeProjectSettings();
       }
     });
   });

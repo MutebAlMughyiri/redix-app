@@ -18,13 +18,22 @@ import '../support/steps.dart';
 int entriesShown(List<String> entries) => entries.where((entry) => find.byKey(EntriesScreen.rowKey(entry)).evaluate().isNotEmpty).length;
 
 /// Chooses [count] as the number of entries shown at a time, in Settings opened from the home of [projectId], and comes back to the home. The open
-/// menu builds only the choices its screen shows, 5 to 18 on the HUAWEI, so it is scrolled to [count] first.
+/// menu builds only the choices near what its screen shows, and on the HUAWEI it stands above or below [count], so once it has opened it is dragged on
+/// until [count] is built, then brought to it, whichever way that is.
 Future<void> chooseEntriesShown(PatrolIntegrationTester $, String projectId, int count) async {
   await $.tapOn(HomeScreen.sharedSettingsKey(projectId));
   await $.tapOn(SharedSettingsScreen.entriesShownChoiceKey);
-  final option = $(SharedSettingsScreen.entriesShownOptionKey(count));
-  await option.scrollTo(view: find.ancestor(of: find.byType(DropdownMenuItem<int>), matching: find.byType(Scrollable)).first);
-  await option.tap();
+  await $.pumpAndSettle();
+  final option = find.byKey(SharedSettingsScreen.entriesShownOptionKey(count));
+  final menu = find.ancestor(of: find.byType(DropdownMenuItem<int>).first, matching: find.byType(Scrollable)).first;
+  for (var drag = 0; drag < 10 && option.evaluate().isEmpty; drag++) {
+    await $.tester.drag(menu, const Offset(0, -200));
+    await $.pumpAndSettle();
+  }
+  await $.tester.ensureVisible(option);
+  await $.pumpAndSettle();
+  await $.tester.tap(option);
+  await $.pumpAndSettle();
   await $.back();
   await $.reach($(HomeScreen.titleKey));
 }

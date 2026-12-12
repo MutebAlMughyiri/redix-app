@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/payment_method_field.dart';
@@ -104,6 +105,19 @@ void main() {
       await $.saveName(' ');
       await $.says(ChangeDialog.messageKey, $.words.paymentMethodsInvalidName);
       expect($(OneFieldDialog.fieldKey), findsOneWidget);
+    });
+
+    phoneCase('redix-api #208 R1, R12: a member who sees the payment methods but changes nothing finds Add gray and each ⋮ holding its choices gray', ($) async {
+      final manager = await Given.manager();
+      final method = (await Given.paymentMethods(manager)).first['id'] as String;
+      final member = await Given.member(manager, permissions: [Permission.seePaymentMethods]);
+      await $.fromTheHome(member, HomeScreen.paymentMethodsKey(member.projectId));
+      await $.reach($(PaymentMethodsScreen.nameKey(method)));
+      expect($.isEnabled(PaymentMethodsScreen.addKey), isFalse);
+      await $.tapOn(PaymentMethodsScreen.menuKey(method));
+      for (final key in [PaymentMethodsScreen.renameKey, PaymentMethodsScreen.disableKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
   });
 }

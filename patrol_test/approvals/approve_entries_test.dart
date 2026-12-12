@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approval_history_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
+import 'package:redix/auth/permission.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -45,11 +46,11 @@ void main() {
       final entry = await Given.entry(manager);
       await onApprovals($, manager);
       await $.goTo($(ApprovalsScreen.approveKey(entry)));
-      final approve = find.byKey(ApprovalsScreen.approveKey(entry));
-      await $.tester.tap(approve);
-      await $.tester.tap(approve, warnIfMissed: false);
+      final spot = $.tester.getCenter(find.byKey(ApprovalsScreen.approveKey(entry)));
+      await $.tester.tapAt(spot);
       await $.tester.pump();
       expect($.isEnabled(ApprovalsScreen.approveKey(entry)), isFalse);
+      await $.tester.tapAt(spot);
       await $.gone($(ApprovalsScreen.cardKey(entry)));
       expect(find.byType(SnackBar), findsNothing);
       expect(await Given.waitingIds(manager), isEmpty);
@@ -84,6 +85,17 @@ void main() {
       await $.searchFor('$amount');
       final approval = (await Given.history(manager, 'approvals/history')).single['id'] as int;
       await $.saysContaining(ApprovalHistoryScreen.lineKey(approval).title, formatMoney(amount.toDouble()));
+    });
+
+    phoneCase('redix-api #208 R1, R6: a member who sees what waits but decides nothing finds Approve, Reject and the history gray', ($) async {
+      final manager = await Given.manager();
+      final entry = await Given.entry(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeApprovals]);
+      await onApprovals($, member);
+      await $.goTo($(ApprovalsScreen.approveKey(entry)));
+      for (final key in [ApprovalsScreen.approveKey(entry), ApprovalsScreen.rejectKey(entry), ApprovalsScreen.historyKey]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
     });
   });
 }

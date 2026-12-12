@@ -57,7 +57,7 @@ void main() {
       expect($.isEnabled(HomeScreen.joinRequestsKey(member.projectId)), isFalse);
     });
 
-    phoneCase('R6, D2, G2: approving with ticks lets the person in holding what was ticked', ($) async {
+    phoneCase('R6, D2, G2, R8: approving with ticks lets the person in holding what was ticked, the project in the request\'s place on their list', ($) async {
       final manager = await Given.manager();
       final person = await Given.newcomer();
       final request = await Given.askedToJoin(person, manager);
@@ -73,6 +73,11 @@ void main() {
       await $.messageShows('joinRequest.approved');
       await $.gone($(JoinRequestsScreen.rowKey(request)));
       expect(await Given.permissionsOf(manager, person.email), containsAll(['readProject', 'recordEntries']));
+
+      await $.startApp();
+      await $.signIn(person.email);
+      await $(ProjectsScreen.cardKey(manager.projectId)).waitUntilVisible();
+      expect($(ProjectsScreen.joinRequestKey(request)), findsNothing);
     });
 
     phoneCase('D4: a rejection\'s reason shows on the person\'s row until dismissed', ($) async {
@@ -112,6 +117,30 @@ void main() {
       await $.tapOn(ProjectInfoScreen.copyIdKey);
       await $.messageShows('projectInfo.idCopied');
       expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, member.projectId);
+    });
+
+    phoneCase('redix-api #208 D32, R1: a member who sees the join requests but decides none finds Approve and Reject gray', ($) async {
+      final manager = await Given.manager();
+      final request = await Given.askedToJoin(await Given.newcomer(), manager);
+      final member = await Given.member(manager, permissions: [Permission.seeJoinRequests]);
+      await $.fromTheHome(member, HomeScreen.joinRequestsKey(member.projectId));
+      await $.reach($(JoinRequestsScreen.rowKey(request)));
+      for (final key in [JoinRequestsScreen.approveKey(request), JoinRequestsScreen.rejectKey(request)]) {
+        expect($.isEnabled(key), isFalse, reason: '$key');
+      }
+    });
+
+    phoneCase('redix-api #208 D20: approving without granting permissions or naming roles leaves the seven ticked and grays every tick past them and the role name', ($) async {
+      final manager = await Given.manager();
+      final request = await Given.askedToJoin(await Given.newcomer(), manager);
+      final member = await Given.member(manager, permissions: [Permission.seeJoinRequests, Permission.approveJoinRequests]);
+      await $.fromTheHome(member, HomeScreen.joinRequestsKey(member.projectId));
+      await $.tapOn(JoinRequestsScreen.approveKey(request));
+      expect($.isEnabled(JoinRequestScreen.roleNameKey), isFalse);
+      await $.goTo($(JoinRequestScreen.permissionKey(Permission.seeSummary)));
+      expect($.isEnabled(JoinRequestScreen.permissionKey(Permission.seeSummary).body), isTrue);
+      await $.goTo($(JoinRequestScreen.permissionKey(Permission.recordEntries)));
+      expect($.isEnabled(JoinRequestScreen.permissionKey(Permission.recordEntries).body), isFalse);
     });
   });
 }
