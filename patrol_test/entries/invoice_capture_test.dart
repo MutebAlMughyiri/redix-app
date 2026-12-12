@@ -13,10 +13,10 @@ import '../support/phone_screens.dart';
 import '../support/steps.dart';
 
 void main() {
-  phoneClass('Invoice picture (UC-021)', () {
+  phoneClass('Invoice picture (UC-021), asked where its column stands once a table is chosen (findings row 518)', () {
     phoneCase('FR-10: the camera opens only when asked, and its picture stays on the screen', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       expect($(AddEntryScreen.invoicePictureKey), findsNothing);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
@@ -24,14 +24,14 @@ void main() {
 
     phoneCase('a picture chosen from the files stays on the screen', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await $.pickFromThePhone(AddEntryScreen.filesKey, madeUpPictureName, madeUpPicture());
       await $.reach($(AddEntryScreen.invoicePictureKey));
     });
 
     phoneCase('going back keeps what was there', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.reach($(AddEntryScreen.invoicePictureKey));
       CameraWithAPicture.backedOut = true;
@@ -42,7 +42,7 @@ void main() {
 
     phoneCase('a PDF chosen from the files shows its name', ($) async {
       final manager = await Given.manager();
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await $.pickFromThePhone(AddEntryScreen.filesKey, madeUpPdfName, madeUpPdf);
       await $.says(AddEntryScreen.invoiceNameKey, madeUpPdfName);
     });
@@ -50,7 +50,7 @@ void main() {
     phoneCase('with no camera permission the message says so, and the files stay offered', ($) async {
       final manager = await Given.manager();
       CameraWithAPicture.cameraRefused = true;
-      await $.onAddEntry(manager);
+      await $.onAPurchase(manager);
       await $.tapOn(AddEntryScreen.cameraKey);
       await $.says(AddEntryScreen.invoiceMessageKey, $.words.attachmentsCameraFailed);
       await $.goTo($(AddEntryScreen.filesKey));

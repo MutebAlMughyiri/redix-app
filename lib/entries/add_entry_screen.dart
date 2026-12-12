@@ -59,11 +59,11 @@ import '../ui/form_error.dart';
 import '../ui/refusal_text.dart';
 import '../ui/act_once.dart';
 
-/// إضافة قيد (UC-022, UC-027, redix-app #84, redix-api #110, #193): one form adds an entry to any table, and the table chosen says what it is. It asks its file, where a column
-/// holds one, its table, then every other column of the table's set in the set's order (D7): the date, the account and the amount, which every set has, and the description,
-/// the movement type, the supplier, the payment method, inside or outside the contract, toggles and values of its own, only where the set has them. A contract's payment shows
-/// the contract's figures under its amount, where going beyond its value only warns. The amount, typed above zero, counts turned by the action of every column the entry sets
-/// on (redix-api #211 R2). It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
+/// إضافة قيد (UC-022, UC-027, redix-app #84, redix-api #110, #193): one form adds an entry to any table, and the table chosen says what it is. It asks its table, then every
+/// column of the table's set in the set's order (D7): the date, the account and the amount, which every set has, and the description, the movement type, the supplier, the
+/// payment method, inside or outside the contract, the file, toggles and values of its own, only where the set has them, the file where its column stands (findings row 518).
+/// A contract's payment shows the contract's figures under its amount, where going beyond its value only warns. The amount, typed above zero, counts below zero when the entry
+/// sets its table's one minus column on (findings row 517). It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
 class AddEntryScreen extends StatefulWidget {
   /// The screen entering an entry in [project], recorded through [recording], into one of [tables], showing a contract's figures from [contracts], picking from [accounts] or
   /// [projectAccounts], [paymentMethods] and [suppliers], asking the project's [columns] each table ticks, keeping the file through [attachments]
@@ -583,6 +583,15 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       ),
       ColumnHolds.agreement => _agreementField(column, words),
       ColumnHolds.toggle => _toggleField(column),
+      ColumnHolds.file => InvoiceSection(
+        project: widget.project,
+        file: _file.picked,
+        emptyLabel: _table.labelOf(column),
+        message: _file.message,
+        onCamera: () => _takeFrom(() => whileBusy(context, widget.capture.fromCamera())),
+        onFiles: () => _takeFrom(() => whileBusy(context, widget.capture.fromFiles())),
+        isReading: _reading,
+      ),
       _ => ColumnValueField(
         column: column,
         label: _table.labelOf(column),
@@ -712,16 +721,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
           children: [
             if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: AddEntryScreen.messageKey),
             if (_reading && !_row.isNone) _standing(words),
-            if (_fileLabel(words) case final label when label.isNotEmpty)
-              InvoiceSection(
-                project: widget.project,
-                file: _file.picked,
-                emptyLabel: label,
-                message: _file.message,
-                onCamera: () => _takeFrom(() => whileBusy(context, widget.capture.fromCamera())),
-                onFiles: () => _takeFrom(() => whileBusy(context, widget.capture.fromFiles())),
-                isReading: _reading,
-              ),
             IgnorePointer(ignoring: _reading, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _entryFields(words))),
             if (_reading) ..._files(words),
             const SizedBox(height: 16),
@@ -768,12 +767,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     ],
   ));
 
-  /// What the file is called: the name of the column that holds it, what a file is before a table is chosen, and empty for a table that asks none.
-  String _fileLabel(Words words) => _table.isNone ? words.columnsTypeFile : _asked.where((column) => column.holds == ColumnHolds.file).map((column) => _table.labelOf(column)).join();
-
-  /// What is asked under the file: the table, then its columns in their order.
+  /// What is asked: the table, then its columns in their order, the file among them where its column stands (findings row 518).
   List<Widget> _entryFields(Words words) {
-    final fields = [..._listFailure(words), for (final column in _asked) if (column.holds != ColumnHolds.file) _field(column, words)];
+    final fields = [..._listFailure(words), for (final column in _asked) _field(column, words)];
     return [
       FormSection(key: AddEntryScreen.forSectionKey, _whatItIsFor(words)),
       if (fields.isNotEmpty) FormSection(key: AddEntryScreen.columnsSectionKey, fields),

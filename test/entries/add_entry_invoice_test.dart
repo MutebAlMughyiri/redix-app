@@ -18,11 +18,13 @@ void main() {
 
   Future<({FakeApi api, FakeCapture capture})> openExpense(WidgetTester tester, {PickedFile? camera}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
+    final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط');
     final capture = FakeCapture()..camera = camera ?? PickedFile.none();
     await openProject(tester, api, capture: capture);
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
+    await pickTable(tester, api, FakeApi.firstTableOf(item));
     if (camera != null) {
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
+      await tapVisible(tester, api, AddEntryScreen.cameraKey);
     }
     return (api: api, capture: capture);
   }

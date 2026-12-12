@@ -12,6 +12,7 @@ import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/ui/search_line.dart';
 
+import '../support/entry_steps.dart';
 import '../support/given.dart';
 import '../support/made_up_invoice.dart';
 import '../support/pc.dart';
@@ -86,10 +87,12 @@ void main() {
       expect($(EntriesScreen.rowKey(theirs)), findsNothing);
     });
 
-    phoneCase('UC-046: a new expense opens with the shared file', ($) async {
+    phoneCase('UC-046, findings row 518: a new expense opens with the shared file, shown once a table asks a file', ($) async {
       final manager = await Given.manager();
+      final table = await Given.firstPurchaseTable(manager);
       await shareInto($, manager);
       await $.tapOn(ShareScreen.newEntryKey);
+      await $.pickTable(table.tableId);
       await $.reach($(AddEntryScreen.invoicePictureKey));
     });
 
@@ -98,10 +101,11 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       await shareInto($, manager);
       await $.tapOn(ShareScreen.newEntryKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
       await $.tapOn(AddEntryScreen.tableKey);
       await $(TablePicker.searchKey).enterText('C');
       await $.reach($(TablePicker.optionKey(table)));
+      await $.tapOn(TablePicker.optionKey(table));
+      await $.reach($(AddEntryScreen.invoicePictureKey));
     });
 
     phoneCase('without a project to enter in, the screen says so', ($) async {

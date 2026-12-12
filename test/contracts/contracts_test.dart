@@ -42,12 +42,6 @@ void main() {
     return (api: api, running: running['id'] as String, overrun: overrun['id'] as String, noValue: noValue['id'] as String, item: item['id'] as String);
   }
 
-  Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
-    await tester.ensureVisible(find.byKey(key));
-    await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(find.byKey(key)));
-  }
-
   Future<void> save(WidgetTester tester, FakeApi api) => tapVisible(tester, api, ChangeDialog.saveKey);
 
   Future<void> pickItem(WidgetTester tester, FakeApi api, String id) async {

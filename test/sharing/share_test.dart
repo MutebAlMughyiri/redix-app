@@ -170,10 +170,12 @@ void main() {
     expect(find.byKey(ShareScreen.pictureKey), findsOneWidget);
   });
 
-  testWidgets('UC-046: a new expense opens with the shared file, not the camera', (tester) async {
+  testWidgets('UC-046, findings row 518: a new expense opens with the shared file, not the camera, shown once a table asks a file', (tester) async {
     final (:api, :capture) = await share(tester, (api) {});
 
     await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
+    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsNothing);
+    await pickTable(tester, api, FakeApi.firstTableOf(api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).single));
 
     expect(capture.cameraOpened, 0);
     expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);

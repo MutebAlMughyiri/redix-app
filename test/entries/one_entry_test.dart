@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/add_entry_screen.dart';
-import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
+import 'package:redix/entries/movement_type.dart';
 import 'package:redix/expenses/account_field.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
@@ -38,11 +38,6 @@ void main() {
     await openProject(tester, api, capture: capture);
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
     return (api: api, capture: capture, refund: FakeApi.firstTableOf(refund), capital: FakeApi.tableIdsOf(capital).last, account: account['id']! as String);
-  }
-
-  Future<void> pick(WidgetTester tester, FakeApi api, String tableId) async {
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
-    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(tableId))));
   }
 
   /// The item named [name] in the project.
@@ -87,7 +82,7 @@ void main() {
     testWidgets('R8: a contribution with its receipt is sent for approval through the one route, asking no payment method, and says so', (tester) async {
       final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
 
       expect(find.byKey(AddEntryScreen.movementKey), findsOneWidget);
       expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
@@ -110,7 +105,7 @@ void main() {
     testWidgets('redix-app #83 R1: once sent, the message offers Share, which hands the entry the API now lists to the share sheet', (tester) async {
       final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
@@ -128,7 +123,7 @@ void main() {
     testWidgets('R7, redix-api #193 R47: «سحب مبلغ» of «نوع الحركة» makes it a withdrawal', (tester) async {
       final (:api, :capture, refund: _, :capital, :account) = await openAddEntry(tester);
       capture.files = picture();
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
 
       await chooseMovement(tester, api, MovementType.minus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '300');
@@ -141,7 +136,7 @@ void main() {
 
     testWidgets('the owner, 8 Nov 2026: a contribution is one amount and is sent as it is, its receipt optional like every entry\'s, with no cash switch and no second amount', (tester) async {
       final (:api, capture: _, refund: _, :capital, :account) = await openAddEntry(tester);
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
 
       expect(find.byType(SwitchListTile), findsNothing, reason: 'no "paid in cash"; سحب is a choice of «نوع الحركة» since redix-api #129 R7');
       expect(find.byKey(AddEntryScreen.movementKey), findsOneWidget);
@@ -156,25 +151,24 @@ void main() {
       expect(text(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
     });
 
-    testWidgets('the owner, 8 Nov 2026: Add entry never opens the camera by itself, and the photo stays where it was when a table is picked', (tester) async {
+    testWidgets('the owner, 8 Nov 2026, findings row 518: Add entry never opens the camera by itself, and the file stands where its column stands, under the amount', (tester) async {
       final (:api, :capture, refund: _, :capital, account: _) = await openAddEntry(tester);
+      expect(find.byKey(AddEntryScreen.cameraKey), findsNothing);
+
+      await pickTable(tester, api, capital);
       expect(capture.cameraOpened, 0);
       capture.camera = picture();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
-      final before = tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey));
-
-      await pick(tester, api, capital);
+      await tapVisible(tester, api, AddEntryScreen.cameraKey);
 
       expect(capture.cameraOpened, 1);
-      expect(tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey)), before);
-      expect(tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey)).dy < tester.getTopLeft(find.byKey(AddEntryScreen.amountKey)).dy, isTrue);
+      expect(tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey)).dy > tester.getTopLeft(find.byKey(AddEntryScreen.amountKey)).dy, isTrue);
     });
   });
 
   group('a revenue item', () {
     testWidgets('R3, redix-api #193 R47: revenue is sent for approval on its item and table, its movement type asked as in every table', (tester) async {
       final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
-      await pick(tester, api, refund);
+      await pickTable(tester, api, refund);
 
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
@@ -191,7 +185,7 @@ void main() {
 
     testWidgets("redix-api #107 R2: revenue below zero is refused here with the API's word, and nothing is sent", (tester) async {
       final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
-      await pick(tester, api, refund);
+      await pickTable(tester, api, refund);
 
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '-140');
@@ -204,7 +198,7 @@ void main() {
 
     testWidgets('R10: an amount that is no number stops it before it is sent, and nothing is lost', (tester) async {
       final (:api, capture: _, :refund, capital: _, account: _) = await openAddEntry(tester);
-      await pick(tester, api, refund);
+      await pickTable(tester, api, refund);
 
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), 'كثير');
       await tester.enterText(find.byKey(AddEntryScreen.descriptionKey), 'استرداد الربع الثالث');
@@ -217,7 +211,7 @@ void main() {
 
     testWidgets('R8, D6 (the owner, 9 Nov 2026, reversing redix-api #101 D9): revenue is saved as a draft, as an expense is', (tester) async {
       final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
-      await pick(tester, api, refund);
+      await pickTable(tester, api, refund);
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
@@ -232,7 +226,7 @@ void main() {
 
     testWidgets('R8, D12: without a network money into رأس المال is kept on the phone, as an expense is', (tester) async {
       final (:api, capture: _, refund: _, :capital, :account) = await openAddEntry(tester);
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
@@ -287,7 +281,7 @@ void main() {
       await tester.ensureVisible(find.byKey(ShareScreen.newEntryKey));
       await tester.pumpAndSettle();
       await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
-      await pick(tester, api, capital);
+      await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
       await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));

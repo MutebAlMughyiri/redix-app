@@ -56,6 +56,7 @@ void main() {
     await tester.ensureVisible(find.byKey(HomeScreen.addEntryKey('project-0')));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
     if (camera != null) {
+      await pickTable(tester, api, FakeApi.firstTableOf(item));
       await tester.ensureVisible(find.byKey(AddEntryScreen.cameraKey));
       await tester.pumpAndSettle();
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
@@ -77,12 +78,6 @@ void main() {
   void payOnlyFrom(FakeApi api, String name) =>
       api.paymentMethods['project-0']!.first['accountIds'] = [api.accounts['project-0']!.singleWhere((account) => account['name'] == name)['id']! as String];
 
-  Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
-    await tester.ensureVisible(find.byKey(key));
-    await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(find.byKey(key)));
-  }
-
   Future<void> type(WidgetTester tester, Key key, String text) async {
     await tester.ensureVisible(find.byKey(key));
     await tester.pumpAndSettle();
@@ -100,8 +95,7 @@ void main() {
   /// Chooses the first table of the item [id], the one named as it.
   Future<void> pickItem(WidgetTester tester, FakeApi api, String id) async {
     final item = api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).singleWhere((item) => item['id'] == id);
-    await tapVisible(tester, api, AddEntryScreen.tableKey);
-    await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(item)))));
+    await pickTable(tester, api, FakeApi.firstTableOf(item));
   }
 
   /// The tables of the item [id]: the one named as it first, then each other.
@@ -477,9 +471,9 @@ void main() {
     expect(shown(tester, AccountField.headingKey), 'الحساب *');
   });
 
-  testWidgets('redix-api #193 R15: the file is asked under the name of its column', (tester) async {
+  testWidgets('redix-api #193 R15, findings row 518: the file is asked once a table asks it, under the name of its column', (tester) async {
     final opened = await openExpense(tester, arrange: (api, itemColumns) => api.columnOf(itemColumns, 'file')['name'] = 'صورة الفاتورة');
-    expect(shown(tester, AddEntryScreen.invoiceNameKey), 'en columns.typeFile');
+    expect(find.byKey(AddEntryScreen.invoiceNameKey), findsNothing);
 
     await pickItem(tester, opened.api, opened.item);
 

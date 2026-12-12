@@ -34,6 +34,7 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/app_language.dart';
 import 'package:redix/ui/app_color.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -2322,6 +2323,19 @@ Future<void> actWhileWaiting(WidgetTester tester, FakeApi api, Future<void> Func
 Future<void> pressBack(WidgetTester tester, FakeApi api) => act(tester, api, () => tester.binding.handlePopRoute());
 
 /// Chooses [movement] as the entry's movement type (redix-api #193, R47).
+/// Scrolls the widget [key] into view and taps it, with the app's requests reaching [api].
+Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
+  await tester.ensureVisible(find.byKey(key));
+  await tester.pumpAndSettle();
+  await act(tester, api, () => tester.tap(find.byKey(key)));
+}
+
+/// Chooses the table [tableId] in Add entry, which asks its columns, the file among them where its column stands (findings row 518).
+Future<void> pickTable(WidgetTester tester, FakeApi api, String tableId) async {
+  await tapVisible(tester, api, AddEntryScreen.tableKey);
+  await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(tableId))));
+}
+
 Future<void> chooseMovement(WidgetTester tester, FakeApi api, MovementType movement) async {
   await tester.ensureVisible(find.byKey(AddEntryScreen.movementChoiceKey(movement)));
   await tester.pumpAndSettle();

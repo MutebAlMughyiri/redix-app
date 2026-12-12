@@ -89,6 +89,9 @@ Future<void> _shareAPicture(WidgetTester tester, FakeApi api, FakeCapture captur
 void _nothing(FakeApi api) {}
 
 /// The first table of the one item of the project's one category.
+/// Add entry with the first table chosen, which asks its columns (findings row 518).
+final List<Step> _onATable = [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey), _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api))))];
+
 String _firstTable(FakeApi api) => FakeApi.firstTableOf((api.categories[_project]!.single['items']! as List<Map<String, Object>>).single);
 
 Finder Function(FakeApi api) _key(Key key) => (_) => find.byKey(key);
@@ -226,12 +229,7 @@ final List<Gate> _gates = [
     name: 'Quick add in the supplier picker',
     permission: Permission.addSupplier,
     arrange: _aCategoryWithAnItem,
-    steps: [
-      ..._on(HomeScreen.addEntryKey),
-      _tapKey(AddEntryScreen.tableKey),
-      _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api)))),
-      _tapKey(AddEntryScreen.supplierKey),
-    ],
+    steps: [..._onATable, _tapKey(AddEntryScreen.supplierKey)],
     control: _key(SupplierPicker.quickAddKey),
   ),
   (
@@ -329,7 +327,7 @@ final List<Gate> _gates = [
     steps: _openEntry,
     control: _key(AddEntryScreen.removeKey),
   ),
-  (name: 'The camera in إضافة قيد', permission: Permission.attachInvoices, arrange: _nothing, steps: _on(HomeScreen.addEntryKey), control: _key(AddEntryScreen.cameraKey)),
+  (name: 'The camera in إضافة قيد', permission: Permission.attachInvoices, arrange: _aCategoryWithAnItem, steps: _onATable, control: _key(AddEntryScreen.cameraKey)),
   (name: 'Add a payment method', permission: Permission.addPaymentMethods, arrange: _nothing, steps: _on(HomeScreen.paymentMethodsKey), control: _key(PaymentMethodsScreen.addKey)),
   (
     name: 'A payment method\'s Rename, in its ⋮',

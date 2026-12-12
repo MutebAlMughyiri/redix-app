@@ -33,12 +33,6 @@ void main() {
     return (api: api, capture: capture, running: running['id']! as String, disabled: disabled['id']! as String, open: open['id']! as String, method: method['id']! as String);
   }
 
-  Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
-    await tester.ensureVisible(find.byKey(key));
-    await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(find.byKey(key)));
-  }
-
   Future<void> type(WidgetTester tester, Key key, String text) async {
     await tester.ensureVisible(find.byKey(key));
     await tester.pumpAndSettle();
