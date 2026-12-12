@@ -321,7 +321,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
 
     expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.id, capital);
-    expect(tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, {MovementType.minus});
+    expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.minus);
     await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
     await tester.pumpAndSettle();
     await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));

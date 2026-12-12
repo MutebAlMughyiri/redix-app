@@ -427,9 +427,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     return number.isNaN ? 0 : number;
   }
 
-  /// The amount as the entry counts it: as typed, turned by the action of every column it sets on - a toggle ticked, «نوع الحركة» at «سحب مبلغ» - as the API's
-  /// entries.Request.Counted counts it (redix-api #211 D11).
-  double get _counted => _asked.where(_setsOn).fold(_typedAmount, (amount, column) => column.applied(amount));
+  /// The amount as the entry counts it: as typed, below zero when it sets its table's one minus column on - a toggle ticked, «نوع الحركة» at «سحب مبلغ» - as the
+  /// API's entries.Request.Counted counts it (findings row 517).
+  double get _counted => _asked.any(_setsOn) ? -_typedAmount : _typedAmount;
 
   bool _setsOn(ProjectColumn column) => switch (column.holds) {
     ColumnHolds.movement => _movement == MovementType.minus,
@@ -594,22 +594,27 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     };
   }
 
-  /// «نوع الحركة»: none chosen until the person says (redix-api #211 D2).
+  /// «نوع الحركة», as radio buttons: none chosen until the person says (redix-api #211 D2, findings row 517).
   Widget _movementField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
       Text(_table.labelOf(column), key: AddEntryScreen.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
-      SegmentedButton<MovementType>(
+      RadioGroup<MovementType>(
         key: AddEntryScreen.movementKey,
-        showSelectedIcon: false,
-        emptySelectionAllowed: true,
-        segments: [
-          for (final movement in MovementType.choices)
-            ButtonSegment(value: movement, label: Text(words.text(movement.wordKey), key: AddEntryScreen.movementChoiceKey(movement))),
-        ],
-        selected: {if (_movement != MovementType.none) _movement},
-        onSelectionChanged: (selected) => setState(() => _movement = selected.singleOrNull ?? _movement),
+        groupValue: _movement,
+        onChanged: (movement) => setState(() => _movement = movement ?? _movement),
+        child: Column(
+          children: [
+            for (final movement in [if (!_table.requires(column)) MovementType.none, ...MovementType.choices])
+              RadioListTile<MovementType>(
+                key: AddEntryScreen.movementChoiceKey(movement),
+                contentPadding: EdgeInsets.zero,
+                value: movement,
+                title: Text(words.text(movement.wordKey)),
+              ),
+          ],
+        ),
       ),
       if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryScreen.movementErrorKey),
     ],

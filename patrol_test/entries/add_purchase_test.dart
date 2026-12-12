@@ -251,7 +251,7 @@ void main() {
     phoneCase('redix-api #211 D2: the movement type starts empty, and a table requiring it does not send an entry without one', ($) async {
       final made = await onPurchase($);
       await $.goTo($(AddEntryScreen.movementKey));
-      expect($.tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
+      expect($.tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.none);
       await $.fill(AddEntryScreen.amountKey, '50');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();

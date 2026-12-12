@@ -514,7 +514,7 @@ void main() {
     final opened = await openExpense(tester);
     await pickItem(tester, opened.api, opened.item);
     await type(tester, AddEntryScreen.amountKey, '6000');
-    expect(tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected, isEmpty);
+    expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.none);
     expect(shown(tester, AddEntryScreen.movementKey.label), 'نوع الحركة *');
 
     await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
@@ -528,14 +528,14 @@ void main() {
   testWidgets('redix-api #193 R47: a movement type chosen is changed for the other, never taken back', (tester) async {
     final opened = await openExpense(tester);
     await pickItem(tester, opened.api, opened.item);
-    Set<MovementType> chosen() => tester.widget<SegmentedButton<MovementType>>(find.byKey(AddEntryScreen.movementKey)).selected;
+    MovementType? chosen() => tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue;
 
     await chooseMovement(tester, opened.api, MovementType.plus);
     await chooseMovement(tester, opened.api, MovementType.plus);
-    expect(chosen(), {MovementType.plus});
+    expect(chosen(), MovementType.plus);
 
     await chooseMovement(tester, opened.api, MovementType.minus);
-    expect(chosen(), {MovementType.minus});
+    expect(chosen(), MovementType.minus);
   });
 
   testWidgets('redix-api #193 D4: a stopped choice is not offered', (tester) async {

@@ -1592,7 +1592,6 @@ class FakeApi {
     'key': key.isEmpty ? name : key,
     'name': name,
     'holds': holds,
-    'action': holds == 'movement' ? 'negate' : 'none',
     'isRequired': isRequired,
     'showInReports': showInReports,
     'choices': choices,

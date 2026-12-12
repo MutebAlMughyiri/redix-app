@@ -107,12 +107,6 @@ mixin WordGetters {
   /// The word `accounts.unknownCustodian`.
   String get accountsUnknownCustodian => text('accounts.unknownCustodian');
 
-  /// The word `action.negate`.
-  String get actionNegate => text('action.negate');
-
-  /// The word `action.none`.
-  String get actionNone => text('action.none');
-
   /// The word `app.title`.
   String get appTitle => text('app.title');
 
@@ -272,9 +266,6 @@ mixin WordGetters {
   /// The word `biometrics.useCode`.
   String get biometricsUseCode => text('biometrics.useCode');
 
-  /// The word `categories.actionCounted`.
-  String get categoriesActionCounted => text('categories.actionCounted');
-
   /// The word `categories.categoryHasItems`.
   String get categoriesCategoryHasItems => text('categories.categoryHasItems');
 
@@ -332,6 +323,9 @@ mixin WordGetters {
   /// The word `categories.mainCategory`.
   String get categoriesMainCategory => text('categories.mainCategory');
 
+  /// The word `categories.minusCounted`.
+  String get categoriesMinusCounted => text('categories.minusCounted');
+
   /// The word `categories.new`.
   String get categoriesNew => text('categories.new');
 
@@ -340,6 +334,9 @@ mixin WordGetters {
 
   /// The word `categories.noItems`.
   String get categoriesNoItems => text('categories.noItems');
+
+  /// The word `categories.oneMinus`.
+  String get categoriesOneMinus => text('categories.oneMinus');
 
   /// The word `categories.projectFinished`.
   String get categoriesProjectFinished => text('categories.projectFinished');
@@ -392,12 +389,6 @@ mixin WordGetters {
   /// The word `categories.unknownSupplier`.
   String get categoriesUnknownSupplier => text('categories.unknownSupplier');
 
-  /// The word `columns.action`.
-  String get columnsAction => text('columns.action');
-
-  /// The word `columns.actionCounted`.
-  String get columnsActionCounted => text('columns.actionCounted');
-
   /// The word `columns.choiceName`.
   String get columnsChoiceName => text('columns.choiceName');
 
@@ -431,9 +422,6 @@ mixin WordGetters {
   /// The word `columns.inReports`.
   String get columnsInReports => text('columns.inReports');
 
-  /// The word `columns.invalidAction`.
-  String get columnsInvalidAction => text('columns.invalidAction');
-
   /// The word `columns.invalidHolds`.
   String get columnsInvalidHolds => text('columns.invalidHolds');
 
@@ -448,6 +436,9 @@ mixin WordGetters {
 
   /// The word `columns.loadFailed`.
   String get columnsLoadFailed => text('columns.loadFailed');
+
+  /// The word `columns.minusCounted`.
+  String get columnsMinusCounted => text('columns.minusCounted');
 
   /// The word `columns.name`.
   String get columnsName => text('columns.name');
@@ -3124,6 +3115,9 @@ mixin WordGetters {
 
   /// The word `tables.edit`.
   String get tablesEdit => text('tables.edit');
+
+  /// The word `tables.handOverWarning`.
+  String get tablesHandOverWarning => text('tables.handOverWarning');
 
   /// The word `tables.inTable`.
   String get tablesInTable => text('tables.inTable');

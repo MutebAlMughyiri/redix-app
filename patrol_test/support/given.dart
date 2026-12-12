@@ -280,18 +280,19 @@ class Given {
       if (names.contains(column['name'])) {'columnId': column['id'] as String, 'isRequired': false},
   ];
 
-  /// [manager] adds a column [name] holding [holds], a text unless said, with [action] (redix-api #211 R3), to the project, which no table ticks yet, and it is answered.
-  static Future<Map<String, dynamic>> column(Person manager, String name, {String holds = 'text', String action = 'none'}) async {
-    await _post('${manager.project}/columns', {'name': name, 'holds': holds, 'showInReports': false, 'action': action}, await _tokenOf(manager));
+  /// [manager] adds a column [name] holding [holds], a text unless said, to the project, which no table ticks yet, and it is answered.
+  static Future<Map<String, dynamic>> column(Person manager, String name, {String holds = 'text'}) async {
+    await _post('${manager.project}/columns', {'name': name, 'holds': holds, 'showInReports': false}, await _tokenOf(manager));
     return columnNamed(manager, name);
   }
 
-  /// [manager] has the table [tableId] of the item [itemId], not a contract's, tick the column [columnId] too, [required] or not.
-  static Future<void> columnTicked(Person manager, String itemId, String tableId, String columnId, {bool required = false}) async {
+  /// [manager] has the table [tableId] of the item [itemId], not a contract's, tick the column [columnId] too, [required] or not, in place of the column
+  /// [instead] when named: a table takes one column that turns the amount below zero (findings row 517).
+  static Future<void> columnTicked(Person manager, String itemId, String tableId, String columnId, {bool required = false, String instead = ''}) async {
     final table = (await _tablesOf(manager, itemId)).singleWhere((table) => table['id'] == tableId);
     await _put('${manager.project}/items/$itemId/tables/$tableId', {
       'name': table['name'],
-      'columns': [...table['columns'] as List<dynamic>, {'columnId': columnId, 'isRequired': required}],
+      'columns': [...(table['columns'] as List<dynamic>).where((tick) => tick['columnId'] != instead), {'columnId': columnId, 'isRequired': required}],
     }, await _tokenOf(manager));
   }
 
