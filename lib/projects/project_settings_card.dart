@@ -59,10 +59,11 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     super.dispose();
   }
 
-  /// A button opening [path], gray for an empty path, a screen not built yet, and with a [reason], why the user may not open it, shown on a long press (redix-api #208
-  /// R1, D14: gray, never hidden). Its name takes two lines at most.
+  /// A button opening [path], gray with a [reason], why the user may not open it, shown on a long press (redix-api #208 R1, D14: gray, never hidden),
+  /// and gray for an empty path, a screen not built yet, saying it comes in the next release when no permission is lacking (findings row 536). Its
+  /// name takes two lines at most.
   Widget _button(Key key, String label, String path, [String reason = '']) => Tooltip(
-    message: reason,
+    message: reason.isEmpty && path.isEmpty ? Words.of(context).commonNextRelease : reason,
     child: TextButton(
       key: key,
       style: TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),

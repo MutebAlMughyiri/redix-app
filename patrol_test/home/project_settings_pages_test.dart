@@ -29,6 +29,7 @@ void main() {
       expect($(HomeScreen.suppliersKey(id)), findsOneWidget);
       expect($(HomeScreen.accountsKey(id)), findsOneWidget);
       expect($.tester.widget<TextButton>(find.byKey(HomeScreen.vatKey(id))).onPressed, isNull, reason: 'the owner, 12 Nov 2026: grayed until the next release');
+      expect($.tester.widget<Tooltip>(find.ancestor(of: find.byKey(HomeScreen.vatKey(id)), matching: find.byType(Tooltip)).first).message, $.words.commonNextRelease, reason: 'findings row 536: a parked button says why it is gray');
       expect($(HomeScreen.contractsKey(id)), findsNothing);
 
       for (var page = 2; page <= $.projectSettingPageCount; page++) {

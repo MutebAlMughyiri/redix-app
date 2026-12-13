@@ -533,6 +533,9 @@ mixin WordGetters {
   /// The word `common.filter`.
   String get commonFilter => text('common.filter');
 
+  /// The word `common.nextRelease`.
+  String get commonNextRelease => text('common.nextRelease');
+
   /// The word `common.retry`.
   String get commonRetry => text('common.retry');
 
