@@ -217,6 +217,16 @@ class Session extends ChangeNotifier {
     return '';
   }
 
+  /// Opens REDIX's Telegram bot in Telegram, for the first-time steps: start, then share the number (redix-api #215 R1, D13).
+  Future<void> openTelegram() async {
+    await launchUrl(apiUri('/auth/telegram'), mode: LaunchMode.externalApplication);
+  }
+
+  /// Opens a WhatsApp chat with REDIX's number, its message written in [language]: once sent, the code comes back in the chat (redix-api #215 R2, D13).
+  Future<void> openWhatsApp(String language) async {
+    await launchUrl(apiUri('/auth/whatsapp').replace(queryParameters: {'language': language}), mode: LaunchMode.externalApplication);
+  }
+
   /// Opens Google's page in the phone's browser, in [language], to sign in with a Google account, the second way in (redix-api #188 R1, R3, #190 R20): the phone keeps a
   /// verifier only it holds and sends its challenge, so the code REDIX's page hands back opens nothing in another app's hands (R8).
   Future<void> beginGoogleSignIn(String language) async {

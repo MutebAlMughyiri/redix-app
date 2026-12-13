@@ -58,7 +58,7 @@ void main() {
       final manager = await Given.registered(mobile: '0522222222');
       await onRegisteredProjects($);
       await $.goTo($(RegisteredProjectsScreen.managerKey(manager.projectId)));
-      await $.says(RegisteredProjectsScreen.managerKey(manager.projectId), '${manager.displayName} · ${manager.email} · 0522222222');
+      await $.says(RegisteredProjectsScreen.managerKey(manager.projectId), '${manager.displayName} · ${manager.email} · +966522222222');
     });
 
     phoneCase('R11: a project registered with no description shows no description line', ($) async {

@@ -2942,17 +2942,35 @@ mixin WordGetters {
   /// The word `signIn.anotherCode`.
   String get signInAnotherCode => text('signIn.anotherCode');
 
+  /// The word `signIn.byTelegram`.
+  String get signInByTelegram => text('signIn.byTelegram');
+
+  /// The word `signIn.byWhatsApp`.
+  String get signInByWhatsApp => text('signIn.byWhatsApp');
+
+  /// The word `signIn.chooseChannel`.
+  String get signInChooseChannel => text('signIn.chooseChannel');
+
+  /// The word `signIn.codeByWhatsApp`.
+  String get signInCodeByWhatsApp => text('signIn.codeByWhatsApp');
+
   /// The word `signIn.codeExpired`.
   String get signInCodeExpired => text('signIn.codeExpired');
 
   /// The word `signIn.codeExpiresIn`.
   String get signInCodeExpiresIn => text('signIn.codeExpiresIn');
 
+  /// The word `signIn.codeMessage`.
+  String get signInCodeMessage => text('signIn.codeMessage');
+
   /// The word `signIn.codeSent`.
   String get signInCodeSent => text('signIn.codeSent');
 
   /// The word `signIn.codeSentForMobile`.
   String get signInCodeSentForMobile => text('signIn.codeSentForMobile');
+
+  /// The word `signIn.codeSentToTelegram`.
+  String get signInCodeSentToTelegram => text('signIn.codeSentToTelegram');
 
   /// The word `signIn.codeTitle`.
   String get signInCodeTitle => text('signIn.codeTitle');
@@ -2984,11 +3002,23 @@ mixin WordGetters {
   /// The word `signIn.invalidLogin`.
   String get signInInvalidLogin => text('signIn.invalidLogin');
 
+  /// The word `signIn.noAccountForNumber`.
+  String get signInNoAccountForNumber => text('signIn.noAccountForNumber');
+
   /// The word `signIn.noConnection`.
   String get signInNoConnection => text('signIn.noConnection');
 
+  /// The word `signIn.openTelegram`.
+  String get signInOpenTelegram => text('signIn.openTelegram');
+
+  /// The word `signIn.openWhatsApp`.
+  String get signInOpenWhatsApp => text('signIn.openWhatsApp');
+
   /// The word `signIn.or`.
   String get signInOr => text('signIn.or');
+
+  /// The word `signIn.orEmail`.
+  String get signInOrEmail => text('signIn.orEmail');
 
   /// The word `signIn.refused`.
   String get signInRefused => text('signIn.refused');
@@ -3001,6 +3031,12 @@ mixin WordGetters {
 
   /// The word `signIn.submit`.
   String get signInSubmit => text('signIn.submit');
+
+  /// The word `signIn.telegramFirstTime`.
+  String get signInTelegramFirstTime => text('signIn.telegramFirstTime');
+
+  /// The word `signIn.whatsAppMessage`.
+  String get signInWhatsAppMessage => text('signIn.whatsAppMessage');
 
   /// The word `summary.byCategory`.
   String get summaryByCategory => text('summary.byCategory');
@@ -3148,6 +3184,18 @@ mixin WordGetters {
 
   /// The word `tables.untickWarning`.
   String get tablesUntickWarning => text('tables.untickWarning');
+
+  /// The word `telegram.linked`.
+  String get telegramLinked => text('telegram.linked');
+
+  /// The word `telegram.shareNumber`.
+  String get telegramShareNumber => text('telegram.shareNumber');
+
+  /// The word `telegram.shareYourOwn`.
+  String get telegramShareYourOwn => text('telegram.shareYourOwn');
+
+  /// The word `telegram.start`.
+  String get telegramStart => text('telegram.start');
 
   /// The word `timeZone.amman`.
   String get timeZoneAmman => text('timeZone.amman');

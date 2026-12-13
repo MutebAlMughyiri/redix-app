@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../auth/code_way.dart';
+
 /// What this phone keeps of its own choices (redix-app #91), each one key in the phone's key-value storage, which is read once at start. Every later choice is one more key here, and a switch is 1 or 0.
 /// It tells its listeners when the appearance changes, so the whole app redraws at once (redix-app #87, #97).
 class LocalConfig extends ChangeNotifier {
@@ -22,6 +24,7 @@ class LocalConfig extends ChangeNotifier {
   static const _installKey = 'install_id';
   static const _codeLoginKey = 'codeLogin';
   static const _codeAskedAtKey = 'codeAskedAt_ms';
+  static const _codeWayKey = 'codeWay_index';
 
   var _homeDetails = _expanded;
   var _themeMode = ThemeMode.system;
@@ -29,6 +32,7 @@ class LocalConfig extends ChangeNotifier {
   var _install = '';
   var _codeLogin = '';
   var _codeAskedAt = 0;
+  var _codeWay = CodeWay.email;
 
   /// Reads what was kept before the first frame, so the home never flashes open and the app never flashes light. A key not found yet is set to its default and kept.
   /// A number no build kept reads as the phone's appearance, or as the fewest entries shown.
@@ -43,6 +47,7 @@ class LocalConfig extends ChangeNotifier {
     await preferences.setString(_installKey, _install);
     _codeLogin = preferences.getString(_codeLoginKey) ?? '';
     _codeAskedAt = await preferences.restoreOrDefault(_codeAskedAtKey, 0);
+    _codeWay = CodeWay.values.asMap()[await preferences.restoreOrDefault(_codeWayKey, CodeWay.email.index)] ?? CodeWay.email;
   }
 
   /// The email or mobile the newest code was asked for on this phone, while that code may still be typed: [lifetime] from when it was asked, so a phone that
@@ -57,18 +62,23 @@ class LocalConfig extends ChangeNotifier {
     return left.isNegative ? Duration.zero : left;
   }
 
-  /// Keeps [login] as the one a code was just asked for, now: only the newest code counts.
-  Future<void> keepCodeAskedFor(String login) => _keepCodeAsked(login, DateTime.now().millisecondsSinceEpoch);
+  /// The way the newest code asked for on this phone went, which its screen says (redix-api #215 R4).
+  CodeWay get codeWay => _codeWay;
+
+  /// Keeps [login] as the one a code was just asked for, now, and [way] as the way it went: only the newest code counts.
+  Future<void> keepCodeAskedFor(String login, CodeWay way) => _keepCodeAsked(login, DateTime.now().millisecondsSinceEpoch, way);
 
   /// Forgets the code asked for, once it signed in: a spent code waits for nothing.
-  Future<void> forgetCodeAsked() => _keepCodeAsked('', 0);
+  Future<void> forgetCodeAsked() => _keepCodeAsked('', 0, CodeWay.email);
 
-  Future<void> _keepCodeAsked(String login, int askedAt) async {
+  Future<void> _keepCodeAsked(String login, int askedAt, CodeWay way) async {
     _codeLogin = login;
     _codeAskedAt = askedAt;
+    _codeWay = way;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_codeLoginKey, login);
     await preferences.setInt(_codeAskedAtKey, askedAt);
+    await preferences.setInt(_codeWayKey, way.index);
   }
 
   /// What names this install of the app, made at its first start: the device a sign-in opens is made on it (redix-api #190 D14).

@@ -13,6 +13,7 @@ import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../words/words.dart';
+import 'code_way.dart';
 import 'email_code_screen.dart';
 import 'session.dart';
 import '../ui/form_button_style.dart';
@@ -56,6 +57,15 @@ class SignInScreen extends StatefulWidget {
 
   /// The line between the code's button and Google's.
   static const orKey = Key('signIn.or');
+
+  /// The sheet's question where a mobile's code goes, while the instance sends it both by Telegram and by WhatsApp (redix-api #215 R4).
+  static const chooseWayKey = Key('signIn.chooseChannel');
+
+  /// The sheet's choice of Telegram.
+  static const byTelegramKey = Key('signIn.byTelegram');
+
+  /// The sheet's choice of WhatsApp.
+  static const byWhatsAppKey = Key('signIn.byWhatsApp');
 
   /// The button that signs in with a Google account, where the instance offers it (redix-api #188 R1, R7).
   static const googleKey = Key('signIn.google');
@@ -109,17 +119,51 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
-  /// Asks for the code, and opens the screen it is typed on once asked.
+  /// Asks for the code the way it goes, the person choosing where the instance sends it both ways (redix-api #215 R4), and opens the screen it is typed on once
+  /// asked. By WhatsApp nothing is asked here: the code comes back once the person writes from the code screen (R2).
   Future<void> _sendCode() async {
-    final refusal = await widget.session.askForCode(_login.text, Localizations.localeOf(context).languageCode);
+    final ways = CodeWay.of(_login.text);
+    final way = ways.length == 1 ? ways.single : await _chooseWay();
+    if (way == null || !mounted) {
+      return;
+    }
+    final refusal = way == CodeWay.whatsApp ? '' : await widget.session.askForCode(_login.text, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }
     setState(() => _message = refusal);
     if (refusal.isEmpty) {
-      unawaited(widget.localConfig.keepCodeAskedFor(_login.text));
+      unawaited(widget.localConfig.keepCodeAskedFor(_login.text, way));
       unawaited(context.push(EmailCodeScreen.path, extra: _login.text));
     }
+  }
+
+  /// Material's bottom sheet asking where the code goes, Telegram or WhatsApp; nothing when closed without a choice.
+  Future<CodeWay?> _chooseWay() {
+    final words = Words.of(context);
+    return showModalBottomSheet<CodeWay>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(words.signInChooseChannel, key: SignInScreen.chooseWayKey, style: Theme.of(sheet).textTheme.titleMedium)),
+            ListTile(
+              key: SignInScreen.byTelegramKey,
+              leading: CodeWay.telegram.mark,
+              title: Text(words.signInByTelegram, key: SignInScreen.byTelegramKey.label),
+              onTap: () => Navigator.pop(sheet, CodeWay.telegram),
+            ),
+            ListTile(
+              key: SignInScreen.byWhatsAppKey,
+              leading: CodeWay.whatsApp.mark,
+              title: Text(words.signInByWhatsApp, key: SignInScreen.byWhatsAppKey.label),
+              onTap: () => Navigator.pop(sheet, CodeWay.whatsApp),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// The agreement line: its word cut at its places, the terms of use in {0} and the privacy policy in {1}, each a link that opens its page.
