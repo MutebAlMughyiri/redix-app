@@ -18,8 +18,7 @@ import 'code_way.dart';
 import 'session.dart';
 
 /// The code the email brought, typed to sign in (UC-002, redix-api #190 R6, R14, R18): where it went, the code, and another one whenever asked for. The arrow goes
-/// back to the email. By Telegram, the first-time steps and REDIX's bot stand under the sent line; by WhatsApp, the chat the person writes from to get the code, which
-/// another code opens again, and the email offered instead (redix-api #215 R19, D13).
+/// back to the email. By Telegram, the first-time steps and REDIX's bot stand under the sent line (redix-api #215 R19, D13).
 class EmailCodeScreen extends StatefulWidget {
   /// The screen signing in to [session] as [login], the email or mobile the code was asked for, on the install [localConfig] names.
   const EmailCodeScreen({super.key, required this.session, required this.login, required this.localConfig});
@@ -60,12 +59,6 @@ class EmailCodeScreen extends StatefulWidget {
   /// By Telegram, the button that opens REDIX's bot.
   static const openTelegramKey = Key('signIn.openTelegram');
 
-  /// By WhatsApp, the button that opens the chat with REDIX's number, the message written.
-  static const openWhatsAppKey = Key('signIn.openWhatsApp');
-
-  /// By WhatsApp, the line offering the email when no message comes (redix-api #215 R19).
-  static const orEmailKey = Key('signIn.orEmail');
-
   @override
   State<EmailCodeScreen> createState() => _EmailCodeScreenState();
 }
@@ -90,19 +83,14 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     }
   }
 
-  /// Another code the way the last went: asked again, or by WhatsApp the chat opened again, since each message sent brings one back (redix-api #215 R2).
+  /// Another code, asked again the way the last went.
   Future<void> _sendAnother() async {
-    final way = widget.localConfig.codeWay;
-    final language = Localizations.localeOf(context).languageCode;
-    final refusal = way == CodeWay.whatsApp ? '' : await widget.session.askForCode(widget.login, language);
+    final refusal = await widget.session.askForCode(widget.login, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }
     if (refusal.isEmpty) {
-      unawaited(widget.localConfig.keepCodeAskedFor(widget.login, way));
-    }
-    if (way == CodeWay.whatsApp) {
-      unawaited(widget.session.openWhatsApp(language));
+      unawaited(widget.localConfig.keepCodeAskedFor(widget.login));
     }
     setState(() => _message = refusal);
   }
@@ -110,7 +98,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final way = widget.localConfig.codeWay;
+    final way = CodeWay.of(widget.login);
     return CodeCountdown(
       timeLeft: () => widget.localConfig.codeTimeLeft(config.codeLifetime),
       lineKey: EmailCodeScreen.timerKey,
@@ -131,18 +119,8 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                     OutlinedButton.icon(
                       key: EmailCodeScreen.openTelegramKey,
                       onPressed: widget.session.openTelegram,
-                      icon: CodeWay.telegram.mark,
+                      icon: Image.asset('assets/telegram/telegram.png', width: 18, height: 18),
                       label: Text(words.signInOpenTelegram, key: EmailCodeScreen.openTelegramKey.label),
-                    ),
-                  ],
-                  if (way == CodeWay.whatsApp) ...[
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      key: EmailCodeScreen.openWhatsAppKey,
-                      onPressed: () => widget.session.openWhatsApp(Localizations.localeOf(context).languageCode),
-                      style: formButtonStyle,
-                      icon: CodeWay.whatsApp.mark,
-                      label: Text(words.signInOpenWhatsApp, key: EmailCodeScreen.openWhatsAppKey.label),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -171,7 +149,6 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                     onPressed: once(_sendAnother),
                     child: Text(words.signInAnotherCode, key: EmailCodeScreen.anotherKey.label),
                   ),
-                  if (way == CodeWay.whatsApp) Text(words.signInOrEmail, key: EmailCodeScreen.orEmailKey, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

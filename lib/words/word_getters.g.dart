@@ -2915,18 +2915,6 @@ mixin WordGetters {
   /// The word `signIn.anotherCode`.
   String get signInAnotherCode => text('signIn.anotherCode');
 
-  /// The word `signIn.byTelegram`.
-  String get signInByTelegram => text('signIn.byTelegram');
-
-  /// The word `signIn.byWhatsApp`.
-  String get signInByWhatsApp => text('signIn.byWhatsApp');
-
-  /// The word `signIn.chooseChannel`.
-  String get signInChooseChannel => text('signIn.chooseChannel');
-
-  /// The word `signIn.codeByWhatsApp`.
-  String get signInCodeByWhatsApp => text('signIn.codeByWhatsApp');
-
   /// The word `signIn.codeExpired`.
   String get signInCodeExpired => text('signIn.codeExpired');
 
@@ -2984,14 +2972,8 @@ mixin WordGetters {
   /// The word `signIn.openTelegram`.
   String get signInOpenTelegram => text('signIn.openTelegram');
 
-  /// The word `signIn.openWhatsApp`.
-  String get signInOpenWhatsApp => text('signIn.openWhatsApp');
-
   /// The word `signIn.or`.
   String get signInOr => text('signIn.or');
-
-  /// The word `signIn.orEmail`.
-  String get signInOrEmail => text('signIn.orEmail');
 
   /// The word `signIn.refused`.
   String get signInRefused => text('signIn.refused');
@@ -3007,9 +2989,6 @@ mixin WordGetters {
 
   /// The word `signIn.telegramFirstTime`.
   String get signInTelegramFirstTime => text('signIn.telegramFirstTime');
-
-  /// The word `signIn.whatsAppMessage`.
-  String get signInWhatsAppMessage => text('signIn.whatsAppMessage');
 
   /// The word `summary.byCategory`.
   String get summaryByCategory => text('summary.byCategory');

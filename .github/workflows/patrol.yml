@@ -12,7 +12,7 @@ jobs:
   patrol:
     # Seven groups of folders, each on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts
     # ended the run after 12 of 82). Every folder of patrol_test but support is in one group. Each failed group keeps the emulator's log, the
-    # PC helper's and Patrol's own report. channels is its own group, the only one whose server has both ways for a mobile's code switched on
+    # PC helper's and Patrol's own report. channels is its own group, the only one whose server has Telegram switched on for a mobile's code
     # (redix-api #215 D11).
     # Each group runs on a phone 411 points wide, the size of the ones REDIX runs on, and on one 360 wide with the real words, the narrowest
     # AC-N03 names (findings row 21): the same Pixel 6 screen, at the density that makes it that wide.
@@ -21,7 +21,7 @@ jobs:
       matrix:
         group:
           - { name: accounts-to-documents, folders: accounts approvals auth contracts documents, channels: none }
-          - { name: channels, folders: channels, channels: both }
+          - { name: channels, folders: channels, channels: telegram }
           - { name: entries, folders: entries, channels: none }
           - { name: history-to-sharing, folders: history home launcher notifications offline search sharing, channels: none }
           - { name: money-reports, folders: money reports, channels: none }

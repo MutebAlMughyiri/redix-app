@@ -60,7 +60,6 @@ flutter:
     - assets/icon/icon.png
     - assets/google/g.png
     - assets/telegram/telegram.png
-    - assets/whatsapp/whatsapp.png
   fonts:
     - family: IBMPlexSansArabic
       fonts:

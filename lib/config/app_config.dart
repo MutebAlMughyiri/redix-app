@@ -87,7 +87,6 @@ class AppConfig extends ChangeNotifier {
   var _pageMost = 0;
   var _googleSignIn = 0;
   var _telegramSignIn = 0;
-  var _whatsAppSignIn = 0;
   var _updateLink = '';
   final _mustUpdate = ValueNotifier(false);
 
@@ -124,9 +123,6 @@ class AppConfig extends ChangeNotifier {
 
   /// Whether the API's instance sends a mobile's code by Telegram, its telegramSignIn (redix-api #215 R3).
   bool get offersTelegramSignIn => _telegramSignIn == 1;
-
-  /// Whether the API's instance brings a mobile's code back by WhatsApp, its whatsAppSignIn (redix-api #215 R3).
-  bool get offersWhatsAppSignIn => _whatsAppSignIn == 1;
 
   /// This build's number, which every test build carries as its GitHub run number (redix-app #129 D1); 0 for a build that names none.
   static final thisBuild = int.tryParse(appBuildNumber ?? '') ?? 0;
@@ -191,7 +187,6 @@ class AppConfig extends ChangeNotifier {
     _pageMost = _wholeOf(values, 'pageMost');
     _googleSignIn = _wholeOf(values, 'googleSignIn');
     _telegramSignIn = _wholeOf(values, 'telegramSignIn');
-    _whatsAppSignIn = _wholeOf(values, 'whatsAppSignIn');
     _mustUpdate.value = thisBuild < _wholeOf(values, 'appMinimumBuild');
     _updateLink = '${values['appUpdateLink'] ?? ''}';
     notifyListeners();
