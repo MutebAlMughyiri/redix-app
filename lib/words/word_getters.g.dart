@@ -2984,11 +2984,26 @@ mixin WordGetters {
   /// The word `signIn.sessionExpired`.
   String get signInSessionExpired => text('signIn.sessionExpired');
 
+  /// The word `signIn.stores`.
+  String get signInStores => text('signIn.stores');
+
   /// The word `signIn.submit`.
   String get signInSubmit => text('signIn.submit');
 
   /// The word `signIn.telegramFirstTime`.
   String get signInTelegramFirstTime => text('signIn.telegramFirstTime');
+
+  /// The word `stores.appGallery`.
+  String get storesAppGallery => text('stores.appGallery');
+
+  /// The word `stores.appStore`.
+  String get storesAppStore => text('stores.appStore');
+
+  /// The word `stores.googlePlay`.
+  String get storesGooglePlay => text('stores.googlePlay');
+
+  /// The word `stores.notYet`.
+  String get storesNotYet => text('stores.notYet');
 
   /// The word `summary.byCategory`.
   String get summaryByCategory => text('summary.byCategory');
