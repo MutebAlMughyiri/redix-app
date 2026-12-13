@@ -1742,6 +1742,9 @@ mixin WordGetters {
   /// The word `permissions.attachInvoicesHint`.
   String get permissionsAttachInvoicesHint => text('permissions.attachInvoicesHint');
 
+  /// The word `permissions.changeVatRate`.
+  String get permissionsChangeVatRate => text('permissions.changeVatRate');
+
   /// The word `permissions.chargeAnyAccount`.
   String get permissionsChargeAnyAccount => text('permissions.chargeAnyAccount');
 
@@ -2924,6 +2927,9 @@ mixin WordGetters {
   /// The word `sharedSettings.title`.
   String get sharedSettingsTitle => text('sharedSettings.title');
 
+  /// The word `sharedSettings.vatRate`.
+  String get sharedSettingsVatRate => text('sharedSettings.vatRate');
+
   /// The word `signIn.agreement`.
   String get signInAgreement => text('signIn.agreement');
 
@@ -3442,6 +3448,30 @@ mixin WordGetters {
 
   /// The word `vat.to`.
   String get vatTo => text('vat.to');
+
+  /// The word `vatRate.changes`.
+  String get vatRateChanges => text('vatRate.changes');
+
+  /// The word `vatRate.explain`.
+  String get vatRateExplain => text('vatRate.explain');
+
+  /// The word `vatRate.invalidVatRate`.
+  String get vatRateInvalidVatRate => text('vatRate.invalidVatRate');
+
+  /// The word `vatRate.noChanges`.
+  String get vatRateNoChanges => text('vatRate.noChanges');
+
+  /// The word `vatRate.percent`.
+  String get vatRatePercent => text('vatRate.percent');
+
+  /// The word `vatRate.rate`.
+  String get vatRateRate => text('vatRate.rate');
+
+  /// The word `vatRate.refused`.
+  String get vatRateRefused => text('vatRate.refused');
+
+  /// The word `vatRate.save`.
+  String get vatRateSave => text('vatRate.save');
 
   /// The word `web.actions`.
   String get webActions => text('web.actions');
