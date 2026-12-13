@@ -19,15 +19,15 @@ import 'projects.dart';
 /// The message saying what an import brought.
 const importedKey = Key('projectFile.imported');
 
-/// Exports the tables of [project] as a project file (redix-api #193 R13), handed over through [files] as a report's file is.
+/// Exports the tables of [project] as a project workbook (redix-api #193 R13, #199 R6), handed over through [files] as a report's file is.
 Future<void> exportProjectTables(BuildContext context, Project project, ReportFiles files) =>
     handReportFile(context, files, '/projects/${project.id}/project-file', Words.of(context).projectsTablesFileName.fill([project.name]), ReportFileKind.tables);
 
-/// Imports a project file into [project] (UC-071, FR-57): the file picked from the phone through [capture]; what it would bring, asked first; then what it brought, in a message,
+/// Imports a project file or workbook into [project] (UC-071, FR-57, redix-api #199): the file picked from the phone through [capture]; what it would bring, asked first; then what it brought, in a message,
 /// or the rows it refused, on a screen of their own (redix-api #132, #193 R13).
 Future<void> importProjectFile(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
   final words = Words.of(context);
-  final file = await whileBusy(context, capture.fromJsonFiles());
+  final file = await whileBusy(context, capture.fromProjectFiles());
   if (!context.mounted) {
     return;
   }

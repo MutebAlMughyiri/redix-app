@@ -2,7 +2,7 @@
 
 # UC-071: Export a project's tables, and import a file
 
-**What it is for:** moving a project's tables to another project, and bringing in a project that lived in Excel (FR-57, BR-43, redix-api #193 R13). Export hands over the project's tables as one JSON file. Import adds to a project what the file has and it lacks, and changes or removes nothing (R16); the entries a file carries are recorded and approved through the same rules as Add entry, its actual balances entered and its report issued. One refusal, and nothing is saved.
+**What it is for:** moving a project's tables to another project, and bringing in a project that lived in Excel (FR-57, BR-43, redix-api #193 R13, #199). Export hands over the project's tables as a project workbook, the template to fill; Import reads it, or a JSON project file. Import adds to a project what the file has and it lacks, and changes or removes nothing (R16); the entries a file carries are recorded and approved through the same rules as Add entry, its actual balances entered and its report issued. One refusal, and nothing is saved.
 **Who uses it:** whoever holds `exportProjectFile` exports, and `importProjectFile` imports into a project not finished (redix-api #208 R3).
 **Issue:** redix-api #132 "Load a project's JSON file into REDIX: its structure, entries, actual balances and last report", and #193 "Templates and columns: their logic reviewed against what the owner needs, then refactored"; the API side is redix-api's UC-071.
 
@@ -12,8 +12,8 @@ More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| تصدير الجداول | `ProjectInfoScreen.exportTablesKey` | Hands over the project's tables, saved or shared, as a report's file is; gray, saying why, without `exportProjectFile` |
-| استيراد ملف | `ProjectInfoScreen.importFileKey` | Opens the phone's files for a `.json`; gray, saying why, without `importProjectFile` or in a finished project |
+| تصدير الجداول | `ProjectInfoScreen.exportTablesKey` | Hands over the project's tables as a workbook (`.xlsx`), saved or shared, as a report's file is; gray, saying why, without `exportProjectFile` |
+| استيراد ملف | `ProjectInfoScreen.importFileKey` | Opens the phone's files for a `.json` or a workbook (`.xlsx`); gray, saying why, without `importProjectFile` or in a finished project |
 | The question | `ConfirmDialog.titleKey`, `explanationKey`, `confirmKey`, `cancelKey` | Names the file, and what it would add, as the API's preview says; or that the project has everything in it already |
 | What was imported | `importedKey` | The bar: what it added, and for a file that carries entries how many in how many tables, and the report, all from the API's own answer |
 | Another refusal | `messageKeyOf('projects.loadFile.<code>')` | The bar: not a project file, a newer one, a project holding entries, what loading entries needs |
@@ -29,7 +29,7 @@ More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-
 
 | Call | When |
 | --- | --- |
-| `GET /projects/{projectId}/project-file/json` | Export |
+| `GET /projects/{projectId}/project-file/xlsx` | Export (redix-api #199 R6) |
 | `POST /projects/{projectId}/project-file?preview=true` | Import, before its question: nothing is saved |
 | `POST /projects/{projectId}/project-file` | Import, once confirmed: the file, sent as every file is, so it waits the file timeout (UC-070) |
 | `GET /projects` | After the answer |
@@ -46,5 +46,6 @@ More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-
 | AC-57.5, D14: every refusal is listed by where it is, each in its owner's word, and nothing changes | `ProjectFileRefusalsScreen`, `ProjectFileRefusal`, `ProjectFileOwner` | `project_file_loading_test.dart`: AC-57.5, D14; Patrol `project_file_test.dart`: AC-57.5 |
 | D9: a file that carries entries and no report is imported with a bar that names no report | `ProjectFileImport.lineIn` | `project_file_loading_test.dart`: D9 |
 | AC-29.3: a report the project issued already is listed with its number | `ProjectFileRefusal.reasonIn` | `project_file_loading_test.dart`: AC-29.3 |
+| redix-api #199 R6: the workbook تصدير الجداول hands is read back by استيراد ملف, which says it adds nothing | `ReportFileKind.tables`, `InvoiceCapture.fromProjectFiles` | Patrol `project_file_test.dart`: redix-api #199 R6 |
 | AC-57.9: a file that is not a project file says so in the bar | `importProjectFile` | `project_file_loading_test.dart`: AC-57.9; Patrol `project_file_test.dart`: AC-57.9 |
 | Picking nothing asks nothing and sends nothing | `importProjectFile`, `InvoiceCapture.fromProjectFiles` | `project_file_loading_test.dart`: a person who picks nothing |

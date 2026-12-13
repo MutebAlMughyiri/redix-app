@@ -125,6 +125,17 @@ void main() {
       expect(await Given.entries(manager), isEmpty);
     });
 
+    phoneCase('redix-api #199 R6: the workbook تصدير الجداول hands is read back by استيراد ملف, which says it adds nothing', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.importFileKey));
+
+      await $.pickFromThePhone(ProjectInfoScreen.importFileKey, 'project-file-test.xlsx', await Given.workbookOf(manager));
+
+      await $(ConfirmDialog.titleKey).waitUntilVisible();
+      await $.saysContaining(ConfirmDialog.explanationKey, $.words.projectsImportNothing);
+    });
+
     phoneCase('AC-57.9: any other JSON file is not a project file, and the bar says so', ($) async {
       final manager = await Given.manager();
 

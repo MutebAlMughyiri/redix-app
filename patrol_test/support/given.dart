@@ -553,6 +553,15 @@ class Given {
     return answer.bodyBytes;
   }
 
+  /// The tables of the project of [manager] as a project workbook, as Export tables hands it (redix-api #199): a case imports it on the phone.
+  static Future<List<int>> workbookOf(Person manager) async {
+    final answer = await http.get(Uri.parse('$_base${manager.project}/project-file/xlsx'), headers: {'Authorization': 'Bearer ${await _tokenOf(manager)}'});
+    if (answer.statusCode != 200) {
+      throw StateError('GET project-file/xlsx answered ${answer.statusCode}: ${answer.body}');
+    }
+    return answer.bodyBytes;
+  }
+
   /// The «رقم القيد» the API gave the entry [entryId] of the project of [person] (redix-api #128): a case learns it here and finds it on the phone.
   static Future<int> numberOf(Person person, String entryId) async => (await entries(person)).singleWhere((row) => row['id'] == entryId)['number'] as int;
 

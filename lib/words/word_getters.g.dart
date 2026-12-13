@@ -2351,6 +2351,114 @@ mixin WordGetters {
   /// The word `projectInfo.title`.
   String get projectInfoTitle => text('projectInfo.title');
 
+  /// The word `projectWorkbook.account`.
+  String get projectWorkbookAccount => text('projectWorkbook.account');
+
+  /// The word `projectWorkbook.accountType`.
+  String get projectWorkbookAccountType => text('projectWorkbook.accountType');
+
+  /// The word `projectWorkbook.actualBalance`.
+  String get projectWorkbookActualBalance => text('projectWorkbook.actualBalance');
+
+  /// The word `projectWorkbook.category`.
+  String get projectWorkbookCategory => text('projectWorkbook.category');
+
+  /// The word `projectWorkbook.categoryDisabled`.
+  String get projectWorkbookCategoryDisabled => text('projectWorkbook.categoryDisabled');
+
+  /// The word `projectWorkbook.choice`.
+  String get projectWorkbookChoice => text('projectWorkbook.choice');
+
+  /// The word `projectWorkbook.choiceDisabled`.
+  String get projectWorkbookChoiceDisabled => text('projectWorkbook.choiceDisabled');
+
+  /// The word `projectWorkbook.column`.
+  String get projectWorkbookColumn => text('projectWorkbook.column');
+
+  /// The word `projectWorkbook.contractAmount`.
+  String get projectWorkbookContractAmount => text('projectWorkbook.contractAmount');
+
+  /// The word `projectWorkbook.date`.
+  String get projectWorkbookDate => text('projectWorkbook.date');
+
+  /// The word `projectWorkbook.disabled`.
+  String get projectWorkbookDisabled => text('projectWorkbook.disabled');
+
+  /// The word `projectWorkbook.holds`.
+  String get projectWorkbookHolds => text('projectWorkbook.holds');
+
+  /// The word `projectWorkbook.isRequired`.
+  String get projectWorkbookIsRequired => text('projectWorkbook.isRequired');
+
+  /// The word `projectWorkbook.isRevenue`.
+  String get projectWorkbookIsRevenue => text('projectWorkbook.isRevenue');
+
+  /// The word `projectWorkbook.item`.
+  String get projectWorkbookItem => text('projectWorkbook.item');
+
+  /// The word `projectWorkbook.itemDisabled`.
+  String get projectWorkbookItemDisabled => text('projectWorkbook.itemDisabled');
+
+  /// The word `projectWorkbook.kind`.
+  String get projectWorkbookKind => text('projectWorkbook.kind');
+
+  /// The word `projectWorkbook.methodDisabled`.
+  String get projectWorkbookMethodDisabled => text('projectWorkbook.methodDisabled');
+
+  /// The word `projectWorkbook.mobile`.
+  String get projectWorkbookMobile => text('projectWorkbook.mobile');
+
+  /// The word `projectWorkbook.paymentMethod`.
+  String get projectWorkbookPaymentMethod => text('projectWorkbook.paymentMethod');
+
+  /// The word `projectWorkbook.paysFrom`.
+  String get projectWorkbookPaysFrom => text('projectWorkbook.paysFrom');
+
+  /// The word `projectWorkbook.reportNumber`.
+  String get projectWorkbookReportNumber => text('projectWorkbook.reportNumber');
+
+  /// The word `projectWorkbook.sheet`.
+  String get projectWorkbookSheet => text('projectWorkbook.sheet');
+
+  /// The word `projectWorkbook.sheet.accounts`.
+  String get projectWorkbookSheetAccounts => text('projectWorkbook.sheet.accounts');
+
+  /// The word `projectWorkbook.sheet.columns`.
+  String get projectWorkbookSheetColumns => text('projectWorkbook.sheet.columns');
+
+  /// The word `projectWorkbook.sheet.items`.
+  String get projectWorkbookSheetItems => text('projectWorkbook.sheet.items');
+
+  /// The word `projectWorkbook.sheet.paymentMethods`.
+  String get projectWorkbookSheetPaymentMethods => text('projectWorkbook.sheet.paymentMethods');
+
+  /// The word `projectWorkbook.sheet.report`.
+  String get projectWorkbookSheetReport => text('projectWorkbook.sheet.report');
+
+  /// The word `projectWorkbook.sheet.suppliers`.
+  String get projectWorkbookSheetSuppliers => text('projectWorkbook.sheet.suppliers');
+
+  /// The word `projectWorkbook.showInReports`.
+  String get projectWorkbookShowInReports => text('projectWorkbook.showInReports');
+
+  /// The word `projectWorkbook.showsTablePercentages`.
+  String get projectWorkbookShowsTablePercentages => text('projectWorkbook.showsTablePercentages');
+
+  /// The word `projectWorkbook.side`.
+  String get projectWorkbookSide => text('projectWorkbook.side');
+
+  /// The word `projectWorkbook.supplier`.
+  String get projectWorkbookSupplier => text('projectWorkbook.supplier');
+
+  /// The word `projectWorkbook.table`.
+  String get projectWorkbookTable => text('projectWorkbook.table');
+
+  /// The word `projectWorkbook.time`.
+  String get projectWorkbookTime => text('projectWorkbook.time');
+
+  /// The word `projectWorkbook.vatNumber`.
+  String get projectWorkbookVatNumber => text('projectWorkbook.vatNumber');
+
   /// The word `projects.active`.
   String get projectsActive => text('projects.active');
 
@@ -2474,6 +2582,9 @@ mixin WordGetters {
   /// The word `projects.loadFile.columnHoldsOther`.
   String get projectsLoadFileColumnHoldsOther => text('projects.loadFile.columnHoldsOther');
 
+  /// The word `projects.loadFile.columnTwice`.
+  String get projectsLoadFileColumnTwice => text('projects.loadFile.columnTwice');
+
   /// The word `projects.loadFile.needsWhatLoadingDoes`.
   String get projectsLoadFileNeedsWhatLoadingDoes => text('projects.loadFile.needsWhatLoadingDoes');
 
@@ -2503,6 +2614,9 @@ mixin WordGetters {
 
   /// The word `projects.loadFile.rowsRefused`.
   String get projectsLoadFileRowsRefused => text('projects.loadFile.rowsRefused');
+
+  /// The word `projects.loadFile.sheetMissing`.
+  String get projectsLoadFileSheetMissing => text('projects.loadFile.sheetMissing');
 
   /// The word `projects.loadFile.unknownChoice`.
   String get projectsLoadFileUnknownChoice => text('projects.loadFile.unknownChoice');
@@ -3163,6 +3277,12 @@ mixin WordGetters {
 
   /// The word `tables.item`.
   String get tablesItem => text('tables.item');
+
+  /// The word `tables.kindContract`.
+  String get tablesKindContract => text('tables.kindContract');
+
+  /// The word `tables.kindTable`.
+  String get tablesKindTable => text('tables.kindTable');
 
   /// The word `tables.missingColumn`.
   String get tablesMissingColumn => text('tables.missingColumn');

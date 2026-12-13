@@ -144,7 +144,7 @@ lib/
     project_rules.dart      Why a project as typed cannot be started, as the API's newProject answers it, so the form refuses before it sends (redix-api #107)
     project_settings_card.dart The open project's sixteen buttons, four to a page, swiped sideways and going round, with a dot for each page; the four used most first; each gray, saying why, without its permission (redix-api #208 R1)
     project_file_import.dart What importing a project file brings, as the API answers it
-    project_file_loading.dart Exports a project's tables and imports a project file (UC-071): pick the .json, say yes to what it adds, then the bar says what was brought in or the refused list opens
+    project_file_loading.dart Exports a project's tables as a workbook and imports a project file (UC-071): pick the .json or .xlsx, say yes to what it adds, then the bar says what was brought in or the refused list opens
     project_file_refusal.dart One refusal of a project file's import, by where it is in the file, and whose word says why
     project_file_refusals_screen.dart What a project file's import refused: nothing saved, every part listed at once
     project_choice.dart     One project on the list: its name, units and its status
