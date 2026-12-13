@@ -53,6 +53,10 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// alone; a 404 says [message] too, so a screen that does not ask tells it as before (redix-api findings row 401).
   bool get isNotFound => _isNotFound;
 
+  /// True when the last read could not be made because the API could not be reached at all, not because it refused: what a search on the API says it needs the network
+  /// for, keeping what it showed (redix-app #93 R9).
+  bool get cannotReachApi => _message.isNotEmpty && _session.connection.isCut;
+
   /// True while its first read runs, nothing answered yet, so what shows it waits rather than draws the empty value as an answer (findings row
   /// 397).
   bool get waitsForItsFirstAnswer => _isLoading && _answeredAt.millisecondsSinceEpoch == 0;

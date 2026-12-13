@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/auth/permission.dart';
@@ -8,15 +9,18 @@ import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/offline/no_connection_line.dart';
 import 'package:redix/offline/waiting_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
+import 'package:redix/ui/api_list_body.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';
 import '../support/offline_steps.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
+import '../support/search_steps.dart';
 import '../support/steps.dart';
 
 void main() {
@@ -158,6 +162,75 @@ void main() {
       await $.pullDown();
       await $.tapOn(HomeScreen.waitingKey(made.manager.projectId));
       await $.says(WaitingScreen.stateKey(entry), $.words.expensesEntryApproved);
+    });
+
+    phoneCase('redix-app #93 R4: from a cold start with no network, a purchase and a contractor payment go on tables never opened online', ($) async {
+      final made = await offlineProject();
+      final contract = await Given.contract(made.manager);
+      methods = [for (final method in await Given.paymentMethods(made.manager)) method['id'] as String];
+      await $.onTheHome(made.manager);
+      await Pc.cutNetwork();
+      await $.restartApp();
+      await $.openProject(made.manager.projectId);
+      await keepOnPhone($, made);
+      await $.tapOn(HomeScreen.addEntryKey(made.manager.projectId));
+      await $.pickTable(contract.id, search: contract.name);
+      await $.fillAmount('100');
+      await $.choosePayment(made.manager, made.account, methodId: methods.first);
+      await $.sendEntry();
+      await $.messageShows('expenses.keptOnPhone');
+      await Pc.restoreNetwork();
+      await $.pullDown();
+      var sent = <String>[];
+      for (var tries = 0; tries < 30 && sent.length < 2; tries++) {
+        await $.tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+        await $.pump();
+        sent = await Given.waitingIds(made.manager);
+      }
+      expect(sent, hasLength(2));
+    });
+
+    phoneCase('redix-app #93 R5, R6, R7: with no network one line over every screen says so, with the time of the oldest copy shown', ($) async {
+      final made = await offlineProject();
+      await readyOnTheHome($, made);
+      expect($(NoConnectionLine.lineKey), findsNothing);
+      await Pc.cutNetwork();
+      await $.pullDown();
+      await $(NoConnectionLine.lineKey).waitUntilExists();
+      final copied = $.words.offlineLastUpdated.split('{0}').first;
+      expect($.tester.widget<Text>(find.byKey(NoConnectionLine.lineKey)).data, startsWith(copied));
+      await $.reach($(HomeScreen.addEntryKey(made.manager.projectId)));
+      await $.tapOn(HomeScreen.suppliersKey(made.manager.projectId));
+      await $(NoConnectionLine.lineKey).waitUntilExists();
+      await Pc.restoreNetwork();
+    });
+
+    phoneCase('redix-app #93 R10: any answer hides the line, a refusal too', ($) async {
+      final made = await offlineProject();
+      await readyOnTheHome($, made);
+      await Given.supplierDisabled(made.manager, made.supplier);
+      await Pc.cutNetwork();
+      await keepOnPhone($, made);
+      await $(NoConnectionLine.lineKey).waitUntilExists();
+      await Pc.restoreNetwork();
+      await $.pullDown();
+      await $.gone($(NoConnectionLine.lineKey));
+      await $.tapOn(HomeScreen.waitingKey(made.manager.projectId));
+      await $(keyedBy(WaitingScreen.stateKey)).waitUntilExists();
+      expect($(NoConnectionLine.lineKey), findsNothing);
+    });
+
+    phoneCase('redix-app #93 R9: a search on the entries with no network says it needs the network, keeping the rows it showed', ($) async {
+      final made = await offlineProject();
+      final entry = await Given.entry(made.manager, accountId: made.account);
+      await $.fromTheHome(made.manager, HomeScreen.searchEntriesKey(made.manager.projectId));
+      await $.reach($(EntriesScreen.rowKey(entry)));
+      await Pc.cutNetwork();
+      await $.searchFor(Given.unique());
+      await $(ApiListBody.needsNetworkKey).waitUntilExists();
+      await $.says(ApiListBody.needsNetworkKey, $.words.commonSearchNeedsNetwork);
+      expect($(EntriesScreen.rowKey(entry)), findsOneWidget);
+      await Pc.restoreNetwork();
     });
   });
 }

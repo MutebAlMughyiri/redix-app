@@ -124,9 +124,11 @@ lib/
     notifications_bell.dart The way to what the person was told, counting what they have not seen
     notifications_screen.dart What the person was told, newest first
   offline/
+    connection.dart         Whether the API answers, as the last request found, and the oldest copy shown since it stopped (redix-app #93)
     folder_store.dart       Keeps files in the app's private folder on the phone
     kept_copies.dart        What the phone keeps of the API's answers for when the network is gone: which reads are kept, each with its moment, read back, all forgotten at sign-out (redix-api #148)
     local_store.dart        What this phone keeps outside the app's memory, in named files inside folders
+    no_connection_line.dart The line over every screen while the API cannot be reached, with the time of the oldest copy shown (redix-app #93)
     outbox.dart             The entries waiting on this phone for the network
     pending_entry.dart      An entry waiting on this phone for the network
     project_sync.dart       Keeps on the phone what a project's screens read, so that an entry can be entered with no network
@@ -288,7 +290,7 @@ The code holds a word's key, never its value. `Words.of(context).appTitle` reads
 
 1. `main` reads the kept session (`Session.restore`) before the first frame, then renews it in the background with `POST /auth/refresh`. It renews again on its own when the app comes back to the screen (`RedixApp`'s `AppLifecycleListener`) and 30 seconds before the access token runs out (one `Timer`), and after each renewal `Projects` reads the list again, so a project the user was made inactive in leaves the screen (redix-api #126).
 2. `go_router` sends every route to `/sign-in` while the session is closed, and away from sign-in once open; it listens to `Session.access`, so a sign-in or an ended session moves the screen at once, and nothing else does: a refresh of `go_router` rebuilds the open screens without the `extra` they were opened with (redix-api #126).
-3. Every request made as the user goes through `Session.post`: it sends the access token, and on a `401` renews the session once and sends again. Renewals run one after another, because each replaces the refresh token the next one needs. A read waits for what was sent before it, so leaving a screen while a change is on its way cannot show the old value. `Session.get` keeps each list it reads, and answers from that copy when the network fails; `ProjectSync` fills the copies on opening a project; `Outbox` holds entries waiting for the network (UC-029).
+3. Every request made as the user goes through `Session.post`: it sends the access token, and on a `401` renews the session once and sends again. Renewals run one after another, because each replaces the refresh token the next one needs. A read waits for what was sent before it, so leaving a screen while a change is on its way cannot show the old value. `Session.get` keeps each list it reads, and answers from that copy when the network fails; `ProjectSync` fills the copies on opening a project; `Outbox` holds entries waiting for the network (UC-029). Session tells `Connection` whether each request got an answer and the moment of each copy it answered with; `NoConnectionLine`, in the app's frame, shows the line over every screen while there is none (redix-app #93).
 4. Each screen declares its `path` and its element `Key`s.
 5. «إضافة قيد» from the icon's menu or the home-screen widget is one link, `/add-entry`; its route reads the projects, then lands as `HomeScreen.addEntryLandingOf` says: Add entry in the default project, its home, or the project list (redix-app #86). Add entry sits under its project's home, so a link that opens it has the home behind it.
 

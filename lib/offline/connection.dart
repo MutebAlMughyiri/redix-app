@@ -1,0 +1,47 @@
+// Copyright 2026 Tech Details. All rights reserved.
+// Use of this file is governed by the LICENSE file at the root of this repository.
+
+import 'package:flutter/foundation.dart';
+
+/// Whether the API answers, as the last request found, and the oldest copy shown since it stopped answering, which the line over every screen says (redix-app #93 R5,
+/// R6, R11). Kept in memory only: a new start finds out again.
+class Connection extends ChangeNotifier {
+  static final _none = DateTime.fromMillisecondsSinceEpoch(0);
+
+  var _isCut = false;
+  var _oldestCopy = _none;
+
+  /// Whether the last request got no answer at all.
+  bool get isCut => _isCut;
+
+  /// When the oldest copy shown since the API stopped answering was read; [hasShownACopy] says whether one was.
+  DateTime get oldestCopy => _oldestCopy;
+
+  /// Whether a copy answered for the API since it stopped answering.
+  bool get hasShownACopy => _oldestCopy != _none;
+
+  /// The API answered, whatever it answered: a refusal or a server error is an answer too (R10).
+  void answered() {
+    if (_isCut || hasShownACopy) {
+      _isCut = false;
+      _oldestCopy = _none;
+      notifyListeners();
+    }
+  }
+
+  /// A request got no answer: refused by the network, unreachable or out of time.
+  void cut() {
+    if (!_isCut) {
+      _isCut = true;
+      notifyListeners();
+    }
+  }
+
+  /// A copy read at [moment] answered for the API, so nothing on the screen is said to be fresher than the oldest of them (R11).
+  void showedCopy(DateTime moment) {
+    if (!hasShownACopy || moment.isBefore(_oldestCopy)) {
+      _oldestCopy = moment;
+      notifyListeners();
+    }
+  }
+}

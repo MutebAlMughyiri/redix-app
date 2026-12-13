@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../offline/folder_store.dart';
+import '../offline/connection.dart';
 import '../offline/kept_copies.dart';
 import '../offline/local_store.dart';
 import 'server_clock.dart';
@@ -38,6 +39,9 @@ class Session extends ChangeNotifier {
 
   /// What the phone keeps of the API's answers for when the network is gone (FR-16).
   late final copies = KeptCopies(store);
+
+  /// Whether the API answers, and the oldest copy shown since it stopped, for the line over every screen (redix-app #93 D2).
+  final connection = Connection();
 
   /// The tries at the fingerprint or face before only a code works (AC-35.2).
   static const maxUnlockAttempts = 3;
@@ -344,6 +348,9 @@ class Session extends ChangeNotifier {
         rethrow;
       }
       final moment = await copies.momentOf(path);
+      if (moment.isNotEmpty) {
+        connection.showedCopy(HttpDate.parse(moment));
+      }
       return http.Response.bytes(utf8.encode(copy), 200, headers: {if (moment.isNotEmpty) 'date': moment});
     }
     if (response.statusCode == 200 && (response.headers['content-type'] ?? 'application/json').contains('json') && KeptCopies.keepsCopyOf(path)) {
@@ -391,13 +398,25 @@ class Session extends ChangeNotifier {
   Map<String, String> get _authorized => {'Authorization': 'Bearer $_accessToken'};
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
-    final response = await request();
+    final response = await _answerTo(request);
     await clock.learn(response);
     if (response.statusCode != 401) {
       return response;
     }
     await _renewAfterRefusal();
-    return isOpen ? request() : response;
+    return isOpen ? _answerTo(request) : response;
+  }
+
+  /// What the API answers [request], telling [connection] whether it answered at all: any answer, a refusal or a server error too, or none (redix-app #93 D2, R10).
+  Future<http.Response> _answerTo(Future<http.Response> Function() request) async {
+    try {
+      final response = await request();
+      connection.answered();
+      return response;
+    } on Exception {
+      connection.cut();
+      rethrow;
+    }
   }
 
   /// Renews the session: one renewal after another, each with the token the last one left, because the API replaces the refresh token at every renewal and a second sent
@@ -459,6 +478,7 @@ class Session extends ChangeNotifier {
     _apply({});
     await _storage.delete(key: _storageKey);
     await copies.clear();
+    connection.answered();
     notifyListeners();
   }
 
@@ -480,6 +500,7 @@ class Session extends ChangeNotifier {
     _renewalTimer.cancel();
     _renewals.dispose();
     _access.dispose();
+    connection.dispose();
     super.dispose();
   }
 }

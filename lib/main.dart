@@ -45,6 +45,7 @@ import 'entries/newest_entries.dart';
 import 'entries/opened_entry.dart';
 import 'notifications/notifications.dart';
 import 'notifications/notifications_screen.dart';
+import 'offline/no_connection_line.dart';
 import 'offline/outbox.dart';
 import 'offline/project_sync.dart';
 import 'offline/waiting_screen.dart';
@@ -629,7 +630,9 @@ class _RedixAppState extends State<RedixApp> {
         darkTheme: _darkTheme,
         themeMode: widget.localConfig.themeMode,
         builder: (context, child) => withInspectorButton(
-          Words.of(context).isEmpty ? NoWordsScreen(onRetry: _reloadWords) : child ?? const SizedBox.shrink(),
+          Words.of(context).isEmpty
+              ? NoWordsScreen(onRetry: _reloadWords)
+              : NoConnectionLine(connection: widget.session.connection, child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

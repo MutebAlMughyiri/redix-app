@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../api_list.dart';
+import '../words/words.dart';
 import 'list_search.dart';
 import 'load_failure.dart';
 import 'row_stripe.dart';
@@ -85,6 +86,9 @@ class ApiListBody<T> extends StatefulWidget {
   /// The line shown while the list keeps no items.
   static const emptyKey = Key('apiList.empty');
 
+  /// The line over the rows a search on the API last showed, saying it needs the network (redix-app #93 R9).
+  static const needsNetworkKey = Key('apiList.needsNetwork');
+
   /// The spinner shown while the list is first read.
   static const loadingKey = Key('apiList.loading');
 
@@ -103,6 +107,15 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
 
   Widget _state(BuildContext context, String typed) {
     final list = widget.list;
+    if (widget.search.searchesOnApi && list.cannotReachApi) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(Words.of(context).commonSearchNeedsNetwork, key: ApiListBody.needsNetworkKey)),
+          Expanded(child: _rows(list.all)),
+        ],
+      );
+    }
     if (list.message.isNotEmpty) {
       return Center(child: LoadFailure(message: list.message, onRetry: list.load));
     }
@@ -117,8 +130,12 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
               ),
       );
     }
-    return RefreshIndicator(key: ApiListBody.rowsKey, onRefresh: _refresh, child: widget.listOf([for (var index = 0; index < kept.length; index++) _row(kept, index)]));
+    return _rows(kept);
   }
+
+  /// The [kept] items' rows, read again when pulled down.
+  Widget _rows(List<T> kept) =>
+      RefreshIndicator(key: ApiListBody.rowsKey, onRefresh: _refresh, child: widget.listOf([for (var index = 0; index < kept.length; index++) _row(kept, index)]));
 
   /// The row of the [index]th item [kept], under its group's heading when it is the first of its group that shows.
   Widget _row(List<T> kept, int index) {

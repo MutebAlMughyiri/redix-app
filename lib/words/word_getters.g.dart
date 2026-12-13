@@ -548,6 +548,9 @@ mixin WordGetters {
   /// The word `common.searchIn`.
   String get commonSearchIn => text('common.searchIn');
 
+  /// The word `common.searchNeedsNetwork`.
+  String get commonSearchNeedsNetwork => text('common.searchNeedsNetwork');
+
   /// The word `common.undo`.
   String get commonUndo => text('common.undo');
 
@@ -1468,6 +1471,12 @@ mixin WordGetters {
 
   /// The word `offline.empty`.
   String get offlineEmpty => text('offline.empty');
+
+  /// The word `offline.lastUpdated`.
+  String get offlineLastUpdated => text('offline.lastUpdated');
+
+  /// The word `offline.noConnection`.
+  String get offlineNoConnection => text('offline.noConnection');
 
   /// The word `offline.sendAgain`.
   String get offlineSendAgain => text('offline.sendAgain');

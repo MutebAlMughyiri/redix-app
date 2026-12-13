@@ -26,6 +26,8 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | Send again, for a refused entry | `WaitingScreen.sendAgainKey` |
 | A waiting entry's swipe, which forgets it once confirmed in its row (redix-api #119) (redix-api #102) | `WaitingScreen.rowKey(id).swipe` |
 | Nothing waits | `WaitingScreen.emptyKey` |
+| The line over every screen while the API cannot be reached (redix-app #93) | `NoConnectionLine.lineKey` |
+| A search on the API that waits for the network, over the rows it showed (redix-app #93) | `ApiListBody.needsNetworkKey` |
 
 ## Rules
 
@@ -36,8 +38,12 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | AC-16.3: an upload cut after its file went keeps the file's id, and the entry lands once | `Outbox._sendOne`, with the API's UC-029 | `add_entry_test.dart`: AC-16.3 |
 | Without a network an entry is kept, whatever its table, and the person is told | `EntryRecording._send`, `EntryRecording._keep` | `add_entry_test.dart`: without a network the expense is kept; `one_entry_test.dart`: R8, D12 |
 | A list read once answers with no network | `Session.get` | `offline_test.dart`: a list read once |
-| redix-api findings row 403 (the owner, 24 Nov 2026): only a screen's own read is kept - its query asking nothing but how many and the first page - never a search, so the phone keeps the size of the project; a search with no network says it could not be read, while Add entry keeps working offline for whoever may add entries, its every read a screen's own | `Session.keepsCopyOf` | `offline_test.dart`: redix-api findings row 403 |
+| redix-api findings row 403 (the owner, 24 Nov 2026): only a screen's own read is kept - its query asking nothing but how many and the first page - never a search, so the phone keeps the size of the project; a search with no network says it needs the network over the rows it showed (redix-app #93 R9), while Add entry keeps working offline for whoever may add entries, its every read a screen's own | `Session.keepsCopyOf` | `offline_test.dart`: redix-api findings row 403 |
 | redix-api #126: a copy an earlier version kept in a shape this one no longer reads answers as nothing kept, a list, its next page or an entry opened to change alike, saying it could not be read, and the next read comes from the API; a field of another type and a name an enum does not hold alike; a copy in today's shape still answers | `madeFrom` in `lib/api.dart`, which `ApiObject.readAt` (`load`, `ApiList.loadMore`) and `EntryRecording.read` all read through | `offline_test.dart`: a project list an earlier version kept; a project list kept with a status this version does not know; a project list kept in the shape this version reads; `transfers_history_test.dart`: a next page an earlier version kept; a next page kept in the shape this version reads; `entries_test.dart`: an entry an earlier version kept; an entry kept on the phone in the shape this version reads |
+| redix-app #93 R5, R7: from a request that got no answer until the next that gets one, one line over every screen says «بدون شبكة», with the time of the oldest copy shown since: «بدون شبكة — آخر تحديث: …» | `Connection`, `NoConnectionLine` | `offline_entries_test.dart`: redix-app #93 R5, R6, R7 |
+| redix-app #93 R10: a refusal or a server error is an answer, so no line; any answer hides it | `Session._answerTo`, `Connection.answered` | `offline_entries_test.dart`: redix-app #93 R10 |
+| redix-app #93 R9: a search on the API with no connection keeps the rows it showed and says «البحث يحتاج الشبكة» | `ApiListBody`, `ApiObject.cannotReachApi` | `offline_entries_test.dart`: redix-app #93 R9 |
+| redix-app #93 R4: from a cold start with no network, a purchase and a contractor payment go on tables never opened online, from what the sync kept | `ProjectSync`, `Outbox` | `offline_entries_test.dart`: redix-app #93 R4 |
 | Signing out forgets what was kept of the lists | `Session._end` | `offline_test.dart`: signing out forgets |
 | Opening a project keeps every list the sync answers | `ProjectSync.refresh` | `offline_test.dart`: opening a project keeps |
 | What someone else entered neither shows nor goes | `Outbox.of`, `Outbox.send` | `offline_test.dart`: what someone else entered |
