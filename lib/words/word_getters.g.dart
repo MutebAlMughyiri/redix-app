@@ -206,6 +206,9 @@ mixin WordGetters {
   /// The word `attachments.fileEmpty`.
   String get attachmentsFileEmpty => text('attachments.fileEmpty');
 
+  /// The word `attachments.fileLimits`.
+  String get attachmentsFileLimits => text('attachments.fileLimits');
+
   /// The word `attachments.fileTooLarge`.
   String get attachmentsFileTooLarge => text('attachments.fileTooLarge');
 
