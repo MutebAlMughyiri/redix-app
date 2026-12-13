@@ -102,7 +102,7 @@ void main() {
     api.projectFileAnswer = (status: 409, body: {'code': 'projectFinished'});
     await act(tester, api, () => tester.tap(find.byKey(ConfirmDialog.confirmKey)));
 
-    expect(text(tester, messageKeyOf('projects.loadFile.projectFinished').label), 'en projects.loadFile.projectFinished');
+    expect(text(tester, messageKeyOf('projects.projectFinished').label), 'en projects.projectFinished', reason: 'findings row 529: a finished project\'s one sentence, whatever area refused');
     expect(find.byKey(importedKey), findsNothing);
   });
 
