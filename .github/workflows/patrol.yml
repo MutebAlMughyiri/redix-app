@@ -1,4 +1,4 @@
-# Every Patrol class, in six groups each on its own Android emulator, against the Go API built from redix-api's main, the only branch: nightly, and whenever someone starts it from
+# Every Patrol class, in seven groups each on its own Android emulator, against the Go API built from redix-api's main, the only branch: nightly, and whenever someone starts it from
 # Actions. It runs apart from CI, which checks every push in minutes, because it takes over an hour (the owner, 18 Nov 2026). The tests stay in
 # this repo beside the widget keys they use, so a renamed key fails the app's own analysis at once.
 name: Patrol
@@ -10,21 +10,23 @@ on:
 
 jobs:
   patrol:
-    # Six groups of folders, each on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts
+    # Seven groups of folders, each on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts
     # ended the run after 12 of 82). Every folder of patrol_test but support is in one group. Each failed group keeps the emulator's log, the
-    # PC helper's and Patrol's own report.
+    # PC helper's and Patrol's own report. channels is its own group, the only one whose server has both ways for a mobile's code switched on
+    # (redix-api #215 D11).
     # Each group runs on a phone 411 points wide, the size of the ones REDIX runs on, and on one 360 wide with the real words, the narrowest
     # AC-N03 names (findings row 21): the same Pixel 6 screen, at the density that makes it that wide.
     strategy:
       fail-fast: false
       matrix:
         group:
-          - { name: accounts-to-documents, folders: accounts approvals auth contracts documents }
-          - { name: entries, folders: entries }
-          - { name: history-to-sharing, folders: history home launcher notifications offline search sharing }
-          - { name: money-partners-reports, folders: money partners reports }
-          - { name: projects, folders: projects }
-          - { name: settings-to-users, folders: settings structure suppliers update users }
+          - { name: accounts-to-documents, folders: accounts approvals auth contracts documents, channels: none }
+          - { name: channels, folders: channels, channels: both }
+          - { name: entries, folders: entries, channels: none }
+          - { name: history-to-sharing, folders: history home launcher notifications offline search sharing, channels: none }
+          - { name: money-reports, folders: money reports, channels: none }
+          - { name: projects, folders: projects, channels: none }
+          - { name: settings-to-users, folders: settings suppliers update users, channels: none }
         phone:
           - { width: 411, density: 420 }
           - { width: 360, density: 480 }
@@ -32,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REDIX_Environment: Dev
-      REDIX_Admin__Email: ci-admin@example.com
+      REDIX_ADMIN_EMAIL: ci-admin@example.com
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,21 +47,12 @@ jobs:
         with:
           go-version-file: redix-api/go-backend/go.mod
           cache-dependency-path: redix-api/go-backend/go.sum
+      # redix-api's ci/dev-server.sh starts the server as every CI tests it: a fresh database, the admin, the emails in the folder the PC helper reads,
+      # and the group's ways for a mobile's code.
       - name: Start the API, which brings its database up to date as it starts
-        working-directory: redix-api/go-backend
-        run: |
-          curl -sSfL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C "$RUNNER_TEMP"
-          export REDIX_Typst__Path="$RUNNER_TEMP/typst-x86_64-unknown-linux-musl/typst"
-          export REDIX_Jwt__SigningKey="$(openssl rand -base64 64 | tr -d '\n')"
-          export REDIX_Database__Path="$RUNNER_TEMP/RedixDev.db"
-          export REDIX_Email__Folder="$RUNNER_TEMP/emails"
-          # A made-up Google client, so this instance offers Google sign-in as qa and prod do and the cases of redix-api #188 R1 and R7 run; no case
-          # goes on to Google's own page, which would refuse it.
-          export REDIX_Google__ClientId=ci-made-up.apps.googleusercontent.com REDIX_Google__ClientSecret=ci-made-up-secret
-          # The API writes its JSON with encoding/json/v2, an experiment in Go 1.27 (redix-api #125, #155).
-          GOEXPERIMENT=jsonv2 go build -o "$RUNNER_TEMP/redix-server" ./cmd/server
-          nohup "$RUNNER_TEMP/redix-server" > api.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:5010/health && break; sleep 2; done
+        env:
+          REDIX_EMAIL_FOLDER: ${{ runner.temp }}/emails
+        run: bash redix-api/ci/dev-server.sh ${{ matrix.group.channels }} true
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -105,7 +98,7 @@ jobs:
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
-            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_Admin__Email }}
+            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }}
       - name: What a failed group leaves to read
         if: failure()
         uses: actions/upload-artifact@v7
@@ -117,5 +110,5 @@ jobs:
             ${{ runner.temp }}/patrol-results.log
             redix-app/build/app/reports/androidTests
             redix-app/patrol_test/screenshots
-            redix-api/go-backend/api.log
+            ${{ runner.temp }}/api.log
           if-no-files-found: ignore
