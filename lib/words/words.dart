@@ -6,7 +6,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
@@ -71,7 +70,7 @@ class Words with WordGetters {
   /// (304) is not read again to be compared (redix-api #160 A11).
   static Future<bool> _fetch(SharedPreferences preferences, String language, String etag) async {
     try {
-      final response = await timed(http.get(
+      final response = await timed(apiClient.get(
         apiUri('/translations/$language'),
         headers: {if (etag.isNotEmpty) 'If-None-Match': etag},
       ));

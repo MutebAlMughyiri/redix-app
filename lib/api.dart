@@ -20,6 +20,11 @@ const appLinkScheme = 'com.techdetails.redix${String.fromEnvironment('APP_ID_SUF
 /// The address of an API [path], such as `/auth/refresh`.
 Uri apiUri(String path) => Uri.parse('$apiBaseUrl$path');
 
+/// The client every call to the API goes through: the one `main` runs the app with (package:http's runWithClient), or a test's own. It is never
+/// closed, so its connection stays open between calls and each pays one round trip rather than the three a new connection costs, as package:http's
+/// top-level calls open and close one per request (redix-api findings row 557).
+http.Client get apiClient => http.Client();
+
 /// The headers of a request that sends JSON.
 const jsonHeaders = {'Content-Type': 'application/json'};
 

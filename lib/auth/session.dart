@@ -180,7 +180,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login)});
-      final response = await timed(http.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      final response = await timed(apiClient.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
       await config.holdCodeLifetime();
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
@@ -199,7 +199,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
-      final response = await timed(http.post(apiUri('/auth/email-code/finish'), headers: jsonHeaders, body: body));
+      final response = await timed(apiClient.post(apiUri('/auth/email-code/finish'), headers: jsonHeaders, body: body));
       return await _opened(response);
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
@@ -252,7 +252,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'code': code, 'verifier': verifier, 'install': install});
-      return await _opened(await timed(http.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body)));
+      return await _opened(await timed(apiClient.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body)));
     } on Exception catch (error) {
       debugPrint('Google sign-in not finished: $error');
       return 'signIn.noConnection';
@@ -355,12 +355,12 @@ class Session extends ChangeNotifier {
   /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, so its answer already holds those changes.
   Future<http.Response> read(String path, {bool file = false}) async {
     await _sending;
-    return _send(() => timed(http.get(apiUri(path), headers: _authorized), file: file));
+    return _send(() => timed(apiClient.get(apiUri(path), headers: _authorized), file: file));
   }
 
   /// Sends [body] as JSON to the API [path] as the signed-in user, asking for its words in [language] when one is named (redix-api #127). An expired access token is renewed
   /// once and the request sent again; a session the API refuses to renew ends.
-  Future<http.Response> post(String path, Map<String, Object> body, {String language = ''}) => _remember(_send(() => timed(http.post(
+  Future<http.Response> post(String path, Map<String, Object> body, {String language = ''}) => _remember(_send(() => timed(apiClient.post(
     apiUri(path),
     headers: {...jsonHeaders, ..._authorized, if (language.isNotEmpty) 'Accept-Language': language},
     body: jsonEncode(body),
@@ -368,10 +368,10 @@ class Session extends ChangeNotifier {
 
   /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), renewing an expired access token like [post].
   Future<http.Response> put(String path, Map<String, Object> body) =>
-      _remember(_send(() => timed(http.put(apiUri(path), headers: {...jsonHeaders, ..._authorized}, body: jsonEncode(body)))));
+      _remember(_send(() => timed(apiClient.put(apiUri(path), headers: {...jsonHeaders, ..._authorized}, body: jsonEncode(body)))));
 
   /// Deletes what the API [path] names (redix-api #98), renewing an expired access token like [post].
-  Future<http.Response> delete(String path) => _remember(_send(() => timed(http.delete(apiUri(path), headers: _authorized))));
+  Future<http.Response> delete(String path) => _remember(_send(() => timed(apiClient.delete(apiUri(path), headers: _authorized))));
 
   /// Sends the file [bytes], named [fileName], with the form [fields] beside it, to the API [path] as the signed-in user, renewing an expired access token like [post].
   Future<http.Response> postFile(String path, String fileName, List<int> bytes, {Map<String, String> fields = const {}}) => _remember(_send(() async {
@@ -379,12 +379,7 @@ class Session extends ChangeNotifier {
       ..headers.addAll(_authorized)
       ..fields.addAll(fields)
       ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName));
-    final client = http.Client();
-    try {
-      return await timed(client.send(request).then(http.Response.fromStream), file: true);
-    } finally {
-      client.close();
-    }
+    return timed(apiClient.send(request).then(http.Response.fromStream), file: true);
   }));
 
   /// Keeps [sent] until it is answered, whatever the answer, for [get] to wait on.
@@ -424,7 +419,7 @@ class Session extends ChangeNotifier {
       return false;
     }
     try {
-      final response = await timed(http.post(apiUri('/auth/refresh'), headers: jsonHeaders, body: jsonEncode({'refreshToken': _refreshToken})));
+      final response = await timed(apiClient.post(apiUri('/auth/refresh'), headers: jsonHeaders, body: jsonEncode({'refreshToken': _refreshToken})));
       if (response.statusCode == 200) {
         await _keep(response);
         return true;

@@ -106,9 +106,12 @@ import 'users/permission_requests_screen.dart';
 import 'entries/searched_entries.dart';
 import 'launcher/launcher_add_entry.dart';
 
-/// Starts the app with every call through [callsClient], which keeps each in Netoscope in a build whose config file turns
-/// `NETWORK_INSPECTOR` on (qa's).
-Future<void> main() => http.runWithClient(_start, callsClient);
+/// Starts the app with every call through one [callsClient], made once so its connection to the API is reused (redix-api findings row 557), which
+/// keeps each call in Netoscope in a build whose config file turns `NETWORK_INSPECTOR` on (qa's).
+Future<void> main() {
+  final calls = callsClient();
+  return http.runWithClient(_start, () => calls);
+}
 
 /// Starts the app with the session and the language kept from an earlier start, if any. An app built without its environment's config
 /// file stops here, rather than calling an address nobody chose.

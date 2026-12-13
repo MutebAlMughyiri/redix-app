@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show appBuildNumber;
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
@@ -155,7 +154,7 @@ class AppConfig extends ChangeNotifier {
   /// Reads the values from the API and keeps them for the next start; without a network the kept ones stay.
   Future<void> refresh() async {
     try {
-      final response = await timed(http.get(apiUri('/config')));
+      final response = await timed(apiClient.get(apiUri('/config')));
       if (response.statusCode == 200) {
         apply(jsonOf(response) as Map<String, dynamic>);
         await (await SharedPreferences.getInstance()).setString(_keptKey, utf8.decode(response.bodyBytes));

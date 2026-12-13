@@ -17,7 +17,7 @@ final netoscope = Netoscope(config: const NetworkLoggerConfig(enabled: networkIn
 final inspectorNavigatorKey = GlobalKey<NavigatorState>();
 
 /// The client every call of the app goes through: Netoscope's, keeping each call, when [networkInspectorOn]; the default one otherwise. `main`
-/// runs the app with it (package:http's runWithClient), so every call finds it without naming it.
+/// makes it once and runs the app with it (package:http's runWithClient), so every call finds it as `apiClient`.
 http.Client callsClient() => networkInspectorOn ? netoscope.httpClient() : http.Client();
 
 /// [child] under Netoscope's floating button when [networkInspectorOn]; [child] alone otherwise.
