@@ -286,6 +286,7 @@ class _RedixAppState extends State<RedixApp> {
           notifications: _notifications,
           summary: _summaryOf(state.projectId),
           localConfig: widget.localConfig,
+          session: widget.session,
         ),
         routes: [
           GoRoute(
@@ -452,7 +453,7 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: EntriesScreen.path,
-        builder: (context, state) => EntriesScreen(project: _projectOf(state), entries: _searchedEntriesOf(state.projectId), startsSearching: state.uri.queryParameters.containsKey('search')),
+        builder: (context, state) => EntriesScreen(project: _projectOf(state), entries: _searchedEntriesOf(state.projectId), session: widget.session, startsSearching: state.uri.queryParameters.containsKey('search')),
       ),
     ],
   );

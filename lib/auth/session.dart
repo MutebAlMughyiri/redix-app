@@ -64,6 +64,7 @@ class Session extends ChangeNotifier {
   var _mobile = '';
   var _renewal = Future<void>.value();
   var _sending = Future<void>.value();
+  var _changesMade = 0;
   var _permissions = <String>{};
   var _defaultProjectId = '';
   var _usesBiometrics = false;
@@ -389,10 +390,26 @@ class Session extends ChangeNotifier {
     return timed(apiClient.send(request).then(http.Response.fromStream), file: true);
   }));
 
-  /// Keeps [sent] until it is answered, whatever the answer, for [get] to wait on.
+  /// Keeps [sent] until it is answered, whatever the answer, for [get] to wait on, and counts it once the API accepted it (redix-app #122 R8).
   Future<http.Response> _remember(Future<http.Response> sent) {
-    _sending = Future.wait<void>([_sending, sent.then<void>((_) {}, onError: (Object _) {})]);
+    _sending = Future.wait<void>([
+      _sending,
+      sent.then<void>((response) {
+        if (response.statusCode < 300) {
+          _changesMade++;
+        }
+      }, onError: (Object _) {}),
+    ]);
     return sent;
+  }
+
+  /// Whether the API accepted a change while [away] ran: a screen coming back reads again only then (redix-app #122 R8, D2). A change still being sent as it comes back
+  /// is waited for, so the read after it never shows what was there before.
+  Future<bool> changedWhile(Future<Object?> away) async {
+    final before = _changesMade;
+    await away;
+    await _sending;
+    return _changesMade != before;
   }
 
   Map<String, String> get _authorized => {'Authorization': 'Bearer $_accessToken'};

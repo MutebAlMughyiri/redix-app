@@ -31,7 +31,7 @@ class _TableSheetState extends State<TableSheet> {
   @override
   void initState() {
     super.initState();
-    widget.tables.loadOnOpen();
+    widget.tables.loadOnOpenOnce();
   }
 
   /// The tables of [item] on offer that the search keeps: all of them when the item's name holds what was typed, otherwise those whose own name does, in one spelling.

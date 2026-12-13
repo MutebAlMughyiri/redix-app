@@ -64,7 +64,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     widget.notifications.loadOnOpen();
-    widget.projects.loadOnOpen();
+    widget.projects.loadOnOpenOnce();
   }
 
   void _open(NotificationRow row) {

@@ -118,13 +118,21 @@ void main() {
     expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.approved');
   });
 
-  testWidgets('R4, redix-app #104: back on the Entries screen from an entry, it reads its page again, as the home does, since what was opened may have changed', (tester) async {
-    final api = await openHome(tester, 1);
+  testWidgets('R4, redix-app #104, #122 R8: back on the Entries screen from an entry, it reads its page again only when something was changed there', (tester) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
+    api.addEntry(status: 'approved');
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
     await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
     final readsBefore = api.entryReads.length;
-
     await act(tester, api, () => tester.pageBack());
+
+    expect(api.entryReads.sublist(readsBefore), isEmpty);
+
+    await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
 
     expect(api.entryReads.sublist(readsBefore), [5]);
   });

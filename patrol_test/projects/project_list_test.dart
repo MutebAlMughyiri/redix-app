@@ -81,7 +81,7 @@ void main() {
       expect(await $.anyProjectSettingPage(HomeScreen.usersKey(manager.projectId)), isFalse);
     });
 
-    phoneCase('a project taken away while it is open returns to the list', ($) async {
+    phoneCase('redix-app #122 D14: a project taken away while it is open returns to the list at the next read of the projects', ($) async {
       final manager = await Given.manager();
       final member = await Given.member(manager);
       await $.onTheHome(member);
@@ -89,6 +89,7 @@ void main() {
       await $.reach($(SharedSettingsScreen.whoKey));
       await Given.removed(member, by: manager);
       await $.back();
+      await $.pullDown();
       await $.reach($(ProjectsScreen.titleKey));
       expect($(ProjectsScreen.cardKey(member.projectId)), findsNothing);
     });

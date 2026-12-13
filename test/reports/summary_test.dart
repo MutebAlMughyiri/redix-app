@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/home/summary_card.dart';
@@ -92,27 +93,33 @@ void main() {
     expect(find.byKey(SummaryCard.differenceKey), findsNothing);
   });
 
-  testWidgets('what waits opens the inbox, and coming back reads the figures again', (tester) async {
-    final api = await openHome(tester, (api) => api.summaryAnswer = figures(pendingCount: 6));
+  testWidgets('what waits opens the inbox, and coming back after approving there reads the figures again (redix-app #122 R8)', (tester) async {
+    final api = await openHome(tester, (api) {
+      api.summaryAnswer = figures(pendingCount: 6);
+      api.addPending();
+    });
 
     expect(text(tester, SummaryCard.pendingKey.title), 'en summary.pending'.replaceFirst('{0}', '6'));
     await act(tester, api, () => tester.tap(find.byKey(SummaryCard.pendingKey)));
     expect(text(tester, ScreenTitle.titleKey), 'en approvals.title');
 
     api.summaryAnswer = figures(surplus: 2500);
+    await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.approveKey('entry-0'))));
     await act(tester, api, () => tester.pageBack());
 
     expect(tester.widget<Text>(find.byKey(SummaryCard.surplusKey)).data, '2,500.00 ر.س');
   });
 
-  testWidgets('coming back from approving reads the latest entries again', (tester) async {
+  testWidgets('coming back from approving reads the latest entries again (redix-app #122 R8)', (tester) async {
     final api = await openHome(tester, (api) {
       api.summaryAnswer = figures(pendingCount: 1);
       api.addEntry();
+      api.addPending();
     });
     await act(tester, api, () => tester.tap(find.byKey(SummaryCard.pendingKey)));
 
     api.entryRows.single['status'] = 'approved';
+    await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.approveKey('entry-0'))));
     await act(tester, api, () => tester.pageBack());
 
     expect(frameOf(tester, 'entry-0'), AppColor.frame);

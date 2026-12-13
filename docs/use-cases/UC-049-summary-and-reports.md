@@ -11,7 +11,7 @@ The home reads the figures again whenever it comes back into view, so an approva
 | Rule | Code | Test |
 | --- | --- | --- |
 | AC-34.1: the home shows the surplus, revenue, expenses and the difference | `SummaryCard` | `AC-34.1: the home shows the surplus, revenue, expenses and the difference`, `before any reconciliation there is no difference to show` |
-| What waits opens the inbox, and coming back reads the figures again | `HomeScreen._open` | `what waits opens the inbox, and coming back reads the figures again` |
+| What waits opens the inbox, and coming back after approving there reads the figures again, as any change the API accepted while away does (redix-app #122 R8) | `HomeScreen._open`, `Session.changedWhile` | `what waits opens the inbox, and coming back reads the figures again` |
 | Findings row 147: the card counts everything waiting, and says waiting expenses and waiting revenue apart, each only when something waits | `WaitingFigures`, `SummaryCard` | `summary_test.dart`: what waits opens the inbox |
 | Field sees the figures and no way to approve | `SummaryCard._figures` | `Field sees the figures and no way to approve` |
 | The home's revenue and expenses totals open to their categories with their totals, and a category opens nothing; المصروفات and الإيرادات, two buttons in Project settings, hold the items, each its own side with no switch (the owner, 9 and 12 Nov 2026) | `SummaryCard`, `ItemReportsScreen` | `the categories show only once a tile is tapped`; `a category on the home opens nothing`; `المصروفات and الإيرادات are two screens` |

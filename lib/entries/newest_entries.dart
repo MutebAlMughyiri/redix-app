@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -16,10 +17,13 @@ import 'project_entries.dart';
 /// (redix-app #104).
 class NewestEntries extends ProjectEntries {
   /// The newest entries of the project [projectId], seen through [session], as many at a time as [_localConfig] keeps.
-  NewestEntries(super.session, super.projectId, this._localConfig);
+  NewestEntries(super.session, super.projectId, this._localConfig) : _shownWhenRead = _localConfig.entriesShown {
+    _localConfig.addListener(_followCount);
+  }
 
   final LocalConfig _localConfig;
   var _pages = 1;
+  int _shownWhenRead;
 
   int get _asked => _pages * _localConfig.entriesShown;
 
@@ -43,8 +47,23 @@ class NewestEntries extends ProjectEntries {
   @override
   Future<void> load() {
     _pages = min(_pages, _mostPages);
+    _shownWhenRead = _localConfig.entriesShown;
     pointAt(_pathOf({'take': '$_asked'}));
     return super.load();
+  }
+
+  /// Reads again once the count chosen in Shared settings is not the one the last read asked at, so it shows as soon as one comes back, read once (redix-app #122 R10,
+  /// D4); only while a screen shows it, since a project opened before reads at the count chosen now when its home opens again.
+  void _followCount() {
+    if (hasListeners && _localConfig.entriesShown != _shownWhenRead) {
+      unawaited(load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _localConfig.removeListener(_followCount);
+    super.dispose();
   }
 
   /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most

@@ -246,6 +246,7 @@ void main() {
         ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
         ..addEntry(kind: 'revenue', status: 'pendingApproval', tableName: 'شريك أ (رأس المال)', amount: -300);
       await act(tester, api, () => tester.pageBack());
+      await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
 
       expect(text(tester, EntriesScreen.rowKey('entry-0').title), 'استرجاع ضرائب');
       expect(text(tester, EntriesScreen.detailsKey('entry-0')), startsWith('en entries.numberOf 1 · en categories.sideRevenue'), reason: 'redix-api #128, D5: the number leads the details line');
@@ -259,6 +260,7 @@ void main() {
         ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
         ..addEntry(kind: 'revenue', status: 'rejected', tableName: 'استرجاع ضرائب', amount: 90, rejectionReason: 'المبلغ خطأ');
       await act(tester, api, () => tester.pageBack());
+      await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
 
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
       expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);

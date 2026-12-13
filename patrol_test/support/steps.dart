@@ -451,8 +451,15 @@ extension Steps on PatrolIntegrationTester {
     expect(screen.contains(barRect.center), isTrue, reason: reason);
   }
 
-  /// Pulls the list showing now down, which reads it again.
+  /// Pulls the list showing now down from its top, which reads it again: it is flung back to the top first, as a thumb does, since a pull reads only when it starts
+  /// there.
   Future<void> pullDown() async {
+    await pumpAndSettle();
+    final list = tester.state<ScrollableState>(scrolledList).position;
+    for (var fling = 0; fling < 20 && list.extentBefore > 0; fling++) {
+      await tester.fling(scrolledList, const Offset(0, 2000), 4000);
+      await pumpAndSettle();
+    }
     await tester.fling(scrolledList, const Offset(0, 500), 1200);
     await pumpAndSettle();
   }
@@ -463,6 +470,27 @@ extension Steps on PatrolIntegrationTester {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     await pumpAndSettle();
     await takeNativeScreenshot(name);
+  }
+
+  /// Chooses [count] as the number of entries shown at a time, in Settings opened from the home of [projectId], and comes back to the home. The open
+  /// menu builds only the choices near what its screen shows, and on the HUAWEI it stands above or below [count], so once it has opened it is dragged on
+  /// until [count] is built, then brought to it, whichever way that is.
+  Future<void> chooseEntriesShown(String projectId, int count) async {
+    await tapOn(HomeScreen.sharedSettingsKey(projectId));
+    await tapOn(SharedSettingsScreen.entriesShownChoiceKey);
+    await pumpAndSettle();
+    final option = find.byKey(SharedSettingsScreen.entriesShownOptionKey(count));
+    final menu = find.ancestor(of: find.byType(DropdownMenuItem<int>).first, matching: find.byType(Scrollable)).first;
+    for (var drag = 0; drag < 10 && option.evaluate().isEmpty; drag++) {
+      await tester.drag(menu, const Offset(0, -200));
+      await pumpAndSettle();
+    }
+    await tester.ensureVisible(option);
+    await pumpAndSettle();
+    await tester.tap(option);
+    await pumpAndSettle();
+    await back();
+    await reach(this(HomeScreen.titleKey));
   }
 
   /// Goes back a screen with the phone's own back, the keyboard closed first, since while it is open back only closes it.

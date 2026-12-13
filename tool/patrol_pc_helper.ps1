@@ -2,12 +2,14 @@
 # Use of this file is governed by the LICENSE file at the root of this repository.
 
 # What a Patrol case on the phone cannot do for itself. The Patrol run starts this on the PC, and a case asks it over port 5011 (patrol_test/support/pc.dart).
-# The run names the phone, the file each case's line is kept in, the folder the API keeps its emails in, and the API's program and database, so no path on a PC sits in
-# the repo (redix-api #118).
+# The run names the phone, the file each case's line is kept in, the folder the API keeps its emails in, the API's program, database and request log, so no path on a
+# PC sits in the repo (redix-api #118).
 param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Emails, [Parameter(Mandatory)][string]$Server,
-  [Parameter(Mandatory)][string]$Database)
+  [Parameter(Mandatory)][string]$Database, [Parameter(Mandatory)][string]$ApiLog)
 # The app Patrol runs: always dev (redix-app #95). Its activity keeps the code's own package, redix.
 $App = 'com.techdetails.redix.dev.local'
+# Where in the API's request log a case started counting its calls (redix-app #122 D13).
+$callsFrom = 0
 # The phone's own dark mode as it was before a case first changed it, so /phone/restore puts back whatever the owner chose (redix-app #97); empty while nothing changed it.
 $phoneMode = ''
 
@@ -77,6 +79,18 @@ while ($true) {
       if ($LASTEXITCODE -ne 0) { $answer = '500 Internal Server Error' }
     }
     '/note' { Add-Content -Path $Results -Value ([uri]::UnescapeDataString($query)) -Encoding UTF8 }
+    # Counting a case's API calls starts at the log's end (redix-app #122 D13).
+    '/calls/mark' { $callsFrom = (Get-Item $ApiLog).Length }
+    # The calls one user made since the mark, "METHOD route" a line, in the order the API answered them, read from the log the API is still writing.
+    '/calls' {
+      $user = [uri]::UnescapeDataString($query)
+      $file = [System.IO.File]::Open($ApiLog, 'Open', 'Read', 'ReadWrite')
+      $file.Position = $callsFrom
+      $lines = [System.IO.StreamReader]::new($file).ReadToEnd() -split "`n"
+      $file.Close()
+      $body = ($lines | Where-Object { $_ -like '*"msg":"request"*' } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.userId -eq $user } |
+        ForEach-Object { "$($_.method) $($_.route)" }) -join "`n"
+    }
     default { $answer = '404 Not Found' }
   }
   $bytes = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 $answer`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n$body")

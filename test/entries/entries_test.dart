@@ -529,12 +529,17 @@ void main() {
     expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
   });
 
-  testWidgets("deep review, 9 Nov 2026: coming back from an entry opened on the home reads the home's figures again, so an approval there shows at once", (tester) async {
-    final api = await openHome(tester, (api) => api.addEntry());
+  testWidgets("redix-app #122 R8: coming back from an entry opened on the home reads nothing when nothing was changed there, and the home's figures after a change, so it shows at once", (tester) async {
+    final api = await openHome(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
     api.sentReads.clear();
-
     await act(tester, api, () => tester.pageBack());
+
+    expect(api.sentReads, isEmpty);
+
+    await openActions(tester, api, 'entry-0');
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
 
     expect(api.sentReads, contains('/projects/project-0/summary'));
     expect(api.sentReads, contains('/projects'));

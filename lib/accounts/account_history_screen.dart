@@ -64,8 +64,8 @@ class _AccountHistoryScreenState extends State<AccountHistoryScreen> {
   void initState() {
     super.initState();
     widget.history.open();
-    widget.accounts.loadOnOpen();
-    widget.members.loadOnOpen();
+    widget.accounts.loadOnOpenOnce();
+    widget.members.loadOnOpenOnce();
   }
 
   @override

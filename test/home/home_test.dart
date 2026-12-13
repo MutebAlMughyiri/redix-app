@@ -92,13 +92,14 @@ void main() {
     expect(find.byKey(HomeScreen.titleKey), findsNothing);
   });
 
-  testWidgets('a project gone while open returns to the list', (tester) async {
+  testWidgets('redix-app #122 D14: a project taken away while it is open returns to the list at the next read of the projects', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await openHome(tester, api);
 
     await openSettings(tester, api);
     api.projects.clear();
     await act(tester, api, () => tester.pageBack());
+    await act(tester, api, () => tester.drag(listRows, const Offset(0, 3000)));
 
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
   });
@@ -131,7 +132,7 @@ void main() {
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
-  testWidgets('with no network and nothing kept the home says so, and Try again reads it', (tester) async {
+  testWidgets('with no network and nothing kept the home shows the project the list read and says its figures cannot be read, and Try again reads them (redix-app #122 R6)', (tester) async {
     final store = MemoryStore();
     final api = FakeApi()..addProject('مشروع A');
     await pumpRedix(tester, api, stored: {'session': keptSession}, store: store);
@@ -139,11 +140,12 @@ void main() {
     api.online = false;
     await store.clear('copies');
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
-    expect(text(tester, ApiListBody.messageKey), 'en projects.loadFailed');
+    expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
+    expect(text(tester, ApiListBody.messageKey), 'en summary.loadFailed');
 
     api.online = true;
     await act(tester, api, () => tester.tap(find.byKey(ApiListBody.retryKey)));
-    expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
+    expect(find.byKey(ApiListBody.messageKey), findsNothing);
   });
 
   testWidgets('R1: the home shows no start date, status or units, only its buttons', (tester) async {
@@ -243,13 +245,14 @@ void main() {
     expect(api.sentReads, contains('/projects/project-0/accounts'));
   });
 
-  testWidgets('Users stays on a finished project, and the list is read again on coming back', (tester) async {
+  testWidgets('Users stays on a finished project, and pulling the home down reads what the person holds again (redix-app #122 R8)', (tester) async {
     final api = FakeApi()..addProject('مشروع A', status: 'finished', permissions: [...member, 'seeUsers']);
     await openHome(tester, api);
 
     await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
     api.projects.single['permissions'] = member;
     await act(tester, api, () => tester.pageBack());
+    await act(tester, api, () => tester.drag(listRows, const Offset(0, 3000)));
 
     await showProjectSetting(tester, HomeScreen.usersKey('project-0'));
     expect(isEnabled(tester, HomeScreen.usersKey('project-0')), isFalse);

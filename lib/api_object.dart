@@ -59,7 +59,14 @@ abstract class ApiObject<T> extends ChangeNotifier {
 
   /// True while its first read runs, nothing answered yet, so what shows it waits rather than draws the empty value as an answer (findings row
   /// 397).
-  bool get waitsForItsFirstAnswer => _isLoading && _answeredAt.millisecondsSinceEpoch == 0;
+  bool get waitsForItsFirstAnswer => _isLoading && _neverAnswered;
+
+  /// True until the API first answers it after sign-in.
+  bool get _neverAnswered => _answeredAt.millisecondsSinceEpoch == 0;
+
+  /// True for what is read only while something shows it, so no path reads it hidden (redix-app #122 R7, D1).
+  @protected
+  bool get readsOnlyWhileShown => false;
 
   /// Points at the API [path], for something whose address follows what is asked. What is still on its way from the old address never shows.
   @protected
@@ -81,10 +88,12 @@ abstract class ApiObject<T> extends ChangeNotifier {
   @protected
   Map<String, dynamic> get lastAnswer => _lastAnswer;
 
-  /// What one user read never shows to the next on this phone, even for the moment the next one takes to load (BR-33).
+  /// What one user read never shows to the next on this phone, even for the moment the next one takes to load (BR-33), nor when it was read, so the next one reads it
+  /// again (redix-app #122 G6).
   void _forgetAtSignOut() {
     if (!_session.isOpen) {
       _value = _empty;
+      _answeredAt = DateTime.fromMillisecondsSinceEpoch(0);
     }
   }
 
@@ -106,8 +115,18 @@ abstract class ApiObject<T> extends ChangeNotifier {
     SchedulerBinding.instance.addPostFrameCallback((_) => load());
   }
 
-  /// Reads it from the API, through [readAt].
+  /// Reads it for a screen that is opening, unless it answered since sign-in or is being read: a list the screen before has just read (redix-app #122 R9, D3).
+  void loadOnOpenOnce() {
+    if (!_isLoading && _neverAnswered) {
+      loadOnOpen();
+    }
+  }
+
+  /// Reads it from the API, through [readAt]; nothing while it [readsOnlyWhileShown] and nothing shows it.
   Future<void> load() async {
+    if (readsOnlyWhileShown && !hasListeners) {
+      return;
+    }
     final path = _path;
     _isLoading = true;
     _message = '';

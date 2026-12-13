@@ -140,8 +140,8 @@ void main() {
       final entry = await Given.entry(manager);
       await $.onTheHome(manager);
       await $.tapOn(SummaryCard.pendingKey);
-      await $.reach($(ApprovalsScreen.cardKey(entry)));
-      await Given.entriesApproved(manager, [entry]);
+      await $.tapOn(ApprovalsScreen.approveKey(entry));
+      await $.gone($(ApprovalsScreen.cardKey(entry)));
       await $.back();
       await $.gone($(SummaryCard.pendingKey));
       await $.says(SummaryCard.expensesKey, '100.00');

@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 /// What a case on the phone cannot do for itself, asked of `tool/patrol_pc_helper.ps1` on the PC.
@@ -58,6 +60,20 @@ class Pc {
 
   /// Keeps [value] as the API's setting [key], as an instance's settings file does through setup.sh (redix-app #129); the API answers it at the next /config.
   static Future<void> keepSetting(String key, String value) => _ask('setting?${Uri.encodeComponent('$key=$value')}');
+
+  /// Starts counting the API calls made from here on, as the PC's dev API logs them (redix-app #122 D13).
+  static Future<void> markCalls() => _ask('calls/mark');
+
+  /// The calls the user [userId] made since [markCalls], each "METHOD route" as the API logs it, in the order it answered them. The API logs a call once it has answered, so the
+  /// case's last call is waited for.
+  static Future<List<String>> callsOf(String userId) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final answer = await _answer('calls?${Uri.encodeComponent(userId)}');
+    if (answer.statusCode != 200) {
+      throw StateError('The PC answered ${answer.statusCode} to calls');
+    }
+    return const LineSplitter().convert(answer.body);
+  }
 
   /// Keeps one line about a case in a file on the PC: whether it passed, how long it took, and why it failed.
   static Future<void> note(String line) => _ask('note?${Uri.encodeComponent(line.length > 1500 ? line.substring(0, 1500) : line)}');

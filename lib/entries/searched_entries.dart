@@ -25,6 +25,10 @@ class SearchedEntries extends NewestEntries {
   /// How many entries [filter] keeps of those the user sees, read beside each search the Entries screen makes, never the share screen's (redix-api findings row 337).
   final EntriesCount count;
 
+  /// Read only while its screen shows it, so an Undo on Home never reads the Entries screen's list before it was opened (redix-app #122 R7).
+  @override
+  bool get readsOnlyWhileShown => true;
+
   @override
   Map<String, Object> get query => {
     if (filter.text.trim().isNotEmpty) 'text': typedForApi(filter.text),

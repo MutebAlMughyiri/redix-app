@@ -48,7 +48,11 @@ class HomeScreen extends StatefulWidget {
     required this.notifications,
     required this.summary,
     required this.localConfig,
+    required this.session,
   });
+
+  /// The session the home's changes go through: coming back from another screen reads again only when it sent a change the API accepted there (redix-app #122 R8).
+  final Session session;
 
   /// Its figures at a glance.
   final Summary summary;
@@ -201,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    widget.projects.loadOnOpen();
+    widget.projects.loadOnOpenOnce();
     widget.accounts.loadOnOpen();
     widget.entries.openFirstPage();
     widget.projects.addListener(_leaveIfGone);
@@ -234,10 +238,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Opens the screen at [path] of [project], and on coming back reads again the project, which may have changed there, and what the home shows besides it.
+  /// Opens the screen at [path] of [project], and on coming back, once the API accepted a change there, reads again the project and what the home shows besides it
+  /// (redix-app #122 R8, D2).
   Future<void> _open(String path, Project project) async {
-    await context.push(path, extra: project);
-    await Future.wait([widget.projects.load(), _readAgain()]);
+    if (await widget.session.changedWhile(context.push(path, extra: project))) {
+      await Future.wait([widget.projects.load(), _readAgain()]);
+    }
   }
 
   void _toggleDetails() {
@@ -245,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  /// Reads again what home shows besides the project: its figures, the latest entries and the accounts.
+  /// Reads again what home shows besides the project: its figures, which read nothing while folded (redix-app #122 R7), the latest entries and the accounts.
   Future<void> _readAgain() => Future.wait([widget.summary.load(), widget.entries.load(), widget.accounts.load()]);
 
   @override

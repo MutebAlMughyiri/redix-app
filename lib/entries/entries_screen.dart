@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/session.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
@@ -30,7 +31,10 @@ import 'swipeable_entry_card.dart';
 /// again; tapping one opens it read only (redix-app #90).
 class EntriesScreen extends StatefulWidget {
   /// The entries of [project], in [entries], ready to type a search when [startsSearching].
-  const EntriesScreen({super.key, required this.project, required this.entries, this.startsSearching = false});
+  const EntriesScreen({super.key, required this.project, required this.entries, required this.session, this.startsSearching = false});
+
+  /// The session its changes go through: coming back from an entry reads the list again only when the API accepted a change there (redix-app #122 R8).
+  final Session session;
 
   /// True when it opens ready to type a search, as the home's search button asks.
   final bool startsSearching;
@@ -137,13 +141,14 @@ class _EntriesScreenState extends State<EntriesScreen> {
     ),
   );
 
-  /// Opens [path] and, on coming back, reads the entries again, as the home does: what was opened may have changed there.
+  /// Opens [path] and, on coming back, reads the entries again once the API accepted a change there, as the home does (redix-app #122 R8, D2).
   Future<void> _open(String path) async {
-    await context.push(path, extra: widget.project);
-    await widget.entries.load();
+    if (await widget.session.changedWhile(context.push(path, extra: widget.project))) {
+      await widget.entries.load();
+    }
   }
 
-  /// The filters folded under the search line: whose, which kinds, where they stand, when, which «رقم القيد», and the way to clear them.
+  /// The filters folded under the search line: whose, which kinds, where they stand, when dated, when entered, which «رقم القيد», and the way to clear them.
   List<Widget> _filters(Words words) => [
     FilterLine.toggle(key: EntriesScreen.mineKey, label: words.entriesMine, isOn: _filter.onlyMine, onChanged: (on) => _change(() => _filter.onlyMine = on)),
     FilterLine.choices<EntryKind>(

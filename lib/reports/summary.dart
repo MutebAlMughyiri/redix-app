@@ -133,4 +133,8 @@ class Summary extends ApiObject<SummaryFigures> {
 
   /// The project.
   final String projectId;
+
+  /// Read only while a card shows it, so a home with its details folded never reads it (redix-app #122 R1, R7).
+  @override
+  bool get readsOnlyWhileShown => true;
 }
