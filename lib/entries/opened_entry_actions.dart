@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../api.dart';
 import '../auth/permission.dart';
 import '../approvals/approvals.dart';
 import '../projects/project.dart';
@@ -93,7 +94,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
         )),
         if (_askingRemove) _removeQuestion(words),
         reasonedButton(OutlinedButton.new, AddEntryScreen.describeKey, words.entriesEditDescription, () => showDialog<void>(context: context, builder: (_) => EntryDescriptionDialog(opened: widget.opened, description: widget.description)), reason: describing),
-        if (!row.mayChange) Text(words.text('expenses.${row.changeRefusal}'), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
+        if (!row.mayChange) Text(words.text(refusalKeyOf(row.changeRefusal, 'expenses')), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

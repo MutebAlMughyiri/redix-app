@@ -170,7 +170,7 @@ void main() {
 
     await chooseInMenu(tester, opened.api, opened.card, PaymentMethodsScreen.disableKey);
 
-    expect(text(tester, messageKeyOf('paymentMethods.projectFinished').label), 'en paymentMethods.projectFinished');
+    expect(text(tester, messageKeyOf('projects.projectFinished').label), 'en projects.projectFinished');
   });
 
   testWidgets('redix-api #208 R12: a finished project shows its methods with nothing to change, each ⋮ holding its choices gray', (tester) async {

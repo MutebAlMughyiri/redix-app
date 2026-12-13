@@ -77,9 +77,6 @@ mixin WordGetters {
   /// The word `accounts.noCustodian`.
   String get accountsNoCustodian => text('accounts.noCustodian');
 
-  /// The word `accounts.projectFinished`.
-  String get accountsProjectFinished => text('accounts.projectFinished');
-
   /// The word `accounts.reconcile`.
   String get accountsReconcile => text('accounts.reconcile');
 
@@ -224,9 +221,6 @@ mixin WordGetters {
   /// The word `attachments.pickFile`.
   String get attachmentsPickFile => text('attachments.pickFile');
 
-  /// The word `attachments.projectFinished`.
-  String get attachmentsProjectFinished => text('attachments.projectFinished');
-
   /// The word `attachments.refused`.
   String get attachmentsRefused => text('attachments.refused');
 
@@ -337,9 +331,6 @@ mixin WordGetters {
 
   /// The word `categories.oneMinus`.
   String get categoriesOneMinus => text('categories.oneMinus');
-
-  /// The word `categories.projectFinished`.
-  String get categoriesProjectFinished => text('categories.projectFinished');
 
   /// The word `categories.refused`.
   String get categoriesRefused => text('categories.refused');
@@ -463,9 +454,6 @@ mixin WordGetters {
 
   /// The word `columns.offered`.
   String get columnsOffered => text('columns.offered');
-
-  /// The word `columns.projectFinished`.
-  String get columnsProjectFinished => text('columns.projectFinished');
 
   /// The word `columns.refused`.
   String get columnsRefused => text('columns.refused');
@@ -659,9 +647,6 @@ mixin WordGetters {
   /// The word `contracts.pending`.
   String get contractsPending => text('contracts.pending');
 
-  /// The word `contracts.projectFinished`.
-  String get contractsProjectFinished => text('contracts.projectFinished');
-
   /// The word `contracts.quantity`.
   String get contractsQuantity => text('contracts.quantity');
 
@@ -736,9 +721,6 @@ mixin WordGetters {
 
   /// The word `documents.none`.
   String get documentsNone => text('documents.none');
-
-  /// The word `documents.projectFinished`.
-  String get documentsProjectFinished => text('documents.projectFinished');
 
   /// The word `documents.refused`.
   String get documentsRefused => text('documents.refused');
@@ -997,9 +979,6 @@ mixin WordGetters {
 
   /// The word `expenses.paymentMethod`.
   String get expensesPaymentMethod => text('expenses.paymentMethod');
-
-  /// The word `expenses.projectFinished`.
-  String get expensesProjectFinished => text('expenses.projectFinished');
 
   /// The word `expenses.reasonRequired`.
   String get expensesReasonRequired => text('expenses.reasonRequired');
@@ -1531,9 +1510,6 @@ mixin WordGetters {
 
   /// The word `paymentMethods.paysFromNothing`.
   String get paymentMethodsPaysFromNothing => text('paymentMethods.paysFromNothing');
-
-  /// The word `paymentMethods.projectFinished`.
-  String get paymentMethodsProjectFinished => text('paymentMethods.projectFinished');
 
   /// The word `paymentMethods.refused`.
   String get paymentMethodsRefused => text('paymentMethods.refused');
@@ -2663,9 +2639,6 @@ mixin WordGetters {
   /// The word `reconciliations.nothingCounted`.
   String get reconciliationsNothingCounted => text('reconciliations.nothingCounted');
 
-  /// The word `reconciliations.projectFinished`.
-  String get reconciliationsProjectFinished => text('reconciliations.projectFinished');
-
   /// The word `reconciliations.refused`.
   String get reconciliationsRefused => text('reconciliations.refused');
 
@@ -2809,9 +2782,6 @@ mixin WordGetters {
 
   /// The word `reports.print`.
   String get reportsPrint => text('reports.print');
-
-  /// The word `reports.projectFinished`.
-  String get reportsProjectFinished => text('reports.projectFinished');
 
   /// The word `reports.refused`.
   String get reportsRefused => text('reports.refused');
@@ -3125,9 +3095,6 @@ mixin WordGetters {
   /// The word `suppliers.pick`.
   String get suppliersPick => text('suppliers.pick');
 
-  /// The word `suppliers.projectFinished`.
-  String get suppliersProjectFinished => text('suppliers.projectFinished');
-
   /// The word `suppliers.quickAdd`.
   String get suppliersQuickAdd => text('suppliers.quickAdd');
 
@@ -3289,9 +3256,6 @@ mixin WordGetters {
 
   /// The word `transfers.notes`.
   String get transfersNotes => text('transfers.notes');
-
-  /// The word `transfers.projectFinished`.
-  String get transfersProjectFinished => text('transfers.projectFinished');
 
   /// The word `transfers.refused`.
   String get transfersRefused => text('transfers.refused');
