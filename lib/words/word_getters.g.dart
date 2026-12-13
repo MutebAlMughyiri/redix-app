@@ -2285,6 +2285,18 @@ mixin WordGetters {
   /// The word `permissions.transferMoneyHint`.
   String get permissionsTransferMoneyHint => text('permissions.transferMoneyHint');
 
+  /// The word `phone.title`.
+  String get phoneTitle => text('phone.title');
+
+  /// The word `phone.webAnyway`.
+  String get phoneWebAnyway => text('phone.webAnyway');
+
+  /// The word `phone.webAnywayHint`.
+  String get phoneWebAnywayHint => text('phone.webAnywayHint');
+
+  /// The word `phone.why`.
+  String get phoneWhy => text('phone.why');
+
   /// The word `projectInfo.copyId`.
   String get projectInfoCopyId => text('projectInfo.copyId');
 
