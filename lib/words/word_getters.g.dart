@@ -689,6 +689,39 @@ mixin WordGetters {
   /// The word `contracts.valueNotSet`.
   String get contractsValueNotSet => text('contracts.valueNotSet');
 
+  /// The word `dailyNotice.at`.
+  String get dailyNoticeAt => text('dailyNotice.at');
+
+  /// The word `dailyNotice.explain`.
+  String get dailyNoticeExplain => text('dailyNotice.explain');
+
+  /// The word `dailyNotice.invalidTime`.
+  String get dailyNoticeInvalidTime => text('dailyNotice.invalidTime');
+
+  /// The word `dailyNotice.line`.
+  String get dailyNoticeLine => text('dailyNotice.line');
+
+  /// The word `dailyNotice.loadFailed`.
+  String get dailyNoticeLoadFailed => text('dailyNotice.loadFailed');
+
+  /// The word `dailyNotice.noConnection`.
+  String get dailyNoticeNoConnection => text('dailyNotice.noConnection');
+
+  /// The word `dailyNotice.off`.
+  String get dailyNoticeOff => text('dailyNotice.off');
+
+  /// The word `dailyNotice.on`.
+  String get dailyNoticeOn => text('dailyNotice.on');
+
+  /// The word `dailyNotice.refused`.
+  String get dailyNoticeRefused => text('dailyNotice.refused');
+
+  /// The word `dailyNotice.save`.
+  String get dailyNoticeSave => text('dailyNotice.save');
+
+  /// The word `dailyNotice.title`.
+  String get dailyNoticeTitle => text('dailyNotice.title');
+
   /// The word `documents.add`.
   String get documentsAdd => text('documents.add');
 
@@ -772,6 +805,9 @@ mixin WordGetters {
 
   /// The word `entries.enteredBy`.
   String get entriesEnteredBy => text('entries.enteredBy');
+
+  /// The word `entries.enteredOn`.
+  String get entriesEnteredOn => text('entries.enteredOn');
 
   /// The word `entries.entryApproved`.
   String get entriesEntryApproved => text('entries.entryApproved');
@@ -1417,6 +1453,9 @@ mixin WordGetters {
 
   /// The word `myAccount.signOutQuestion`.
   String get myAccountSignOutQuestion => text('myAccount.signOutQuestion');
+
+  /// The word `notifications.dayWithdrawals`.
+  String get notificationsDayWithdrawals => text('notifications.dayWithdrawals');
 
   /// The word `notifications.empty`.
   String get notificationsEmpty => text('notifications.empty');

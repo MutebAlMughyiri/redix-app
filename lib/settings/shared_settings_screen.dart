@@ -21,6 +21,8 @@ import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../legal/legal_page.dart';
 import '../words/words.dart';
+import 'daily_notice.dart';
+import 'daily_notice_dialog.dart';
 import 'default_project_sheet.dart';
 import 'my_email_code_dialog.dart';
 import 'my_details_dialog.dart';
@@ -37,7 +39,10 @@ import '../ui/app_version.dart';
 class SharedSettingsScreen extends StatefulWidget {
   /// The screen for the user signed in through [session], opened from [project], whose [projects] the default is chosen among, switching [language] and the mode kept in
   /// [localConfig].
-  const SharedSettingsScreen({super.key, required this.session, required this.projects, required this.project, required this.language, required this.localConfig});
+  const SharedSettingsScreen({super.key, required this.session, required this.projects, required this.project, required this.language, required this.localConfig, required this.dailyNotice});
+
+  /// Whether the person is told of the day's withdrawals, and when, read as the screen opens (redix-api #121 R5).
+  final DailyNotice dailyNotice;
 
   /// The language choice it changes.
   final AppLanguage language;
@@ -105,6 +110,18 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The line that says why fingerprint or face did not change.
   static const biometricsMessageKey = Key('sharedSettings.biometricsMessage');
 
+  /// «تنبيه سحوبات اليوم», its time or Off under it, opening its dialog (redix-api #121 R5).
+  static const dailyNoticeKey = Key('sharedSettings.dailyNotice');
+
+  /// What the day's notice is for, in its dialog.
+  static const dailyNoticeExplainKey = Key('sharedSettings.dailyNoticeExplain');
+
+  /// Whether the person is told, on or off, in its dialog.
+  static const dailyNoticeOnKey = Key('sharedSettings.dailyNoticeOn');
+
+  /// The time they are told at, which opens the phone's clock, in its dialog.
+  static const dailyNoticeAtKey = Key('sharedSettings.dailyNoticeAt');
+
   /// «اسمي وجوالي»: the user's name and mobile, and the way to change them (redix-api #190 R2, D12).
   static const myDetailsKey = Key('sharedSettings.myDetails');
 
@@ -144,6 +161,12 @@ class SharedSettingsScreen extends StatefulWidget {
 
 class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
   var _biometricsMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.dailyNotice.loadOnOpen();
+  }
 
   /// Nothing waits on the prompt, because a cancelled one may never answer: the switch can always be tapped again.
   Future<void> _setBiometrics(bool on) async {
@@ -199,7 +222,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([session, widget.projects, widget.localConfig]),
+        listenable: Listenable.merge([session, widget.projects, widget.localConfig, widget.dailyNotice]),
         builder: (context, _) => ListView(
           key: SharedSettingsScreen.bodyKey,
           padding: ApiListBody.padding,
@@ -276,6 +299,12 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
                   child: refusalText(context, words.text(_biometricsMessage), SharedSettingsScreen.biometricsMessageKey),
                 ),
             ]),
+            _row(
+              SharedSettingsScreen.dailyNoticeKey,
+              words.dailyNoticeTitle,
+              () => showDialog<void>(context: context, builder: (_) => DailyNoticeDialog(notice: widget.dailyNotice)),
+              subtitle: widget.dailyNotice.waitsForItsFirstAnswer ? '' : widget.dailyNotice.value.lineIn(words),
+            ),
             _row(
               SharedSettingsScreen.myDetailsKey,
               words.settingsMyDetails,

@@ -73,6 +73,7 @@ import 'projects/registered_projects.dart';
 import 'projects/time_zones.dart';
 import 'projects/registered_projects_screen.dart';
 import 'projects/project.dart';
+import 'settings/daily_notice.dart';
 import 'settings/payment_methods.dart';
 import 'settings/payment_methods_screen.dart';
 import 'settings/shared_settings_screen.dart';
@@ -180,6 +181,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _sync = ProjectSync(widget.session);
   late final _registered = RegisteredProjects(widget.session);
   late final _notifications = Notifications(widget.session);
+  late final _dailyNotice = DailyNotice(widget.session);
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
   late final _myPermissionRequestOf = _kept((projectId) => MyPermissionRequest(widget.session, projectId));
@@ -248,6 +250,7 @@ class _RedixAppState extends State<RedixApp> {
           project: _projectOf(state),
           language: widget.language,
           localConfig: widget.localConfig,
+          dailyNotice: _dailyNotice,
         ),
       ),
       GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones, capture: widget.capture, files: _reportFiles)),
@@ -453,7 +456,13 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: EntriesScreen.path,
-        builder: (context, state) => EntriesScreen(project: _projectOf(state), entries: _searchedEntriesOf(state.projectId), session: widget.session, startsSearching: state.uri.queryParameters.containsKey('search')),
+        builder: (context, state) => EntriesScreen(
+          project: _projectOf(state),
+          entries: _searchedEntriesOf(state.projectId),
+          session: widget.session,
+          startsSearching: state.uri.queryParameters.containsKey('search'),
+          enteredOn: state.uri.queryParameters['enteredOn'] ?? '',
+        ),
       ),
     ],
   );

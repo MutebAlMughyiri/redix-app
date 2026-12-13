@@ -21,6 +21,7 @@ import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
+import '../entries/entries_screen.dart';
 import '../entries/entry_link_screen.dart';
 import '../users/my_permissions_screen.dart';
 import '../home/home_screen.dart';
@@ -48,15 +49,16 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-/// The screen a notification of each kind opens in its project; any other kind opens its entry (UC-036, redix-api #112 R6). A rejected join request
-/// names no project, so it opens the project list, where the request says why (redix-api #202 D4, G6).
-final _screens = <String, String Function(String projectId)>{
-  'entrySubmitted': ApprovalsScreen.pathOf,
-  'permissionRequested': PermissionRequestsScreen.pathOf,
-  'permissionRequestApproved': MyPermissionsScreen.pathOf,
-  'permissionRequestRejected': MyPermissionsScreen.pathOf,
-  'joinRequested': JoinRequestsScreen.pathOf,
-  'joinRequestApproved': HomeScreen.pathOf,
+/// The screen a notification of each kind opens in its project, a day's notice the entries entered on its day (redix-api #121 R2); any other kind opens its entry
+/// (UC-036, redix-api #112 R6). A rejected join request names no project, so it opens the project list, where the request says why (redix-api #202 D4, G6).
+final _screens = <String, String Function(NotificationRow row)>{
+  'entrySubmitted': (row) => ApprovalsScreen.pathOf(row.projectId),
+  'permissionRequested': (row) => PermissionRequestsScreen.pathOf(row.projectId),
+  'permissionRequestApproved': (row) => MyPermissionsScreen.pathOf(row.projectId),
+  'permissionRequestRejected': (row) => MyPermissionsScreen.pathOf(row.projectId),
+  'joinRequested': (row) => JoinRequestsScreen.pathOf(row.projectId),
+  'joinRequestApproved': (row) => HomeScreen.pathOf(row.projectId),
+  'dayWithdrawals': (row) => EntriesScreen.enteredOnPathOf(row.projectId, row.day),
 };
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
@@ -74,7 +76,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       context.go(ProjectsScreen.path);
       return;
     }
-    context.push((_screens[row.kind] ?? (projectId) => EntryLinkScreen.pathOf(projectId, row.entryId))(row.projectId), extra: project);
+    context.push(_screens[row.kind]?.call(row) ?? EntryLinkScreen.pathOf(row.projectId, row.entryId), extra: project);
   }
 
   @override
