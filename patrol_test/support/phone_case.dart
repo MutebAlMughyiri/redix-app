@@ -21,7 +21,8 @@ class _PhoneCase {
 var _cases = <_PhoneCase>[];
 
 /// One business use case: its cases run one after another in the one open app, each signing out with the real button before the next signs in (the owner, 9 Nov 2026: "dont close and kill app every time").
-/// A case that fails leaves a picture and its reason on the PC, and the next case still runs.
+/// A case that fails leaves a picture and its reason on the PC, and the next case still runs. The app on screen is resumed, and the test binding is told so: it starts each
+/// class with no lifecycle state, and until one arrives Flutter never tells Android it can go back, so on Android 16 a back press closes the app instead of the screen.
 void phoneClass(String name, void Function() register) {
   final cases = _cases = <_PhoneCase>[];
   register();
@@ -31,6 +32,7 @@ void phoneClass(String name, void Function() register) {
     config: const PatrolTesterConfig(existsTimeout: Duration(seconds: 30), visibleTimeout: Duration(seconds: 30)),
     ($) async {
       WidgetsApp.debugAllowBannerOverride = false;
+      $.tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final failed = <String>[];
       for (final phoneCase in cases) {
         if (phoneCase.skip) {
