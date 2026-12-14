@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../format/parts_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
@@ -10,10 +11,10 @@ import 'project.dart';
 class ProjectFileImport {
   /// The import the API describes in [json].
   ProjectFileImport.fromJson(Map<String, dynamic> json)
-    : _adds = [for (final added in json['adds'] as List<dynamic>? ?? const []) (part: (added as Map<String, dynamic>)['part'] as String, count: added['count'] as int)],
-      _entries = json['entries'] as int? ?? 0,
-      _tables = json['tables'] as int? ?? 0,
-      _report = json['report'] as int? ?? 0;
+    : _adds = [for (final added in json.list('adds')) (part: (added as Map<String, dynamic>)['part'] as String, count: added['count'] as int)],
+      _entries = json.count('entries'),
+      _tables = json.count('tables'),
+      _report = json.count('report');
 
   final List<({String part, int count})> _adds;
   final int _entries, _tables, _report;

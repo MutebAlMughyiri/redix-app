@@ -77,7 +77,7 @@ class EntryRecording {
       if (response.statusCode < 300) {
         return '';
       }
-      _refusedColumnKey = _lastAnswer['columnKey'] as String? ?? '';
+      _refusedColumnKey = _lastAnswer.text('columnKey');
       return refusalOf(_lastAnswer, 'expenses');
     } on Exception catch (error) {
       debugPrint('Entry kept for later: $error');

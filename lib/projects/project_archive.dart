@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import 'package:flutter/material.dart';
 
 import '../attachments/invoice_capture.dart';
@@ -44,11 +45,11 @@ enum ArchivePart {
 class ArchiveRetrieval {
   /// The answer [json].
   ArchiveRetrieval.fromJson(Map<String, dynamic> json)
-    : archivedAt = json['archivedAt'] as String? ?? '',
-      archivedBy = json['archivedBy'] as String? ?? '',
+    : archivedAt = json.text('archivedAt'),
+      archivedBy = json.text('archivedBy'),
       now = _countsOf(json['now']),
       after = _countsOf(json['after']),
-      project = json['project'] as String? ?? '';
+      project = json.text('project');
 
   /// When the archive was taken, as the API wrote it.
   final String archivedAt;
@@ -70,7 +71,7 @@ class ArchiveRetrieval {
 
   static Map<ArchivePart, int> _countsOf(Object? sent) {
     final counts = sent as Map<String, dynamic>? ?? const {};
-    return {for (final part in ArchivePart.values) part: counts[part.name] as int? ?? 0};
+    return {for (final part in ArchivePart.values) part: counts.count(part.name)};
   }
 }
 

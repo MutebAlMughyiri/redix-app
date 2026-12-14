@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../api_list.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
@@ -88,7 +89,7 @@ class Projects extends ApiList<Project> {
   ArchiveRetrieval get lastRetrieval => ArchiveRetrieval.fromJson(lastAnswer);
 
   /// Every refusal the last project file's load listed, a row's or a part's, in the order the API found them (AC-57.5, D14).
-  List<ProjectFileRefusal> get lastRefusals => [for (final row in lastAnswer['rows'] as List<dynamic>? ?? const []) ProjectFileRefusal.fromJson(row as Map<String, dynamic>)];
+  List<ProjectFileRefusal> get lastRefusals => [for (final row in lastAnswer.list('rows')) ProjectFileRefusal.fromJson(row as Map<String, dynamic>)];
 
   /// The project [id] as last read; none when the list does not hold it (findings row 167).
   Project byId(String id) => all.where((project) => project.id == id).firstOrNull ?? Project.none();

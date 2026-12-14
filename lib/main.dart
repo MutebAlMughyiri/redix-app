@@ -274,7 +274,7 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => JoinRequestScreen(
           project: _projectOf(state),
           joiners: _joinersOf(state.projectId),
-          requestId: state.pathParameters['requestId'] ?? '',
+          requestId: state.part('requestId'),
           tables: _projectTablesOf(state.projectId),
         ),
       ),
@@ -318,18 +318,18 @@ class _RedixAppState extends State<RedixApp> {
       ),
       GoRoute(
         path: ApprovalsScreen.path,
-        builder: (context, state) => ApprovalsScreen(project: _projectOf(state), approvals: _approvalsOf(state.projectId), focusEntryId: state.uri.queryParameters['entry'] ?? ''),
+        builder: (context, state) => ApprovalsScreen(project: _projectOf(state), approvals: _approvalsOf(state.projectId), focusEntryId: state.query('entry')),
       ),
       GoRoute(
         path: EntryLinkScreen.path,
-        builder: (context, state) => EntryLinkScreen(projectId: state.projectId, entryId: state.pathParameters['entryId'] ?? '', projects: _projects, openedOf: _openedEntryOf),
+        builder: (context, state) => EntryLinkScreen(projectId: state.projectId, entryId: state.part('entryId'), projects: _projects, openedOf: _openedEntryOf),
       ),
       GoRoute(
         path: AttachmentScreen.path,
         builder: (context, state) => AttachmentScreen(
           projectId: state.projectId,
-          attachmentId: state.pathParameters['attachmentId'] ?? '',
-          fileName: state.uri.queryParameters['name'] ?? '',
+          attachmentId: state.part('attachmentId'),
+          fileName: state.query('name'),
           contentType: state.extra as String? ?? '',
           session: widget.session,
           capture: widget.capture,
@@ -350,7 +350,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(
         path: UserPermissionsScreen.path,
         builder: (context, state) => UserPermissionsScreen(
-          userId: state.pathParameters['userId'] ?? '',
+          userId: state.part('userId'),
           users: _usersOf(state.projectId),
           tables: _projectTablesOf(state.projectId),
           project: _projectOf(state),
@@ -407,7 +407,7 @@ class _RedixAppState extends State<RedixApp> {
         path: PeriodicReportScreen.path,
         builder: (context, state) => PeriodicReportScreen(
           project: _projectOf(state),
-          report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.pathParameters['number'] ?? '') ?? 0)),
+          report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.part('number')) ?? 0)),
           files: _reportFiles,
         ),
       ),
@@ -464,7 +464,7 @@ class _RedixAppState extends State<RedixApp> {
           entries: _searchedEntriesOf(state.projectId),
           session: widget.session,
           startsSearching: state.uri.queryParameters.containsKey('search'),
-          enteredOn: state.uri.queryParameters['enteredOn'] ?? '',
+          enteredOn: state.query('enteredOn'),
         ),
       ),
     ],
@@ -659,6 +659,12 @@ T Function(String) _kept<T>(T Function(String key) make) {
 }
 
 extension on GoRouterState {
+  /// The path's part named [key]; empty on a route that names none: the one place a route's absent part is decided (redix-api #156).
+  String part(String key) => pathParameters[key] ?? '';
+
+  /// The query's value named [key]; empty when the link carries none.
+  String query(String key) => uri.queryParameters[key] ?? '';
+
   /// The project the route is about; empty on a route that names none.
-  String get projectId => pathParameters['projectId'] ?? '';
+  String get projectId => part('projectId');
 }

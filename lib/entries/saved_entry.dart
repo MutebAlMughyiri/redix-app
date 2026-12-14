@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import 'dart:convert';
 
 import 'entry_attachment.dart';
@@ -20,9 +21,9 @@ class SavedEntry {
       movement: MovementType.values.byName(entry['movement'] as String),
       date: DateTime.parse(entry['entryDate'] as String),
       description: entry['description'] as String,
-      accountId: entry['accountId'] as String? ?? '',
-      paymentMethodId: entry['paymentMethodId'] as String? ?? '',
-      supplierId: entry['supplierId'] as String? ?? '',
+      accountId: entry.text('accountId'),
+      paymentMethodId: entry.text('paymentMethodId'),
+      supplierId: entry.text('supplierId'),
       isOutsideContract: json['isOutsideContract'] as bool,
       attachments: [for (final file in files) EntryAttachment.fromJson(file)],
       columnValues: (jsonDecode(entry['columnValues'] as String) as Map<String, dynamic>).map((key, value) => MapEntry(key, '$value')),

@@ -438,7 +438,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   bool _setsOn(ProjectColumn column) => switch (column.holds) {
     ColumnHolds.movement => _movement == MovementType.minus,
     ColumnHolds.toggle => _valueOf(column) == ProjectColumn.on,
-    _ => false,
+    ColumnHolds.text || ColumnHolds.number || ColumnHolds.money || ColumnHolds.date || ColumnHolds.list || ColumnHolds.entryDate || ColumnHolds.entryAmount ||
+        ColumnHolds.description || ColumnHolds.supplier || ColumnHolds.account || ColumnHolds.paymentMethod || ColumnHolds.agreement || ColumnHolds.file => false,
   };
 
   /// The contract of the table chosen; none for any other table.
@@ -473,7 +474,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     ColumnHolds.file => _file.picked.isNone && _file.attachmentId.isEmpty,
     ColumnHolds.movement => _movement == MovementType.none,
     ColumnHolds.entryDate || ColumnHolds.entryAmount || ColumnHolds.agreement => false,
-    _ => _valueOf(column).trim().isEmpty,
+    ColumnHolds.text || ColumnHolds.number || ColumnHolds.money || ColumnHolds.date || ColumnHolds.list || ColumnHolds.toggle => _valueOf(column).trim().isEmpty,
   };
 
   /// What stops this being sent as it stands, as the API refuses it, and the key of the column it is about, in the API's order (redix-api #107 R2): no table; an amount that is
@@ -596,7 +597,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         onFiles: () => _takeFrom(() => whileBusy(context, widget.capture.fromFiles())),
         isReading: _reading,
       ),
-      _ => ColumnValueField(
+      ColumnHolds.text || ColumnHolds.number || ColumnHolds.money || ColumnHolds.date || ColumnHolds.list => ColumnValueField(
         column: column,
         label: _table.labelOf(column),
         value: _valueOf(column),

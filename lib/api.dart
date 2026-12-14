@@ -51,6 +51,22 @@ Map<String, dynamic> answerOf(http.Response response) {
   return answer is Map<String, dynamic> ? answer : const {};
 }
 
+/// An answer's fields, each read as the empty value of its type when the API left it out, since it writes no field for an empty value: the one place
+/// absence is decided (redix-api #156 D5), so every reader is unconditional.
+extension AnswerFields on Map<String, dynamic> {
+  /// The text under [key]; empty when the answer has none.
+  String text(String key) => this[key] as String? ?? '';
+
+  /// The whole number under [key]; 0 when the answer has none.
+  int count(String key) => this[key] as int? ?? 0;
+
+  /// The yes or no under [key]; false when the answer has none.
+  bool flag(String key) => this[key] as bool? ?? false;
+
+  /// The list under [key]; empty when the answer has none.
+  List<dynamic> list(String key) => this[key] as List<dynamic>? ?? const [];
+}
+
 /// The codes a bare status carries (redix-api #150 R7): they name what went wrong for the logs and the trace, not a reason a person can act on.
 const statusCodes = {'badRequest', 'signInRequired', 'forbidden', 'notFound', 'unsupportedMediaType', 'tooManyRequests', 'unexpected', 'unavailable', 'failed'};
 

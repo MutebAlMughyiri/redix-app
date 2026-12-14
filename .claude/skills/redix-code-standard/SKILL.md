@@ -27,7 +27,7 @@ description: How REDIX app code is written - best practice of Flutter, simple, c
 - Every element a user sees or acts on has a `Key`, declared as a constant on its own screen (`HomeScreen.titleKey`), and so does every label, icon, title, subtitle, card and message: a part inside a keyed element takes the element's key and its part (`HomeScreen.accountsKey(id).label`, from `PartKeys`), a SnackBar its word (`messageKeyOf`). Tests find elements by those keys, never by typed text, by type or by position (`.at(n)`, `.first`, `.last`) (the owner, 7 Nov 2026).
 - Names come from the translations glossary (issue "Translations: English terms and their Arabic"). Its "In code" column is the Dart name.
 - No null where a value can stand in: an empty value of its own type, not `?` and a check at every reader.
-- Behaviour that depends on which member a value is lives on the member (redix-api #156): a const field or a function value in the enum's constructor (`column.holds.accepts(typed)`), never a switch at the caller. A switch stays only where its arms need a screen's own state.
+- Behaviour that depends on which member a value is lives on the member (redix-api #156): a const field or a function value in the enum's constructor (`column.holds.accepts(typed)`), never a switch at the caller. A switch stays only where its arms need a screen's own state, and then names every member, with no `_`, so a new member fails the build. An answer's absent field is read through `AnswerFields` in `api.dart` (`text`, `count`, `flag`, `list`), and a route's absent part through `part` and `query` in `main.dart`, never `?? ''` at the reader.
 
 ## Documented
 

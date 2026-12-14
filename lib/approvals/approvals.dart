@@ -18,7 +18,7 @@ class Approvals extends ApiList<PendingApproval> {
 
   /// What the last [approve] could not approve, by id, with the word key of why.
   Map<String, String> get failed => {
-    for (final failure in lastAnswer['failed'] as List<dynamic>? ?? const <dynamic>[])
+    for (final failure in lastAnswer.list('failed'))
       (failure as Map<String, dynamic>)['entryId'] as String: refusalOf(failure, 'approvals'),
   };
 

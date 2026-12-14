@@ -130,7 +130,7 @@ class Session extends ChangeNotifier {
   Future<void> restore() async {
     await clock.open();
     final kept = await _kept();
-    _usesBiometrics = kept['usesBiometrics'] as bool? ?? false;
+    _usesBiometrics = kept.flag('usesBiometrics');
     if (!_usesBiometrics) {
       _open(kept);
     }
@@ -472,7 +472,7 @@ class Session extends ChangeNotifier {
     final body = utf8.decode(response.bodyBytes);
     final session = jsonDecode(body) as Map<String, dynamic>;
     _apply(session);
-    _renewBeforeExpiry(session['accessTokenExpiresAt'] as String? ?? '', answeredAt(response));
+    _renewBeforeExpiry(session.text('accessTokenExpiresAt'), answeredAt(response));
     await _storage.write(key: _storageKey, value: body);
     notifyListeners();
   }
@@ -500,15 +500,15 @@ class Session extends ChangeNotifier {
   }
 
   void _apply(Map<String, dynamic> session) {
-    _accessToken = session['accessToken'] as String? ?? '';
-    _refreshToken = session['refreshToken'] as String? ?? '';
-    _userId = session['userId'] as String? ?? '';
-    _displayName = session['displayName'] as String? ?? '';
-    _email = session['email'] as String? ?? '';
-    _mobile = session['mobile'] as String? ?? '';
-    _permissions = {...(session['permissions'] as List<dynamic>? ?? []).cast<String>()};
-    _defaultProjectId = session['defaultProjectId'] as String? ?? '';
-    _usesBiometrics = session['usesBiometrics'] as bool? ?? false;
+    _accessToken = session.text('accessToken');
+    _refreshToken = session.text('refreshToken');
+    _userId = session.text('userId');
+    _displayName = session.text('displayName');
+    _email = session.text('email');
+    _mobile = session.text('mobile');
+    _permissions = {...(session.list('permissions')).cast<String>()};
+    _defaultProjectId = session.text('defaultProjectId');
+    _usesBiometrics = session.flag('usesBiometrics');
     _access.value = isOpen;
   }
 

@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
 import 'waiting_figures.dart';
@@ -12,8 +13,8 @@ class ItemTotal {
     : id = json['id'] as String,
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
-      entryCount = json['entryCount'] as int? ?? 0,
-      tableCount = json['tableCount'] as int? ?? 0;
+      entryCount = json.count('entryCount'),
+      tableCount = json.count('tableCount');
 
   /// The item.
   final String id;
@@ -36,7 +37,7 @@ class CategoryTotal {
       name = json['name'] as String,
       standsAlone = json['standsAlone'] as bool,
       total = (json['total'] as num).toDouble(),
-      entryCount = json['entryCount'] as int? ?? 0,
+      entryCount = json.count('entryCount'),
       items = [for (final row in json['items'] as List<dynamic>) ItemTotal.fromJson(row as Map<String, dynamic>)];
 
   /// The category, or the item standing alone.

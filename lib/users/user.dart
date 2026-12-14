@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../format/parts_line.dart';
@@ -19,7 +20,7 @@ class User {
       email = json['email'] as String,
       lastSeenAt = momentOf(json['lastSeenAt'] as String),
       isInactive = (json['projects'] as List<dynamic>).cast<Map<String, dynamic>>().any((line) => line['isInactive'] as bool),
-      roleName = [for (final line in (json['projects'] as List<dynamic>).cast<Map<String, dynamic>>()) line['roleName'] as String? ?? ''].firstOrNull ?? '',
+      roleName = [for (final line in (json['projects'] as List<dynamic>).cast<Map<String, dynamic>>()) line.text('roleName')].firstOrNull ?? '',
       _permissions = {
         for (final line in (json['projects'] as List<dynamic>).cast<Map<String, dynamic>>()) ...(line['permissions'] as List<dynamic>).cast<String>(),
       },

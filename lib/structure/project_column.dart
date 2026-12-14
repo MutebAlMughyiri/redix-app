@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../config/app_config.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
@@ -99,7 +100,7 @@ class ProjectColumn {
         json['key'] as String,
         json['name'] as String,
         ColumnHolds.values.byName(json['holds'] as String),
-        [for (final choice in json['choices'] as List<dynamic>? ?? const []) ColumnChoice.fromJson(choice as Map<String, dynamic>)],
+        [for (final choice in json.list('choices')) ColumnChoice.fromJson(choice as Map<String, dynamic>)],
       );
 
 
