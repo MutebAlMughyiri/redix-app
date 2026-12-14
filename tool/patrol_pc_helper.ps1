@@ -63,12 +63,13 @@ while ($true) {
         "content delete --uri content://media/external/file --where `"_display_name='$(Split-Path $file -Leaf)' AND relative_path='Download/'`"" | adb -s $Device shell 2>&1 | Out-Null
       }
     }
-    # The code in the last email to an address, its emails taken away once read; 404 while none has come. Only the last two minutes' are read, since other runs leave theirs.
+    # The code in the last email carrying one to an address, its line CODE: and four digits, those emails taken away once read; 404 while none has come. A notice the
+    # bell told carries no code (redix-api #124 D9). Only the last two minutes' are read, since other runs leave theirs.
     '/code' {
       $to = "To: $([uri]::UnescapeDataString($query))"
       $mails = @(Get-ChildItem $Emails -Filter *.txt -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-2) } | Sort-Object Name -Descending |
-        Where-Object { (Get-Content $_.FullName -TotalCount 1) -eq $to })
-      if ($mails.Count -gt 0) { $body = [regex]::Match(((Get-Content $mails[0].FullName | Select-Object -Skip 3) -join "`n"), '\b\d{4}\b').Value }
+        Where-Object { (Get-Content $_.FullName -TotalCount 1) -eq $to -and (Get-Content $_.FullName -Raw) -match '(?m)^CODE: \d{4}$' })
+      if ($mails.Count -gt 0) { $body = [regex]::Match((Get-Content $mails[0].FullName -Raw), '(?m)^CODE: (\d{4})$').Groups[1].Value }
       if ($body) { $mails | Remove-Item } else { $answer = '404 Not Found' }
     }
     # Keeps a setting, key=value, in the API's database through the program's own settings import, as setup.sh keeps an instance's (redix-app #129); /config answers it

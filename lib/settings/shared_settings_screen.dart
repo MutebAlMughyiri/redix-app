@@ -24,6 +24,8 @@ import '../words/words.dart';
 import 'daily_notice.dart';
 import 'daily_notice_dialog.dart';
 import 'default_project_sheet.dart';
+import 'email_choices.dart';
+import 'emails_dialog.dart';
 import 'my_email_code_dialog.dart';
 import 'my_details_dialog.dart';
 import 'my_email_dialog.dart';
@@ -39,10 +41,13 @@ import '../ui/app_version.dart';
 class SharedSettingsScreen extends StatefulWidget {
   /// The screen for the user signed in through [session], opened from [project], whose [projects] the default is chosen among, switching [language] and the mode kept in
   /// [localConfig].
-  const SharedSettingsScreen({super.key, required this.session, required this.projects, required this.project, required this.language, required this.localConfig, required this.dailyNotice});
+  const SharedSettingsScreen({super.key, required this.session, required this.projects, required this.project, required this.language, required this.localConfig, required this.dailyNotice, required this.emailChoices});
 
   /// Whether the person is told of the day's withdrawals, and when, read as the screen opens (redix-api #121 R5).
   final DailyNotice dailyNotice;
+
+  /// Which notices also reach the person by email, read as the screen opens (redix-api #124 R7).
+  final EmailChoices emailChoices;
 
   /// The language choice it changes.
   final AppLanguage language;
@@ -122,6 +127,18 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The time they are told at, which opens the phone's clock, in its dialog.
   static const dailyNoticeAtKey = Key('sharedSettings.dailyNoticeAt');
 
+  /// «البريد الإلكتروني», how many kinds are mailed under it, opening its dialog (redix-api #124 R7).
+  static const emailsKey = Key('sharedSettings.emails');
+
+  /// What the email choices are for, in their dialog.
+  static const emailsExplainKey = Key('sharedSettings.emailsExplain');
+
+  /// Why only the welcome is mailed while the address is unproven, in their dialog (UC-077 R4).
+  static const emailsNotProvenKey = Key('sharedSettings.emailsNotProven');
+
+  /// The switch of the bell's [kind], named as the bell names it, in the email choices' dialog.
+  static Key emailKindKey(String kind) => Key('sharedSettings.emails.$kind');
+
   /// «اسمي وجوالي»: the user's name and mobile, and the way to change them (redix-api #190 R2, D12).
   static const myDetailsKey = Key('sharedSettings.myDetails');
 
@@ -166,6 +183,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
   void initState() {
     super.initState();
     widget.dailyNotice.loadOnOpen();
+    widget.emailChoices.loadOnOpen();
   }
 
   /// Nothing waits on the prompt, because a cancelled one may never answer: the switch can always be tapped again.
@@ -222,7 +240,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([session, widget.projects, widget.localConfig, widget.dailyNotice]),
+        listenable: Listenable.merge([session, widget.projects, widget.localConfig, widget.dailyNotice, widget.emailChoices]),
         builder: (context, _) => ListView(
           key: SharedSettingsScreen.bodyKey,
           padding: ApiListBody.padding,
@@ -304,6 +322,12 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               words.dailyNoticeTitle,
               () => showDialog<void>(context: context, builder: (_) => DailyNoticeDialog(notice: widget.dailyNotice)),
               subtitle: widget.dailyNotice.waitsForItsFirstAnswer ? '' : widget.dailyNotice.value.lineIn(words),
+            ),
+            _row(
+              SharedSettingsScreen.emailsKey,
+              words.emailsTitle,
+              () => showDialog<void>(context: context, builder: (_) => EmailsDialog(choices: widget.emailChoices)),
+              subtitle: widget.emailChoices.waitsForItsFirstAnswer ? '' : widget.emailChoices.value.lineIn(words),
             ),
             _row(
               SharedSettingsScreen.myDetailsKey,

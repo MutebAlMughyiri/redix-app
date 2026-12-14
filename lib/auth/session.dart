@@ -194,17 +194,17 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Signs in with the code the last [askForCode] for [login] sent (FR-01), as [typedCode] was typed. Returns an empty string once the session is open, otherwise the
-  /// word key of the refusal: `signIn.codeWrong` or `signIn.noConnection`. A code that cannot be right is refused here first, spending none of the API's tries
-  /// (redix-api #107 R2).
-  Future<String> signIn(String login, String install, String typedCode) async {
+  /// Signs in with the code the last [askForCode] for [login] sent (FR-01), as [typedCode] was typed, in [language], the one the person's notices are emailed in
+  /// (redix-api #124 R13). Returns an empty string once the session is open, otherwise the word key of the refusal: `signIn.codeWrong` or `signIn.noConnection`. A
+  /// code that cannot be right is refused here first, spending none of the API's tries (redix-api #107 R2).
+  Future<String> signIn(String login, String install, String typedCode, String language) async {
     final code = codeAsSent(typedCode);
     if (refusalOfCode(code).isNotEmpty) {
       return refusalOfCode(code);
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
-      final response = await timed(apiClient.post(apiUri('/auth/email-code/finish'), headers: jsonHeaders, body: body));
+      final response = await timed(apiClient.post(apiUri('/auth/email-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
       return await _opened(response);
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
@@ -239,25 +239,25 @@ class Session extends ChangeNotifier {
   }
 
   /// Finishes signing in with Google from [link], the app's own link REDIX's page after Google sent the phone to: the code it brought, traded on this phone's [install]
-  /// with the verifier [beginGoogleSignIn] kept, which is spent either way (R8). A refusal becomes the sign-in screen's notice: `signIn.googleFailed` or
-  /// `signIn.noConnection`.
-  Future<void> finishGoogleSignIn(Uri link, String install) async {
+  /// with the verifier [beginGoogleSignIn] kept, which is spent either way (R8), in [language], the one the person's notices are emailed in (redix-api #124 R13). A
+  /// refusal becomes the sign-in screen's notice: `signIn.googleFailed` or `signIn.noConnection`.
+  Future<void> finishGoogleSignIn(Uri link, String install, String language) async {
     final verifier = await _storage.read(key: _googleVerifierKey) ?? '';
     await _storage.delete(key: _googleVerifierKey);
-    final refusal = await _tradeGoogleCode(link.queryParameters['code'] ?? '', verifier, install);
+    final refusal = await _tradeGoogleCode(link.queryParameters['code'] ?? '', verifier, install, language);
     if (refusal.isNotEmpty) {
       _notice = refusal;
       notifyListeners();
     }
   }
 
-  Future<String> _tradeGoogleCode(String code, String verifier, String install) async {
+  Future<String> _tradeGoogleCode(String code, String verifier, String install, String language) async {
     if (verifier.isEmpty || code.isEmpty) {
       return 'signIn.googleFailed';
     }
     try {
       final body = jsonEncode({'code': code, 'verifier': verifier, 'install': install});
-      return await _opened(await timed(apiClient.post(apiUri('/auth/google/finish'), headers: jsonHeaders, body: body)));
+      return await _opened(await timed(apiClient.post(apiUri('/auth/google/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
     } on Exception catch (error) {
       debugPrint('Google sign-in not finished: $error');
       return 'signIn.noConnection';

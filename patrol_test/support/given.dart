@@ -584,6 +584,9 @@ class Given {
   /// [person]'s day's notice setting, as `GET /me/daily-notice` answers it: isOn and at.
   static Future<Map<String, dynamic>> dailyNotice(Person person) async => await _get('/me/daily-notice', await _tokenOf(person)) as Map<String, dynamic>;
 
+  /// [person]'s email choices, as the API keeps them (redix-api #124).
+  static Future<Map<String, dynamic>> emailChoices(Person person) async => await _get('/me/emails', await _tokenOf(person)) as Map<String, dynamic>;
+
   /// [manager] sends the draft [entryId] for approval.
   static Future<void> submitted(Person manager, String entryId) async {
     await _post('${manager.project}/entries/$entryId/submit', {}, await _tokenOf(manager));

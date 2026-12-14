@@ -91,3 +91,4 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-074](use-cases/UC-074-templates.md) | Retired: templates, replaced by export and import (UC-071) | - |
 | [UC-075](use-cases/UC-075-join-a-project.md) | Join a project by its UUID, which whoever holds approveJoinRequests approves with ticks; More info copies the UUID | Everyone signed in asks; `approveJoinRequests` or `rejectJoinRequests` decides |
 | [UC-076](use-cases/UC-076-tell-the-days-withdrawals.md) | The bell tells the day's withdrawals at each person's time and opens the entries entered that day; the time is set in Shared settings | Everyone in a project |
+| [UC-077](use-cases/UC-077-email-the-notices.md) | Each person chooses which notices also reach them by email, in Shared settings; the bell welcomes a person added to a project | Everyone with an account |

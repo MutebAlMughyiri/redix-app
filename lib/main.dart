@@ -74,6 +74,7 @@ import 'projects/time_zones.dart';
 import 'projects/registered_projects_screen.dart';
 import 'projects/project.dart';
 import 'settings/daily_notice.dart';
+import 'settings/email_choices.dart';
 import 'settings/payment_methods.dart';
 import 'settings/payment_methods_screen.dart';
 import 'settings/shared_settings_screen.dart';
@@ -182,6 +183,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _registered = RegisteredProjects(widget.session);
   late final _notifications = Notifications(widget.session);
   late final _dailyNotice = DailyNotice(widget.session);
+  late final _emailChoices = EmailChoices(widget.session);
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
   late final _myPermissionRequestOf = _kept((projectId) => MyPermissionRequest(widget.session, projectId));
@@ -251,6 +253,7 @@ class _RedixAppState extends State<RedixApp> {
           language: widget.language,
           localConfig: widget.localConfig,
           dailyNotice: _dailyNotice,
+          emailChoices: _emailChoices,
         ),
       ),
       GoRoute(path: ProjectInfoScreen.path, builder: (context, state) => ProjectInfoScreen(project: _projectOf(state), projects: _projects, timeZones: _timeZones, capture: widget.capture, files: _reportFiles)),

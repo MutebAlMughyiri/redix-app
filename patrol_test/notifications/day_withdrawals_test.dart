@@ -49,6 +49,7 @@ void main() {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await $.tapOn(HomeScreen.sharedSettingsKey(manager.projectId));
+      await $.goTo($(SharedSettingsScreen.dailyNoticeKey));
       await $.says(SharedSettingsScreen.dailyNoticeKey.subtitle, $.words.dailyNoticeLine.fill(['00:00']));
 
       await $.tapOn(SharedSettingsScreen.dailyNoticeKey);

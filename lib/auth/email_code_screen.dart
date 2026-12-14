@@ -74,7 +74,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   }
 
   Future<void> _signIn() async {
-    final refusal = await widget.session.signIn(widget.login, widget.localConfig.install, _code.text);
+    final refusal = await widget.session.signIn(widget.login, widget.localConfig.install, _code.text, Localizations.localeOf(context).languageCode);
     if (refusal.isEmpty) {
       await widget.localConfig.forgetCodeAsked();
     }

@@ -37,11 +37,12 @@ class _GoogleSignedInScreenState extends State<GoogleSignedInScreen> {
   @override
   void initState() {
     super.initState();
-    _finish();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
   }
 
+  /// Trades the code once the first frame is drawn, the first moment the screen may read the language it shows.
   Future<void> _finish() async {
-    await widget.session.finishGoogleSignIn(widget.link, widget.localConfig.install);
+    await widget.session.finishGoogleSignIn(widget.link, widget.localConfig.install, Localizations.localeOf(context).languageCode);
     if (mounted) {
       context.go(SignInScreen.path);
     }

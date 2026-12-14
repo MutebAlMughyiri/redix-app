@@ -49,8 +49,9 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-/// The screen a notification of each kind opens in its project, a day's notice the entries entered on its day (redix-api #121 R2); any other kind opens its entry
-/// (UC-036, redix-api #112 R6). A rejected join request names no project, so it opens the project list, where the request says why (redix-api #202 D4, G6).
+/// The screen a notification of each kind opens in its project, a day's notice the entries entered on its day (redix-api #121 R2), a welcome the project's Home
+/// (redix-api #124 R3); any other kind opens its entry (UC-036, redix-api #112 R6). A rejected join request names no project, so it opens the project list, where
+/// the request says why (redix-api #202 D4, G6).
 final _screens = <String, String Function(NotificationRow row)>{
   'entrySubmitted': (row) => ApprovalsScreen.pathOf(row.projectId),
   'permissionRequested': (row) => PermissionRequestsScreen.pathOf(row.projectId),
@@ -59,6 +60,7 @@ final _screens = <String, String Function(NotificationRow row)>{
   'joinRequested': (row) => JoinRequestsScreen.pathOf(row.projectId),
   'joinRequestApproved': (row) => HomeScreen.pathOf(row.projectId),
   'dayWithdrawals': (row) => EntriesScreen.enteredOnPathOf(row.projectId, row.day),
+  'addedToProject': (row) => HomeScreen.pathOf(row.projectId),
 };
 
 class _NotificationsScreenState extends State<NotificationsScreen> {

@@ -776,6 +776,33 @@ mixin WordGetters {
   /// The word `documents.title`.
   String get documentsTitle => text('documents.title');
 
+  /// The word `emails.explain`.
+  String get emailsExplain => text('emails.explain');
+
+  /// The word `emails.line`.
+  String get emailsLine => text('emails.line');
+
+  /// The word `emails.loadFailed`.
+  String get emailsLoadFailed => text('emails.loadFailed');
+
+  /// The word `emails.noConnection`.
+  String get emailsNoConnection => text('emails.noConnection');
+
+  /// The word `emails.notProven`.
+  String get emailsNotProven => text('emails.notProven');
+
+  /// The word `emails.refused`.
+  String get emailsRefused => text('emails.refused');
+
+  /// The word `emails.save`.
+  String get emailsSave => text('emails.save');
+
+  /// The word `emails.title`.
+  String get emailsTitle => text('emails.title');
+
+  /// The word `emails.unknownKind`.
+  String get emailsUnknownKind => text('emails.unknownKind');
+
   /// The word `entries.approved`.
   String get entriesApproved => text('entries.approved');
 
@@ -1453,6 +1480,9 @@ mixin WordGetters {
 
   /// The word `myAccount.signOutQuestion`.
   String get myAccountSignOutQuestion => text('myAccount.signOutQuestion');
+
+  /// The word `notifications.addedToProject`.
+  String get notificationsAddedToProject => text('notifications.addedToProject');
 
   /// The word `notifications.dayWithdrawals`.
   String get notificationsDayWithdrawals => text('notifications.dayWithdrawals');

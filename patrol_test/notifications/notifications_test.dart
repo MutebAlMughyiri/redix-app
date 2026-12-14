@@ -20,7 +20,8 @@ import '../support/steps.dart';
 /// What the bell counts now.
 int? bellCount(PatrolIntegrationTester $) => $.tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label)).isLabelVisible ? int.tryParse(($.tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label)).label! as Text).data!) : 0;
 
-/// Someone whose entry was just decided, and the manager who decided it.
+/// Someone whose entry was just decided, and the manager who decided it: two notices the author has not seen, the welcome to the project (redix-api #124 R3) and the
+/// decision.
 Future<({Person manager, Person author, String entry})> withDecision() async {
   final manager = await Given.manager();
   final author = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
@@ -46,8 +47,8 @@ void main() {
     phoneCase('the bell counts what was not seen', ($) async {
       final made = await withDecision();
       await $.onTheList(made.author);
-      await $.until(() => bellCount($) == 1);
-      expect(bellCount($), 1);
+      await $.until(() => bellCount($) == 2);
+      expect(bellCount($), 2);
     });
 
     phoneCase('the list says what happened and where, in the phone\'s language', ($) async {
@@ -90,8 +91,8 @@ void main() {
         await $.back();
       }
       await $.reach($(ProjectsScreen.titleKey));
-      await $.until(() => bellCount($) == 0);
-      expect(bellCount($), 0);
+      await $.until(() => bellCount($) == 1);
+      expect(bellCount($), 1, reason: 'the welcome is still not seen');
     });
 
     phoneCase('redix-api #208 R9, D31: what waits, tapped by someone who approves but may not see Approvals, opens the reason and nothing else', ($) async {
