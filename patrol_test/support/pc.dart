@@ -75,6 +75,15 @@ class Pc {
     return const LineSplitter().convert(answer.body);
   }
 
+  /// Keeps a case's [record] in the run's folder on the PC, with a picture of the phone's screen as it ended, which the PC takes (redix-api #216). The record goes as
+  /// base64, so the PC reads it whole, Arabic and all.
+  static Future<void> keepCase(Map<String, Object> record) async {
+    final answer = await http.post(Uri.parse('http://127.0.0.1:5011/case'), body: base64Encode(utf8.encode(jsonEncode(record))));
+    if (answer.statusCode != 200) {
+      throw StateError('The PC answered ${answer.statusCode} to case');
+    }
+  }
+
   /// Keeps one line about a case in a file on the PC: whether it passed, how long it took, and why it failed.
   static Future<void> note(String line) => _ask('note?${Uri.encodeComponent(line.length > 1500 ? line.substring(0, 1500) : line)}');
 

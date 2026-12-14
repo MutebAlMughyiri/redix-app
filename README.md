@@ -89,3 +89,5 @@ The last line copies the screenshots the Patrol tests took into the user guide's
 `flutter test` runs the widget tests, with the API replaced by a fake. `patrol test` runs the real app end to end on a running emulator (`patrol_cli`: `dart pub global activate patrol_cli`), so the API must be running too: `REDIX_Environment=Dev go run ./cmd/server` in redix-api's `go-backend`.
 
 CI runs the analyzer and the widget tests on every push, and Patrol every night and on demand (`patrol.yml`): it checks out redix-api, which is public, starts the Go API as Dev on a fresh SQLite file, then runs Patrol on an Android emulator.
+
+Each case leaves its record on the PC through the helper's `/case`: its steps, each request `Given` made with the JSON it sent and was answered (a route under `/auth/` only as its line), how it ended, and the phone's screen as it ended, in Allure's open results format under `reports/<run>/allure-results` (redix-api #216). redix-api-automation's `ReportPage` then draws the run's page beside it, Extent's by default or Allure's when `REDIX_REPORT` says `allure`; CI uploads it as `report-<group>-<width>`.

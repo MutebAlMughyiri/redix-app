@@ -8,6 +8,7 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 
+import 'report.dart';
 import 'steps.dart';
 
 /// The steps of searching a list (redix-app #104, version 3): the search line the title bar's search icon shows, and the filters its filter icon shows.
@@ -22,6 +23,7 @@ extension SearchSteps on PatrolIntegrationTester {
     await this(SearchLine.searchKey).enterText(typed);
     await Future<void>.delayed(SearchLine.apiPause);
     await pumpAndSettle();
+    CaseRecord.current.step('Search for "$typed"');
   }
 
   /// The title bar's filter icon: filled while a filter is in use, outlined otherwise.

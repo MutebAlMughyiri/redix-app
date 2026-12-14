@@ -32,6 +32,7 @@ import 'package:redix/words/words.dart';
 import 'given.dart';
 import 'made_up_invoice.dart';
 import 'pc.dart';
+import 'report.dart';
 import 'package:redix/config/local_config.dart';
 import '../../test/support/ui_checks.dart' as checks;
 import '../../test/support/ui_checks.dart' show keyedBy;
@@ -65,6 +66,7 @@ extension Steps on PatrolIntegrationTester {
     }
     await _localConfig.chooseThemeMode(ThemeMode.light);
     await pumpAndSettle();
+    CaseRecord.current.step('Start the app');
   }
 
   /// Whether the screen showing now is drawn in the dark mode.
@@ -145,6 +147,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> signIn(String email) async {
     await askForCode(email);
     await enterCode(await Pc.codeFor(email));
+    CaseRecord.current.step('Sign in as $email');
   }
 
   /// Starts the app and signs [person] in, standing on the project list.
@@ -159,6 +162,7 @@ extension Steps on PatrolIntegrationTester {
     await reach(this(ProjectsScreen.cardKey(projectId)));
     await this(ProjectsScreen.cardKey(projectId)).tap();
     await reach(this(HomeScreen.titleKey));
+    CaseRecord.current.step('Open the project $projectId');
   }
 
   /// Signs [person] in and stands on the home of their project.
@@ -245,6 +249,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> signOutFromSettings() async {
     await tapOn(SharedSettingsScreen.signOutKey);
     await this(ConfirmDialog.confirmKey).tap();
+    CaseRecord.current.step('Sign out');
   }
 
   /// Signs out from the project list, through Settings.
@@ -302,6 +307,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> fill(Key key, String text) async {
     await goTo(this(key));
     await this(key).enterText(text);
+    CaseRecord.current.stepOn('Type "$text" into', key);
   }
 
   /// How long [shown] takes to be built once [tapped] is tapped, counted from the tap and looked at frame by frame, so the time holds no wait of the
@@ -320,6 +326,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> tapOn(Key key) async {
     await goTo(this(key));
     await this(key).tap();
+    CaseRecord.current.stepOn('Tap', key);
   }
 
   /// Opens the [MemberPicker] keyed [pickerKey] and chooses [id] in its list; nobody when that is empty.
@@ -328,6 +335,7 @@ extension Steps on PatrolIntegrationTester {
     await pumpAndSettle();
     await tester.tap(find.byKey(MemberPicker.optionKey(id).title).hitTestable());
     await pumpAndSettle();
+    CaseRecord.current.stepOn('Choose $id in', pickerKey);
   }
 
   /// The pages of the home's Project settings, four buttons each, swiped sideways and going round (the owner, 11 Nov 2026).
@@ -499,5 +507,6 @@ extension Steps on PatrolIntegrationTester {
     await pumpAndSettle();
     await platform.android.pressBack();
     await pumpAndSettle();
+    CaseRecord.current.step('Back');
   }
 }

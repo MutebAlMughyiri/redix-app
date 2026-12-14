@@ -8,6 +8,7 @@ import 'package:patrol/patrol.dart';
 import 'made_up_invoice.dart';
 import 'pc.dart';
 import 'phone_screens.dart';
+import 'report.dart';
 
 /// One test case on the phone.
 class _PhoneCase {
@@ -21,7 +22,8 @@ class _PhoneCase {
 var _cases = <_PhoneCase>[];
 
 /// One business use case: its cases run one after another in the one open app, each signing out with the real button before the next signs in (the owner, 9 Nov 2026: "dont close and kill app every time").
-/// A case that fails leaves a picture and its reason on the PC, and the next case still runs. The app on screen is resumed, and the test binding is told so: it starts each
+/// Each case leaves its record on the PC, its steps, its data and a picture of the screen as it ended, pass or fail (redix-api #216), and a failed one its reason too; the
+/// next case still runs. The app on screen is resumed, and the test binding is told so: it starts each
 /// class with no lifecycle state, and until one arrives Flutter never tells Android it can go back, so on Android 16 a back press closes the app instead of the screen.
 void phoneClass(String name, void Function() register) {
   final cases = _cases = <_PhoneCase>[];
@@ -35,8 +37,10 @@ void phoneClass(String name, void Function() register) {
       $.tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final failed = <String>[];
       for (final phoneCase in cases) {
+        CaseRecord.current = CaseRecord(phoneCase.name, name);
         if (phoneCase.skip) {
           await Pc.note('SKIP ${phoneCase.name}');
+          await Pc.keepCase(CaseRecord.current.result('skipped', ''));
           continue;
         }
         await Pc.restoreNetwork();
@@ -49,14 +53,16 @@ void phoneClass(String name, void Function() register) {
             throw StateError('$thrown');
           }
           await Pc.note('PASS ${clock.elapsed.inSeconds}s ${phoneCase.name}');
+          await Pc.keepCase(CaseRecord.current.result('passed', ''));
         } catch (error) {
           failed.add(phoneCase.name);
           await Pc.restoreNetwork();
           await Pc.note('FAIL ${clock.elapsed.inSeconds}s ${phoneCase.name}: $error');
-          await $.takeNativeScreenshot('failure-${_slugOf(phoneCase.name)}');
+          await Pc.keepCase(CaseRecord.current.result(error is TestFailure ? 'failed' : 'broken', '$error'));
           await $.backToTheApp();
         }
       }
+      CaseRecord.current = CaseRecord.none;
       expect(failed, isEmpty, reason: '${failed.length} of ${cases.length} cases failed');
     },
   );
@@ -64,8 +70,3 @@ void phoneClass(String name, void Function() register) {
 
 /// Adds a case to the class being declared.
 void phoneCase(String name, Future<void> Function(PatrolIntegrationTester $) body, {bool skip = false}) => _cases.add(_PhoneCase(name, body, skip: skip));
-
-String _slugOf(String name) {
-  final slug = name.replaceAll(RegExp('[^A-Za-z0-9]+'), '-');
-  return slug.length > 70 ? slug.substring(0, 70) : slug;
-}

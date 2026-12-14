@@ -2,10 +2,11 @@
 # Use of this file is governed by the LICENSE file at the root of this repository.
 
 # What a Patrol case on the phone cannot do for itself. The Patrol run starts this on the PC, and a case asks it over port 5011 (patrol_test/support/pc.dart).
-# The run names the phone, the file each case's line is kept in, the folder the API keeps its emails in, the API's program, database and request log, so no path on a
-# PC sits in the repo (redix-api #118).
-param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Emails, [Parameter(Mandatory)][string]$Server,
-  [Parameter(Mandatory)][string]$Database, [Parameter(Mandatory)][string]$ApiLog)
+# The run names the phone, the file each case's line is kept in, the folder each case's record is kept in (redix-api #216), the folder the API keeps its emails in, the
+# API's program, database and request log, so no path on a PC sits in the repo (redix-api #118).
+param([Parameter(Mandatory)][string]$Device, [Parameter(Mandatory)][string]$Results, [Parameter(Mandatory)][string]$Records, [Parameter(Mandatory)][string]$Emails,
+  [Parameter(Mandatory)][string]$Server, [Parameter(Mandatory)][string]$Database, [Parameter(Mandatory)][string]$ApiLog)
+New-Item -ItemType Directory -Force $Records | Out-Null
 # The app Patrol runs: always dev (redix-app #95). Its activity keeps the code's own package, redix.
 $App = 'com.techdetails.redix.dev.local'
 # Where in the API's request log a case started counting its calls (redix-app #122 D13).
@@ -27,7 +28,12 @@ while ($true) {
   $stream = $client.GetStream()
   $reader = [System.IO.StreamReader]::new($stream)
   $path, $query = ($reader.ReadLine() -split ' ')[1] -split '\?', 2
-  while ($reader.ReadLine()) { }
+  # The headers, and the body a POST sends after them, ASCII, as its length says.
+  $length = 0
+  while ($line = $reader.ReadLine()) { if ($line -match '^content-length: (\d+)$') { $length = [int]$Matches[1] } }
+  $sent = [char[]]::new($length)
+  $read = 0
+  while ($read -lt $length) { $read += $reader.Read($sent, $read, $length - $read) }
   $answer = '200 OK'
   $body = ''
   switch ($path) {
@@ -78,6 +84,16 @@ while ($true) {
       $env:REDIX_Database__Path = $Database
       "REDIX_$([uri]::UnescapeDataString($query))" | & $Server settings import 2>&1 | Out-Null
       if ($LASTEXITCODE -ne 0) { $answer = '500 Internal Server Error' }
+    }
+    # A case's record, base64 of its JSON, kept as Allure's results keep a case, with the phone's screen as the case ended beside it, named where {uuid} stands; the
+    # picture taken on the phone is deleted there (redix-api #216).
+    '/case' {
+      $id = [guid]::NewGuid().ToString()
+      adb -s $Device shell screencap -p /sdcard/redix-case.png 2>&1 | Out-Null
+      adb -s $Device pull /sdcard/redix-case.png (Join-Path $Records "$id-attachment.png") 2>&1 | Out-Null
+      adb -s $Device shell rm /sdcard/redix-case.png 2>&1 | Out-Null
+      $record = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String([string]::new($sent))).Replace('{uuid}', $id)
+      [System.IO.File]::WriteAllText((Join-Path $Records "$id-result.json"), $record)
     }
     '/note' { Add-Content -Path $Results -Value ([uri]::UnescapeDataString($query)) -Encoding UTF8 }
     # Counting a case's API calls starts at the log's end (redix-app #122 D13).

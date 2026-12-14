@@ -43,6 +43,11 @@ jobs:
         with:
           repository: MutebAlMughyiri/redix-api
           path: redix-api
+      # Its ReportPage draws the run's page from each case's record (redix-api #216).
+      - uses: actions/checkout@v7
+        with:
+          repository: MutebAlMughyiri/redix-api-automation
+          path: redix-api-automation
       - uses: actions/setup-go@v7
         with:
           go-version-file: redix-api/go-backend/go.mod
@@ -97,8 +102,17 @@ jobs:
             adb shell wm density ${{ matrix.phone.density }}
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
-            nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" -ApiLog "$RUNNER_TEMP/api.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
+            nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Records "$GITHUB_WORKSPACE/redix-app/reports/run/allure-results" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" -ApiLog "$RUNNER_TEMP/api.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
             patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }}
+      - name: Draw the run's page
+        if: always()
+        run: mvn -B -q -f redix-api-automation/pom.xml compile exec:java -Dexec.args="$GITHUB_WORKSPACE/redix-app/reports"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-${{ matrix.group.name }}-${{ matrix.phone.width }}
+          path: redix-app/reports
+          if-no-files-found: ignore
       - name: What a failed group leaves to read
         if: failure()
         uses: actions/upload-artifact@v7

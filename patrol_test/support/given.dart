@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import 'pc.dart';
 import 'project_tables.dart';
+import 'report.dart';
 
 /// Someone a case signs in as, and the project they are in.
 class Person {
@@ -667,8 +668,9 @@ class Given {
   }
 
   static Future<Map<String, dynamic>> _post(String path, Map<String, Object> body, [String token = '']) async {
-    final answer = await http.post(Uri.parse('$_base$path'), headers: {'Content-Type': 'application/json', if (token.isNotEmpty) 'Authorization': 'Bearer $token'}, body: jsonEncode(body));
-    return _bodyOf('POST $path', answer);
+    final sent = jsonEncode(body);
+    final answer = await http.post(Uri.parse('$_base$path'), headers: {'Content-Type': 'application/json', if (token.isNotEmpty) 'Authorization': 'Bearer $token'}, body: sent);
+    return _bodyOf('POST $path', answer, sent: sent);
   }
 
   /// Sends [content] as the file [fileName] to [path], with [fields] beside it.
@@ -681,8 +683,9 @@ class Given {
   }
 
   static Future<void> _put(String path, Map<String, Object> body, String token) async {
-    final answer = await http.put(Uri.parse('$_base$path'), headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}, body: jsonEncode(body));
-    _bodyOf('PUT $path', answer);
+    final sent = jsonEncode(body);
+    final answer = await http.put(Uri.parse('$_base$path'), headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}, body: sent);
+    _bodyOf('PUT $path', answer, sent: sent);
   }
 
   static Future<void> _delete(String path, String token) async => _bodyOf('DELETE $path', await http.delete(Uri.parse('$_base$path'), headers: {'Authorization': 'Bearer $token'}));
@@ -691,6 +694,7 @@ class Given {
 
   static Future<Object?> _get(String path, String token) async {
     final answer = await http.get(Uri.parse('$_base$path'), headers: {'Authorization': 'Bearer $token'});
+    CaseRecord.current.request('GET $path', answer.statusCode, '', utf8.decode(answer.bodyBytes));
     if (answer.statusCode != 200) {
       throw StateError('GET $path answered ${answer.statusCode}: ${answer.body}');
     }
@@ -726,7 +730,9 @@ class Given {
     }
   }
 
-  static Map<String, dynamic> _bodyOf(String what, http.Response answer) {
+  /// What the API answered [what], [sent] being the JSON it was sent, once the case's record holds both (redix-api #216); a refusal throws.
+  static Map<String, dynamic> _bodyOf(String what, http.Response answer, {String sent = ''}) {
+    CaseRecord.current.request(what, answer.statusCode, sent, utf8.decode(answer.bodyBytes));
     if (answer.statusCode >= 300) {
       throw StateError('$what answered ${answer.statusCode}: ${answer.body}');
     }
