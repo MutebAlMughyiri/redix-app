@@ -25,25 +25,25 @@ void main() {
 
   test('a number or a money column takes a value not below zero with at most two decimals, in either digits', () {
     for (final holds in ['number', 'money']) {
-      expect(columnOf(holds).accepts('125.5'), isTrue, reason: holds);
-      expect(columnOf(holds).accepts('١٢٥'), isTrue, reason: holds);
-      expect(columnOf(holds).accepts('0'), isTrue, reason: holds);
+      expect(columnOf(holds).holds.accepts('125.5'), isTrue, reason: holds);
+      expect(columnOf(holds).holds.accepts('١٢٥'), isTrue, reason: holds);
+      expect(columnOf(holds).holds.accepts('0'), isTrue, reason: holds);
     }
   });
 
   test('a number or a money column refuses a value below zero, with more than two decimals, or no number', () {
     for (final holds in ['number', 'money']) {
-      expect(columnOf(holds).accepts('-5'), isFalse, reason: holds);
-      expect(columnOf(holds).accepts('12.345'), isFalse, reason: holds);
-      expect(columnOf(holds).accepts('كبير'), isFalse, reason: holds);
+      expect(columnOf(holds).holds.accepts('-5'), isFalse, reason: holds);
+      expect(columnOf(holds).holds.accepts('12.345'), isFalse, reason: holds);
+      expect(columnOf(holds).holds.accepts('كبير'), isFalse, reason: holds);
     }
   });
 
   test("a text column takes a value up to the API's columnValueMaxLength, and refuses a longer one", () {
     config.apply({'columnValueMaxLength': '5'});
 
-    expect(columnOf('text').accepts('أحمر'), isTrue);
-    expect(columnOf('text').accepts('أحمر داكن'), isFalse);
+    expect(columnOf('text').holds.accepts('أحمر'), isTrue);
+    expect(columnOf('text').holds.accepts('أحمر داكن'), isFalse);
   });
 
   test('redix-api #196 R8: a value is what a project may hold more than once', () {

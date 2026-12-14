@@ -457,7 +457,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (_asks(ColumnHolds.paymentMethod) && _payment.paymentMethodId.isNotEmpty) 'paymentMethodId': _payment.paymentMethodId,
     if (_asks(ColumnHolds.agreement)) 'isOutsideContract': _isOutside,
     if (_asks(ColumnHolds.file) && _file.attachmentId.isNotEmpty) 'attachmentId': _file.attachmentId,
-    'columnValues': {for (final column in _asked.where((column) => column.holds.isValue)) column.key: column.valueToSend(_valueOf(column))},
+    'columnValues': {for (final column in _asked.where((column) => column.holds.isValue)) column.key: column.holds.toSend(_valueOf(column))},
     'submit': submit,
   };
 
@@ -496,7 +496,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (_typedAmount <= 0) {
       return (refusal: 'expenses.invalidAmount', columnKey: '');
     }
-    final unfit = keyOf(_asked.where((column) => column.holds.isValue && !_isEmpty(column) && !column.accepts(_valueOf(column).trim())));
+    final unfit = keyOf(_asked.where((column) => column.holds.isValue && !_isEmpty(column) && !column.holds.accepts(_valueOf(column).trim())));
     if (unfit.isNotEmpty) {
       return (refusal: 'expenses.invalidColumnValue', columnKey: unfit);
     }

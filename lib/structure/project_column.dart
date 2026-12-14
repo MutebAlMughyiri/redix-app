@@ -2,21 +2,23 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../config/app_config.dart';
+import '../format/date_format.dart';
 import '../format/number_format.dart';
 
-/// What a column holds (redix-api #193, R3), as the API names it.
+/// What a column holds (redix-api #193, R3), as the API names it, and what each accepts, sends and shows: a member that names none takes the
+/// constructor's default (redix-api #156).
 enum ColumnHolds {
   /// Free text.
-  text,
+  text(accepts: _fitsColumn),
 
   /// A number, such as an area.
-  number,
+  number(accepts: _isMoneyNotNegative, toSend: _plainNumber),
 
   /// An amount of money.
-  money,
+  money(accepts: _isMoneyNotNegative, toSend: _plainNumber, shown: _asMoney),
 
   /// A date.
-  date,
+  date(shown: _asDay),
 
   /// One of the column's own choices (redix-api #196, D4).
   list,
@@ -25,7 +27,7 @@ enum ColumnHolds {
   toggle,
 
   /// The entry's date, which every table has (R7).
-  entryDate,
+  entryDate(shown: _asDay),
 
   /// «نوع الحركة», whether the entry adds its amount or takes it out, which a table asks or not (redix-api #211 D7).
   movement,
@@ -50,6 +52,18 @@ enum ColumnHolds {
 
   /// The entry's file.
   file;
+
+  const ColumnHolds({this.accepts = _anything, this.toSend = _asTyped, this.shown = _asTyped});
+
+  /// Whether an entry may give it [typed], as the API's structure.Accepts takes a value (FR-41, redix-api #107 R2): a number or money not negative with at most
+  /// two decimals; a text no longer than the API's columnValueMaxLength; anything else, which its picker gives.
+  final bool Function(String typed) accepts;
+
+  /// What the API is sent for [typed]: a number in Western digits with no separators, anything else as it is.
+  final String Function(String typed) toSend;
+
+  /// A kept value as the app writes it: a date as a day, money as money, anything else as kept.
+  final String Function(String kept) shown;
 
   /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
   /// column of each per project (G4).
@@ -111,19 +125,18 @@ class ProjectColumn {
 
 
   /// The choices an entry is offered, its own [chosen] one among them though it is stopped (redix-api #193, D4).
-  List<ColumnChoice> offeredTo(String chosen) => choices.where((choice) => choice.isOffered || choice.id == chosen).toList();
+  List<ColumnChoice> offeredTo(String chosen) => choices.where((choice) => choice.isOffered || choice.id == chosen).toList();}
 
-  /// Whether an entry may give it [typed], as the API's structure.Accepts takes a value (FR-41, redix-api #107 R2): a number or money not negative with at most two
-  /// decimals; any other value typed no longer than the API's columnValueMaxLength; a date and a choice, which their pickers give.
-  bool accepts(String typed) => switch (holds) {
-    ColumnHolds.number || ColumnHolds.money => isMoney(typed) && parseNumber(typed) >= 0,
-    ColumnHolds.text => !config.isTooLong(typed, Limit.columnValue),
-    _ => true,
-  };
+bool _anything(String typed) => true;
 
-  /// What the API is sent for [typed]: a number in Western digits with no separators, anything else as it is.
-  String valueToSend(String typed) {
-    final number = holds == ColumnHolds.number || holds == ColumnHolds.money ? parseNumber(typed) : double.nan;
-    return number.isNaN ? typed : number.toString();
-  }
-}
+String _asTyped(String typed) => typed;
+
+bool _fitsColumn(String typed) => !config.isTooLong(typed, Limit.columnValue);
+
+bool _isMoneyNotNegative(String typed) => isMoney(typed) && parseNumber(typed) >= 0;
+
+String _plainNumber(String typed) => parseNumber(typed).isNaN ? typed : parseNumber(typed).toString();
+
+String _asDay(String kept) => formatDate(DateTime.parse(kept));
+
+String _asMoney(String kept) => formatMoney(parseNumber(kept));

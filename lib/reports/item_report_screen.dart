@@ -102,7 +102,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     final descriptionIndex = columns.indexWhere((column) => column.holds == ColumnHolds.description);
     final details = [
       for (var index = 0; index < columns.length && index < row.values.length; index++)
-        if (index != descriptionIndex && row.values[index].isNotEmpty) '${columns[index].name}: ${_shown(columns[index], row.values[index])}',
+        if (index != descriptionIndex && row.values[index].isNotEmpty) '${columns[index].name}: ${columns[index].holds.shown(row.values[index])}',
     ];
     return ListTile(
       key: ItemReportScreen.rowKey(row.entryId),
@@ -113,13 +113,6 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
       trailing: Text(formatMoney(row.amount), key: ItemReportScreen.rowKey(row.entryId).trailing),
     );
   }
-
-  /// A value as the app writes what its column holds: a date as a day, an amount as money, anything else as kept.
-  static String _shown(ReportColumn column, String value) => switch (column.holds) {
-    ColumnHolds.entryDate || ColumnHolds.date => formatDate(DateTime.parse(value)),
-    ColumnHolds.money => formatMoney(parseNumber(value)),
-    _ => value,
-  };
 
   /// The [rows] of [table], each striped as its place says.
   Widget _rows(TableReport table, List<ItemEntryRow> rows) => Column(

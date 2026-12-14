@@ -10,7 +10,7 @@
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| A value is taken as its column holds it: a number or money not below zero with at most two decimals, a text of at most the API's `columnValueMaxLength`; a stopped choice is offered to no new entry | `ProjectColumn.accepts`, `ProjectColumn.offeredTo` | `project_column_test.dart` |
+| A value is taken as its column holds it: a number or money not below zero with at most two decimals, a text of at most the API's `columnValueMaxLength`; a stopped choice is offered to no new entry | `ColumnHolds.accepts`, `ProjectColumn.offeredTo` | `project_column_test.dart` |
 | redix-api #196 R8: a value is what a project may hold more than once | `ColumnHolds.isValue` | `project_column_test.dart`: redix-api #196 R8 |
 | Columns, read only, with «ثابت» on the five fixed columns, and the way in on the home with `manageStructure` (redix-api #196 R2, R7, D3, redix-app #126 R1, R2, AC-N03): **retired** 7 Dec 2026, the screen removed from the app (the owner: «remove التصنيفات الرئيسية البنود الاعمده from app»); the web shows them, redix-web-automation's `ColumnsTest` | | |
 | Adding, opening, changing, dragging and removing a column, a list's choices, the facts not offered twice, what a removal takes, and a finished project's gray button (redix-api #107 R2, #196 R2, D3, D4, D6, G2 to G4): **retired** 6 Dec 2026 on the phone (redix-app #126 D1); the web does them, redix-web-automation's `ColumnsTest` | | |
