@@ -1484,6 +1484,15 @@ mixin WordGetters {
   /// The word `notifications.addedToProject`.
   String get notificationsAddedToProject => text('notifications.addedToProject');
 
+  /// The word `notifications.addedToProjectTelegram`.
+  String get notificationsAddedToProjectTelegram => text('notifications.addedToProjectTelegram');
+
+  /// The word `notifications.androidApp`.
+  String get notificationsAndroidApp => text('notifications.androidApp');
+
+  /// The word `notifications.buttonsBelow`.
+  String get notificationsButtonsBelow => text('notifications.buttonsBelow');
+
   /// The word `notifications.dayWithdrawals`.
   String get notificationsDayWithdrawals => text('notifications.dayWithdrawals');
 
@@ -1499,6 +1508,12 @@ mixin WordGetters {
   /// The word `notifications.entrySubmitted`.
   String get notificationsEntrySubmitted => text('notifications.entrySubmitted');
 
+  /// The word `notifications.huaweiApp`.
+  String get notificationsHuaweiApp => text('notifications.huaweiApp');
+
+  /// The word `notifications.iphoneApp`.
+  String get notificationsIphoneApp => text('notifications.iphoneApp');
+
   /// The word `notifications.joinRequestApproved`.
   String get notificationsJoinRequestApproved => text('notifications.joinRequestApproved');
 
@@ -1513,6 +1528,9 @@ mixin WordGetters {
 
   /// The word `notifications.noConnection`.
   String get notificationsNoConnection => text('notifications.noConnection');
+
+  /// The word `notifications.openOnWeb`.
+  String get notificationsOpenOnWeb => text('notifications.openOnWeb');
 
   /// The word `notifications.permissionRequestApproved`.
   String get notificationsPermissionRequestApproved => text('notifications.permissionRequestApproved');
@@ -3368,9 +3386,6 @@ mixin WordGetters {
   /// The word `tables.untickWarning`.
   String get tablesUntickWarning => text('tables.untickWarning');
 
-  /// The word `telegram.linked`.
-  String get telegramLinked => text('telegram.linked');
-
   /// The word `telegram.shareNumber`.
   String get telegramShareNumber => text('telegram.shareNumber');
 
@@ -3379,6 +3394,9 @@ mixin WordGetters {
 
   /// The word `telegram.start`.
   String get telegramStart => text('telegram.start');
+
+  /// The word `telegram.stopped`.
+  String get telegramStopped => text('telegram.stopped');
 
   /// The word `timeZone.amman`.
   String get timeZoneAmman => text('timeZone.amman');
