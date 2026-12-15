@@ -55,7 +55,7 @@ void main() {
       await $(ChangeDialog.saveKey).tap();
       await $.gone($(UsersScreen.editRoleNameKey));
       await $.says(UsersScreen.nameKey(member.id), 'B');
-      await $.says(UsersScreen.detailsKey(member.id), '${member.email} · مشرف · $mobile');
+      await $.says(UsersScreen.detailsKey(member.id), '${member.email} · مشرف · +966${mobile.substring(1)}');
     });
 
     phoneCase('an empty role name shows nothing', ($) async {

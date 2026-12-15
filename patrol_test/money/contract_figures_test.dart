@@ -74,6 +74,7 @@ void main() {
       await reopenContracts($, manager);
       await $.contractStands(contract.id, paid: '300.00', remaining: '700.00');
       await $.back();
+      await $.pullDown();
       await $.homeFigures(surplus: '(300.00)', revenue: '0.00', expenses: '300.00');
       await $.accountStands(manager, account, '(300.00)');
     });
