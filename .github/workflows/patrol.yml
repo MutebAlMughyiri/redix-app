@@ -34,6 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REDIX_Environment: Dev
+      # A whole suite's page is Allure's, which reads each case's steps and bodies only when it is opened (redix-api #216, findings row 570).
+      REDIX_REPORT: allure
       REDIX_ADMIN_EMAIL: ci-admin@example.com
     steps:
       - uses: actions/checkout@v7
