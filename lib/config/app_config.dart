@@ -187,12 +187,12 @@ class AppConfig extends ChangeNotifier {
     _googleSignIn = _wholeOf(values, 'googleSignIn');
     _telegramSignIn = _wholeOf(values, 'telegramSignIn');
     _mustUpdate.value = thisBuild < _wholeOf(values, 'appMinimumBuild');
-    _updateLink = '${values['appUpdateLink'] ?? ''}';
+    _updateLink = values.text('appUpdateLink');
     notifyListeners();
   }
 
   /// The whole number [values] holds under [key]; zero for none.
-  static int _wholeOf(Map<String, dynamic> values, String key) => int.tryParse('${values[key] ?? ''}') ?? 0;
+  static int _wholeOf(Map<String, dynamic> values, String key) => int.tryParse(values.text(key)) ?? 0;
 }
 
 /// The app's one config, read at start.
