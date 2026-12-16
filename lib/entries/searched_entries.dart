@@ -37,16 +37,13 @@ class SearchedEntries extends NewestEntries {
     if (filter.chosenStatuses.isNotEmpty) 'statuses': [for (final status in filter.chosenStatuses) status.name],
     if (filter.hasPeriod) 'from': apiDate(filter.period.start),
     if (filter.hasPeriod) 'to': apiDate(filter.period.end),
-    if (filter.hasEnteredOn) 'enteredFrom': apiDate(filter.enteredOn.start),
-    if (filter.hasEnteredOn) 'enteredTo': apiDate(filter.enteredOn.end),
     if (filter.hasNumber) 'number': '${filter.number}',
     if (attachable) 'attachable': 'true',
   };
 
-  /// Shows the first page with nothing typed or chosen, as the Entries screen and the share screen open: a search does not outlive its screen (redix-app #104, D4); given
-  /// [enteredOn], a day yyyy-MM-dd, the entries a day's notice opens (redix-api #121 R2).
-  void open({String enteredOn = ''}) {
-    filter = EntryFilter(enteredOn: enteredOn);
+  /// Shows the first page with nothing typed or chosen, as the Entries screen and the share screen open: a search does not outlive its screen (redix-app #104, D4).
+  void open() {
+    filter = EntryFilter();
     openFirstPage();
     _count();
   }

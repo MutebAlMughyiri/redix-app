@@ -576,15 +576,6 @@ class Given {
   /// What [person] was told, newest first, as the API lists it.
   static Future<List<Map<String, dynamic>>> notifications(Person person) async => (await _getList('/notifications', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
-  /// [person] is told of the day's withdrawals at the minute [at], in Riyadh's time, their project's zone (redix-api #121 R1).
-  static Future<void> dailyNoticeAt(Person person, DateTime at) async {
-    final riyadh = at.toUtc().add(const Duration(hours: 3));
-    await _put('/me/daily-notice', {'isOn': true, 'at': '${riyadh.hour.toString().padLeft(2, '0')}:${riyadh.minute.toString().padLeft(2, '0')}'}, await _tokenOf(person));
-  }
-
-  /// [person]'s day's notice setting, as `GET /me/daily-notice` answers it: isOn and at.
-  static Future<Map<String, dynamic>> dailyNotice(Person person) async => await _get('/me/daily-notice', await _tokenOf(person)) as Map<String, dynamic>;
-
   /// [person]'s email choices, as the API keeps them (redix-api #124).
   static Future<Map<String, dynamic>> emailChoices(Person person) async => await _get('/me/emails', await _tokenOf(person)) as Map<String, dynamic>;
 

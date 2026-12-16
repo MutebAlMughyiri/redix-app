@@ -178,8 +178,6 @@ lib/
     waiting_figures.dart    What waits for approval, as two figures: expenses, which lower the surplus once approved, and revenue, which raises it
     year_chips.dart         A year chosen as chips, from this year back to firstYear
   settings/
-    daily_notice.dart       «تنبيه سحوبات اليوم»: whether the person is told of the day's withdrawals, and when, read and kept through /me/daily-notice (redix-api #121)
-    daily_notice_dialog.dart Its dialog: what it is for, on or off, and the time on the phone's clock
     default_project_sheet.dart The choice of the default project, from Settings: every project the user may open with a tick, the default one ticked
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email

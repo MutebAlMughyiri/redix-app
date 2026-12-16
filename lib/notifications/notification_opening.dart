@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 
 import '../approvals/approvals_screen.dart';
-import '../entries/entries_screen.dart';
 import '../entries/entry_link_screen.dart';
 import '../home/home_screen.dart';
 import '../projects/projects.dart';
@@ -17,7 +16,7 @@ import '../users/permission_requests_screen.dart';
 import 'notification_row.dart';
 import 'notifications.dart';
 
-/// The screen a notification of each kind opens in its project, a day's notice the entries entered on its day (redix-api #121 R2), a welcome the project's Home
+/// The screen a notification of each kind opens in its project, a welcome the project's Home
 /// (redix-api #124 R3); any other kind opens its entry (UC-036, redix-api #112 R6). A rejected join request names no project, so it opens the project list, where
 /// the request says why (redix-api #202 D4, G6).
 final _screens = <String, String Function(NotificationRow row)>{
@@ -27,7 +26,6 @@ final _screens = <String, String Function(NotificationRow row)>{
   'permissionRequestRejected': (row) => MyPermissionsScreen.pathOf(row.projectId),
   'joinRequested': (row) => JoinRequestsScreen.pathOf(row.projectId),
   'joinRequestApproved': (row) => HomeScreen.pathOf(row.projectId),
-  'dayWithdrawals': (row) => EntriesScreen.enteredOnPathOf(row.projectId, row.day),
   'addedToProject': (row) => HomeScreen.pathOf(row.projectId),
 };
 

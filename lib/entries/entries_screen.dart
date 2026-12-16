@@ -31,10 +31,7 @@ import 'swipeable_entry_card.dart';
 /// again; tapping one opens it read only (redix-app #90).
 class EntriesScreen extends StatefulWidget {
   /// The entries of [project], in [entries], ready to type a search when [startsSearching].
-  const EntriesScreen({super.key, required this.project, required this.entries, required this.session, this.startsSearching = false, this.enteredOn = ''});
-
-  /// The day, yyyy-MM-dd, whose withdrawals it opens on, as a day's notice asks (redix-api #121 R2); empty for none.
-  final String enteredOn;
+  const EntriesScreen({super.key, required this.project, required this.entries, required this.session, this.startsSearching = false});
 
   /// The session its changes go through: coming back from an entry reads the list again only when the API accepted a change there (redix-app #122 R8).
   final Session session;
@@ -47,9 +44,6 @@ class EntriesScreen extends StatefulWidget {
 
   /// The address of the screen for the project [projectId], ready to type a search.
   static String searchPathOf(String projectId) => '/projects/$projectId/entries?search=1';
-
-  /// The address of the screen for the project [projectId], on the expense kinds' entries entered on [day], yyyy-MM-dd: what a day's notice opens (UC-076 R5).
-  static String enteredOnPathOf(String projectId, String day) => '/projects/$projectId/entries?enteredOn=$day';
 
   /// The filter showing the user's own alone, on or off.
   static const mineKey = Key('entries.mine');
@@ -68,9 +62,6 @@ class EntriesScreen extends StatefulWidget {
 
   /// The filter of the period.
   static const periodKey = Key('entries.period');
-
-  /// The filter of «تاريخ الإدخال», the days the entries were entered on (redix-api #121 D8).
-  static const enteredOnKey = Key('entries.enteredOn');
 
   /// The filter of the «رقم القيد», which asks for the number (redix-api #128, D4).
   static const numberKey = Key('entries.number');
@@ -110,7 +101,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
   @override
   void initState() {
     super.initState();
-    widget.entries.open(enteredOn: widget.enteredOn);
+    widget.entries.open();
   }
 
   /// Changes the filter by [change] and reads the entries again from the first page.
@@ -121,22 +112,18 @@ class _EntriesScreenState extends State<EntriesScreen> {
 
   void _toggle<T>(Set<T> chosen, T value) => _change(() => chosen.contains(value) ? chosen.remove(value) : chosen.add(value));
 
-  /// Asks for the days a period keeps, starting from [current], and keeps those chosen by [keep]: the entry's own date, or the day it was entered.
-  Future<void> _pickPeriod(DateTimeRange current, void Function(DateTimeRange chosen) keep) async {
+  Future<void> _pickPeriod() async {
     final now = DateTime.now();
     final chosen = await showDateRangePicker(
       context: context,
       firstDate: DateTime(widget.project.startDate.year),
       lastDate: DateTime(now.year + 1, 12, 31),
-      initialDateRange: current == EntryFilter.anyTime ? null : current,
+      initialDateRange: _filter.hasPeriod ? _filter.period : null,
     );
     if (chosen != null && mounted) {
-      _change(() => keep(chosen));
+      _change(() => _filter.period = chosen);
     }
   }
-
-  /// A period filter's chip: [word] alone, or [word] and the days of [period] once chosen.
-  String _periodLabel(String word, DateTimeRange period) => period == EntryFilter.anyTime ? word : '$word: ${formatDate(period.start)} – ${formatDate(period.end)}';
 
   /// Asks for the «رقم القيد» the list keeps, on a number keyboard, in the house's one-field dialog (redix-api #128, D4); saving it empty keeps every number.
   Future<void> _askNumber(Words words) => showDialog<void>(
@@ -184,15 +171,9 @@ class _EntriesScreenState extends State<EntriesScreen> {
     ),
     FilterLine.toggle(
       key: EntriesScreen.periodKey,
-      label: _periodLabel(words.entriesPeriod, _filter.period),
+      label: _filter.hasPeriod ? '${words.entriesPeriod}: ${formatDate(_filter.period.start)} – ${formatDate(_filter.period.end)}' : words.entriesPeriod,
       isOn: _filter.hasPeriod,
-      onChanged: (_) => _pickPeriod(_filter.period, (chosen) => _filter.period = chosen),
-    ),
-    FilterLine.toggle(
-      key: EntriesScreen.enteredOnKey,
-      label: _periodLabel(words.entriesEnteredOn, _filter.enteredOn),
-      isOn: _filter.hasEnteredOn,
-      onChanged: (_) => _pickPeriod(_filter.enteredOn, (chosen) => _filter.enteredOn = chosen),
+      onChanged: (_) => _pickPeriod(),
     ),
     FilterLine.toggle(
       key: EntriesScreen.numberKey,

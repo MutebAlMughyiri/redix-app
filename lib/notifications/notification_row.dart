@@ -12,7 +12,6 @@ class NotificationRow {
       projectId = json['projectId'] as String,
       projectName = json['projectName'] as String,
       entryId = json['entryId'] as String,
-      day = json['day'] as String,
       at = momentOf(json['at'] as String),
       isRead = json['isRead'] as bool;
 
@@ -30,9 +29,6 @@ class NotificationRow {
 
   /// The entry tapping it opens.
   final String entryId;
-
-  /// The day a day's notice is about, yyyy-MM-dd, whose withdrawals tapping it opens; empty for the other kinds (redix-api #121 D7).
-  final String day;
 
   /// When it happened.
   final DateTime at;

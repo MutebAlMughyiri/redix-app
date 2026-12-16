@@ -73,7 +73,6 @@ import 'projects/registered_projects.dart';
 import 'projects/time_zones.dart';
 import 'projects/registered_projects_screen.dart';
 import 'projects/project.dart';
-import 'settings/daily_notice.dart';
 import 'settings/email_choices.dart';
 import 'settings/payment_methods.dart';
 import 'settings/payment_methods_screen.dart';
@@ -191,7 +190,6 @@ class _RedixAppState extends State<RedixApp> {
   late final _registered = RegisteredProjects(widget.session);
   late final _notifications = Notifications(widget.session);
   late final _pushes = Pushes(widget.session, widget.pushServices, onArrival: () => unawaited(_notifications.load()), onTap: _openTold);
-  late final _dailyNotice = DailyNotice(widget.session);
   late final _emailChoices = EmailChoices(widget.session);
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
   late final _permissionRequestsOf = _kept((projectId) => PermissionRequests(widget.session, projectId));
@@ -261,7 +259,6 @@ class _RedixAppState extends State<RedixApp> {
           project: _projectOf(state),
           language: widget.language,
           localConfig: widget.localConfig,
-          dailyNotice: _dailyNotice,
           emailChoices: _emailChoices,
         ),
       ),
@@ -473,7 +470,6 @@ class _RedixAppState extends State<RedixApp> {
           entries: _searchedEntriesOf(state.projectId),
           session: widget.session,
           startsSearching: state.uri.queryParameters.containsKey('search'),
-          enteredOn: state.query('enteredOn'),
         ),
       ),
     ],
