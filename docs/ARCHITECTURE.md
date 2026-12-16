@@ -325,3 +325,4 @@ A screen reads what it shows when it shows it, and again only after a change the
 | --- | --- | --- |
 | Widget tests | `test/` | With the API and secure storage replaced by fakes from `app_harness.dart`, on every `flutter test`; none added since 7 Dec 2026, a new rule gets a Patrol test |
 | End-to-end | `patrol_test/` | The real app on an emulator against the real API; each test also takes the user guide's screenshots |
+| Coverage | `tool/coverage.ps1` | Nightly, once every Patrol group has passed: the share of `lib`'s hand-written lines Patrol and the widget tests run together, failing below the floor in `.github/workflows/patrol.yml`, which only rises; the rule is redix-api's [Tests](https://github.com/MutebAlMughyiri/redix-api/blob/main/docs/ARCHITECTURE.md#tests) (redix-app #117) |
