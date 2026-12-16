@@ -95,6 +95,7 @@ void main() {
       await $.tapOn(EntriesScreen.rowKey(entry));
       await $.tapOn(AddEntryScreen.removeKey);
       await $.tapOn(AddEntryScreen.removeKey.confirm);
+      await $.messageShows('swipe.removed');
       await $.gone($(EntriesScreen.rowKey(entry)));
       await Pc.markCalls();
       await $.tapOn(messageKeyOf('swipe.removed').icon);
