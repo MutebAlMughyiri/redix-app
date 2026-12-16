@@ -108,6 +108,10 @@ import 'users/joiners.dart';
 import 'users/permission_requests_screen.dart';
 import 'entries/searched_entries.dart';
 import 'launcher/launcher_add_entry.dart';
+import 'notifications/notification_opening.dart';
+import 'notifications/notification_row.dart';
+import 'push/push_service.dart';
+import 'push/pushes.dart';
 
 /// Starts the app with every call through one [callsClient], made once so its connection to the API is reused (redix-api findings row 557), which
 /// keeps each call in Netoscope in a build whose config file turns `NETWORK_INSPECTOR` on (qa's).
@@ -141,8 +145,9 @@ Future<void> _start() async {
 
 /// The app: its theme, its languages, and its screens. Without a session every screen leads to sign-in.
 class RedixApp extends StatefulWidget {
-  /// The app, signed in through [session], shown in [language], keeping this phone's choices in [localConfig], and reaching the phone's camera and files through [capture].
-  const RedixApp({super.key, required this.session, required this.language, required this.localConfig, this.capture = const InvoiceCapture()});
+  /// The app, signed in through [session], shown in [language], keeping this phone's choices in [localConfig], reaching the phone's camera and files through [capture], and reached by
+  /// [pushServices] while closed.
+  const RedixApp({super.key, required this.session, required this.language, required this.localConfig, this.capture = const InvoiceCapture(), this.pushServices = Pushes.phoneServices});
 
   /// The signed-in session the screens depend on.
   final Session session;
@@ -155,6 +160,9 @@ class RedixApp extends StatefulWidget {
 
   /// The phone's camera and files.
   final InvoiceCapture capture;
+
+  /// The services that push the bell's notifications to the phone.
+  final List<PushService> pushServices;
 
   @override
   State<RedixApp> createState() => _RedixAppState();
@@ -182,6 +190,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _sync = ProjectSync(widget.session);
   late final _registered = RegisteredProjects(widget.session);
   late final _notifications = Notifications(widget.session);
+  late final _pushes = Pushes(widget.session, widget.pushServices, onArrival: () => unawaited(_notifications.load()), onTap: _openTold);
   late final _dailyNotice = DailyNotice(widget.session);
   late final _emailChoices = EmailChoices(widget.session);
   late final _usersOf = _kept((projectId) => Users(widget.session, projectId));
@@ -591,7 +600,20 @@ class _RedixAppState extends State<RedixApp> {
     _sharing = widget.capture.shared().listen(_openShared);
     _lifecycle = AppLifecycleListener(onResume: _renew);
     unawaited(LauncherAddEntry.listen(_router.go));
+    unawaited(_pushes.start());
     widget.session.access.addListener(_forgetEntriesOnceClosed);
+  }
+
+  /// Opens what a tapped push is about, once the projects are read (redix-app #52 R3, R4).
+  Future<void> _openTold(NotificationRow row) async {
+    await _projects.load();
+    row.open(_router, _notifications, _projects);
+  }
+
+  /// What speaks the app's language outside it: the icon's menu and the widget (redix-app #86 R5), and the pushes (redix-app #52 R12).
+  void _tellOutside(String language, Words words) {
+    unawaited(LauncherAddEntry.showWords(words));
+    _pushes.speak(language);
   }
 
   /// On coming back to the screen, renews the session and reads the config again, which may now require a newer build (redix-app #129 R3, D4).
@@ -612,6 +634,7 @@ class _RedixAppState extends State<RedixApp> {
     unawaited(_sharing.cancel());
     widget.session.access.removeListener(_forgetEntriesOnceClosed);
     _lifecycle.dispose();
+    _pushes.dispose();
     _router.dispose();
     _outbox.dispose();
     super.dispose();
@@ -633,7 +656,7 @@ class _RedixAppState extends State<RedixApp> {
         locale: widget.language.locale,
         onGenerateTitle: (context) => Words.of(context).appTitle,
         localizationsDelegates: [
-          WordsDelegate(_wordsAttempt, onRefreshed: _reloadWords, onLoaded: LauncherAddEntry.showWords),
+          WordsDelegate(_wordsAttempt, onRefreshed: _reloadWords, onLoaded: _tellOutside),
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,

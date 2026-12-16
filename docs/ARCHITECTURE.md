@@ -119,6 +119,7 @@ lib/
   legal/
     legal_page.dart         The two pages the API serves to anyone, opened in the phone's browser so the app keeps no second copy (redix-api #143)
   notifications/
+    notification_opening.dart What a tap on a notification does, the same on its row in the bell and on its push (redix-app #52 R3)
     notification_row.dart   Something a person was told: its words come from kind, in their language
     notifications.dart      What the signed-in person was told
     notifications_bell.dart The way to what the person was told, counting what they have not seen
@@ -133,6 +134,9 @@ lib/
     pending_entry.dart      An entry waiting on this phone for the network
     project_sync.dart       Keeps on the phone what a project's screens read, so that an entry can be entered with no network
     waiting_screen.dart     What waits on this phone for the project: an entry the network has not taken yet, or one the API refused, which waits for its author
+  push/
+    push_service.dart       A service that reaches a phone while REDIX is closed, Google's and Huawei's, the one file that imports their packages (redix-app #52 R5)
+    pushes.dart             The bell's notifications on the phone while REDIX is closed: keeps what reaches this phone on the session, and opens what a tapped push is about
   projects/
     default_project_toggle.dart Makes project the default project of session, or clears it when it already is, the one way the star and Settings both change it
     member.dart             Someone in a project, as a person choosing among them sees them

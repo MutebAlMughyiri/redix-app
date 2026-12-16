@@ -45,6 +45,7 @@ android {
         versionName = flutter.versionName
         manifestPlaceholders["appName"] = dartDefines["APP_NAME"] ?: "REDIX"
         manifestPlaceholders["linkHost"] = dartDefines["LINK_HOST"] ?: "redix.test"
+        manifestPlaceholders["huaweiApp"] = dartDefines["HUAWEI_APP"] ?: ""
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }

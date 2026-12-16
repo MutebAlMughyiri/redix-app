@@ -2,7 +2,7 @@
 
 # UC-036: See what you were told
 
-**Purpose:** a bell on the project list and the project's home counts what was not seen, and opens the list. Tapping one opens what it is about.
+**Purpose:** a bell on the project list and the project's home counts what was not seen, and opens the list. Tapping one opens what it is about. While REDIX is closed, the same notification reaches the phone as a push, and tapping it does what its row does (redix-app #52).
 
 **Who uses it:** everyone signed in.
 
@@ -12,12 +12,28 @@
 | A decision on your entry | The project's entries, with that entry's actions open |
 | A decision on your project | The project list, which says why |
 
-**Not built:** a push to a closed phone, which needs Firebase and Huawei accounts, and a phone token to register. The list is read when these screens open. Findings row 114 "UC-036, push to a closed phone" says what is missing.
+## Pushed to the phone (redix-app #52)
+
+`Pushes` asks Firebase first, then Huawei Push Kit, for what reaches this phone, and keeps the first answer on the session with `PUT /me/push`, in the app's language. It asks once someone is signed in, at each start, and keeps it again when the language changes. A phone with neither service, or a build without their keys, gets no push and the app goes on; the iPhone waits for REDIX's Apple team. `lib/push/push_service.dart` alone imports Google's and Huawei's packages.
+
+| A build's setting | What it is |
+| --- | --- |
+| `FIREBASE_APP`, `FIREBASE_KEY`, `FIREBASE_PROJECT` | The environment's Firebase app id, the project's API key and the project's id; with no key, Firebase is not asked |
+| `HUAWEI_APP` | The environment's Huawei app id, which the Android manifest carries too; empty, Push Kit is not asked |
+
+Test builds get them from CI's secrets; `config/` holds none, so a build on the PC is pushed nothing unless they are passed with `--dart-define`.
 
 | Rule | Code | Test |
 | --- | --- | --- |
 | The bell counts what was not seen | `Notifications.unread`, `NotificationsBell` | `the bell counts what was not seen` |
 | The list says what happened and where, in the phone's language | `NotificationsScreen` | `the list says what happened, in which project, in the words of the phone` |
-| AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationsScreen._open`, `EntryLinkScreen` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
-| Tapping what waits opens the inbox | `NotificationsScreen._open` | `tapping what waits for a decision opens the inbox` |
-| Tapping a decided project goes to the project list | `NotificationsScreen._open` | `tapping a decided project goes to the project list, which says why` |
+| AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationOpening.open`, `EntryLinkScreen` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
+| Tapping what waits opens the inbox | `NotificationOpening.open` | `tapping what waits for a decision opens the inbox` |
+| Tapping a decided project goes to the project list | `NotificationOpening.open` | `tapping a decided project goes to the project list, which says why` |
+| R2: what reaches the phone is kept on its session once signed in, through the service the phone has | `Pushes`, `PushService` | Patrol: `R2: the phone's token is kept on its session once signed in, through the service the phone has` |
+| R3: tapping a push opens what its row in the bell opens | `Pushes`, `NotificationOpening.open` | Patrol: `R3: tapping a push opens what its row in the bell opens` |
+| R4: with the app closed, tapping opens the app and then that screen, after sign-in when the session has ended | `Pushes` | Patrol: `R4: the push that opens the app opens its screen`, `R4: tapped while signed out, it opens its screen after sign-in` |
+| R12: pushes come in the app's language | `Pushes.speak` | Patrol: `R12: the token is sent again when Settings changes the language` |
+| R13: with the app open, a push raises the bell's count and shows no banner | `Pushes` | Patrol: `R13: a push that arrives while the app is open raises the bell's count` |
+| R14: Android 13 and later ask for permission to notify once, after the first sign-in; refusing changes nothing else | `GooglePush.register` | By hand on the emulator with made-up keys, 16 Dec 2026: asked once, refused, not asked at the next start |
+| R15: the status-bar icon is the logo in one color | `drawable/ic_notification.xml` | On a phone, with the services' keys |

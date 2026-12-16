@@ -59,6 +59,15 @@ jobs:
         run: |
           echo "$KEY" | base64 -d > android/upload.jks
           printf 'storeFile=../upload.jks\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$PASSWORD" "$PASSWORD" > android/key.properties
+      - name: The build's Firebase and Huawei apps, which push the bell's notifications to a closed phone (redix-app #52), from the secrets, never in the repo; without them it is pushed nothing
+        env:
+          ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_APP: ${{ secrets[format('FIREBASE_ANDROID_APP_ID_{0}', inputs.build)] }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_ANDROID_KEY }}
+          HUAWEI_APP: ${{ secrets[format('HUAWEI_APP_ID_{0}', inputs.build)] }}
+        run: |
+          FIREBASE_PROJECT=$(jq -r .project_id <<< "$ACCOUNT") jq '. + (env | {FIREBASE_APP, FIREBASE_KEY, FIREBASE_PROJECT, HUAWEI_APP})' "$RUNNER_TEMP/build.json" > "$RUNNER_TEMP/push.json"
+          mv "$RUNNER_TEMP/push.json" "$RUNNER_TEMP/build.json"
       # One processor, 64-bit ARM: every phone of the last years, the HUAWEI among them, in an APK of 48 MB, not the 94 MB the 32-bit ARM
       # and x86 builds beside it made; the build itself is 8 seconds shorter (runs 44770451611 and 44771949280).
       - run: flutter build apk --release --target-platform android-arm64 --dart-define-from-file=$RUNNER_TEMP/build.json --dart-define=COMMIT=${GITHUB_SHA::7} --build-number=$GITHUB_RUN_NUMBER

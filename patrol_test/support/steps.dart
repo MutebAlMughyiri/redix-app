@@ -30,6 +30,7 @@ import 'package:redix/words/language_switch.dart';
 import 'package:redix/words/words.dart';
 
 import 'given.dart';
+import 'handed_push.dart';
 import 'made_up_invoice.dart';
 import 'pc.dart';
 import 'report.dart';
@@ -101,7 +102,7 @@ extension Steps on PatrolIntegrationTester {
     if (forgetsCodeAsked) {
       await _localConfig.forgetCodeAsked();
     }
-    await pumpWidgetAndSettle(RedixApp(session: _session, language: language, localConfig: _localConfig, capture: CameraWithAPicture()));
+    await pumpWidgetAndSettle(RedixApp(session: _session, language: language, localConfig: _localConfig, capture: CameraWithAPicture(), pushServices: HandedPush.services));
     _appIsOpen = true;
   }
 

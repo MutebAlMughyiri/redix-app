@@ -97,9 +97,9 @@ class WordsDelegate extends LocalizationsDelegate<Words> {
   /// Called when words fetched in the background differ from those shown, so the app makes a new attempt and shows them at once.
   final VoidCallback onRefreshed;
 
-  /// Called with the words each time they load, at start, at a change of language and at a retry, for what shows them outside the app: the icon's menu and the
+  /// Called with the language and its words each time they load, at start, at a change of language and at a retry, for what shows them outside the app: the icon's menu and the
   /// home-screen widget (redix-app #86 R5).
-  final ValueChanged<Words> onLoaded;
+  final void Function(String language, Words words) onLoaded;
 
   @override
   bool isSupported(Locale locale) => Words.languages.contains(locale.languageCode);
@@ -107,7 +107,7 @@ class WordsDelegate extends LocalizationsDelegate<Words> {
   @override
   Future<Words> load(Locale locale) async {
     final words = await Words.load(locale.languageCode, onRefreshed: onRefreshed);
-    onLoaded(words);
+    onLoaded(locale.languageCode, words);
     return words;
   }
 

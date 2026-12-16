@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo of assets/icon/icon_foreground.svg in one color, the push notifications' icon in the status bar (redix-app #52 R15). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="640"
+    android:viewportHeight="640">
+    <group
+        android:translateX="-192"
+        android:translateY="-195">
+        <path
+            android:pathData="M276,430 L512,250 L748,430"
+            android:strokeWidth="76"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M410,444 V780 M410,492 H560 A104,104 0 0,1 560,700 H410 M536,700 L640,780"
+            android:strokeWidth="96"
+            android:strokeColor="#FFFFFF" />
+    </group>
+</vector>

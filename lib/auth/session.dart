@@ -368,15 +368,14 @@ class Session extends ChangeNotifier {
 
   /// Sends [body] as JSON to the API [path] as the signed-in user, asking for its words in [language] when one is named (redix-api #127). An expired access token is renewed
   /// once and the request sent again; a session the API refuses to renew ends.
-  Future<http.Response> post(String path, Map<String, Object> body, {String language = ''}) => _remember(_send(() => timed(apiClient.post(
-    apiUri(path),
-    headers: {...jsonHeaders, ..._authorized, if (language.isNotEmpty) 'Accept-Language': language},
-    body: jsonEncode(body),
-  ))));
+  Future<http.Response> post(String path, Map<String, Object> body, {String language = ''}) =>
+      _remember(_send(() => timed(apiClient.post(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body)))));
 
-  /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), renewing an expired access token like [post].
-  Future<http.Response> put(String path, Map<String, Object> body) =>
-      _remember(_send(() => timed(apiClient.put(apiUri(path), headers: {...jsonHeaders, ..._authorized}, body: jsonEncode(body)))));
+  /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), in [language] and renewing an expired access token like [post].
+  Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) =>
+      _remember(_send(() => timed(apiClient.put(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body)))));
+
+  Map<String, String> _jsonIn(String language) => {...jsonHeaders, ..._authorized, if (language.isNotEmpty) 'Accept-Language': language};
 
   /// Deletes what the API [path] names (redix-api #98), renewing an expired access token like [post].
   Future<http.Response> delete(String path) => _remember(_send(() => timed(apiClient.delete(apiUri(path), headers: _authorized))));
