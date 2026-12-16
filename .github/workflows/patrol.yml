@@ -5,7 +5,8 @@ name: Patrol
 
 on:
   schedule:
-    - cron: '0 23 * * *'
+    # 02:23 in Riyadh, off the hour, which GitHub starts latest.
+    - cron: '23 23 * * *'
   workflow_dispatch:
 
 jobs:
