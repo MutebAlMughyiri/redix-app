@@ -2,7 +2,7 @@ name: redix
 description: "REDIX: Real Estate Development Intelligence"
 publish_to: 'none'
 
-version: 1.0.4+1
+version: 1.0.5+1
 
 environment:
   sdk: ^3.13.7
