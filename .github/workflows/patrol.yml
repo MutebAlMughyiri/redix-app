@@ -9,6 +9,10 @@ on:
     - cron: '23 23 * * *'
   workflow_dispatch:
 
+# The machine keeps Riyadh's time, as the PC and the phones do: the emulator takes its zone from it, so its "today" is the projects' own day, which turns at 21:00 UTC.
+env:
+  TZ: Asia/Riyadh
+
 jobs:
   patrol:
     # Seven groups of folders, each on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts
