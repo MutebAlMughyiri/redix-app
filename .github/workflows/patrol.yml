@@ -65,17 +65,20 @@ jobs:
         env:
           REDIX_EMAIL_FOLDER: ${{ runner.temp }}/emails
         run: bash redix-api/ci/dev-server.sh ${{ matrix.group.channels }} true
-      # Fourteen jobs downloading the same Gradle and Maven packages at once were refused by Maven Central ("Too Many Requests") on 19 and 21 Dec,
-      # which ended a group before its first case; kept between runs, they are downloaded once.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      # Fourteen jobs downloading the same Gradle and Maven packages at once were refused by Maven Central ("Too Many Requests") on 19 and 21 Dec,
+      # which ended a group before its first case; kept between runs, they are downloaded once. The key is Patrol's own: setup-java's Gradle cache
+      # shares its key with test-builds.yml, whose packages hold no test's, and a cache found under its key is never saved again.
       - uses: actions/cache@v6
         with:
-          path: ~/.m2/repository
-          key: maven-${{ hashFiles('redix-api-automation/pom.xml') }}
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: patrol-packages-${{ hashFiles('redix-app/pubspec.lock', 'redix-app/android/**/*.gradle*', 'redix-api-automation/pom.xml') }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
