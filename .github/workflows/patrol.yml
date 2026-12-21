@@ -65,10 +65,17 @@ jobs:
         env:
           REDIX_EMAIL_FOLDER: ${{ runner.temp }}/emails
         run: bash redix-api/ci/dev-server.sh ${{ matrix.group.channels }} true
+      # Fourteen jobs downloading the same Gradle and Maven packages at once were refused by Maven Central ("Too Many Requests") on 19 and 21 Dec,
+      # which ended a group before its first case; kept between runs, they are downloaded once.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('redix-api-automation/pom.xml') }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
