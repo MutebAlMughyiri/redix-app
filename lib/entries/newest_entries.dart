@@ -60,12 +60,6 @@ class NewestEntries extends ProjectEntries {
     }
   }
 
-  @override
-  void dispose() {
-    _localConfig.removeListener(_followCount);
-    super.dispose();
-  }
-
   /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most
   /// and keeps Show more (redix-api #212 R8); as many as show before pageMost is first read.
   int get _mostPages => config.pageMost == 0 ? _pages : max(1, config.pageMost ~/ _localConfig.entriesShown);

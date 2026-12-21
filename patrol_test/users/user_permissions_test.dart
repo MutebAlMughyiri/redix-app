@@ -76,6 +76,20 @@ void main() {
       await $.gone($(UsersScreen.nameKey(member.id)));
     });
 
+    phoneCase('pulling down reads again what they hold, as another manager changed it meanwhile', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager);
+      await onPermissions($, manager, member.id);
+      final key = UserPermissionsScreen.permissionKey(Permission.seeApprovals);
+      await $.goTo($(key));
+      expect($.isTicked(key), isFalse);
+      await Given.ticked(member, [Permission.seeApprovals], by: manager);
+      await $.pullDown();
+      await $.goTo($(key));
+      await $.until(() => $.isTicked(key));
+      expect($.isTicked(key), isTrue);
+    });
+
     phoneCase('a refusal shows its word, and nothing changes', ($) async {
       final manager = await Given.manager();
       await $.fromTheHome(manager, HomeScreen.usersKey(manager.projectId));

@@ -24,6 +24,9 @@ class HandedPush implements PushService {
   static final _taps = StreamController<String>.broadcast();
   static var _opening = '';
 
+  /// The service hands the phone a new token, as each does now and then.
+  static void renew() => _tokens.add('stand-in-${const Uuid().v4()}');
+
   /// A push arrives while the app is open.
   static void arrive() => _arrivals.add(null);
 
@@ -50,7 +53,7 @@ class HandedPush implements PushService {
     if (!isOnThePhone) {
       throw PlatformException(code: 'SERVICE_NOT_AVAILABLE');
     }
-    _tokens.add('stand-in-${const Uuid().v4()}');
+    renew();
   }
 
   @override

@@ -39,6 +39,9 @@ class Pc {
   /// Closes Notepad with nothing saved, so a case leaves no note on the phone.
   static Future<void> closeNotepad() => _ask('notepad/close');
 
+  /// Closes the other app a case opened over this one, once it is in front, so it cannot come back over a later case.
+  static Future<void> closeTheAppInFront() => _ask('front/close');
+
   /// Whether the phone has HUAWEI's Notepad, to send a shared text to: the CI emulator has none (findings row 268).
   static Future<bool> hasNotepad() async => await _status('notepad/installed') == 200;
 

@@ -41,6 +41,18 @@ void main() {
       await $.onTheList(manager);
     });
 
+    phoneCase('the keyboard\'s done key asks for the code, says why a wrong one is refused, and signs in with the right one', ($) async {
+      final manager = await Given.manager();
+      await $.startApp();
+      await $.fillAndPressDone(SignInScreen.loginKey, manager.email);
+      await $.reach($(EmailCodeScreen.codeKey));
+      final code = await Pc.codeFor(manager.email);
+      await $.fillAndPressDone(EmailCodeScreen.codeKey, code == '000000' ? '000001' : '000000');
+      await $.says(EmailCodeScreen.messageKey, $.words.signInCodeWrong);
+      await $.fillAndPressDone(EmailCodeScreen.codeKey, code);
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+    });
+
     phoneCase('redix-api findings row 445: the app closed while the mail is read reopens at the code screen, and the code still signs in', ($) async {
       final manager = await Given.manager();
       await $.startApp();
@@ -89,6 +101,18 @@ void main() {
       await $.restartApp();
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
       expect($(SignInScreen.loginKey), findsNothing);
+    });
+
+    phoneCase('started as the phone starts it, the app opens the kept session, and signing out leads to sign-in', ($) async {
+      final manager = await Given.manager();
+      await $.onTheList(manager);
+      await $.startAsThePhoneDoes();
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+      expect($(SignInScreen.loginKey), findsNothing);
+      await $.signOutFromTheList();
+      await $.reach($(SignInScreen.loginKey));
+      await $.restartApp();
+      await $.reach($(SignInScreen.loginKey));
     });
 
     phoneCase('FR-16: without a network a kept session stays open, and work goes on', ($) async {

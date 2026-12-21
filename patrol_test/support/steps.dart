@@ -79,6 +79,16 @@ extension Steps on PatrolIntegrationTester {
   /// Closes the app's screens and starts it again, for what must be kept for the next start.
   Future<void> restartApp() => _open();
 
+  /// Starts the app again as the phone does, through [main] itself, with nothing of the tests' in it. The case ends with [restartApp], which gives the next one the
+  /// tests' own again.
+  Future<void> startAsThePhoneDoes() async {
+    await pumpWidget(const SizedBox());
+    _session.dispose();
+    _session = Session();
+    await main();
+    await pumpAndSettle();
+  }
+
   /// Forgets all the phone keeps of the app's settings and words, as a first start finds it.
   Future<void> forgetTheSettings() async {
     await (await SharedPreferences.getInstance()).clear();
@@ -309,6 +319,16 @@ extension Steps on PatrolIntegrationTester {
     await goTo(this(key));
     await this(key).enterText(text);
     CaseRecord.current.stepOn('Type "$text" into', key);
+  }
+
+  /// Types [text] into the field [key] and presses the phone's own Enter, which a field of one line takes as its done key, as a person who typed the last field
+  /// does. The keyboard stays open between the two, because a field without it hears no key.
+  Future<void> fillAndPressDone(Key key, String text) async {
+    await goTo(this(key));
+    await this(key).enterText(text, hideKeyboard: false);
+    await platform.mobile.sendKeyboardEnter();
+    await pumpAndSettle();
+    CaseRecord.current.stepOn('Type "$text" and press done in', key);
   }
 
   /// How long [shown] takes to be built once [tapped] is tapped, counted from the tap and looked at frame by frame, so the time holds no wait of the

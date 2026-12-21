@@ -26,7 +26,7 @@ class ApiListBody<T> extends StatefulWidget {
     this.alsoRefresh = nothingMore,
     this.search = const ListSearch.none(),
     this.groupOf = noGroup,
-    this.headingOf = noHeading,
+    this.headingOf = Text.new,
   });
 
   /// The list this body shows.
@@ -53,7 +53,7 @@ class ApiListBody<T> extends StatefulWidget {
   /// The group an item is listed under, for a list drawn in groups with [headingOf] over the first item of each that shows; empty for no group.
   final String Function(T item) groupOf;
 
-  /// The heading over a group's items.
+  /// The heading over a group's items; its name where the screen draws none of its own.
   final Widget Function(String group) headingOf;
 
   /// How every list scrolls: always, so a list shorter than the screen can still be pulled down.
@@ -73,9 +73,6 @@ class ApiListBody<T> extends StatefulWidget {
 
   /// No group: a list not drawn in groups.
   static String noGroup(Object? item) => '';
-
-  /// No heading.
-  static Widget noHeading(String group) => const SizedBox.shrink();
 
   /// The line that says the list could not be read.
   static const messageKey = Key('apiList.message');

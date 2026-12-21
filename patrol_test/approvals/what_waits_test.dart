@@ -86,6 +86,18 @@ void main() {
       await $.reach($(ApprovalsScreen.cardKey(payment)));
     });
 
+    phoneCase('redix-app #104: what is typed keeps what waits whose account holds it', ($) async {
+      final manager = await Given.manager();
+      final safe = 'صندوق ${Given.unique()}';
+      final kept = await Given.entry(manager, accountId: await Given.account(manager, name: safe));
+      final other = await Given.entry(manager, accountId: await Given.account(manager));
+      await $.fromTheHome(manager, HomeScreen.approvalsKey(manager.projectId));
+      await $.reach($(ApprovalsScreen.cardKey(other)));
+      await $.searchFor(safe);
+      await $.gone($(ApprovalsScreen.cardKey(other)));
+      await $.reach($(ApprovalsScreen.cardKey(kept)));
+    });
+
     phoneCase('each filter counts what it keeps', ($) async {
       final manager = await Given.manager();
       await Given.entry(manager);

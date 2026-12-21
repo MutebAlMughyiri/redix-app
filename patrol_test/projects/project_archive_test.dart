@@ -1,13 +1,14 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/home/summary_card.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/ui/confirm_dialog.dart';
+import 'package:redix/ui/messages.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
@@ -79,6 +80,27 @@ void main() {
       await $.messageShows('projects.retrieveDone');
       await $.back();
       await $.says(SummaryCard.expensesKey, '0.00');
+    });
+
+    phoneCase('an empty file is refused before it is sent, the bar saying it is empty', ($) async {
+      final manager = await Given.manager();
+      await pickArchive($, manager, const []);
+      await $.messageShows('attachments.fileEmpty');
+      expect($(ConfirmDialog.dialogKey), findsNothing);
+    });
+
+    phoneCase('UC-073: a project finished between the question and the yes is not retrieved, and the bar says why', ($) async {
+      final manager = await Given.manager();
+      final archive = await Given.archiveOf(manager);
+      await Given.entry(manager, sent: false);
+      final entries = (await Given.entries(manager)).length;
+      await pickArchive($, manager, archive);
+      await $(ConfirmDialog.titleKey).waitUntilVisible();
+      await Given.closed(manager);
+      await $.tapOn(ConfirmDialog.confirmKey);
+      await $(find.byType(SnackBar)).waitUntilExists();
+      expect($(messageKeyOf('projects.retrieveDone')), findsNothing);
+      expect(await Given.entries(manager), hasLength(entries));
     });
 
     phoneCase('R12: another project\'s archive is refused, the bar naming that project, and nothing changes', ($) async {

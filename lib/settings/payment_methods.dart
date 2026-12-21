@@ -16,13 +16,16 @@ class PaymentMethods extends ApiList<PaymentMethod> {
 
   /// Adds a payment method named [name] at the end of the list, paying from the accounts [accountIds] (redix-app #109). A name the naming rule refuses, then no account
   /// ticked while the project [holdsAccounts], is refused here first, as the API refuses it (redix-api #107 R2).
-  Future<String> add(String name, Set<String> accountIds, {required bool holdsAccounts}) async =>
-      _refusalOf(name, accountIds, holdsAccounts).isNotEmpty ? _refusalOf(name, accountIds, holdsAccounts) : await change('/projects/$projectId/payment-methods', {'name': name, 'accountIds': accountIds.toList()});
+  Future<String> add(String name, Set<String> accountIds, {required bool holdsAccounts}) async {
+    final refusal = _refusalOf(name, accountIds, holdsAccounts);
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/payment-methods', {'name': name, 'accountIds': accountIds.toList()});
+  }
 
   /// Names [method] [name], paying from the accounts [accountIds], refused here first as [add] is.
-  Future<String> rename(PaymentMethod method, String name, Set<String> accountIds, {required bool holdsAccounts}) async => _refusalOf(name, accountIds, holdsAccounts).isNotEmpty
-      ? _refusalOf(name, accountIds, holdsAccounts)
-      : await put('/projects/$projectId/payment-methods/${method.id}', {'name': name, 'accountIds': accountIds.toList()});
+  Future<String> rename(PaymentMethod method, String name, Set<String> accountIds, {required bool holdsAccounts}) async {
+    final refusal = _refusalOf(name, accountIds, holdsAccounts);
+    return refusal.isNotEmpty ? refusal : await put('/projects/$projectId/payment-methods/${method.id}', {'name': name, 'accountIds': accountIds.toList()});
+  }
 
   /// Why a method named [name] paying from [accountIds] cannot be kept, as the API answers it: invalidName, then paysFromNothing for no account while the project
   /// [holdsAccounts] (redix-app #109 R10); empty when it can.

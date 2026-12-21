@@ -41,6 +41,16 @@ void main() {
       expect($(AddEntryScreen.invoicePictureKey), findsOneWidget);
     });
 
+    phoneCase('backing out of the files keeps what was there, and says nothing', ($) async {
+      final manager = await Given.manager();
+      await $.onAPurchase(manager);
+      await $.tapOn(AddEntryScreen.cameraKey);
+      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.picksNothingFromThePhone(AddEntryScreen.filesKey);
+      await $.reach($(AddEntryScreen.invoicePictureKey));
+      expect($(AddEntryScreen.invoiceMessageKey), findsNothing);
+    });
+
     phoneCase('a PDF chosen from the files shows its name', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);

@@ -14,6 +14,7 @@ import 'package:redix/ui/messages.dart';
 import '../support/given.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
+import '../support/phone_screens.dart';
 import '../support/steps.dart';
 
 /// A map link no place answers, which a project's location may hold.
@@ -155,6 +156,14 @@ void main() {
       await $.saveName(mapLink);
       await $.says(ProjectInfoScreen.openLocationKey.label, $.words.projectInfoOpenLocation);
       expect($(ProjectInfoScreen.noLocationKey), findsNothing);
+    });
+
+    phoneCase('redix-api #194 R6: Open in maps opens the link outside the app', ($) async {
+      final manager = await Given.manager();
+      await Given.located(manager, mapLink);
+      await $.onMoreInfo(manager);
+      await $.leavesTheAppBy(ProjectInfoScreen.openLocationKey);
+      await $.reach($(ProjectInfoScreen.openLocationKey));
     });
 
     phoneCase('redix-api #194 R9: a link that is not https, holds a space or passes 2,000 characters is refused in the dialog, with nothing sent', ($) async {

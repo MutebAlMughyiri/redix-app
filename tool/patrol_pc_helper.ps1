@@ -58,6 +58,15 @@ while ($true) {
       $phoneMode = ''
     }
     '/notepad/close' { adb -s $Device shell am force-stop com.huawei.notepad 2>&1 | Out-Null }
+    # The app a case opened over REDIX, closed once it is in front: left open, it comes back over the app when the next case starts, and nothing is drawn under it.
+    '/front/close' {
+      $front = ''
+      for ($tries = 0; $tries -lt 60 -and ($front -eq '' -or $front -eq $App); $tries++) {
+        Start-Sleep -Milliseconds 250
+        $front = [regex]::Match((adb -s $Device shell dumpsys activity activities 2>&1) -join "`n", 'ResumedActivity[:=]\s*ActivityRecord\{\S+ \S+ ([\w.]+)/').Groups[1].Value
+      }
+      if ($front -eq '' -or $front -eq $App) { $answer = '404 Not Found' } else { adb -s $Device shell am force-stop $front 2>&1 | Out-Null }
+    }
     '/notepad/installed' { if (-not ((adb -s $Device shell pm path com.huawei.notepad 2>&1) -match '^package:')) { $answer = '404 Not Found' } }
     '/downloaded' {
       $start = [uri]::UnescapeDataString($query)

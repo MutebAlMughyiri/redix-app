@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/attachments/attachment_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
@@ -194,7 +195,7 @@ void main() {
       await standsAs($, contract.id, $.words.contractsNotStarted);
     });
 
-    phoneCase('UC-021: a contract\'s document is kept and named on save', ($) async {
+    phoneCase('UC-021: a contract\'s document is kept and named on save, and opens when tapped', ($) async {
       final manager = await Given.manager();
       final contract = await Given.contract(manager);
       await onContracts($, manager);
@@ -205,7 +206,10 @@ void main() {
       await $.gone($(ContractsScreen.valueKey));
       await $.menuChoice(ContractsScreen.menuKey(contract.id), ContractsScreen.editKey);
       await $.reach($(ContractsScreen.documentsHeadingKey));
-      await $.says(ContractsScreen.documentKey((await Given.contractDocumentIds(manager, contract.id)).single), madeUpDocumentName);
+      final document = (await Given.contractDocumentIds(manager, contract.id)).single;
+      await $.says(ContractsScreen.documentKey(document), madeUpDocumentName);
+      await $.tapOn(ContractsScreen.openDocumentKey(document));
+      await $.reach($(AttachmentScreen.openFileKey));
     });
 
     phoneCase('AC-31.1, the owner, 12 Nov 2026: a contract\'s ⋮ saves its own workbook in the phone\'s Download folder', ($) async {

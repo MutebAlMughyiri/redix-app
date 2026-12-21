@@ -7,6 +7,7 @@ import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
 import '../support/phone_case.dart';
+import '../support/phone_screens.dart';
 import '../support/steps.dart';
 
 /// Run with Telegram on, alone: patrol.ps1 -Package channels -Channels telegram (redix-api #215 D11). Its own package, so no other run holds it.
@@ -23,6 +24,8 @@ void main() {
       await $.says(EmailCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
       await $.says(EmailCodeScreen.telegramFirstTimeKey, $.words.signInTelegramFirstTime);
       await $.says(EmailCodeScreen.openTelegramKey.label, $.words.signInOpenTelegram);
+      await $.leavesTheAppBy(EmailCodeScreen.openTelegramKey);
+      await $.says(EmailCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
     });
   });
 }

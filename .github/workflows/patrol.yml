@@ -165,7 +165,7 @@ jobs:
           pattern: lcov-*
           path: ${{ runner.temp }}/lcov
       - name: The share of the app the tests ran, against the floor
-        run: pwsh -NoProfile -File tool/coverage.ps1 -Patrol "$RUNNER_TEMP/lcov" -Floor 93.7
+        run: pwsh -NoProfile -File tool/coverage.ps1 -Patrol "$RUNNER_TEMP/lcov" -Floor 98.2
       - if: always()
         run: cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

@@ -15,9 +15,6 @@ class Item {
   /// The item the API describes in [json].
   Item.fromJson(Map<String, dynamic> json) : id = json['id'] as String, name = json['name'] as String;
 
-  /// No item: the picker's choice of none.
-  Item.none() : id = '', name = '';
-
   /// The item's id.
   final String id;
 

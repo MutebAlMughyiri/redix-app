@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/projects/project_file_loading.dart';
@@ -142,6 +143,22 @@ void main() {
       await pickToImport($, manager, utf8.encode('{"name": "not a project"}'));
 
       await $.messageShows('projects.loadFile.notAProjectFile');
+      expect($(ConfirmDialog.dialogKey), findsNothing);
+    });
+
+    phoneCase('backing out of the files asks nothing and imports nothing', ($) async {
+      final manager = await Given.manager();
+      await $.onMoreInfo(manager);
+      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.picksNothingFromThePhone(ProjectInfoScreen.importFileKey);
+      await $.reach($(ProjectInfoScreen.importFileKey));
+      expect($(ConfirmDialog.dialogKey), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    phoneCase('an empty file is refused before it is sent, the bar saying it is empty', ($) async {
+      await pickToImport($, await Given.manager(), const []);
+      await $.messageShows('attachments.fileEmpty');
       expect($(ConfirmDialog.dialogKey), findsNothing);
     });
 

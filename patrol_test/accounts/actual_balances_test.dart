@@ -11,6 +11,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/words/word_fill.dart';
 
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
@@ -65,6 +66,18 @@ void main() {
       await $.saysContaining(ReconcileScreen.differenceKey, '(50.00)');
       await $.tapOn(ReconcileScreen.saveKey);
       await $.says(ReconciliationCard.actualTotalKey, '150.00');
+    });
+
+    phoneCase('with no network the balances are not saved, the screen says why and keeps what was typed', ($) async {
+      final manager = await Given.manager();
+      final account = await withMoney(manager);
+      await onBalances($, manager);
+      await $.tapOn(AccountsScreen.updateKey);
+      await $.fill(ReconcileScreen.balanceKey(account), '150');
+      await Pc.cutNetwork();
+      await $.tapOn(ReconcileScreen.saveKey);
+      await $.says(ReconcileScreen.messageKey, $.words.reconciliationsNoConnection);
+      expect($.typed(ReconcileScreen.balanceKey(account)), '150');
     });
 
     phoneCase('everyone sees the card', ($) async {

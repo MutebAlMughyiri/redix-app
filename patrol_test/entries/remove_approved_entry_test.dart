@@ -13,6 +13,7 @@ import 'package:redix/ui/messages.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
 
@@ -67,6 +68,18 @@ void main() {
       await $.tapOn(messageKeyOf('swipe.removed').icon);
       await $.reach($(EntriesScreen.rowKey(made.entry)));
       expect((await Given.entries(made.manager)).map((entry) => entry['id']), contains(made.entry));
+    });
+
+    phoneCase('redix-api #119: تراجع with no network says there is no connection, and the entry stays removed', ($) async {
+      final made = await onApproved($, restores: true);
+      await $.tapOn(AddEntryScreen.removeKey);
+      await $.tapOn(AddEntryScreen.removeKey.confirm);
+      await $.gone($(EntriesScreen.rowKey(made.entry)));
+      await Pc.cutNetwork();
+      await $.tapOn(messageKeyOf('swipe.removed').icon);
+      await $.messageShows('entries.noConnection');
+      await Pc.restoreNetwork();
+      expect((await Given.entries(made.manager)).map((entry) => entry['id']), isNot(contains(made.entry)));
     });
 
     phoneCase("AC-50.2, redix-api findings row 525: «تعديل الوصف» changes an approved entry's description alone, which it keeps approved and shows", ($) async {

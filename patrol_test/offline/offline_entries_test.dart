@@ -146,6 +146,28 @@ void main() {
       expect(row, findsOneWidget);
     });
 
+    phoneCase('an entry kept with its photo goes with it once the network is back, and waits for its author when the project was finished meanwhile', ($) async {
+      final made = await offlineProject();
+      await readyOnTheHome($, made);
+      await Pc.cutNetwork();
+      await keepOnPhone($, made, withPhoto: true);
+      await Pc.restoreNetwork();
+      await $.pullDown();
+      await $.until(() => find.byKey(HomeScreen.waitingKey(made.manager.projectId)).evaluate().isEmpty);
+      final sent = (await Given.entries(made.manager)).single['id'] as String;
+      expect((await Given.openedEntry(made.manager, sent))['attachments'], hasLength(1));
+
+      await Given.entriesApproved(made.manager, [sent]);
+      await Given.closed(made.manager);
+      await Pc.cutNetwork();
+      await keepOnPhone($, made, withPhoto: true);
+      await Pc.restoreNetwork();
+      await $.pullDown();
+      await $.tapOn(HomeScreen.waitingKey(made.manager.projectId));
+      await $(keyedBy(WaitingScreen.stateKey)).waitUntilExists();
+      expect(await Given.entries(made.manager), hasLength(1));
+    });
+
     phoneCase('AC-16.2: a change made offline that arrives after approval says it was not applied', ($) async {
       final made = await offlineProject();
       final entry = await Given.entry(made.manager, sent: false, accountId: made.account);

@@ -83,6 +83,19 @@ void main() {
       await $.gone($(DocumentsScreen.documentKey(document)));
     });
 
+    phoneCase('redix-api #208 R6: Delete in a document\'s ⋮ asks first, keeps it on No, and removes it on yes', ($) async {
+      final manager = await Given.manager();
+      final document = await Given.document(manager);
+      await onDocuments($, manager);
+      for (final (answer, left) in [(ConfirmDialog.cancelKey, 1), (ConfirmDialog.confirmKey, 0)]) {
+        await $.tapOn(DocumentsScreen.menuKey(document));
+        await $.tapOn(DocumentsScreen.documentKey(document).delete);
+        await $.tapOn(answer);
+        await $.until(() => $(DocumentsScreen.documentKey(document).title).evaluate().length == left);
+        expect($(DocumentsScreen.documentKey(document).title), findsExactly(left));
+      }
+    });
+
     phoneCase('a document needs its file', ($) async {
       final manager = await Given.manager();
       await onDocuments($, manager);

@@ -13,6 +13,7 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/search_icons.dart';
 
 import '../support/given.dart';
+import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/search_steps.dart';
 import '../support/steps.dart';
@@ -63,6 +64,18 @@ void main() {
       await $.tapOn(ApprovalsScreen.approveKey(entry));
       await $.gone($(ApprovalsScreen.cardKey(entry)));
       expect(await Given.waitingIds(manager), isEmpty);
+    });
+
+    phoneCase('with no network Approve says there is no connection, and the entry still waits', ($) async {
+      final manager = await Given.manager();
+      final entry = await Given.entry(manager);
+      await onApprovals($, manager);
+      await $.reach($(ApprovalsScreen.cardKey(entry)));
+      await Pc.cutNetwork();
+      await $.tapOn(ApprovalsScreen.approveKey(entry));
+      await $.messageShows('approvals.noConnection');
+      await Pc.restoreNetwork();
+      expect(await Given.waitingIds(manager), [entry]);
     });
 
     phoneCase('an entry someone else decided meanwhile leaves the inbox when Approve is tapped', ($) async {

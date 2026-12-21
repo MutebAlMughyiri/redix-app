@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:patrol/patrol.dart';
+import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/home/home_screen.dart';
 
 import 'entry_steps.dart';
@@ -18,14 +19,18 @@ Future<OfflineProject> offlineProject() async {
   return (manager: manager, account: account, tableId: (await Given.firstPurchaseTable(manager)).tableId, supplier: await Given.supplier(manager));
 }
 
-/// With the network cut, fills in a purchase and sends it, keeping it on the phone.
-Future<void> keepOnPhone(PatrolIntegrationTester $, OfflineProject made, {String amount = '100'}) async {
+/// With the network cut, fills in a purchase, its photo too when [withPhoto], and sends it, keeping it on the phone.
+Future<void> keepOnPhone(PatrolIntegrationTester $, OfflineProject made, {String amount = '100', bool withPhoto = false}) async {
   await $.reach($(HomeScreen.addEntryKey(made.manager.projectId)));
   await $(HomeScreen.addEntryKey(made.manager.projectId)).tap();
   await $.pickTable(made.tableId);
   await $.chooseSupplier(made.supplier);
   await $.fillAmount(amount);
   await $.choosePayment(made.manager, made.account, methodId: methods.first);
+  if (withPhoto) {
+    await $.tapOn(AddEntryScreen.cameraKey);
+    await $.reach($(AddEntryScreen.invoicePictureKey));
+  }
   await $.sendEntry();
   await $.messageShows('expenses.keptOnPhone');
 }

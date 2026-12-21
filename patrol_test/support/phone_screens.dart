@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -77,6 +78,14 @@ extension PhoneScreens on PatrolIntegrationTester {
     await pumpAndSettle();
   }
 
+  /// The person taps [key] and backs out of the phone's own file picker, choosing nothing.
+  Future<void> picksNothingFromThePhone(Key key) async {
+    await tapToThePhone(key);
+    await _android.waitUntilVisible(const AndroidSelector(contentDescription: 'Show roots'), timeout: _phoneScreenTimeout);
+    await _android.pressBack();
+    await pumpAndSettle();
+  }
+
   /// The person taps [key] and, in the phone's own file picker, picks the file [name] holding [bytes] from Downloads.
   Future<void> pickFromThePhone(Key key, String name, List<int> bytes) async {
     await keptInTheAppsFolder(name, bytes);
@@ -86,6 +95,26 @@ extension PhoneScreens on PatrolIntegrationTester {
     await _android.tap(const AndroidSelector(resourceName: _pickerRow, text: 'Downloads'), timeout: _phoneScreenTimeout);
     await _android.tap(AndroidSelector(resourceName: _pickerRow, text: name), timeout: _phoneScreenTimeout);
     await pumpAndSettle();
+  }
+
+  /// The person taps [key], which opens another of the phone's apps over this one, and comes back to it once that app is closed: left open, it comes back over the
+  /// app when the next case starts. Nothing is drawn while the other app is in front, so the waits look at the app's own state and not at a frame.
+  Future<void> leavesTheAppBy(Key key) async {
+    await tapToThePhone(key);
+    await _whileTheAppIs(resumed: true);
+    expect(tester.binding.lifecycleState, isNot(AppLifecycleState.resumed), reason: '$key opens outside the app');
+    await Pc.closeTheAppInFront();
+    await platform.mobile.openApp();
+    await _whileTheAppIs(resumed: false);
+    expect(tester.binding.lifecycleState, AppLifecycleState.resumed, reason: 'the app comes back in front');
+    await pumpAndSettle();
+  }
+
+  /// Waits, at most 15 seconds, while the app is in front when [resumed], or away when not.
+  Future<void> _whileTheAppIs({required bool resumed}) async {
+    for (var tries = 0; tries < 60 && (tester.binding.lifecycleState == AppLifecycleState.resumed) == resumed; tries++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
   }
 
   /// After a failed case, closes whichever of the phone's screens it left open, keeping no note, and comes back to the app.

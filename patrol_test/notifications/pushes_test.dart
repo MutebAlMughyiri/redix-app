@@ -8,6 +8,7 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/words/language_switch.dart';
 
@@ -33,6 +34,21 @@ void main() {
       final manager = await Given.manager();
       await Pc.markCalls();
       await $.onTheList(manager);
+      expect(await Pc.callsOf(manager.id), contains('PUT /me/push'));
+    });
+
+    pushCase('R2: a token the service renews with no network does not stop the app, and the next start keeps one', ($) async {
+      final manager = await Given.manager();
+      await $.onTheList(manager);
+      await Pc.cutNetwork();
+      HandedPush.renew();
+      await $.pumpAndSettle();
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+      await Pc.restoreNetwork();
+      await Pc.markCalls();
+      await $.restartApp();
+      await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
+      await $.until(() => bellCount($) == 1);
       expect(await Pc.callsOf(manager.id), contains('PUT /me/push'));
     });
 

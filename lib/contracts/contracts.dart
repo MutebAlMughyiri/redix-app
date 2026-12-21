@@ -32,21 +32,17 @@ class Contracts extends ApiList<Contract> {
 
   /// Adds a contract for [itemId] on [terms]; an item still empty goes as nothing chosen, for the API to refuse by name.
   /// A name or notes longer than a contract keeps are refused here first (redix-api #107 R2).
-  Future<String> add(String itemId, ContractTerms terms) async => _refusalOf(terms).isNotEmpty
-      ? _refusalOf(terms)
-      : await change('/projects/$projectId/contracts', {
-          'itemId': itemId.isEmpty ? _nothingChosen : itemId,
-          ..._bodyOf(terms),
-        });
+  Future<String> add(String itemId, ContractTerms terms) async {
+    final refusal = _refusalOf(terms);
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/contracts', {'itemId': itemId.isEmpty ? _nothingChosen : itemId, ..._bodyOf(terms)});
+  }
 
   /// Amends [contract] to [terms], for [itemId], its payments going with it (redix-api #200 D1).
   /// A name or notes longer than a contract keeps are refused here first (redix-api #107 R2).
-  Future<String> amend(Contract contract, ContractTerms terms, String itemId) async => _refusalOf(terms).isNotEmpty
-      ? _refusalOf(terms)
-      : await put('/projects/$projectId/contracts/${contract.id}', {
-          'itemId': itemId,
-          ..._bodyOf(terms),
-        });
+  Future<String> amend(Contract contract, ContractTerms terms, String itemId) async {
+    final refusal = _refusalOf(terms);
+    return refusal.isNotEmpty ? refusal : await put('/projects/$projectId/contracts/${contract.id}', {'itemId': itemId, ..._bodyOf(terms)});
+  }
 
   /// invalidName when [terms]' name is longer than the API's nameMaxLength, invalidNotes when their notes, once trimmed, are longer than its
   /// contractNotesMaxLength (UC-020, redix-api #197 R4); empty when neither is.

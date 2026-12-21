@@ -13,6 +13,7 @@ import '../support/given.dart';
 import '../support/offline_steps.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
+import '../support/phone_screens.dart';
 import '../support/steps.dart';
 
 /// A build above this one, which the cases require to put the app below the minimum.
@@ -55,7 +56,7 @@ void main() {
       expect(router.canPop(), isFalse, reason: 'Back on a screen nothing is under leaves the app');
     });
 
-    updateCase('R4: with the update link set, Update can be pressed and nothing says the link is missing', ($) async {
+    updateCase('R4: with the update link set, nothing says it is missing, and Update opens it outside the app', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await Pc.keepSetting('appUpdateLink', 'https://redix.test/update');
@@ -63,6 +64,8 @@ void main() {
       await $.reach($(UpdateScreen.updateKey));
       expect($.isEnabled(UpdateScreen.updateKey), isTrue);
       expect($(UpdateScreen.noLinkKey), findsNothing);
+      await $.leavesTheAppBy(UpdateScreen.updateKey);
+      await $.reach($(UpdateScreen.titleKey));
     });
 
     updateCase('R3: a minimum raised while the app is away shows the update screen as it comes back, and lowered again the app opens as before', ($) async {

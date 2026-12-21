@@ -131,6 +131,19 @@ void main() {
       expect($(ShareScreen.pictureKey), findsOneWidget);
     });
 
+    phoneCase('with no network the file is not attached, the screen says so, and the person stays with it', ($) async {
+      final manager = await Given.manager();
+      final entry = await Given.entry(manager);
+      await shareInto($, manager);
+      await $.goTo($(EntriesScreen.rowKey(entry)));
+      await $.tapOn(EntriesScreen.rowKey(entry));
+      await Pc.cutNetwork();
+      await $.tapOn(ShareScreen.attachKey);
+      await $.reach($(ShareScreen.messageKey));
+      expect($(ShareScreen.messageKey).text, isIn([$.words.shareNoConnection, $.words.attachmentsNoConnection]));
+      expect($(ShareScreen.pictureKey), findsOneWidget);
+    });
+
     phoneCase('leaving lets go of the file', ($) async {
       final manager = await Given.manager();
       await shareInto($, manager);

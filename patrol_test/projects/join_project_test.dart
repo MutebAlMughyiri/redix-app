@@ -10,6 +10,7 @@ import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/reason_sheet.dart';
+import 'package:redix/ui/screen_title.dart';
 import 'package:redix/users/join_request_screen.dart';
 import 'package:redix/users/join_requests_screen.dart';
 
@@ -96,6 +97,39 @@ void main() {
       await $.tapOn(ProjectsScreen.dismissKey(request));
       await $.gone($(ProjectsScreen.joinRequestKey(request)));
       expect(await Given.joinRequestsOf(person), isEmpty);
+    });
+
+    phoneCase('D4: Reject on the request\'s own screen asks why too, stays there when nothing is sent, and goes back to the list once refused', ($) async {
+      final manager = await Given.manager();
+      final person = await Given.newcomer();
+      final request = await Given.askedToJoin(person, manager);
+      await $.fromTheHome(manager, HomeScreen.joinRequestsKey(manager.projectId));
+      await $.tapOn(JoinRequestsScreen.approveKey(request));
+      await $.tapOn(JoinRequestScreen.rejectKey);
+      await $.reach($(ReasonSheet.reasonKey));
+      await $.back();
+      await $.says(JoinRequestScreen.personKey.title, person.displayName);
+
+      await $.tapOn(JoinRequestScreen.rejectKey);
+      await $.fill(ReasonSheet.reasonKey, 'اكتمل الفريق');
+      await $.tapOn(ReasonSheet.sendKey);
+      await $.messageShows('joinRequest.rejected');
+      await $.reach($(ScreenTitle.titleKey));
+      expect($(JoinRequestScreen.personKey), findsNothing);
+      expect($(JoinRequestsScreen.rowKey(request)), findsNothing);
+    });
+
+    phoneCase('R6: a request taken back while its screen is open is not let in, and the screen says why', ($) async {
+      final manager = await Given.manager();
+      final person = await Given.newcomer();
+      final request = await Given.askedToJoin(person, manager);
+      await $.fromTheHome(manager, HomeScreen.joinRequestsKey(manager.projectId));
+      await $.tapOn(JoinRequestsScreen.approveKey(request));
+      await $.says(JoinRequestScreen.personKey.title, person.displayName);
+      await Given.joinWithdrawn(person, request);
+      await $.tapOn(JoinRequestScreen.approveKey);
+      await $.reach($(JoinRequestScreen.messageKey));
+      expect($(JoinRequestScreen.messageKey).text, isNot(contains('users.')));
     });
 
     phoneCase('D4: Withdraw takes a waiting request back', ($) async {

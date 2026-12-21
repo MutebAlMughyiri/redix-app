@@ -63,6 +63,22 @@ void main() {
       await $.reach($(PeriodicReportScreen.differenceKey));
     });
 
+    phoneCase('UC-053: what still waited when it was issued stands under the surplus, the expenses and the revenue each with their count', ($) async {
+      final manager = await Given.manager();
+      await Given.entry(manager, amount: 70);
+      await Given.revenue(manager, amount: 300);
+      await Given.revenue(manager, amount: 200);
+      await Given.reportIssued(manager);
+      await onReports($, manager);
+      await $.tapOn(ReportsScreen.periodicKey(1));
+      for (final (line, word, count) in [('pendingExpenses', 'reports.pendingExpenses', 1), ('pendingRevenue', 'reports.pendingRevenue', 2)]) {
+        final key = PeriodicReportScreen.lineKey('surplus', line);
+        await $.goTo($(key));
+        expect($(key), findsOneWidget);
+        expect($(find.text('${$.words.text(word)} ($count)')), findsOneWidget);
+      }
+    });
+
     phoneCase('AC-48.1: print opens the phone\'s printer with the PDF', ($) async {
       await onReportOne($);
       await $.tapToThePhone(ReportFileButtons.buttonKey('report-1', ReportFileKind.print));

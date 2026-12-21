@@ -34,11 +34,16 @@ class Suppliers extends ApiList<Supplier> {
   };
 
   /// Adds a supplier with [fields], what the API would refuse refused here first ([_refusalOf]).
-  Future<String> add(SupplierFields fields) async => _refusalOf(fields).isNotEmpty ? _refusalOf(fields) : await change('/projects/$projectId/suppliers', _bodyOf(fields));
+  Future<String> add(SupplierFields fields) async {
+    final refusal = _refusalOf(fields);
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/suppliers', _bodyOf(fields));
+  }
 
   /// Changes [supplier] to [fields], refused here first as [add] is.
-  Future<String> edit(Supplier supplier, SupplierFields fields) async =>
-      _refusalOf(fields).isNotEmpty ? _refusalOf(fields) : await put('/projects/$projectId/suppliers/${supplier.id}', _bodyOf(fields));
+  Future<String> edit(Supplier supplier, SupplierFields fields) async {
+    final refusal = _refusalOf(fields);
+    return refusal.isNotEmpty ? refusal : await put('/projects/$projectId/suppliers/${supplier.id}', _bodyOf(fields));
+  }
 
   /// Why [fields] cannot be a supplier, as the API's refusalOf answers it, in its order (BR-16, redix-api #107 R2): a name the naming rule refuses; a VAT number, in
   /// Western digits once trimmed, of anything but digits or longer than the API's vatNumberMaxLength; a mobile [isAcceptableMobile] refuses. Empty when it may be one.

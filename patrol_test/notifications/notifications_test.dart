@@ -7,11 +7,14 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/users/join_requests_screen.dart';
+import 'package:redix/users/my_permissions_screen.dart';
 
 import '../support/given.dart';
 import '../support/phone_case.dart';
@@ -80,6 +83,30 @@ void main() {
       await $.onTheList(manager);
       await openTold($, manager, 'projectRejected');
       await $.says(ProjectsScreen.reasonKey(manager.projectId), 'الاسم مكرر');
+    });
+
+    phoneCase('redix-api #112 R6: tapping a permission request\'s decision opens My permissions', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager);
+      await Given.permissionsGiven(await Given.permissionRequested(member), by: manager);
+      await $.onTheList(member);
+      await openTold($, member, 'permissionRequestApproved');
+      await $.reach($(MyPermissionsScreen.hintKey));
+    });
+
+    phoneCase('redix-api #202 R14: tapping who asks to join opens the join requests, and the one let in opens the project\'s home', ($) async {
+      final manager = await Given.manager();
+      final person = await Given.newcomer();
+      final request = await Given.askedToJoin(person, manager);
+      await $.onTheList(manager);
+      await openTold($, manager, 'joinRequested');
+      await $.says(JoinRequestsScreen.rowKey(request).title, person.displayName);
+
+      await Given.joinApproved(request, by: manager);
+      await $.startApp();
+      await $.signIn(person.email);
+      await openTold($, person, 'joinRequestApproved');
+      await $.says(HomeScreen.titleKey, manager.projectName);
     });
 
     phoneCase('a notification already seen stops counting', ($) async {

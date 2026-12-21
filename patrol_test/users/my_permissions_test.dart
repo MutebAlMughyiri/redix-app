@@ -24,6 +24,21 @@ void main() {
       expect($.isTicked(MyPermissionsScreen.permissionKey(Permission.approveEntries)), isFalse);
     });
 
+    phoneCase('pulling down reads again what I hold, as the manager changed it meanwhile', ($) async {
+      final manager = await Given.manager();
+      final member = await Given.member(manager);
+      await $.fromTheHome(member, HomeScreen.myPermissionsKey(member.projectId));
+      await $.reach($(MyPermissionsScreen.hintKey));
+      final key = MyPermissionsScreen.permissionKey(Permission.recordEntries);
+      await $.goTo($(key));
+      expect($.isTicked(key), isFalse);
+      await Given.ticked(member, [Permission.recordEntries], by: manager);
+      await $.pullDown();
+      await $.goTo($(key));
+      await $.until(() => $.isTicked(key));
+      expect($.isTicked(key), isTrue);
+    });
+
     phoneCase('nothing on it can be changed', ($) async {
       final manager = await Given.manager();
       await $.fromTheHome(manager, HomeScreen.myPermissionsKey(manager.projectId));

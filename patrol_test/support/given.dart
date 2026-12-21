@@ -140,6 +140,18 @@ class Given {
   static Future<String> askedToJoin(Person person, Person manager) async =>
       (await _post('/join-requests', {'projectId': manager.projectId}, await _tokenOf(person)))['id'] as String;
 
+  /// [person] takes their join request [request] back (redix-api #202 D4).
+  static Future<void> joinWithdrawn(Person person, String request) async => _delete('/join-requests/$request', await _tokenOf(person));
+
+  /// [by] lets the person of the join request [request] in, holding what every member holds (redix-api #202 D2).
+  static Future<void> joinApproved(String request, {required Person by}) async {
+    await _post('${by.project}/join-requests/$request/approve', {
+      'roleName': '',
+      'permissions': [for (final permission in Permission.everyMember) permission.name],
+      'unseenTableIds': <String>[],
+    }, await _tokenOf(by));
+  }
+
   /// The join requests of [person], waiting or rejected, newest first (redix-api #202 D4).
   static Future<List<Map<String, dynamic>>> joinRequestsOf(Person person) async => (await _getList('/join-requests/mine', await _tokenOf(person))).cast<Map<String, dynamic>>();
 
@@ -159,6 +171,11 @@ class Given {
   /// [person] asks, in their project, for [gives] and to give up [takes], for [reason] (redix-api #112); the request's id is answered.
   static Future<String> permissionRequested(Person person, {List<String> gives = const ['transferMoney'], List<String> takes = const [], String reason = 'أنقل المال'}) async =>
       (await _post('${person.project}/permission-requests', {'gives': gives, 'takes': takes, 'reason': reason}, await _tokenOf(person)))['id'] as String;
+
+  /// [by] gives the person of the permission request [request] what they asked for (redix-api #112).
+  static Future<void> permissionsGiven(String request, {required Person by}) async {
+    await _post('${by.project}/permission-requests/$request/approve', {}, await _tokenOf(by));
+  }
 
   /// The requests waiting in the project of [by], who sees its permission requests.
   static Future<List<Map<String, dynamic>>> waitingPermissionRequests(Person by) async =>
@@ -544,6 +561,9 @@ class Given {
 
   /// The entries of the project of [person], as the API lists them.
   static Future<List<Map<String, dynamic>>> entries(Person person) async => (await _getList('${person.project}/entries', await _tokenOf(person))).cast<Map<String, dynamic>>();
+
+  /// The entry [entryId] as the API answers whoever opens it, with its attachments, which the list leaves out.
+  static Future<Map<String, dynamic>> openedEntry(Person person, String entryId) async => await _get('${person.project}/entries/$entryId', await _tokenOf(person)) as Map<String, dynamic>;
 
   /// The archive of the project of [manager], as the API hands it (UC-073): a case retrieves it on the phone.
   static Future<List<int>> archiveOf(Person manager) async {
