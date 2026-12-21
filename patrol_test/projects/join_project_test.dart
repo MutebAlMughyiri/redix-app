@@ -132,6 +132,18 @@ void main() {
       expect($(JoinRequestScreen.messageKey).text, isNot(contains('users.')));
     });
 
+    phoneCase('redix-api #107 R2: a role name longer than the API keeps is refused before anything is sent, and the request still waits', ($) async {
+      final manager = await Given.manager();
+      final person = await Given.newcomer();
+      final request = await Given.askedToJoin(person, manager);
+      await $.fromTheHome(manager, HomeScreen.joinRequestsKey(manager.projectId));
+      await $.tapOn(JoinRequestsScreen.approveKey(request));
+      await $.fill(JoinRequestScreen.roleNameKey, 'م' * 51);
+      await $.tapOn(JoinRequestScreen.approveKey);
+      await $.says(JoinRequestScreen.messageKey, $.words.usersInvalidRoleName);
+      expect((await Given.joinRequestsOf(person)).map((waiting) => waiting['id']), contains(request));
+    });
+
     phoneCase('D4: Withdraw takes a waiting request back', ($) async {
       final manager = await Given.manager();
       final person = await Given.newcomer();
