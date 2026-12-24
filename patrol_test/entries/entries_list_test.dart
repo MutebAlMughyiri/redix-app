@@ -78,7 +78,7 @@ void main() {
     });
 
     phoneCase('R8, R16, redix-app #104: the API searches the supplier and amount, Arabic spelling read as one, digits in either script', ($) async {
-      final manager = await Given.manager();
+      final manager = await Given.manager(manager: 'مدير المشروع');
       final account = await Given.account(manager);
       final supplier = await Given.supplier(manager, name: 'أحمد للمقاولات');
       final found = await Given.entry(manager, amount: 345, accountId: account, supplierId: supplier);
