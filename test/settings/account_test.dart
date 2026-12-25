@@ -445,6 +445,10 @@ void main() {
       [AccountsScreen.accountNameKey, AccountsScreen.custodianKey, ChangeDialog.saveKey].forEach(expectFits);
       await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.cancelKey)));
       await pressBack(tester, api);
+      // The custody was added on the server, which the home shows once pulled down from its top (redix-app #122 R8).
+      await tester.drag(listRows, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      await act(tester, api, () => tester.drag(listRows, const Offset(0, 3000)));
       expectFits(HomeScreen.custodyKey(custody));
       expectFits(HomeScreen.custodyBalanceKey(custody));
 

@@ -242,7 +242,7 @@ void main() {
 
     await swipeToRemove(tester, api, EntriesScreen.rowKey(entry['id']! as String));
 
-    expect(api.sentReads, contains('/projects/project-0/accounts'));
+    expect(api.sentReads, contains('/projects/project-0/accounts/offered'));
   });
 
   testWidgets('Users stays on a finished project, and pulling the home down reads what the person holds again (redix-app #122 R8)', (tester) async {

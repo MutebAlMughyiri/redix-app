@@ -319,7 +319,8 @@ final List<Gate> _gates = [
   (name: 'Approve on an opened entry', permission: Permission.approveEntries, arrange: (api) => api.addEntry(), steps: _openEntry, control: _key(AddEntryScreen.approveKey)),
   (name: 'Send on one\'s own draft', permission: Permission.sendEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.sendDraftKey)),
   (name: 'Remove on one\'s own draft', permission: Permission.deleteEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
-  (name: 'Remove on someone else\'s draft', permission: Permission.manageAnyEntry, arrange: (api) => api.addEntry(status: 'draft', isMine: false), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
+  // A draft is its author's alone until it is sent (BR-42), so handling others' entries reaches theirs once they wait.
+  (name: 'Remove on someone else\'s waiting entry', permission: Permission.manageAnyEntry, arrange: (api) => api.addEntry(isMine: false), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
   (
     name: 'Remove on an approved entry (redix-api #119)',
     permission: Permission.removeApprovedEntries,

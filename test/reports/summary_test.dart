@@ -355,6 +355,7 @@ void main() {
               'name': 'البلاط',
               'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
               'total': 1000,
+              'share': 0,
               'columns': [
                 {'name': 'الوصف', 'holds': 'description'},
                 {'name': 'المورد', 'holds': 'supplier'},

@@ -38,7 +38,6 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:redix/config/app_config.dart';
 import 'package:redix/config/local_config.dart';
 
 import 'support/ui_checks.dart';
@@ -1134,7 +1133,7 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final list = accounts.putIfAbsent(segments[1], () => []);
     if (segments.last == 'offered') {
-      final chargesAny = (projects.singleWhere((project) => project['id'] == segments[1])['permissions']! as List<String>).contains('chargeAnyAccount');
+      final chargesAny = projects.any((project) => project['id'] == segments[1] && (project['permissions']! as List<String>).contains('chargeAnyAccount'));
       return _json(list.where((row) => (row['isActive']! as bool) && (chargesAny || (row['isMine']! as bool))).toList(), 200);
     }
     if (request.method == 'GET') {
@@ -2026,6 +2025,10 @@ class FakeApi {
     if (segments.length == 3 && segments[2] == 'summary') {
       return heldSummary.future.then((_) => _json(summaryAnswer, 200));
     }
+    // What waits, the same figures the summary carries, as the API answers both from one owner (redix-api findings row 638).
+    if (segments.length == 3 && segments[2] == 'waiting') {
+      return _json(summaryAnswer['waiting']!, 200);
+    }
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);
       return _json(itemReportAnswer, 200);
@@ -2207,7 +2210,6 @@ Future<Session> pumpRedix(
   final session = Session(const FlutterSecureStorage(), Biometrics(prompt ?? FakePrompt()), store ?? MemoryStore());
   final language = AppLanguage();
   final localConfig = LocalConfig();
-  config.apply({'everyMember': everyMember.join(','), 'quickRejectionReasons': quickRejectionReasons.join(',')});
   await http.runWithClient(() async {
     await session.restore();
     await language.restore();

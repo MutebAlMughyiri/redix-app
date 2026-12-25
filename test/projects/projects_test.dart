@@ -61,8 +61,8 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
 
-    expect(api.sentAccessTokens, [...List.filled(4, 'kept-access'), ...List.filled(4, 'new-access')], reason: 'each list the home reads sent again with the new token, the projects the list already read not among them (redix-app #122 R6), and the project list not read again after a renewal a refusal made (redix-api #126 R6)');
-    expect(api.refreshes, 4);
+    expect(api.sentAccessTokens, [...List.filled(5, 'kept-access'), ...List.filled(5, 'new-access')], reason: 'each list the home reads sent again with the new token, the projects the list already read not among them (redix-app #122 R6), and the project list not read again after a renewal a refusal made (redix-api #126 R6)');
+    expect(api.refreshes, 5);
     expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
   });
 
