@@ -28,7 +28,7 @@ REDIX runs on small and large phones, on Android, iPhone and Huawei, and the use
 
 ## Measured, 12 November 2026
 
-One box in `lib/` breaks it: `lib/sharing/share_screen.dart:267`, the shared picture's preview at `SizedBox(height: 160)`. A row in redix-api #76. No `fontSize:` is a number: the one in `lib/ui/row_menu.dart` reads the theme's.
+One box in `lib/` broke it: the shared picture's preview at `SizedBox(height: 160)`, a row in redix-api #76, which now takes a quarter of the screen's height (`lib/sharing/share_screen.dart`). No `fontSize:` is a number: the one in `lib/ui/row_menu.dart` reads the theme's.
 
 ## Before you hand the change over
 

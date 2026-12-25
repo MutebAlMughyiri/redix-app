@@ -27,7 +27,7 @@ Reach for these; never build beside them.
 | Need | Platform | REDIX's owner |
 | --- | --- | --- |
 | A word on screen | `LocalizationsDelegate` | `Words.of(context)` (`lib/words/words.dart`) |
-| A message in the bar, with an action | `SnackBar` | `showMessage`, `showRefusalOf` (`lib/ui/refusal_snack_bar.dart`) |
+| A message in the bar, with an action | `SnackBar` | `showMessage`, `showRefusalOf` (`lib/ui/messages.dart`) |
 | Remove a row, asking in place | `Dismissible` | `SwipeToRemove` (`lib/ui/swipe_to_remove.dart`) |
 | A button pressed once while its work runs | `FilledButton` and the rest | `ActOnce` (`lib/ui/act_once.dart`) |
 | A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |

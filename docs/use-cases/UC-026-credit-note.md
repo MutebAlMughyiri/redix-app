@@ -22,7 +22,7 @@ A deduction is the same, money taken out, and says why in its description, «ا�
 
 ## Rules
 
-Tests are in `test/entries/add_entry_test.dart`. Every table asks «نوع الحركة» (UC-022).
+Tests are in `test/entries/add_entry_test.dart`. A table asks «نوع الحركة» where it ticks it (redix-api #211).
 
 | Rule | Code | Test |
 | --- | --- | --- |

@@ -14,7 +14,7 @@
 | Photograph the invoice | Tap **Take a picture**. Line up the invoice and take it; it is cropped and made smaller for you. **Take again** replaces it. A table without an attachment column asks for no picture. |
 | Use a file instead | Tap **Pick from files** for a picture or a PDF. |
 | Choose the item | Tap **Item**, and type in its search to find an item or a contract. Each item shows by its category, with its named tables and its contracts under it. An item's own table, or a named one, takes a purchase; a contract's takes a [contractor payment](contractor-payment.md). |
-| Fill the table's own fields | Each table asks the columns it ticks, in the project's order, as Finance set them on REDIX's web site. Every table asks the date, the movement type, the account and the amount. A field marked with * must be filled. |
+| Fill the table's own fields | Each table asks the columns it ticks, in the project's order, as Finance set them on REDIX's web site. Every table asks the date, the account and the amount; the movement type where the table ticks it. A field marked with * must be filled. |
 | Enter the amount | Type the total that was paid. It is always typed, and nothing is worked out for you. |
 | Choose the movement type | Choose **Money added** or **Money taken out**. Neither is chosen until you choose. The amount is always above zero. |
 | Describe it | Where the table has **الوصف**, type what it is: what was bought, or what was paid. |

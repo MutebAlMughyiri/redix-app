@@ -17,7 +17,7 @@ An entry is asked its table's columns, in the order of its item's set, each unde
 | The title, and the project's name under it | `ScreenTitle` | إضافة قيد, or تعديل when an entry opens to change |
 | The file | `AddEntryScreen.cameraKey`, `filesKey`, `invoiceNameKey` | UC-021: under its column's name |
 | The description | `AddEntryScreen.descriptionKey` | Where the set has it; a deduction says why here |
-| Table | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's tables and contracts under it. The field shows the table and then its item in brackets, الجلاي (دفعات العظم) (the owner, 7 Nov 2026), or one name when the two are the same. Its set's columns are read when the set changes; another table of the same set keeps what was typed |
+| Table | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's tables and contracts under it. The field shows the table and then its item in brackets, Contractor A (دفعات العظم) (the owner, 7 Nov 2026), or one name when the two are the same. Its set's columns are read when the set changes; another table of the same set keeps what was typed |
 | Searching the tables, and nothing matching | `TablePicker.searchKey`, `noMatchKey` | Keeps every table of an item whose name holds what was typed, and any table whose own name does, in one spelling |
 | Date | `AddEntryScreen.dateKey` | Starts at today and picks within the project's period; sent as `date` |
 | Supplier, and what is known of it | `AddEntryScreen.supplierKey`, `supplierDetailsKey` | Where the set has it: opens `SupplierPicker`, with its quick add (UC-018, UC-019) |
@@ -40,8 +40,8 @@ An entry is asked its table's columns, in the order of its item's set, each unde
 
 | Call | When |
 | --- | --- |
-| `GET /projects/{id}/entry-tables`, `.../contracts`, `.../accounts/offered`, `.../payment-methods` | Opening the screen |
-| `GET /projects/{id}/column-sets/{setId}/columns` | Choosing a table of another set |
+| `GET /projects/{id}/entry-tables`, each table with the columns it ticks, `.../contracts/standing`, `.../accounts/offered`, `.../accounts/offered/revenue`, `.../payment-methods` | Opening the screen (redix-api #225 row 637) |
+| `GET /projects/{id}/suppliers/search?supplier={supplierId}` | Opening a saved entry: its supplier (redix-api #225 row 637) |
 | `GET /projects/{id}/suppliers/search`, `POST /projects/{id}/suppliers` | Choosing the supplier |
 | `POST /projects/{id}/attachments` | The first save with a file |
 | `POST /projects/{id}/entries`, or `.../entries/{entryId}` for a change | Saving or sending, whatever the table (redix-api #110) |
@@ -64,7 +64,7 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | Arabic digits count | `parseNumber` | what a person types in Arabic digits counts |
 | What was typed is sent, never a figure, with an id made here | `_body` | saving a draft sends what was typed and chosen, never a figure |
 | What is not a number is refused here | `_whatIsWrong` | what is not a number is refused here |
-| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); an amount not above zero (redix-api UC-013); a column's value `ColumnHolds.accepts` refuses, its field marked; on sending, a required column left empty, the movement type among them (redix-api #211 D2). A deduction needs no reason (#211 R14) | `_whatIsWrong`, `isMoney`, `ColumnHolds.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `set_column_test.dart` |
+| redix-api #107 R2: what the API's refusalOfTyped and refusalOfColumns would refuse is refused here, with their words and in their order: an amount with more than two decimals (`isMoney`); an amount not above zero (redix-api UC-013); a column's value `ColumnHolds.accepts` refuses, its field marked; on sending, a required column left empty, the movement type among them (redix-api #211 D2). A deduction needs no reason (#211 R14) | `_whatIsWrong`, `isMoney`, `ColumnHolds.accepts` | `add_entry_test.dart`, `one_entry_test.dart`: redix-api #107 R2; `number_format_test.dart`; `project_column_test.dart` |
 | redix-app #109 R8, redix-api #107 D7, AC-40.4: a payment method paying from no account the person may use says so in the API's word, «اختر حساباً يحق لك الدفع منه» (`expenses.accountNotOffered`), Send stands gray, and a draft is refused with the same word | `AccountField`, `_whatIsWrong` | `add_entry_test.dart`: redix-app #109 R8, redix-api #107 D7 |
 | AC-40.3: only the accounts the chosen method pays from are offered; one left is chosen already (redix-app #109 R5). Retired: the method asked before any account (#109 R1), and one account named on a line (#109 D2) (redix-api #193 R8) | `AccountField` | `add_entry_test.dart`: AC-40.3, twice |
 | redix-api #211 D2, findings row 517: the movement type starts empty; a table requiring it does not send an entry without one and keeps it as a draft, and offers no «بدون»; one chosen is changed for another, never taken back | `_movementField`, `_whatIsWrong` | `add_entry_test.dart`: redix-api #211 D2, D8 and redix-api #211 D2; Patrol `entries/returns_test.dart`: R2, twice |

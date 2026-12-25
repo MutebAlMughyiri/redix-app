@@ -23,8 +23,9 @@ Every permission a project can give is listed, with what the person holds ticked
 | Call | When |
 | --- | --- |
 | `GET /projects/{projectId}/users` | Opening Users, and after every answer |
-| `POST /projects/{projectId}/users` | Adding a new user, with what is ticked |
-| `POST /projects/{projectId}/users/existing` | Adding an existing user |
+| `POST /projects/{projectId}/users` | Adding a person by their email, with what is ticked: someone already in REDIX as they are, anyone else as a new account |
+| `PUT /projects/{projectId}/users/{userId}/role-name` | Naming a person's role in the project |
+| `POST /projects/{projectId}/users/{userId}/disable`, `.../enable` | Making a person inactive in the project, and active again |
 | `POST /projects/{projectId}/users/{userId}/permissions/{permission}` | Ticking a permission |
 | `DELETE /projects/{projectId}/users/{userId}/permissions/{permission}` | Unticking a permission |
 

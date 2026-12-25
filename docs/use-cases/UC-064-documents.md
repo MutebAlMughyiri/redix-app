@@ -25,7 +25,7 @@
 | --- | --- |
 | `GET /projects/{projectId}/documents` | Opening Documents, and after every answer |
 | `POST /projects/{projectId}/documents` | Keeping the document: its file, with its name and group beside it in one request |
-| `POST /projects/{projectId}/documents/{documentId}/delete` | A swipe |
+| `DELETE /projects/{projectId}/documents/{documentId}` | A swipe |
 | `GET /projects/{projectId}/attachments/{attachmentId}` | Opening or downloading a document |
 
 ## Rules and where they live

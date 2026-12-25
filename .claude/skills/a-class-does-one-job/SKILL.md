@@ -11,7 +11,7 @@ A class, or a Dart file of top-level functions, earns its name by doing one job.
 
 ## A REDIX example
 
-`lib/ui/refusal_snack_bar.dart` is named for refusals. It holds three things:
+`lib/ui/refusal_snack_bar.dart` was named for refusals. It held three things:
 
 | What | Its job |
 | --- | --- |
@@ -19,7 +19,7 @@ A class, or a Dart file of top-level functions, earns its name by doing one job.
 | `showMessage(...)` | Shows any message: a refusal, a confirmation, «حُذف.» with تراجع (redix-api #119) |
 | `showRefusalOf(context, change)` | Waits for a change and shows its refusal |
 
-Two of the three are about every message, not refusals. A reader looking for how the app shows «حُذف.» does not open a file called refusal. The job is "show a message in the bar", and the name should say so. This is a finding (row in redix-api #76), not a fix to slip into another change.
+Two of the three are about every message, not refusals. A reader looking for how the app shows «حُذف.» does not open a file called refusal. The job is "show a message in the bar", and the name should say so. It was a finding (a row in redix-api #76), not a fix to slip into another change, and its own change renamed it `lib/ui/messages.dart`.
 
 ## The rule
 

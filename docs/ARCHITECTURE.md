@@ -32,7 +32,6 @@ lib/
     approval_history.dart   What was approved and rejected, by whom and when, a page at a time, as the HistoryList the other histories are
     approval_history_screen.dart  السجل from the inbox's title bar: the approval history through HistoryView, filtered by kind of entry
     pending_approval.dart   An entry waiting for Finance's decision
-    reject_sheet.dart       Rejects an entry, saying why: the reason returns to who entered it
   attachments/
     attachment.dart         A picture or a PDF the API keeps for a project, as it answers it
     attachment_screen.dart  Opens a file a project keeps: a picture to zoom into, or any other file, a PDF included, handed to the phone by its name to open
@@ -44,6 +43,8 @@ lib/
     picture_compression.dart A picture must be smaller than this many bytes to be kept: 1 MB, as the API counts it
   auth/
     biometrics.dart         The fingerprint or face check
+    code_countdown.dart     The line under a code that counts down how long it may still be typed, and says once it has expired
+    code_way.dart           How a sign-in's code reaches the person: an email's by email; a mobile's by Telegram where the instance has its bot, else by its email (redix-api #215)
     email_code.dart         Whether what was typed can be a code REDIX mails, and it in Western digits
     email_code_screen.dart  The sign-in code: where it went, its four digits, another code after a minute
     google_signed_in_screen.dart Where REDIX's page after Google sends the phone back, on the build's own link: trades the code it brought for a session, then sign-in (redix-api #188)
@@ -61,6 +62,7 @@ lib/
     contract.dart           A contract of a project, as the API answers it
     contract_card.dart      One contract: its name, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and a menu of what can be done to it
     contract_dialog.dart    Asks for a contract's name, item and terms; no contractor (redix-api #197, #200)
+    contract_standings.dart  The contracts the signed-in user sees, each with what it paid and what remains, for Add entry's figures (redix-api #225 row 637)
     contracts.dart          A project's contracts, and the one way to change them
     contracts_screen.dart   A project's contracts: every member follows each one's value, paid and remaining, and each change works with its own permission
   documents/
@@ -68,6 +70,7 @@ lib/
     documents_screen.dart   A project's documents: each group under its name, those in none first
     document_dialog.dart    Adds a document to the project: its name, its group and its file (UC-064)
   entries/
+    entry_description_dialog.dart  «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2)
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
@@ -139,6 +142,8 @@ lib/
     pushes.dart             The bell's notifications on the phone while REDIX is closed: keeps what reaches this phone on the session, and opens what a tapped push is about
   projects/
     default_project_toggle.dart Makes project the default project of session, or clears it when it already is, the one way the star and Settings both change it
+    join_project_screen.dart  «الوصول لمشروع قائم» (UC-075): the UUID of a project to type or paste, and the request it sends
+    join_requests.dart      A person's requests to join a project they know only by its UUID (UC-075): waiting, or rejected and why
     member.dart             Someone in a project, as a person choosing among them sees them
     member_picker.dart      Chooses someone in a project, or nobody, as a list of choices with every name in full
     members.dart            The active people of one project, for choosing who holds something in it
@@ -160,6 +165,7 @@ lib/
     refused_screen.dart     A project's screen opened by its address without its permission: only why, the permission it needs (redix-api #208 D15)
     registered_projects.dart What is waiting for the admin, and the one way to decide it
     registered_projects_screen.dart Registered projects: what is waiting for the admin, with the manager's details and a decision
+    screen_needs.dart       The permissions each project screen asks, any one of them opening it, as the web's tabs ask them (redix-api #208 D15)
     unit_row.dart           One unit on More info: its name and, for whoever manages the open project, a menu to rename it and a swipe that removes it
     time_zones.dart         The time zones a project may be in, as the API offers them, Saudi Arabia first (redix-app #107)
   reports/
@@ -179,6 +185,8 @@ lib/
     year_chips.dart         A year chosen as chips, from this year back to firstYear
   settings/
     default_project_sheet.dart The choice of the default project, from Settings: every project the user may open with a tick, the default one ticked
+    email_choices.dart      Which of the bell's kinds also reach the person by email, and whether their address was ever proven (UC-077)
+    emails_dialog.dart      Shared settings › «البريد الإلكتروني» (UC-077): what it is for and a switch for each kind
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email
     my_details_dialog.dart  «اسمي وجوالي»: the person's own name and mobile (redix-api #190)
@@ -233,6 +241,7 @@ lib/
     part_keys.dart          The keys of the parts inside a keyed element: its label, icon, title, subtitle and the field it is drawn as
     picker_field.dart       A field whose value is chosen elsewhere: it looks like a text field, shows what was chosen, and opens the choice when tapped
     picker_sheet.dart       Opens a sheet of choices, the same for every picker
+    reasoned_button.dart    The one owner of a control drawn gray with why: a button that acts while its reason is empty, and otherwise stands gray saying it (redix-api #208 R1, D14)
     refusal_text.dart       A refusal or failure said in words, in the one refusal color
     reason_sheet.dart       Asks why, then does what needs a reason: its quick reasons, its saving, and the refusal it keeps on screen
     row_menu.dart           A row's ⋮ menu and its choices; each row lists its own
@@ -248,8 +257,14 @@ lib/
     swipe_to_remove.dart    The one way a row is removed, and the one frame of a row that can be: an outlined card with a red bar inside its end edge where it may be removed, swiped from that edge toward its start past 40% of its width, once confirmed in its row (redix-api #119)
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
     typed_names.dart        Names typed one at a time under a heading, each added by its button and taken off by a swipe
+  update/
+    update_screen.dart      What a build below its instance's appMinimumBuild opens, and nothing else: why it must be updated, and the button to the update link
   users/
     edit_user_dialog.dart   Corrects a user's name, mobile and email
+    holding_ticks.dart      What a person will hold in a project, as New user ticks it and a join request's approval does (redix-api #106, #202 G2)
+    join_request_screen.dart  A join request's approval (UC-075): who asks, then New user's role name and ticks
+    join_requests_screen.dart  «طلبات الانضمام» (UC-075), from the Project settings card: each request waiting, to approve or reject
+    joiners.dart            Someone asking to join a project by its UUID, as whoever holds seeJoinRequests sees them (UC-075): who, and when
     new_user_screen.dart    The new user form: their email, and their name, role name and mobile if known
     permission_tick.dart    One permission as a tick: its name and what it allows
     permission_ticks.dart   Every permission of a project as a tick: the one list Permissions, صلاحياتي and the new-person form draw
@@ -313,7 +328,7 @@ A screen reads what it shows when it shows it, and again only after a change the
 | Every element a user sees or acts on has a `Key` constant on its screen, and every label, icon, title, subtitle, card and message has one too: a part inside a keyed element takes its element's key and the part's name (`HomeScreen.accountsKey(id).label`), and a message its word (`messageKeyOf('projects.pendingEntries')`). A test finds an element by its key, never by its text or its place | Each screen, `PartKeys`, `messageKeyOf` |
 | A button that sends something goes through `ActOnce`: the first tap runs its action and the button stays gray until the action ends, so a double tap cannot act twice; buttons that must not run together share one `ActOnce` (the owner, 10 Nov 2026). `BottomButton` has it built in. A button that only opens a screen needs none, because the new screen covers it from its first frame | `lib/ui/act_once.dart`, `BottomButton` |
 | Light and dark grow from one function, `appThemeOf`, from `AppColor.seed`; Appearance in Shared settings keeps `themeMode_state`, 0 light, 1 dark and 2 the phone's (the default), in `LocalConfig`, which tells `RedixApp` so every screen redraws at once, and on the phone's Flutter redraws with the phone (redix-app #87, #97) | `lib/ui/app_theme.dart`, `LocalConfig`, `SharedSettingsScreen` |
-| A screen's main action is `BottomButton`: one full-width filled button in the `Scaffold`'s `bottomNavigationBar`, its bar keyed `BottomButton.barKey`, its word alone, or a plus before it when it adds (`BottomButton.add`, redix-app #110 D2); no screen draws a floating button. Adding what is added rarely is `TitleBarAdd`, a plus in the title bar instead (Accounts, Partners, Documents, Payment methods, Users: redix-app #101, #106). Without the permission either shows grayed, never hidden | `lib/ui/bottom_button.dart` |
+| A screen's main action is `BottomButton`: one full-width filled button in the `Scaffold`'s `bottomNavigationBar`, its bar keyed `BottomButton.barKey`, its word alone, or a plus before it when it adds (`BottomButton.add`, redix-app #110 D2); no screen draws a floating button. Adding what is added rarely is `TitleBarAdd`, a plus in the title bar instead (Accounts, Documents, Payment methods, Users: redix-app #101, #106). Without the permission either shows grayed, never hidden | `lib/ui/bottom_button.dart` |
 | An icon stays only where no word stands beside it, or where it says what no word beside it says: alone with its tooltip (search, filter, the gear, the bell, +, history), a control's sign (an arrow, a chevron, the drag handle, the bin under a swiped row), a file's kind, a history line's kind. Never before a row's title or beside a button's word, but the + of a bottom button that adds (redix-app #110) | Each screen; `test/settings/shared_settings_test.dart`, `test/home/project_settings_test.dart`, `test/ui/bottom_button_test.dart` |
 | A class serves one purpose, and a file holds one: a screen with its own State; a card, row, dialog or button of its own; or the shapes of one API answer (redix-api #148) | Each feature folder |
 | Every public class and member has a doc comment | The lint `public_member_api_docs` |

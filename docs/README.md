@@ -35,10 +35,10 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Entries](guide/entries.md) | Everyone in the project |
 | [Notifications](guide/notifications.md) | Everyone |
 | [Sharing an invoice](guide/share-invoice.md) | Whoever enters expenses |
-| [Documents](guide/documents.md) | Everyone in the project; whoever manages it keeps them |
-| [Load the project file](guide/project-file.md) | Whoever holds «ملفات المشروع» |
-| [Archive and retrieve a project](guide/archive-and-retrieve.md) | Whoever holds «ملفات المشروع» |
-| [Reconciliation](guide/money.md) | Everyone reads; finance enters |
+| [Documents](guide/documents.md) | Whoever holds «يرى المستندات»; «إضافة المستندات» and «حذف المستندات» keep them |
+| [Load the project file](guide/project-file.md) | Whoever holds «تصدير ملف المشروع» or «تحميل ملف المشروع» |
+| [Archive and retrieve a project](guide/archive-and-retrieve.md) | Whoever holds «أرشفة المشروع» or «استرجاع المشروع», with every table |
+| [Reconciliation](guide/money.md) | Whoever holds «يرى الحسابات» reads; «مطابقة الأرصدة», with every table, enters |
 | [Revenue and the VAT statement](guide/revenue-and-vat.md) | Everyone reads; finance records |
 | [The summary and the reports](guide/reports.md) | Everyone reads; finance issues; owner and finance export |
 
