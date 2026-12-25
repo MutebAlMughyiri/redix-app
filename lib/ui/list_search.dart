@@ -40,6 +40,9 @@ class ListSearch<T> {
   /// Whether [item] holds [typed], whichever way an Arabic word is spelled and in whichever digits; every item the API answered, for a list it searches.
   bool matches(T item, String typed) => searchesOnApi || matchesText(textOf(item), typed);
 
+  /// Whether the search keeps [item] while [typed] is typed: every item while nothing is, otherwise those it [matches]; the list and a screen's Select all ask it alike.
+  bool keeps(T item, String typed) => typed.trim().isEmpty || matches(item, typed);
+
   /// Whether [text] holds [typed], whichever way an Arabic word is spelled and in whichever digits: how the phone matches what was typed, for a list or for a screen that
   /// is not one, such as الإيرادات والمصروفات.
   static bool matchesText(String text, String typed) => searchable(text).contains(searchable(typed));

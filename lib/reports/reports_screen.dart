@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
 import '../format/date_format.dart';
+import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/bottom_button.dart';
 import '../ui/confirm_dialog.dart';
@@ -65,6 +66,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
     widget.nextReport.loadOnOpen();
   }
 
+  /// When the actual balances the [next] report carries were saved, their total and their difference, so Issue never carries an old count unseen; or that nothing was
+  /// counted yet (the owner, 25 Dec 2026).
+  String _balancesLine(NextReportFigures next, Words words) {
+    final latest = next.reconciliation;
+    if (!latest.wasChecked) {
+      return words.reconciliationsNever;
+    }
+    return words.reportsIssueBalances.fill([formatDate(widget.project.clockOf(latest.at)), formatMoney(latest.actualTotal), formatMoney(latest.difference)]);
+  }
+
   void _askToIssue(NextReportFigures next) {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -73,7 +84,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       builder: (_) => ConfirmDialog(
         title: words.reportsIssueQuestion.fill(['${next.number}']),
         subject: widget.project.name,
-        explanation: words.reportsIssueExplain.fill(['${next.waiting.count}']),
+        explanation: '${words.reportsIssueExplain.fill(['${next.waiting.count}'])}\n${_balancesLine(next, words)}',
         confirmLabel: words.reportsIssue.fill(['${next.number}']),
         onConfirm: () async {
           final refusal = await widget.periodicReports.issue();

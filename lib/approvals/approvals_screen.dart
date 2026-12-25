@@ -74,6 +74,9 @@ class ApprovalsScreen extends StatefulWidget {
   /// The button approving what is selected.
   static const approveSelectedKey = Key('approvals.approveSelected');
 
+  /// Select all over the cards, ticking or clearing every entry shown (the owner, 25 Dec 2026).
+  static const selectAllKey = Key('approvals.selectAll');
+
   /// The card of the entry [id].
   static Key cardKey(String id) => Key('approvals.card.$id');
 
@@ -170,6 +173,45 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       _failed = widget.approvals.failed;
       _selected.removeAll(ids);
     });
+  }
+
+  /// Whether the focus and the filter keep [entry].
+  bool _keeps(PendingApproval entry) => (_focus.isEmpty || entry.id == _focus) && _filter.keeps(entry);
+
+  /// What the list is searched by.
+  ListSearch<PendingApproval> _search(Words words) => ListSearch(
+    hint: words.commonSearchIn.fill([words.approvalsTitle]),
+    textOf: (entry) => partsLine([entry.title, entry.supplierName, entry.authorName, entry.accountName, entry.description, searchableAmount(entry.amount)]),
+    filters: [
+      FilterLine.segmented(
+        key: ApprovalsScreen.filterChoiceKey,
+        values: _Filter.values,
+        selected: _filter,
+        labelOf: (filter) => '${words.text(filter.wordKey)} · ${widget.approvals.all.where(filter.keeps).length}',
+        keyOf: (filter) => filter.key,
+        onChanged: (filter) => setState(() => _filter = filter),
+      ),
+    ],
+  );
+
+  /// Select all over the cards (the owner, 25 Dec 2026): ticks every entry the focus, the filter and the search keep, or clears them once all are ticked; gray for
+  /// whoever may not approve, as each card's box is; nothing while none shows.
+  Widget _selectAll(BuildContext context, Words words) {
+    final search = _search(words);
+    final typed = ScreenSearch.of(context).typed;
+    final shown = [for (final entry in widget.approvals.all) if (_keeps(entry) && search.keeps(entry, typed)) entry.id];
+    if (shown.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final allTicked = shown.every(_selected.contains);
+    return CheckboxListTile(
+      key: ApprovalsScreen.selectAllKey,
+      controlAffinity: ListTileControlAffinity.leading,
+      contentPadding: const EdgeInsetsDirectional.only(start: 20),
+      title: Text(words.approvalsSelectAll, key: ApprovalsScreen.selectAllKey.label),
+      value: allTicked,
+      onChanged: widget.project.mayChange(Permission.approveEntries) ? (_) => setState(() => allTicked ? _selected.removeAll(shown) : _selected.addAll(shown)) : null,
+    );
   }
 
   /// Asks why, then rejects [entry] (AC-19.1): the reason sheet, with the entry it is about and the quick reasons; the reason returns to who entered it.
@@ -294,27 +336,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(key: ApprovalsScreen.showAllKey, onPressed: () => setState(() => _focus = ''), child: Text(words.approvalsShowAll, key: ApprovalsScreen.showAllKey.label)),
               ),
+            ListenableBuilder(listenable: widget.approvals, builder: (context, _) => _selectAll(context, words)),
             Expanded(
               child: ListenableBuilder(
                 listenable: widget.approvals,
                 builder: (context, _) => ApiListBody<PendingApproval>(
                   list: widget.approvals,
                   emptyText: words.approvalsEmpty,
-                  keeps: (entry) => (_focus.isEmpty || entry.id == _focus) && _filter.keeps(entry),
-                  search: ListSearch(
-                    hint: words.commonSearchIn.fill([words.approvalsTitle]),
-                    textOf: (entry) => partsLine([entry.title, entry.supplierName, entry.authorName, entry.accountName, entry.description, searchableAmount(entry.amount)]),
-                    filters: [
-                      FilterLine.segmented(
-                        key: ApprovalsScreen.filterChoiceKey,
-                        values: _Filter.values,
-                        selected: _filter,
-                        labelOf: (filter) => '${words.text(filter.wordKey)} · ${widget.approvals.all.where(filter.keeps).length}',
-                        keyOf: (filter) => filter.key,
-                        onChanged: (filter) => setState(() => _filter = filter),
-                      ),
-                    ],
-                  ),
+                  keeps: _keeps,
+                  search: _search(words),
                   itemBuilder: (entry) => _card(entry, words),
                 ),
               ),

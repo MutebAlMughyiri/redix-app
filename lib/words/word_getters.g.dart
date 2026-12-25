@@ -191,6 +191,9 @@ mixin WordGetters {
   /// The word `approvals.rejectTitle`.
   String get approvalsRejectTitle => text('approvals.rejectTitle');
 
+  /// The word `approvals.selectAll`.
+  String get approvalsSelectAll => text('approvals.selectAll');
+
   /// The word `approvals.showAll`.
   String get approvalsShowAll => text('approvals.showAll');
 
@@ -2911,6 +2914,9 @@ mixin WordGetters {
 
   /// The word `reports.issue`.
   String get reportsIssue => text('reports.issue');
+
+  /// The word `reports.issueBalances`.
+  String get reportsIssueBalances => text('reports.issueBalances');
 
   /// The word `reports.issueExplain`.
   String get reportsIssueExplain => text('reports.issueExplain');

@@ -42,6 +42,33 @@ void main() {
       expect(await Given.waitingIds(manager), [kept]);
     });
 
+    phoneCase('the owner, 25 Dec 2026: Select all ticks every entry shown, and Approve selected sends them all', ($) async {
+      final manager = await Given.manager();
+      final account = await Given.account(manager);
+      final first = await Given.entry(manager, accountId: account);
+      final second = await Given.entry(manager, accountId: account);
+      await onApprovals($, manager);
+      await $.reach($(ApprovalsScreen.cardKey(second)));
+      await $.tapOn(ApprovalsScreen.selectAllKey);
+      await $.saysContaining(ApprovalsScreen.approveSelectedKey, '2');
+      await $.tapOn(ApprovalsScreen.approveSelectedKey);
+      await $.gone($(ApprovalsScreen.cardKey(first)));
+      await $.gone($(ApprovalsScreen.cardKey(second)));
+      expect(await Given.waitingIds(manager), isEmpty);
+    });
+
+    phoneCase('the owner, 25 Dec 2026: Select all tapped again clears every tick, and Approve selected leaves', ($) async {
+      final manager = await Given.manager();
+      final entry = await Given.entry(manager);
+      await onApprovals($, manager);
+      await $.reach($(ApprovalsScreen.cardKey(entry)));
+      await $.tapOn(ApprovalsScreen.selectAllKey);
+      await $.reach($(ApprovalsScreen.approveSelectedKey));
+      await $.tapOn(ApprovalsScreen.selectAllKey);
+      await $.gone($(ApprovalsScreen.approveSelectedKey));
+      expect(await Given.waitingIds(manager), [entry]);
+    });
+
     phoneCase('a double tap on Approve sends one approval, and the button is gray in between', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
@@ -106,7 +133,7 @@ void main() {
       final member = await Given.member(manager, permissions: [Permission.seeApprovals]);
       await onApprovals($, member);
       await $.goTo($(ApprovalsScreen.approveKey(entry)));
-      for (final key in [ApprovalsScreen.approveKey(entry), ApprovalsScreen.rejectKey(entry), ApprovalsScreen.historyKey]) {
+      for (final key in [ApprovalsScreen.approveKey(entry), ApprovalsScreen.rejectKey(entry), ApprovalsScreen.historyKey, ApprovalsScreen.selectAllKey]) {
         expect($.isEnabled(key), isFalse, reason: '$key');
       }
     });

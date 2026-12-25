@@ -4,6 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/format/date_format.dart';
+import 'package:redix/format/number_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/periodic_report_screen.dart';
 import 'package:redix/reports/report_files.dart';
@@ -104,6 +106,22 @@ void main() {
       final manager = await Given.manager();
       await onReports($, manager);
       expect($(ReportsScreen.periodicCardKey), findsOneWidget);
+    });
+
+    phoneCase('the owner, 25 Dec 2026: Issue says when the balances it carries were saved, with their total', ($) async {
+      final manager = await Given.manager();
+      await Given.reconciled(manager, {await Given.account(manager): 150});
+      await onReports($, manager);
+      await $.tapOn(ReportsScreen.issueKey);
+      await $.saysContaining(ConfirmDialog.explanationKey, formatDate(DateTime.now()));
+      await $.saysContaining(ConfirmDialog.explanationKey, formatMoney(150));
+    });
+
+    phoneCase('the owner, 25 Dec 2026: with no balances saved, Issue says none were', ($) async {
+      final manager = await Given.manager();
+      await onReports($, manager);
+      await $.tapOn(ReportsScreen.issueKey);
+      await $.saysContaining(ConfirmDialog.explanationKey, $.words.reconciliationsNever);
     });
 
     phoneCase('Cancel issues nothing', ($) async {

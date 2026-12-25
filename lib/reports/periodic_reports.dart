@@ -4,6 +4,7 @@
 import '../api_list.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
+import '../accounts/reconciliation.dart';
 import '../format/date_format.dart';
 import 'waiting_figures.dart';
 
@@ -34,16 +35,22 @@ class PeriodicReports extends ApiList<PeriodicReportRow> {
 /// What the next report takes: its number, and what waits for approval, which it shows as two lines.
 class NextReportFigures {
   /// The figures as the API answers them.
-  NextReportFigures.fromJson(Map<String, dynamic> json) : number = json['number'] as int, waiting = WaitingFigures.fromJson(json['waiting'] as Map<String, dynamic>);
+  NextReportFigures.fromJson(Map<String, dynamic> json)
+    : number = json['number'] as int,
+      waiting = WaitingFigures.fromJson(json['waiting'] as Map<String, dynamic>),
+      reconciliation = ReconciliationFigures.fromJson(json['reconciliation'] as Map<String, dynamic>);
 
   /// Nothing yet.
-  NextReportFigures.none() : number = 1, waiting = const WaitingFigures.none();
+  NextReportFigures.none() : number = 1, waiting = const WaitingFigures.none(), reconciliation = ReconciliationFigures.none();
 
   /// Its number.
   final int number;
 
   /// What waits for approval.
   final WaitingFigures waiting;
+
+  /// The latest check of the accounts, whose actual balances the report will carry.
+  final ReconciliationFigures reconciliation;
 }
 
 /// What a project's next report takes.

@@ -100,7 +100,7 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
   /// Reads the list, and whatever the screen shows besides it, again.
   Future<void> _refresh() => Future.wait([widget.list.load(), widget.alsoRefresh()]);
 
-  bool _keeps(T item, String typed) => widget.keeps(item) && (typed.trim().isEmpty || widget.search.matches(item, typed));
+  bool _keeps(T item, String typed) => widget.keeps(item) && widget.search.keeps(item, typed);
 
   Widget _state(BuildContext context, String typed) {
     final list = widget.list;
