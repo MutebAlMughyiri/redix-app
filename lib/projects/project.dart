@@ -147,6 +147,10 @@ class Project {
   /// table first (redix-api #106 R12), then [permission].
   String wholeLacking(Permission permission, WordGetters words) => seesEveryTable ? lacking(permission, words) : words.permissionsNeedsEveryTable;
 
+  /// Why the signed-in user may not change what [permission] allows over the whole project now, empty while they may: every table first, then the
+  /// project finished, then [permission] ([refusal]), as the web's `wholeRefusal` says it.
+  String wholeRefusal(Permission permission, WordGetters words) => seesEveryTable ? refusal(permission, words) : words.permissionsNeedsEveryTable;
+
   /// Why the signed-in user may not use what [permission] allows on the table [tableId], empty while they may: the table hidden from them first, then
   /// [permission], as the web's `contractReportRefusal` says it (redix-api #208 R7, R13).
   String tableLacking(String tableId, Permission permission, WordGetters words) => seesTable(tableId) ? lacking(permission, words) : words.permissionsTableHidden;

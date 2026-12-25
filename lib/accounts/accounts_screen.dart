@@ -165,7 +165,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
             key: AccountsScreen.updateKey,
             label: words.accountsReconcile,
             onPressed: () => context.push(ReconcileScreen.pathOf(project.id), extra: project),
-            reason: project.seesEveryTable ? project.refusal(Permission.reconcileAccounts, words) : words.permissionsNeedsEveryTable,
+            reason: project.wholeRefusal(Permission.reconcileAccounts, words),
           ),
         ),
       ),

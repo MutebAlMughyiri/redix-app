@@ -397,8 +397,8 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                 children: [
                   reasonedButton(OutlinedButton.new, ProjectInfoScreen.exportTablesKey, words.projectsExportTables, () => exportProjectTables(context, project, widget.files), reason: project.lacking(Permission.exportProjectFile, words)),
                   reasonedButton(OutlinedButton.new, ProjectInfoScreen.importFileKey, words.projectsImportFile, () => importProjectFile(context, project, widget.projects, widget.capture), reason: project.refusal(Permission.importProjectFile, words)),
-                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files), reason: project.lacking(Permission.archiveProject, words)),
-                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.retrieveKey, words.projectsRetrieve, () => retrieveProject(context, project, widget.projects, widget.capture), reason: project.refusal(Permission.retrieveProject, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.archiveKey, words.projectsArchive, () => archiveProject(context, project, widget.files), reason: project.wholeLacking(Permission.archiveProject, words)),
+                  reasonedButton(OutlinedButton.new, ProjectInfoScreen.retrieveKey, words.projectsRetrieve, () => retrieveProject(context, project, widget.projects, widget.capture), reason: project.wholeRefusal(Permission.retrieveProject, words)),
                 ],
               ),
             ],
