@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show appBuildNumber;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
+import '../auth/permission.dart';
 
 /// A limit the API's checks hold to, which `GET /config` answers under its [key] (redix-api #107 R8).
 enum Limit {
@@ -87,6 +88,8 @@ class AppConfig extends ChangeNotifier {
   var _googleSignIn = 0;
   var _telegramSignIn = 0;
   var _updateLink = '';
+  var _everyMember = const <Permission>[];
+  var _quickRejectionReasons = const <String>[];
   final _mustUpdate = ValueNotifier(false);
 
   /// How long any request waits for its answer before the app says there is no connection.
@@ -136,6 +139,13 @@ class AppConfig extends ChangeNotifier {
 
   /// Where the update screen's Update button sends the phone, the API's appUpdateLink (redix-app #129 R4); empty until the instance names one.
   String get updateLink => _updateLink;
+
+  /// The permissions every member holds, which the form adding a person ticks, the API's everyMember (redix-api #208 R5, findings row 645); none until it
+  /// is first read.
+  List<Permission> get everyMember => _everyMember;
+
+  /// The keys of the words a rejection offers to pick rather than type, the API's quickRejectionReasons (findings row 646); none until it is first read.
+  List<String> get quickRejectionReasons => _quickRejectionReasons;
 
   /// Whether [code] has the shape of the codes the API's emails carry: exactly its codeDigits Western digits (redix-api #190 R18, #107 R8). Any code has it before
   /// the config was first read.
@@ -188,11 +198,16 @@ class AppConfig extends ChangeNotifier {
     _telegramSignIn = _wholeOf(values, 'telegramSignIn');
     _mustUpdate.value = thisBuild < _wholeOf(values, 'appMinimumBuild');
     _updateLink = values.text('appUpdateLink');
+    _everyMember = Permission.named(_listOf(values, 'everyMember'));
+    _quickRejectionReasons = _listOf(values, 'quickRejectionReasons');
     notifyListeners();
   }
 
   /// The whole number [values] holds under [key]; zero for none.
   static int _wholeOf(Map<String, dynamic> values, String key) => int.tryParse(values.text(key)) ?? 0;
+
+  /// The list [values] holds under [key], its members joined by commas; none for none.
+  static List<String> _listOf(Map<String, dynamic> values, String key) => [for (final member in values.text(key).split(',')) if (member.isNotEmpty) member];
 }
 
 /// The app's one config, read at start.

@@ -295,8 +295,8 @@ void main() {
       'total': 5600,
       'showsTablePercentages': false,
       'tables': [
-        {'id': 'table-1', 'name': 'الدور الأرضي', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 1600, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
-        {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 5000, 'hasNoValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'total': 4000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-c', 'دفعة أولى', 4000)]},
+        {'id': 'table-1', 'name': 'الدور الأرضي', 'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false, 'total': 1600, 'share': 0, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-a', 'بلاط المطبخ', 1000), line('entry-b', 'بلاط الحمام', 600)]},
+        {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 5000, 'hasNoValue': false, 'paid': 4000, 'remaining': 1000, 'isOverrun': false, 'total': 4000, 'share': 0, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': [line('entry-c', 'دفعة أولى', 4000)]},
       ],
     };
     await openSide(tester, api, SummarySide.expenses);
@@ -366,7 +366,7 @@ void main() {
                 {'entryId': 'entry-1', 'date': '2026-10-01', 'amount': 1000, 'isOutsideContract': false, 'values': ['بلاط أرضيات', 'شركة A', '2026-10-01', '50', 'أبيض']},
               ],
             },
-            {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 1500, 'hasNoValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'total': 2000, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Map<String, Object>>[]},
+            {'id': 'contract-1', 'name': 'مقاول البلاط', 'kind': 'contract', 'value': 1500, 'hasNoValue': false, 'paid': 2000, 'remaining': -500, 'isOverrun': true, 'total': 2000, 'share': 0, 'columns': [{'name': 'الوصف', 'holds': 'description'}], 'rows': <Map<String, Object>>[]},
           ],
         };
     });
@@ -389,11 +389,12 @@ void main() {
 
   /// The report of رأس المال, two partners' tables of 2,000 and 1,000 and one that gave nothing back, opened; with each one's share when [showsShares].
   Future<void> openCapitalReport(WidgetTester tester, {required bool showsShares}) async {
-    Map<String, Object> table(String id, String name, double total) => {
+    Map<String, Object> table(String id, String name, double total, double share) => {
       'id': id,
       'name': name,
       'kind': 'table', 'value': 0, 'hasNoValue': false, 'paid': 0, 'remaining': 0, 'isOverrun': false,
       'total': total,
+      'share': share,
       'columns': [{'name': 'الوصف', 'holds': 'description'}],
       'rows': <Map<String, Object>>[],
     };
@@ -405,7 +406,7 @@ void main() {
           'categoryName': '', 'categoryHoldsOthers': true,
           'total': 3000,
           'showsTablePercentages': showsShares,
-          'tables': [table('table-a', 'شريك أ', 2000), table('table-b', 'شريك ب', 1000)],
+          'tables': [table('table-a', 'شريك أ', 2000, 66.67), table('table-b', 'شريك ب', 1000, 33.33)],
         };
     });
     await openSide(tester, api, SummarySide.expenses);

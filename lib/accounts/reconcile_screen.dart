@@ -13,6 +13,7 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'reconciliation.dart';
 import '../ui/act_once.dart';
+import '../format/parts_line.dart';
 
 /// What each account and custody really holds (UC-041), with the total and the difference as they are typed.
 class ReconcileScreen extends StatefulWidget {
@@ -112,11 +113,11 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   entryField(key: ReconcileScreen.balanceKey(row.accountId), controller: _fields[row.accountId]!, label: row.accountName, isNumber: true, isSigned: true, onChanged: (_) => setState(() {})),
-                  Text('${words.reconciliationsBooks}: ${formatMoney(row.booksBalance)}', key: ReconcileScreen.booksKey(row.accountId), style: theme.textTheme.bodySmall),
+                  Text(labelled(words.reconciliationsBooks, formatMoney(row.booksBalance)), key: ReconcileScreen.booksKey(row.accountId), style: theme.textTheme.bodySmall),
                 ],
               ),
-            Text('${words.reconciliationsActualTotal}: ${formatMoney(_total)}', key: ReconcileScreen.totalKey),
-            Text('${words.reconciliationsDifference}: ${formatMoney(_total - figures.surplus)}', key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
+            Text(labelled(words.reconciliationsActualTotal, formatMoney(_total)), key: ReconcileScreen.totalKey),
+            Text(labelled(words.reconciliationsDifference, formatMoney(_total - figures.surplus)), key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
             ActOnce(builder: (once) => FilledButton(key: ReconcileScreen.saveKey, onPressed: _typedBalances.isEmpty ? null : once(_save), child: Text(words.reconciliationsSave, key: ReconcileScreen.saveKey.label))),
           ],
         ),

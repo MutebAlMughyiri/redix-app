@@ -110,7 +110,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           key: DocumentsScreen.documentKey(document.id),
           leading: Icon(FileKind.of(document.contentType).icon, key: DocumentsScreen.documentKey(document.id).icon),
           title: Text(document.name, key: DocumentsScreen.documentKey(document.id).title),
-          subtitle: Text('${document.fileName} · ${formatDate(widget.project.clockOf(document.uploadedAt))}', key: DocumentsScreen.documentKey(document.id).subtitle),
+          subtitle: Text(partsLine([document.fileName, formatDate(widget.project.clockOf(document.uploadedAt))]), key: DocumentsScreen.documentKey(document.id).subtitle),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

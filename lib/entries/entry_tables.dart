@@ -63,7 +63,7 @@ class EntryTable {
   /// True for a contract's payments, which show the contract's figures.
   bool get asksContract => kind == ItemTableKind.contract;
 
-  /// What a field shows of it: the table, then its sheet, the item, in brackets, as الجلاي (دفعات العظم) (the owner, 7 Nov 2026); one named as its item, its name alone (redix-api #193, R30).
+  /// What a field shows of it: the table, then its sheet, the item, in brackets, as Contractor A (دفعات العظم) (the owner, 7 Nov 2026); one named as its item, its name alone (redix-api #193, R30).
   String get label => name == itemName ? name : '$name ($itemName)';
 
   /// True for the table named as its item, which shows as its item's row.

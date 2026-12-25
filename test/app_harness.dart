@@ -38,6 +38,7 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/config/local_config.dart';
 
 import 'support/ui_checks.dart';
@@ -217,8 +218,14 @@ const keptBiometricSession = '{"accessToken": "kept-access", "refreshToken": "ke
 /// What the admin holds everywhere.
 const admin = ['approveProjects'];
 
+/// The seven every member holds, as the API's config answers them (redix-api #208 R5, findings row 645).
+const everyMember = ['seeSummary', 'seeOthersEntries', 'seeAccounts', 'seeAccountHistory', 'seeSuppliers', 'seeContracts', 'seeDocuments'];
+
+/// The words a rejection offers to pick, as the API's config answers them (findings row 646).
+const quickRejectionReasons = ['approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate'];
+
 /// What joining a project alone gives: reading it, and the seven every member holds (redix-api #208 R5).
-final member = [Permission.readProject.name, for (final permission in Permission.everyMember) permission.name];
+const member = ['readProject', ...everyMember];
 
 /// What a project manager who also does the finance may do in a project.
 const managerAndFinance = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'recordRevenue', 'sendEntries', 'describeEntries', 'attachInvoices', 'manageAnyEntry', 'deleteEntries', 'seeApprovals', 'approveEntries', 'rejectEntries', 'seeApprovalHistory', 'seeAccounts', 'seeAccountHistory', 'addAccounts', 'editAccounts', 'disableAccounts', 'deleteAccounts', 'transferMoney', 'reconcileAccounts', 'chargeAnyAccount', 'seeSuppliers', 'addSupplier', 'editSuppliers', 'disableSuppliers', 'approveSuppliers', 'seeContracts', 'addContracts', 'editContracts', 'disableContracts', 'attachContractDocuments', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'generateReports', 'downloadReports', 'seeVat', 'downloadVatStatement', 'seeUsers', 'addUsers', 'editUsers', 'grantPermissions', 'tickTables', 'nameRoles', 'disableUsers', 'seePermissionRequests', 'approvePermissionRequests', 'rejectPermissionRequests', 'seeJoinRequests', 'approveJoinRequests', 'rejectJoinRequests', 'seeStructure', 'addCategories', 'editCategories', 'disableCategories', 'deleteCategories', 'addItems', 'editItems', 'disableItems', 'addTables', 'editTables', 'deleteTables', 'addColumns', 'editColumns', 'deleteColumns', 'seePaymentMethods', 'addPaymentMethods', 'editPaymentMethods', 'disablePaymentMethods', 'deletePaymentMethods', 'editProject', 'addUnits', 'editUnits', 'deleteUnits', 'closeProject', 'seeDocuments', 'addDocuments', 'deleteDocuments', 'exportProjectFile', 'importProjectFile', 'archiveProject', 'retrieveProject'];
@@ -988,18 +995,28 @@ class FakeApi {
     final manages = held.contains('manageAnyEntry');
     final status = row['status'];
     final recordedWith = const ['purchase', 'contractorPayment'].contains(row['kind']) ? 'recordEntries' : 'recordRevenue';
-    final refusal = project['status'] == 'finished'
-        ? 'projectFinished'
-        : status == 'approved'
+    final mayHandle = row['isMine'] == true || (status != 'draft' && manages);
+    final entryRefusal = status == 'approved'
         ? 'entryApproved'
-        : row['isMine'] != true && (status == 'draft' || !manages)
+        : !mayHandle
         ? 'notYourEntry'
         : status == 'pendingApproval' && !manages
         ? 'entryWaitingForDecision'
+        : '';
+    final refusal = project['status'] == 'finished'
+        ? 'projectFinished'
+        : entryRefusal.isNotEmpty
+        ? entryRefusal
         : held.contains(recordedWith)
         ? ''
         : 'unknownTable';
-    return {...row, 'changeRefusal': refusal};
+    return {
+      ...row,
+      'changeRefusal': refusal,
+      'describeRefusal': mayHandle ? '' : 'notYourEntry',
+      'removedWith': status == 'approved' ? 'removeApprovedEntries' : 'deleteEntries',
+      'removeRefusal': status == 'approved' ? '' : entryRefusal,
+    };
   }
 
   Map<String, Object> addProject(
@@ -2190,6 +2207,7 @@ Future<Session> pumpRedix(
   final session = Session(const FlutterSecureStorage(), Biometrics(prompt ?? FakePrompt()), store ?? MemoryStore());
   final language = AppLanguage();
   final localConfig = LocalConfig();
+  config.apply({'everyMember': everyMember.join(','), 'quickRejectionReasons': quickRejectionReasons.join(',')});
   await http.runWithClient(() async {
     await session.restore();
     await language.restore();

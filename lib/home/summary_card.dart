@@ -8,19 +8,22 @@ import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../reports/summary.dart';
+import '../reports/waiting_figures.dart';
 import '../ui/api_object_body.dart';
 import '../ui/part_keys.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import '../ui/app_color.dart';
 import '../reports/category_share.dart';
+import '../format/parts_line.dart';
 
-/// The project's figures at a glance (UC-049): what waits for approval, the surplus, the completion (UC-063), the reconciliation difference, and the revenue and expenses
+/// The project's figures at a glance (UC-049): what waits for approval, for whoever sees the approvals with See summary or without it, as the web's home draws it
+/// (redix-api findings row 638), the surplus, the completion (UC-063), the reconciliation difference, and the revenue and expenses
 /// totals, each opening to its categories with their totals, رأس المال among them (redix-api #109). A category opens nothing: its items and their reports are on
 /// الإيرادات والمصروفات, from the home's buttons (the owner, 9 Nov 2026).
 class SummaryCard extends StatefulWidget {
-  /// The card of [summary] in [project], calling [onApprovals] for what waits.
-  const SummaryCard({super.key, required this.project, required this.summary, required this.onApprovals});
+  /// The card of [summary] in [project], saying what [waiting] holds and calling [onApprovals] for it.
+  const SummaryCard({super.key, required this.project, required this.summary, required this.waiting, required this.onApprovals});
 
   /// The line saying how many wait for approval.
   static const pendingKey = Key('summary.pending');
@@ -58,6 +61,9 @@ class SummaryCard extends StatefulWidget {
   /// Its figures.
   final Summary summary;
 
+  /// What waits for approval in it.
+  final Waiting waiting;
+
   /// Opens what waits for approval.
   final VoidCallback onApprovals;
 
@@ -74,6 +80,9 @@ class _SummaryCardState extends State<SummaryCard> {
     super.initState();
     if (widget.project.may(Permission.seeSummary)) {
       widget.summary.loadOnOpen();
+    }
+    if (widget.project.may(Permission.seeApprovals)) {
+      widget.waiting.loadOnOpen();
     }
   }
 
@@ -118,37 +127,47 @@ class _SummaryCardState extends State<SummaryCard> {
     ],
   );
 
+  /// What waits for approval, as a card opening Approvals; nothing while nothing waits or the user does not see the approvals.
+  Widget _waiting() => ListenableBuilder(
+    listenable: widget.waiting,
+    builder: (context, _) {
+      final words = Words.of(context);
+      final waiting = widget.waiting.value;
+      if (waiting.count == 0 || !widget.project.may(Permission.seeApprovals)) {
+        return const SizedBox.shrink();
+      }
+      return Card.filled(
+        key: SummaryCard.pendingKey.card,
+        margin: EdgeInsets.zero,
+        color: AppColor.noticeSurface.of(context),
+        child: ListTile(
+          key: SummaryCard.pendingKey,
+          title: Text(words.summaryPending.fill(['${waiting.count}']), key: SummaryCard.pendingKey.title),
+          subtitle: Text(
+            [
+              words.summaryPendingHint,
+              if (waiting.expensesCount > 0) labelled(counted(words.reportsPendingExpenses, waiting.expensesCount), formatMoney(waiting.expensesAmount)),
+              if (waiting.revenueCount > 0) labelled(counted(words.reportsPendingRevenue, waiting.revenueCount), formatMoney(waiting.revenueAmount)),
+            ].join('\n'),
+            key: SummaryCard.pendingKey.subtitle,
+          ),
+          trailing: Icon(Icons.chevron_right, key: SummaryCard.pendingKey.icon),
+          onTap: widget.onApprovals,
+        ),
+      );
+    },
+  );
+
   Widget _figures(SummaryFigures figures) {
     final words = Words.of(context);
     final theme = Theme.of(context);
-    final project = widget.project;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        if (figures.waiting.count > 0 && project.may(Permission.seeApprovals))
-          Card.filled(
-            key: SummaryCard.pendingKey.card,
-            margin: EdgeInsets.zero,
-            color: AppColor.noticeSurface.of(context),
-            child: ListTile(
-              key: SummaryCard.pendingKey,
-              title: Text(words.summaryPending.fill(['${figures.waiting.count}']), key: SummaryCard.pendingKey.title),
-              subtitle: Text(
-                [
-                  words.summaryPendingHint,
-                  if (figures.waiting.expensesCount > 0) '${words.reportsPendingExpenses} (${figures.waiting.expensesCount}): ${formatMoney(figures.waiting.expensesAmount)}',
-                  if (figures.waiting.revenueCount > 0) '${words.reportsPendingRevenue} (${figures.waiting.revenueCount}): ${formatMoney(figures.waiting.revenueAmount)}',
-                ].join('\n'),
-                key: SummaryCard.pendingKey.subtitle,
-              ),
-              trailing: Icon(Icons.chevron_right, key: SummaryCard.pendingKey.icon),
-              onTap: widget.onApprovals,
-            ),
-          ),
         Text(words.summarySurplus, key: SummaryCard.surplusKey.label, style: theme.textTheme.bodySmall),
         Text(formatHeadlineMoney(figures.surplus, words), key: SummaryCard.surplusKey, style: theme.textTheme.headlineMedium),
-        Text('${words.summaryCompletion}: ${formatPlain(figures.completionPercent)}%', key: SummaryCard.completionKey),
+        Text(labelled(words.summaryCompletion, '${formatPlain(figures.completionPercent)}%'), key: SummaryCard.completionKey),
         LinearProgressIndicator(key: SummaryCard.completionBarKey, value: (figures.completionPercent / 100).clamp(0, 1)),
         if (figures.wasReconciled) DifferenceBand(label: words.summaryDifference, difference: figures.reconciliationDifference, figureKey: SummaryCard.differenceKey),
         Row(
@@ -169,9 +188,16 @@ class _SummaryCardState extends State<SummaryCard> {
     margin: const EdgeInsets.only(bottom: 12),
     child: Padding(
       padding: const EdgeInsets.all(12),
-      child: widget.project.may(Permission.seeSummary)
-          ? ApiObjectBody(object: widget.summary, builder: _figures)
-          : Text(widget.project.lacking(Permission.seeSummary, Words.of(context)), key: SummaryCard.reasonKey),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          _waiting(),
+          widget.project.may(Permission.seeSummary)
+              ? ApiObjectBody(object: widget.summary, builder: _figures)
+              : Text(widget.project.lacking(Permission.seeSummary, Words.of(context)), key: SummaryCard.reasonKey),
+        ],
+      ),
     ),
   );
 }

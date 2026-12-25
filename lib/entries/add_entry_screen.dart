@@ -6,8 +6,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'opened_entry.dart';
 import '../accounts/account.dart';
-import '../accounts/accounts.dart';
-import '../api_list.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
@@ -20,7 +18,7 @@ import '../attachments/picked_file.dart';
 import '../config/app_config.dart';
 import '../contractor_payments/contract_figures.dart';
 import '../contracts/contract.dart';
-import '../contracts/contracts.dart';
+import '../contracts/contract_standings.dart';
 import '../expenses/account_field.dart';
 import '../expenses/column_value_field.dart';
 import '../expenses/entry_date.dart';
@@ -60,13 +58,14 @@ import '../ui/refusal_text.dart';
 import '../ui/act_once.dart';
 
 /// إضافة قيد (UC-022, UC-027, redix-app #84, redix-api #110, #193): one form adds an entry to any table, and the table chosen says what it is. It asks its table, then every
-/// column of the table's set in the set's order (D7): the date, the account and the amount, which every set has, and the description, the movement type, the supplier, the
-/// payment method, inside or outside the contract, the file, toggles and values of its own, only where the set has them, the file where its column stands (findings row 518).
+/// project column the table ticks, in the table's order (D7, redix-api #196): the date, the account and the amount, which every table has, and the description, the movement
+/// type, the supplier, the payment method, inside or outside the contract, the file, toggles and values of its own, only where the table ticks them, the file where its column
+/// stands (findings row 518).
 /// A contract's payment shows the contract's figures under its amount, where going beyond its value only warns. The amount, typed above zero, counts below zero when the entry
 /// sets its table's one minus column on (findings row 517). It is saved as a draft or sent for approval: a draft can wait for the required columns; sending cannot.
 class AddEntryScreen extends StatefulWidget {
   /// The screen entering an entry in [project], recorded through [recording], into one of [tables], showing a contract's figures from [contracts], picking from [accounts] or
-  /// [projectAccounts], [paymentMethods] and [suppliers], asking the project's [columns] each table ticks, keeping the file through [attachments]
+  /// [revenueAccounts], [paymentMethods] and [suppliers], asking the project's [columns] each table ticks, keeping the file through [attachments]
   /// from what [capture] gives, and offering to share it, read through [opened], once recorded.
   const AddEntryScreen({
     super.key,
@@ -87,7 +86,7 @@ class AddEntryScreen extends StatefulWidget {
     required this.opened,
     required this.approvals,
     required this.readAgain,
-    required this.projectAccounts,
+    required this.revenueAccounts,
   });
 
   /// The entry being changed; empty for a new one.
@@ -111,8 +110,8 @@ class AddEntryScreen extends StatefulWidget {
   /// The tables it may go into.
   final EntryTables tables;
 
-  /// The project's contracts, for the figures of a contract's table.
-  final Contracts contracts;
+  /// The contracts the signed-in user sees, for the figures of a contract's table, which a recorder reads without See contracts (redix-api findings row 637).
+  final ContractStandings contracts;
 
   /// What the signed-in user may pay an expense from.
   final OfferedAccounts accounts;
@@ -142,8 +141,8 @@ class AddEntryScreen extends StatefulWidget {
   /// Reads again what the project's lists and figures show, after an approved entry removed here is brought back from the bar (redix-api #119).
   final Future<void> Function() readAgain;
 
-  /// The project's accounts, any active one of which revenue reaches or leaves.
-  final Accounts projectAccounts;
+  /// The accounts revenue may come into, which a recorder reads without See accounts (redix-api findings row 637).
+  final OfferedAccounts revenueAccounts;
 
   /// The screen's route, under its project's home, so a link that opens it has the home behind it to come back to (redix-app #86 D3).
   static const path = 'entries/new';
@@ -318,7 +317,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       widget.tables.loadOnOpen();
       widget.contracts.loadOnOpen();
       widget.accounts.loadOnOpen();
-      widget.projectAccounts.loadOnOpen();
+      widget.revenueAccounts.loadOnOpen();
     }
     widget.paymentMethods.loadOnOpen();
     widget.columns.loadOnOpen();
@@ -344,14 +343,16 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// as a new entry does (findings row 402). Its amount shows as typed, above zero, under its movement type (redix-api UC-013).
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
-    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.projectAccounts.load(), widget.suppliers.load(), widget.opened.open(widget.editingId)]);
+    final chosen = widget.suppliers.search.chosen(saved.supplierId);
+    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), chosen, widget.opened.open(widget.editingId)]);
+    final supplier = await chosen;
     if (!mounted || saved.isNone) {
       return;
     }
     final table = widget.tables.tableOf(saved.tableId);
     setState(() {
       _saved = saved;
-      _supplier = widget.suppliers.all.where((supplier) => supplier.id == saved.supplierId).firstOrNull ?? Supplier.none();
+      _supplier = supplier;
       _isOutside = saved.isOutsideContract;
       _description.text = saved.description;
       _payment
@@ -416,7 +417,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   bool _asks(ColumnHolds holds) => _asked.any((column) => column.holds == holds);
 
   /// The accounts the table's entry may use.
-  ApiList<Account> get _accounts => _table.isExpense ? widget.accounts : widget.projectAccounts;
+  OfferedAccounts get _accounts => _table.isExpense ? widget.accounts : widget.revenueAccounts;
 
   /// The accounts the entry may go through, as its form offers them (redix-app #109).
   List<Account> get _offered => _payment.offeredIn(_accounts.all, widget.paymentMethods.all);
@@ -556,9 +557,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   /// Which table it goes into, and why it was rejected or when it was entered.
   List<Widget> _whatItIsFor(Words words) => [
-    if (widget.rejectionReason.isNotEmpty) refusalText(context, '${words.entriesReason}: ${widget.rejectionReason}', AddEntryScreen.rejectionKey),
+    if (widget.rejectionReason.isNotEmpty) refusalText(context, labelled(words.entriesReason, widget.rejectionReason), AddEntryScreen.rejectionKey),
     TablePicker(key: AddEntryScreen.tableKey, tables: widget.tables, chosen: _table, onChanged: _chooseTable),
-    if (!_row.isNone) Text('${words.entriesEnteredAt}: ${formatMoment(widget.project.clockOf(_row.enteredAt))}', key: AddEntryScreen.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
+    if (!_row.isNone) Text(labelled(words.entriesEnteredAt, formatMoment(widget.project.clockOf(_row.enteredAt))), key: AddEntryScreen.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
   ];
 
   /// The field of [column], by what it holds (redix-api #193, R15).
@@ -625,7 +626,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
                 key: AddEntryScreen.movementChoiceKey(movement),
                 contentPadding: EdgeInsets.zero,
                 value: movement,
-                title: Text(words.text(movement.wordKey)),
+                title: Text(words.text(movement.wordKey), key: AddEntryScreen.movementChoiceKey(movement).title),
               ),
           ],
         ),
@@ -639,7 +640,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     key: AddEntryScreen.columnKey(column.key),
     contentPadding: EdgeInsets.zero,
     controlAffinity: ListTileControlAffinity.leading,
-    title: Text(_table.labelOf(column)),
+    title: Text(_table.labelOf(column), key: AddEntryScreen.columnKey(column.key).title),
     value: _valueOf(column) == ProjectColumn.on,
     onChanged: (ticked) => setState(() => _columnValues[column.key] = ticked ?? false ? ProjectColumn.on : ''),
   );
@@ -652,7 +653,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       _textField(AddEntryScreen.amountKey, _amount, column, isNumber: true),
       if (_table.asksContract)
         // Only the contract's figures follow the amount as it is typed; a keystroke draws them again, never the whole form (redix-api findings row 404).
-        ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _counted) - _saved.heldBy(_table.id))),
+        ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => _contract.isNone ? const SizedBox.shrink() : ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _counted) - _saved.heldBy(_table.id))),
     ],
   );
 
@@ -710,7 +711,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.opened, widget.accounts, widget.projectAccounts, widget.paymentMethods, widget.columns]),
+      listenable: Listenable.merge([widget.opened, widget.accounts, widget.revenueAccounts, widget.paymentMethods, widget.columns]),
       builder: (context, _) => Scaffold(
       appBar: AppBar(
         title: ScreenTitle(_title, subject: widget.project.name),

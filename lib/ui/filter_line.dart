@@ -43,7 +43,7 @@ class FilterLine extends StatelessWidget {
     required ValueChanged<T> onToggled,
   }) => _menuChip(
     key: key,
-    label: chosen.isEmpty ? label : '$label: ${partsLine([for (final value in values) if (chosen.contains(value)) labelOf(value)])}',
+    label: chosen.isEmpty ? label : labelled(label, partsLine([for (final value in values) if (chosen.contains(value)) labelOf(value)])),
     isOn: chosen.isNotEmpty,
     items: [
       for (final value in values)
@@ -66,7 +66,7 @@ class FilterLine extends StatelessWidget {
     required ValueChanged<T> onChanged,
   }) => _menuChip(
     key: key,
-    label: '$label: ${labelOf(chosen)}',
+    label: labelled(label, labelOf(chosen)),
     isOn: chosen != values.first,
     items: [
       for (final value in values)

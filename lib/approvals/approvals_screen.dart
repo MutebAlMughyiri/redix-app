@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
+import '../config/app_config.dart';
 import '../entries/entry_status.dart';
 import '../attachments/attachment_screen.dart';
 import '../entries/entry_kind.dart';
@@ -187,7 +188,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         key: ApprovalsScreen.filterChoiceKey,
         values: _Filter.values,
         selected: _filter,
-        labelOf: (filter) => '${words.text(filter.wordKey)} · ${widget.approvals.all.where(filter.keeps).length}',
+        labelOf: (filter) => partsLine([words.text(filter.wordKey), '${widget.approvals.all.where(filter.keeps).length}']),
         keyOf: (filter) => filter.key,
         onChanged: (filter) => setState(() => _filter = filter),
       ),
@@ -222,7 +223,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       ReasonSheet(
         title: words.approvalsRejectTitle,
         about: partsLine([entry.title, entry.supplierName, formatMoney(entry.amount)]),
-        quickReasons: [words.approvalsReasonUnclear, words.approvalsReasonAmount, words.approvalsReasonItem, words.approvalsReasonDuplicate],
+        quickReasons: [for (final reason in config.quickRejectionReasons) words.text(reason)],
         reasonLabel: words.approvalsReason,
         reasonHint: words.approvalsReasonHint,
         sendLabel: words.approvalsRejectSend,
@@ -243,7 +244,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         if (entry.supplierName.isNotEmpty) Text(entry.supplierName, key: ApprovalsScreen.supplierKey(entry.id)),
         if (entry.kindWordKey.isNotEmpty) Text(words.text(entry.kindWordKey), key: ApprovalsScreen.kindKey(entry.id)),
         Text(partsLine([entry.numberIn(words), formatDate(entry.date)]), key: ApprovalsScreen.detailsKey(entry.id), style: small),
-        Text('${words.approvalsEnteredBy}: ${entry.authorName} · ${entry.accountName}', key: ApprovalsScreen.enteredByKey(entry.id), style: small),
+        Text(labelled(words.approvalsEnteredBy, partsLine([entry.authorName, entry.accountName])), key: ApprovalsScreen.enteredByKey(entry.id), style: small),
         if (entry.accountShortBy > 0)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -328,7 +329,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         ),
         bottomNavigationBar: _selected.isEmpty
             ? null
-            : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: '${words.approvalsApproveSelected} · ${_selected.length}', onPressed: () => _approve(_selected.toList())),
+            : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: partsLine([words.approvalsApproveSelected, '${_selected.length}']), onPressed: () => _approve(_selected.toList())),
         body: Column(
           children: [
             if (_focus.isNotEmpty)

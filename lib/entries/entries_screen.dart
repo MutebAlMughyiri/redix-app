@@ -26,6 +26,7 @@ import 'entry_row.dart';
 import 'searched_entries.dart';
 import '../ui/show_more.dart';
 import 'swipeable_entry_card.dart';
+import '../format/parts_line.dart';
 
 /// A project's entries (UC-037): each person's own, or all of them, searched and filtered on the API a page at a time (redix-app #84, #104), with Show more for as many
 /// again; tapping one opens it read only (redix-app #90).
@@ -171,7 +172,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
     ),
     FilterLine.toggle(
       key: EntriesScreen.periodKey,
-      label: _filter.hasPeriod ? '${words.entriesPeriod}: ${formatDate(_filter.period.start)} – ${formatDate(_filter.period.end)}' : words.entriesPeriod,
+      label: _filter.hasPeriod ? labelled(words.entriesPeriod, '${formatDate(_filter.period.start)} – ${formatDate(_filter.period.end)}') : words.entriesPeriod,
       isOn: _filter.hasPeriod,
       onChanged: (_) => _pickPeriod(),
     ),

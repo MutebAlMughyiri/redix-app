@@ -21,6 +21,9 @@ class RefusedScreen extends StatelessWidget {
   /// The screen's route.
   static const path = '/projects/:projectId/refused/:permission';
 
+  /// The screen's title: the project's name.
+  static const titleKey = Key('refused.title');
+
   /// Why the screen was refused.
   static const reasonKey = Key('refused.reason');
 
@@ -29,7 +32,7 @@ class RefusedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(project.name)),
+    appBar: AppBar(title: Text(project.name, key: titleKey)),
     body: Padding(padding: const EdgeInsets.all(16), child: Text(project.lacking(permission, Words.of(context)), key: reasonKey)),
   );
 }

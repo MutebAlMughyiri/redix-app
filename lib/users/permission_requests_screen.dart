@@ -46,8 +46,8 @@ class PermissionRequestsScreen extends StatefulWidget {
 
   /// What [request] asks and why, a line each, and when, on [project]'s clock.
   static String askedIn(Words words, PermissionRequest request, Project project) => [
-    if (request.gives.isNotEmpty) words.permissionRequestsGives.fill([request.gives.map((permission) => words.text(permission.wordKey)).join('، ')]),
-    if (request.takes.isNotEmpty) words.permissionRequestsTakes.fill([request.takes.map((permission) => words.text(permission.wordKey)).join('، ')]),
+    if (request.gives.isNotEmpty) words.permissionRequestsGives.fill([request.gives.map((permission) => words.text(permission.wordKey)).join(words.commonListSeparator)]),
+    if (request.takes.isNotEmpty) words.permissionRequestsTakes.fill([request.takes.map((permission) => words.text(permission.wordKey)).join(words.commonListSeparator)]),
     request.reason,
     formatMoment(project.clockOf(request.askedAt)),
   ].join('\n');

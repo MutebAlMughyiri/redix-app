@@ -85,8 +85,8 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
   }
 
   String _askedIn(Words words) => [
-    if (_gives.isNotEmpty) words.permissionRequestsGives.fill([_gives.map((permission) => words.text(permission.wordKey)).join('، ')]),
-    if (_takes.isNotEmpty) words.permissionRequestsTakes.fill([_takes.map((permission) => words.text(permission.wordKey)).join('، ')]),
+    if (_gives.isNotEmpty) words.permissionRequestsGives.fill([_gives.map((permission) => words.text(permission.wordKey)).join(words.commonListSeparator)]),
+    if (_takes.isNotEmpty) words.permissionRequestsTakes.fill([_takes.map((permission) => words.text(permission.wordKey)).join(words.commonListSeparator)]),
   ].join('\n');
 
   @override

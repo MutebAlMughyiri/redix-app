@@ -25,6 +25,7 @@ import 'auth/email_code_screen.dart';
 import 'auth/google_signed_in_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'config/network_inspector.dart';
+import 'contracts/contract_standings.dart';
 import 'contracts/contracts.dart';
 import 'contracts/contracts_screen.dart';
 import 'home/home_screen.dart';
@@ -51,6 +52,7 @@ import 'offline/project_sync.dart';
 import 'offline/waiting_screen.dart';
 import 'projects/members.dart';
 import 'reports/summary.dart';
+import 'reports/waiting_figures.dart';
 import 'reports/item_report.dart';
 import 'reports/item_report_screen.dart';
 import 'reports/item_reports_screen.dart';
@@ -67,6 +69,7 @@ import 'auth/permission.dart';
 import 'projects/project_file_refusal.dart';
 import 'projects/project_file_refusals_screen.dart';
 import 'projects/project_info_screen.dart';
+import 'projects/screen_needs.dart';
 import 'projects/projects.dart';
 import 'projects/projects_screen.dart';
 import 'projects/registered_projects.dart';
@@ -204,10 +207,12 @@ class _RedixAppState extends State<RedixApp> {
   late final _projectHistoryOf = _kept((projectId) => ProjectHistory(widget.session, projectId));
   late final _myHistory = MyHistory(widget.session);
   late final _summaryOf = _kept((projectId) => Summary(widget.session, projectId));
+  late final _waitingOf = _kept((projectId) => Waiting(widget.session, projectId));
   late final _membersOf = _kept((projectId) => Members(widget.session, projectId));
   late final _projectTablesOf = _kept((projectId) => ProjectTables(widget.session, projectId));
   late final _suppliersOf = _kept((projectId) => Suppliers(widget.session, projectId));
   late final _contractsOf = _kept((projectId) => Contracts(widget.session, projectId));
+  late final _contractStandingsOf = _kept((projectId) => ContractStandings(widget.session, projectId));
   late final _attachmentsOf = _kept((projectId) => Attachments(widget.session, projectId));
   late final _recordingOf = _kept((projectId) => EntryRecording(widget.session, projectId, _outbox));
   late final _newestEntriesOf = _kept((projectId) => NewestEntries(widget.session, projectId, widget.localConfig));
@@ -216,6 +221,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _openedEntryOf = _kept((projectId) => OpenedEntry(widget.session, projectId));
   late final _approvalsOf = _kept((projectId) => Approvals(widget.session, projectId));
   late final _offeredAccountsOf = _kept((projectId) => OfferedAccounts(widget.session, projectId));
+  late final _revenueAccountsOf = _kept((projectId) => OfferedAccounts.forRevenue(widget.session, projectId));
   late final _periodicReportsOf = _kept((projectId) => PeriodicReports(widget.session, projectId));
   late final _nextReportOf = _kept((projectId) => NextReport(widget.session, projectId));
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
@@ -291,23 +297,20 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => HomeScreen(
           projectId: state.projectId,
           projects: _projects,
-          accounts: _accountsOf(state.projectId),
+          accounts: _offeredAccountsOf(state.projectId),
           outbox: _outbox,
           sync: _sync,
           entries: _newestEntriesOf(state.projectId),
           notifications: _notifications,
           summary: _summaryOf(state.projectId),
+          waiting: _waitingOf(state.projectId),
           localConfig: widget.localConfig,
           session: widget.session,
         ),
         routes: [
           GoRoute(
             path: AddEntryScreen.path,
-            builder: (context, state) => _addEntryScreen(
-              state.projectId,
-              _projectOf(state),
-              state.uri.queryParameters,
-            ),
+            builder: (context, state) => _addEntryScreen(state.projectId, _projectOf(state), state),
           ),
         ],
       ),
@@ -344,7 +347,7 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(path: WaitingScreen.path, builder: (context, state) => WaitingScreen(projectId: state.projectId, outbox: _outbox)),
       GoRoute(
         path: RefusedScreen.path,
-        builder: (context, state) => RefusedScreen(project: _projectOf(state), permission: Permission.named([state.pathParameters['permission']]).firstOrNull ?? Permission.readProject),
+        builder: (context, state) => RefusedScreen(project: _projectOf(state), permission: Permission.named([state.part('permission')]).firstOrNull ?? Permission.readProject),
       ),
       GoRoute(path: RegisteredProjectsScreen.path, builder: (context, state) => RegisteredProjectsScreen(projects: _registered)),
       GoRoute(
@@ -406,7 +409,7 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, state) => ItemReportsScreen(
           project: _projectOf(state),
           summary: _summaryOf(state.projectId),
-          side: SummarySide.values.firstWhere((side) => side.name == state.pathParameters['side'], orElse: () => SummarySide.expenses),
+          side: SummarySide.values.firstWhere((side) => side.name == state.part('side'), orElse: () => SummarySide.expenses),
         ),
       ),
       GoRoute(
@@ -475,16 +478,16 @@ class _RedixAppState extends State<RedixApp> {
     ],
   );
 
-  AddEntryScreen _addEntryScreen(String projectId, Project project, Map<String, String> query) => AddEntryScreen(
-    readAgain: () => Future.wait([_newestEntriesOf(projectId).load(), _searchedEntriesOf(projectId).load(), _summaryOf(projectId).load(), _accountsOf(projectId).load()]),
-    sharedFile: query.containsKey('shared') ? _shared : PickedFile.none(),
-    editingId: query['entry'] ?? '',
-    isReading: query.containsKey('read'),
-    rejectionReason: query['reason'] ?? '',
+  AddEntryScreen _addEntryScreen(String projectId, Project project, GoRouterState state) => AddEntryScreen(
+    readAgain: () => Future.wait([_newestEntriesOf(projectId).load(), _searchedEntriesOf(projectId).load(), _summaryOf(projectId).load(), _waitingOf(projectId).load(), _offeredAccountsOf(projectId).load()]),
+    sharedFile: state.uri.queryParameters.containsKey('shared') ? _shared : PickedFile.none(),
+    editingId: state.query('entry'),
+    isReading: state.uri.queryParameters.containsKey('read'),
+    rejectionReason: state.query('reason'),
     project: project,
     recording: _recordingOf(projectId),
     tables: _entryTablesOf(projectId),
-    contracts: _contractsOf(projectId),
+    contracts: _contractStandingsOf(projectId),
     accounts: _offeredAccountsOf(projectId),
     paymentMethods: _paymentMethodsOf(projectId),
     suppliers: _suppliersOf(projectId),
@@ -493,7 +496,7 @@ class _RedixAppState extends State<RedixApp> {
     capture: widget.capture,
     opened: _openedEntryOf(projectId),
     approvals: _approvalsOf(projectId),
-    projectAccounts: _accountsOf(projectId),
+    revenueAccounts: _revenueAccountsOf(projectId),
   );
 
   /// The report at the route's own address, an item's or one contract's, whose API address is the same (the owner, 12 Nov 2026).
@@ -518,30 +521,12 @@ class _RedixAppState extends State<RedixApp> {
     _ => _projects.byId(state.projectId),
   };
 
-  /// The permissions a project's screen at [state] asks, any one of them opening it, as the web's tabs ask them (redix-api #208 D15); none for a screen every member
-  /// opens.
-  static List<Permission> _needsOf(GoRouterState state) => switch (state.fullPath) {
-    const ('${HomeScreen.path}/${AddEntryScreen.path}') when !state.uri.queryParameters.containsKey('entry') => const [Permission.recordEntries, Permission.recordRevenue],
-    ApprovalsScreen.path => const [Permission.seeApprovals],
-    ApprovalHistoryScreen.path => const [Permission.seeApprovalHistory],
-    AccountsScreen.path => const [Permission.seeAccounts],
-    AccountHistoryScreen.path => const [Permission.seeAccountHistory],
-    ReconcileScreen.path => const [Permission.reconcileAccounts],
-    SuppliersScreen.path => const [Permission.seeSuppliers],
-    ContractsScreen.path => const [Permission.seeContracts],
-    ReportsScreen.path || PeriodicReportScreen.path => const [Permission.seeReports],
-    ItemReportsScreen.path => [if (state.pathParameters['side'] == SummarySide.revenue.name) Permission.seeRevenue else Permission.seeExpenses],
-    ItemReportScreen.path => const [Permission.seeItemReports, Permission.seeContractReports],
-    VatStatementScreen.path => const [Permission.seeVat],
-    ProjectHistoryScreen.path => const [Permission.seeProjectHistory],
-    UsersScreen.path || UserPermissionsScreen.path => const [Permission.seeUsers],
-    NewUserScreen.path => const [Permission.addUsers],
-    PermissionRequestsScreen.path => const [Permission.seePermissionRequests],
-    JoinRequestsScreen.path || JoinRequestScreen.path => const [Permission.seeJoinRequests],
-    PaymentMethodsScreen.path => const [Permission.seePaymentMethods],
-    DocumentsScreen.path => const [Permission.seeDocuments],
-    _ => const [],
-  };
+  /// The permissions a project's screen at [state] asks, as [screenNeeds] says.
+  static List<Permission> _needsOf(GoRouterState state) => screenNeeds(
+    state.fullPath ?? '',
+    isEditing: state.uri.queryParameters.containsKey('entry'),
+    side: SummarySide.values.firstWhere((side) => side.name == state.part('side'), orElse: () => SummarySide.expenses),
+  );
 
   /// Where a project's screen opened without what it asks goes instead: the page saying why (redix-api #208 R9, D15). Nowhere while the project is not read yet,
   /// whose screen the API then refuses as it reads it.

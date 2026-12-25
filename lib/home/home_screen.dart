@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
-import '../accounts/accounts.dart';
+import '../accounts/offered_accounts.dart';
 import '../accounts/custody_card.dart';
 import '../auth/session.dart';
 import '../approvals/approvals_screen.dart';
@@ -21,6 +21,7 @@ import '../offline/outbox.dart';
 import '../offline/project_sync.dart';
 import '../offline/waiting_screen.dart';
 import '../reports/summary.dart';
+import '../reports/waiting_figures.dart';
 import 'summary_card.dart';
 import '../projects/project.dart';
 import '../projects/project_settings_card.dart';
@@ -33,10 +34,11 @@ import '../ui/part_keys.dart';
 import '../words/words.dart';
 import '../config/local_config.dart';
 import '../launcher/launcher_add_entry.dart';
+import '../format/parts_line.dart';
 
 /// The home of the open project (UC-010): the project, with what the user's permissions allow in it (AC-36.2). Each later use case adds to it.
 class HomeScreen extends StatefulWidget {
-  /// The home of the project [projectId], one of [projects], with [accounts], its accounts.
+  /// The home of the project [projectId], one of [projects], with [accounts], those the signed-in user's expense may be paid from.
   const HomeScreen({
     super.key,
     required this.projectId,
@@ -47,6 +49,7 @@ class HomeScreen extends StatefulWidget {
     required this.entries,
     required this.notifications,
     required this.summary,
+    required this.waiting,
     required this.localConfig,
     required this.session,
   });
@@ -56,6 +59,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Its figures at a glance.
   final Summary summary;
+
+  /// What waits for approval in it.
+  final Waiting waiting;
 
   /// Whether this phone keeps the conclusion and the project's buttons showing.
   final LocalConfig localConfig;
@@ -78,8 +84,8 @@ class HomeScreen extends StatefulWidget {
   /// The projects, among them this one.
   final Projects projects;
 
-  /// Its accounts, among them what the signed-in user holds.
-  final Accounts accounts;
+  /// The accounts the signed-in user's expense may be paid from, among them what they hold, read with or without See accounts (redix-api findings row 638).
+  final OfferedAccounts accounts;
 
   /// The screen's route.
   static const path = '/projects/:projectId';
@@ -251,8 +257,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  /// Reads again what home shows besides the project: its figures, which read nothing while folded (redix-app #122 R7), the latest entries and the accounts.
-  Future<void> _readAgain() => Future.wait([widget.summary.load(), widget.entries.load(), widget.accounts.load()]);
+  /// Reads again what home shows besides the project: its figures and what waits, which read nothing while folded (redix-app #122 R7), the latest entries and the
+  /// accounts.
+  Future<void> _readAgain() => Future.wait([widget.summary.load(), widget.waiting.load(), widget.entries.load(), widget.accounts.load()]);
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             key: HomeScreen.waitingKey(project.id).card,
                             child: ListTile(
                               key: HomeScreen.waitingKey(project.id),
-                              title: Text('${words.offlineTitle} · $waiting', key: HomeScreen.waitingKey(project.id).title),
+                              title: Text(partsLine([words.offlineTitle, '$waiting']), key: HomeScreen.waitingKey(project.id).title),
                               onTap: () => context.push(WaitingScreen.pathOf(project.id)),
                             ),
                           );
@@ -323,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (showsDetails) SummaryCard(
                   project: project,
                   summary: widget.summary,
+                  waiting: widget.waiting,
                   onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
                 ),
                 CustodyCard(accounts: widget.accounts),

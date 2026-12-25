@@ -15,6 +15,7 @@ import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'projects.dart';
+import '../format/parts_line.dart';
 
 /// What a retrieve's preview counts, now and after, each as the API names it (UC-073 D8).
 enum ArchivePart {
@@ -112,7 +113,7 @@ Future<void> retrieveProject(BuildContext context, Project project, Projects pro
       title: words.projectsRetrieveConfirm.fill([project.name, preview.whenIn(project)]),
       explanation: [
         words.projectsRetrieveTakenBy.fill([preview.archivedBy]),
-        for (final part in ArchivePart.values) '${words.text(part.wordKey)}: ${words.projectsRetrieveNow} ${preview.now[part]} · ${words.projectsRetrieveAfter} ${preview.after[part]}',
+        for (final part in ArchivePart.values) labelled(words.text(part.wordKey), partsLine(['${words.projectsRetrieveNow} ${preview.now[part]}', '${words.projectsRetrieveAfter} ${preview.after[part]}'])),
         words.projectsRetrieveWhat,
       ].join('\n'),
       confirmLabel: words.projectsRetrieve,

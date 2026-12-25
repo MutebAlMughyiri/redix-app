@@ -14,8 +14,6 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 
 /// What the form ticks for every new person and sends, «قراءة المشروع» aside, which joining gives (redix-api #208 R5, D20).
-final everyMember = [for (final permission in Permission.everyMember) permission.name];
-
 void main() {
   Future<FakeApi> openForm(WidgetTester tester, {void Function(FakeApi api)? arrange}) async {
     final api = FakeApi()..addProject('مشروع A');

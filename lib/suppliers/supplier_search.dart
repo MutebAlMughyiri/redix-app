@@ -40,6 +40,18 @@ class SupplierSearch extends ApiList<Supplier> {
     return load().then((_) => _findInKeptCopy());
   }
 
+  /// The supplier [id], which an entry being changed holds, as the search answers it ahead of what it finds, whether or not it is among the twenty offered, as
+  /// the web's Add entry keeps it (redix-api findings row 637); no supplier for an empty id or one the API does not answer.
+  Future<Supplier> chosen(String id) async {
+    if (id.isEmpty) {
+      return Supplier.none();
+    }
+    _typed = '';
+    pointAt('${_pathOf(projectId, '')}&supplier=$id');
+    await load();
+    return all.where((supplier) => supplier.id == id).firstOrNull ?? Supplier.none();
+  }
+
   /// With no network the API cannot be asked, so what was kept of the whole register is searched the same way.
   Future<void> _findInKeptCopy() async {
     if (message.isEmpty || _typed.isEmpty) {

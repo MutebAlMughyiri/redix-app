@@ -18,9 +18,6 @@ class Accounts extends ApiList<Account> {
   /// The active accounts: what money is paid from or into.
   List<Account> get bankAndCash => all.where((account) => account.isActive).toList();
 
-  /// The active accounts the signed-in user holds, which their home shows (AC-22.1).
-  List<Account> get mine => all.where((account) => account.isMine && account.isActive).toList();
-
   /// Adds an account of [type] named [name], held by the user [custodianId], or by nobody when that is empty. It holds nothing until money moves into it.
   Future<String> add(AccountType type, String name, String custodianId) =>
       change('/projects/$projectId/accounts', {'type': type.name, 'name': name, if (custodianId.isNotEmpty) 'custodianId': custodianId});

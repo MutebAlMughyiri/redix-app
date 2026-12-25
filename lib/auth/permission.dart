@@ -341,9 +341,6 @@ enum Permission {
   /// What can be ticked in a project, in this order: every permission but the system's own.
   static final List<Permission> inAProject = [for (final permission in values) if (permission.group != PermissionGroup.everywhere) permission];
 
-  /// The seven every member holds, which the form adding a person ticks (redix-api #208 R5).
-  static const everyMember = [seeSummary, seeOthersEntries, seeAccounts, seeAccountHistory, seeSuppliers, seeContracts, seeDocuments];
-
   /// The permissions [names] name, leaving out a name this app does not know, so a permission the API adds later reads as nothing (redix-api #208 R14).
   static List<Permission> named(Iterable<Object?> names) => values.where((permission) => names.contains(permission.name)).toList();
 

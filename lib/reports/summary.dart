@@ -4,7 +4,6 @@
 import '../api.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
-import 'waiting_figures.dart';
 
 /// One item's total (BR-02).
 class ItemTotal {
@@ -65,22 +64,30 @@ class CategoryTotal {
 /// A side of a project's figures: what came in or what went out (deep review, 9 Nov 2026).
 enum SummarySide {
   /// The revenue, رأس المال among it.
-  revenue('summary.revenue'),
+  revenue('summary.revenue', categoriesOf: _revenueCategories, totalOf: _revenue),
 
   /// The expenses.
-  expenses('summary.expenses');
+  expenses('summary.expenses', categoriesOf: _expenseCategories, totalOf: _expenses);
 
-  const SummarySide(this.wordKey);
+  const SummarySide(this.wordKey, {required this.categoriesOf, required this.totalOf});
 
   /// The word naming this side: الإيرادات or المصروفات.
   final String wordKey;
 
-  /// This side's categories in [figures].
-  List<CategoryTotal> categoriesOf(SummaryFigures figures) => this == revenue ? figures.revenueCategories : figures.categories;
+  /// This side's categories in a project's figures (redix-api #225 row 647).
+  final List<CategoryTotal> Function(SummaryFigures figures) categoriesOf;
 
-  /// This side's total in [figures].
-  double totalOf(SummaryFigures figures) => this == revenue ? figures.revenue : figures.expenses;
+  /// This side's total in a project's figures.
+  final double Function(SummaryFigures figures) totalOf;
 }
+
+List<CategoryTotal> _revenueCategories(SummaryFigures figures) => figures.revenueCategories;
+
+List<CategoryTotal> _expenseCategories(SummaryFigures figures) => figures.categories;
+
+double _revenue(SummaryFigures figures) => figures.revenue;
+
+double _expenses(SummaryFigures figures) => figures.expenses;
 
 /// A project's figures at a glance (UC-049, UC-063).
 class SummaryFigures {
@@ -91,13 +98,12 @@ class SummaryFigures {
       surplus = (json['surplus'] as num).toDouble(),
       wasReconciled = json['wasReconciled'] as bool,
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
-      waiting = WaitingFigures.fromJson(json['waiting'] as Map<String, dynamic>),
       completionPercent = (json['completionPercent'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)],
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)];
 
   /// Nothing yet.
-  SummaryFigures.none() : revenue = 0, expenses = 0, surplus = 0, wasReconciled = false, reconciliationDifference = 0, waiting = const WaitingFigures.none(), completionPercent = 0, categories = const [], revenueCategories = const [];
+  SummaryFigures.none() : revenue = 0, expenses = 0, surplus = 0, wasReconciled = false, reconciliationDifference = 0, completionPercent = 0, categories = const [], revenueCategories = const [];
 
   /// Everything that came in.
   final double revenue;
@@ -114,8 +120,6 @@ class SummaryFigures {
   /// The latest check's difference.
   final double reconciliationDifference;
 
-  /// What waits for approval: expenses, and revenue.
-  final WaitingFigures waiting;
 
   /// How far the work has come.
   final double completionPercent;

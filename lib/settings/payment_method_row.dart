@@ -16,6 +16,7 @@ import 'payment_methods.dart';
 import 'payment_methods_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
+import '../format/parts_line.dart';
 
 /// One payment method: its name, whether it is disabled and a menu of what can be done to it, each choice gray without its permission.
 class PaymentMethodRow extends StatelessWidget {
@@ -56,7 +57,7 @@ class PaymentMethodRow extends StatelessWidget {
             ListenableBuilder(
               listenable: accounts,
               builder: (context, _) => Text(
-                '${words.paymentMethodsPaysFrom}: ${accounts.all.where((account) => method.paysFrom(account.id)).map((account) => account.name).join('، ')}',
+                labelled(words.paymentMethodsPaysFrom, accounts.all.where((account) => method.paysFrom(account.id)).map((account) => account.name).join(words.commonListSeparator)),
                 key: PaymentMethodsScreen.paysFromKey(method.id),
               ),
             ),

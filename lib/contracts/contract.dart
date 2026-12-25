@@ -88,6 +88,9 @@ class Contract {
   /// Whether the [payment] being typed, with what waits for approval, goes beyond the value.
   bool isOverrunBy(double payment) => remainingAfter(payment) < 0;
 
+  /// Whether it is no contract: one not read yet, whose figures say nothing (redix-api findings row 637).
+  bool get isNone => id.isEmpty;
+
   /// How much of the bar is filled, from 0 to 1: all of it for an open-value contract, which has nothing to reach.
   double get progress => hasNoValue || value == 0 ? 1 : min(1, paid / value);
 }

@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
@@ -22,6 +23,9 @@ class EntryRow {
       date = DateTime(1),
       enteredAt = DateTime(1),
       changeRefusal = 'entryApproved',
+      describeRefusal = 'notYourEntry',
+      removedWith = Permission.removeApprovedEntries,
+      removeRefusal = '',
       amount = 0,
       title = '',
       supplierName = '',
@@ -45,6 +49,9 @@ class EntryRow {
       date = DateTime.parse(json['entryDate'] as String),
       enteredAt = momentOf(json['enteredAt'] as String),
       changeRefusal = json['changeRefusal'] as String,
+      describeRefusal = json['describeRefusal'] as String,
+      removedWith = Permission.values.byName(json['removedWith'] as String),
+      removeRefusal = json['removeRefusal'] as String,
       amount = (json['amount'] as num).toDouble(),
       title = json['tableName'] as String,
       supplierName = json['supplierName'] as String,
@@ -82,6 +89,16 @@ class EntryRow {
 
   /// Whether the signed-in user may change it now, as the API says.
   bool get mayChange => changeRefusal.isEmpty;
+
+  /// The code the API would refuse the signed-in user's change of its description with beyond «وصف القيود» and a finished project, empty while they may (AC-50.2,
+  /// redix-api #225 row 595).
+  final String describeRefusal;
+
+  /// The permission taking it away asks: removing approved entries for an approved one (redix-api #119), deleting entries for any other.
+  final Permission removedWith;
+
+  /// The code the API would refuse the signed-in user's taking it away with beyond [removedWith] and a finished project, empty while they may (redix-api #225 row 595).
+  final String removeRefusal;
 
   /// What was paid.
   final double amount;
@@ -123,19 +140,17 @@ class EntryRow {
   /// True while it is not sent yet.
   bool get isDraft => status == EntryStatus.draft;
 
-  /// Why the signed-in user may not change its description in [project] now, empty while they may, as the API decides it, approved or not (AC-50.2): the project
-  /// finished or «وصف القيود» missing, then another's entry without handling others' entries (redix-api findings row 525).
-  String descriptionRefusal(Project project, WordGetters words) {
-    final describing = project.refusal(Permission.describeEntries, words);
-    return describing.isNotEmpty || isMine ? describing : project.lacking(Permission.manageAnyEntry, words);
-  }
+  /// Why the signed-in user may not change its description in [project] now, empty while they may, as the API decides it (AC-50.2).
+  String descriptionRefusal(Project project, WordGetters words) => _refusalIn(project, Permission.describeEntries, describeRefusal, words);
 
-  /// Why the signed-in user may not remove it from [project] now, empty while they may: an approved one by its own permission (redix-api #119), any other by deleting
-  /// entries and, for another's or one waiting, by handling others' entries (redix-api #102, #208 R6, R7); whether it may change is the API's [changeRefusal]
-  /// (redix-api findings row 398).
-  String removalRefusal(Project project, WordGetters words) {
-    final removing = project.refusal(isApproved ? Permission.removeApprovedEntries : Permission.deleteEntries, words);
-    return removing.isNotEmpty || isApproved || (isMine && !isPending) ? removing : project.lacking(Permission.manageAnyEntry, words);
+  /// Why the signed-in user may not remove it from [project] now, empty while they may, as the API decides it (redix-api #119, #208 R6, R7).
+  String removalRefusal(Project project, WordGetters words) => _refusalIn(project, removedWith, removeRefusal, words);
+
+  /// Why the signed-in user may not act on it with [permission] in [project]: the project finished or the permission missing, then [code], its own refusal the API
+  /// sent, in its words; the web says the same (redix-api #225 row 595).
+  String _refusalIn(Project project, Permission permission, String code, WordGetters words) {
+    final lacking = project.refusal(permission, words);
+    return lacking.isNotEmpty || code.isEmpty ? lacking : words.text(refusalKeyOf(code, 'expenses'));
   }
 
   /// Whether the signed-in user may bring it back into [project] once removed: an approved one, by its own permission (redix-api #208 R5).

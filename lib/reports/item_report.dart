@@ -21,7 +21,7 @@ class ReportColumn {
   final ColumnHolds holds;
 }
 
-/// One purchase or payment in an item's report.
+/// One entry in an item's report: a purchase, a payment or revenue.
 class ItemEntryRow {
   /// A row as the API answers it.
   ItemEntryRow.fromJson(Map<String, dynamic> json)
@@ -33,10 +33,10 @@ class ItemEntryRow {
   /// The entry.
   final String entryId;
 
-  /// The day it was paid.
+  /// Its date.
   final DateTime date;
 
-  /// What was paid.
+  /// Its amount, as it counts: below zero when its movement takes money out.
   final double amount;
 
   /// What it shows under each of its table's columns, in their order (redix-api #129, R1).
@@ -51,6 +51,7 @@ class TableReport {
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
       total = (json['total'] as num).toDouble(),
+      share = (json['share'] as num).toDouble(),
       value = (json['value'] as num).toDouble(),
       hasNoValue = json['hasNoValue'] as bool,
       paid = (json['paid'] as num).toDouble(),
@@ -70,6 +71,9 @@ class TableReport {
 
   /// Its entries, what counts in the item.
   final double total;
+
+  /// Its total's share of its item's, in percent, as the API reckons it for every door (redix-api #225 row 606).
+  final double share;
 
   /// What a contract is worth.
   final double value;
@@ -94,9 +98,9 @@ class TableReport {
 
   /// What a contract's says under its name, in [words]: its value, or that it is open, what was paid and, but for an open value, what remains (R32).
   String contractLineIn(Words words) => partsLine([
-    '${words.reportsContractValue}: ${hasNoValue ? words.reportsValueNotSet : formatMoney(value)}',
-    '${words.reportsPaid}: ${formatMoney(paid)}',
-    if (!hasNoValue) '${words.reportsRemaining}: ${formatMoney(remaining)}',
+    labelled(words.reportsContractValue, hasNoValue ? words.reportsValueNotSet : formatMoney(value)),
+    labelled(words.reportsPaid, formatMoney(paid)),
+    if (!hasNoValue) labelled(words.reportsRemaining, formatMoney(remaining)),
   ]);
 }
 

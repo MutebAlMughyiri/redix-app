@@ -10,6 +10,7 @@ import '../words/words.dart';
 import 'entry_link_screen.dart';
 import 'entry_row.dart';
 import 'opened_entry.dart';
+import '../format/parts_line.dart';
 
 /// An entry as text for any app the phone shares to, ending in its link (redix-app #83): the one owner of that text and that link, for every kind.
 abstract final class EntryShare {
@@ -19,17 +20,17 @@ abstract final class EntryShare {
   /// [entry] of [project] as lines in the app's language, its money and date as the app shows them, then its link (R3, R4, R10). An entry its account does not cover
   /// says so, without the account's balance, since the message can travel outside the project (redix-app #89, R16).
   static String textOf(Project project, EntryRow entry, Words words) => [
-    '${words.text(entry.kind.wordKey)} · ${project.name}',
-    '${words.entryShareItem}: ${entry.title}',
-    if (entry.supplierName.isNotEmpty) '${words.entryShareSupplier}: ${entry.supplierName}',
-    '${words.entryShareAmount}: ${formatMoney(entry.amount)}',
-    '${words.entryShareDate}: ${formatDate(entry.date)}',
-    '${words.entryShareStatus}: ${words.text(entry.status.wordKey)}',
-    if (entry.accountName.isNotEmpty) '${words.entryShareAccount}: ${entry.accountName}',
+    partsLine([words.text(entry.kind.wordKey), project.name]),
+    labelled(words.entryShareItem, entry.title),
+    if (entry.supplierName.isNotEmpty) labelled(words.entryShareSupplier, entry.supplierName),
+    labelled(words.entryShareAmount, formatMoney(entry.amount)),
+    labelled(words.entryShareDate, formatDate(entry.date)),
+    labelled(words.entryShareStatus, words.text(entry.status.wordKey)),
+    if (entry.accountName.isNotEmpty) labelled(words.entryShareAccount, entry.accountName),
     if (entry.accountShortBy > 0) words.entryShareAccountShort,
-    if (entry.paymentMethodName.isNotEmpty) '${words.entrySharePaymentMethod}: ${entry.paymentMethodName}',
-    '${words.entryShareAuthor}: ${entry.authorName}',
-    if (entry.description.isNotEmpty) '${words.entryShareDescription}: ${entry.description}',
+    if (entry.paymentMethodName.isNotEmpty) labelled(words.entrySharePaymentMethod, entry.paymentMethodName),
+    labelled(words.entryShareAuthor, entry.authorName),
+    if (entry.description.isNotEmpty) labelled(words.entryShareDescription, entry.description),
     linkOf(project.id, entry),
   ].join('\n');
 

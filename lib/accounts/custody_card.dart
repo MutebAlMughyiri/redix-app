@@ -7,16 +7,17 @@ import '../format/number_format.dart';
 import '../home/home_screen.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
-import 'accounts.dart';
+import 'offered_accounts.dart';
 import '../ui/app_color.dart';
+import '../format/parts_line.dart';
 
 /// What the signed-in user holds, on the project's home (AC-22.1): one card per account, and nothing for someone who holds none.
 class CustodyCard extends StatelessWidget {
   /// The cards of the signed-in user's own accounts among [accounts].
   const CustodyCard({super.key, required this.accounts});
 
-  /// The project's accounts.
-  final Accounts accounts;
+  /// The accounts the signed-in user's expense may be paid from, their own among them.
+  final OfferedAccounts accounts;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -37,7 +38,7 @@ class CustodyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${words.accountsMyCustody} · ${account.name}', key: HomeScreen.custodyKey(account.id).title, style: theme.textTheme.bodySmall),
+                    Text(partsLine([words.accountsMyCustody, account.name]), key: HomeScreen.custodyKey(account.id).title, style: theme.textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Text(formatHeadlineMoney(account.balance, words), key: HomeScreen.custodyBalanceKey(account.id), style: theme.textTheme.headlineSmall),
                   ],

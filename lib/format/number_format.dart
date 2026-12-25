@@ -21,8 +21,8 @@ String formatMoney(double amount) {
 /// number (the owner, 24 Nov 2026, redix-api findings row 392).
 String formatHeadlineMoney(double amount, Words words) => '${formatMoney(amount)} ${words.accountsRiyal}';
 
-/// The share [part] is of [whole] as the report files and the web print it: two decimals, rounded half up, 0.00% of nothing (redix-api #193, D34).
-String formatShare(double part, double whole) => '${(whole == 0 ? 0 : (part * 10000 / whole).round() / 100).toStringAsFixed(2)}%';
+/// A [share] the API reckoned, as the report files and the web print it: two decimals and a percent sign (redix-api #193 D34, #225 row 606).
+String formatShare(double share) => '${share.toStringAsFixed(2)}%';
 
 /// What a person [typed], with any Arabic digits as Western ones, which is how the API keeps a number.
 String westernDigits(String typed) => typed.replaceAllMapped(RegExp('[$_easternDigits]'), (digit) => _easternDigits.indexOf(digit[0]!).toString());

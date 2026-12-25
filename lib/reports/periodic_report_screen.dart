@@ -15,6 +15,7 @@ import 'periodic_reports.dart';
 import 'report_files.dart';
 import 'report_file_buttons.dart';
 import '../ui/amount_line.dart';
+import '../format/parts_line.dart';
 
 /// One periodic report as it was issued (UC-053): what everyone may read, and its files for whoever may export them (BR-31).
 class PeriodicReportScreen extends StatefulWidget {
@@ -86,7 +87,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('${words.reportsReportNumber} ${report.number} · ${formatDate(widget.project.clockOf(report.issuedAt))}', key: PeriodicReportScreen.titleKey, style: Theme.of(context).textTheme.titleMedium),
+        Text(partsLine(['${words.reportsReportNumber} ${report.number}', formatDate(widget.project.clockOf(report.issuedAt))]), key: PeriodicReportScreen.titleKey, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -119,9 +120,9 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
           _line(PeriodicReportScreen.surplusKey, words.reportsSurplus, report.surplus, isStrong: true),
           _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), words.reconciliationsDifference, report.reconciliationDifference),
           if (report.waiting.expensesCount > 0)
-            _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), '${words.reportsPendingExpenses} (${report.waiting.expensesCount})', report.waiting.expensesAmount),
+            _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), counted(words.reportsPendingExpenses, report.waiting.expensesCount), report.waiting.expensesAmount),
           if (report.waiting.revenueCount > 0)
-            _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), '${words.reportsPendingRevenue} (${report.waiting.revenueCount})', report.waiting.revenueAmount),
+            _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), counted(words.reportsPendingRevenue, report.waiting.revenueCount), report.waiting.revenueAmount),
         ]),
       ],
     );

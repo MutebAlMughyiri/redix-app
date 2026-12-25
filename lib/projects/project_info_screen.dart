@@ -188,8 +188,8 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
           for (final zone in widget.timeZones.all)
             ListTile(
               key: ProjectInfoScreen.timeZoneOptionKey(zone.name),
-              title: Text(words.text(zone.wordKey)),
-              trailing: Text(utcOffsetText(zone.utcOffsetMinutes)),
+              title: Text(words.text(zone.wordKey), key: ProjectInfoScreen.timeZoneOptionKey(zone.name).title),
+              trailing: Text(utcOffsetText(zone.utcOffsetMinutes), key: ProjectInfoScreen.timeZoneOptionKey(zone.name).trailing),
               selected: zone.name == project.timeZone,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -247,7 +247,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
         saveLabel: words.projectsSave,
         name: project.location,
         keyboardType: TextInputType.url,
-        below: [Text(words.projectInfoLocationHint, style: Theme.of(context).textTheme.bodySmall)],
+        below: [Text(words.projectInfoLocationHint, key: ProjectInfoScreen.locationKey.subtitle, style: Theme.of(context).textTheme.bodySmall)],
         onSave: (link) => widget.projects.locate(project, link),
       ),
     );
@@ -346,7 +346,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${words.projectsTimeZone}: ${_cityOf(words, project.timeZone)} (${utcOffsetText(project.utcOffsetMinutes)})',
+                        labelled(words.projectsTimeZone, '${_cityOf(words, project.timeZone)} (${utcOffsetText(project.utcOffsetMinutes)})'),
                         key: ProjectInfoScreen.timeZoneKey,
                         style: theme.textTheme.bodySmall,
                       ),
@@ -357,7 +357,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               ),
               Row(
                 children: [
-                  Text('${words.projectInfoLocation}: ', key: ProjectInfoScreen.locationKey, style: theme.textTheme.bodySmall),
+                  Text(labelled(words.projectInfoLocation, ''), key: ProjectInfoScreen.locationKey, style: theme.textTheme.bodySmall),
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,

@@ -122,7 +122,7 @@ void _aDocument(FakeApi api) => api.documentRows.add({
 /// B in the project, holding what every member holds, beside the signed-in manager, in a project whose رأس المال has the table خالد.
 void _aPerson(FakeApi api) {
   api.addUser('A', email: 'owner@example.com');
-  api.give(api.addUser('B', email: 'b@example.com'), _project, [Permission.readProject.name, for (final permission in Permission.everyMember) permission.name]);
+  api.give(api.addUser('B', email: 'b@example.com'), _project, member);
   api.addCapital(_project, ['خالد']);
 }
 

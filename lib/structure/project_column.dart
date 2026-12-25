@@ -10,22 +10,22 @@ import '../format/number_format.dart';
 /// constructor's default (redix-api #156).
 enum ColumnHolds {
   /// Free text.
-  text(accepts: _fitsColumn),
+  text(isValue: true, accepts: _fitsColumn),
 
   /// A number, such as an area.
-  number(accepts: _isMoneyNotNegative, toSend: _plainNumber),
+  number(isValue: true, accepts: _isMoneyNotNegative, toSend: _plainNumber),
 
   /// An amount of money.
-  money(accepts: _isMoneyNotNegative, toSend: _plainNumber, shown: _asMoney),
+  money(isValue: true, accepts: _isMoneyNotNegative, toSend: _plainNumber, shown: _asMoney),
 
   /// A date.
-  date(shown: _asDay),
+  date(isValue: true, shown: _asDay),
 
   /// One of the column's own choices (redix-api #196, D4).
-  list,
+  list(isValue: true),
 
   /// «نعم أو لا», on or off: kept as [ProjectColumn.on] when on, nothing when off (redix-api #211 D9).
-  toggle,
+  toggle(isValue: true),
 
   /// The entry's date, which every table has (R7).
   entryDate(shown: _asDay),
@@ -54,7 +54,11 @@ enum ColumnHolds {
   /// The entry's file.
   file;
 
-  const ColumnHolds({this.accepts = _anything, this.toSend = _asTyped, this.shown = _asTyped});
+  const ColumnHolds({this.isValue = false, this.accepts = _anything, this.toSend = _asTyped, this.shown = _asTyped});
+
+  /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
+  /// column of each per project (G4, redix-api #225 row 647).
+  final bool isValue;
 
   /// Whether an entry may give it [typed], as the API's structure.Accepts takes a value (FR-41, redix-api #107 R2): a number or money not negative with at most
   /// two decimals; a text no longer than the API's columnValueMaxLength; anything else, which its picker gives.
@@ -66,9 +70,6 @@ enum ColumnHolds {
   /// A kept value as the app writes it: a date as a day, money as money, anything else as kept.
   final String Function(String kept) shown;
 
-  /// True for what an entry keeps under the column's key, which a project may hold more than once; false for a fact with a place of its own in the entry, one
-  /// column of each per project (G4).
-  bool get isValue => index <= toggle.index;
 }
 
 /// One choice of a list column: its id, which an entry keeps, its name, and whether an entry is still offered it (redix-api #196, D4).

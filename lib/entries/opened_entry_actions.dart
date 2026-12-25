@@ -60,7 +60,9 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     final row = widget.opened.value;
     final project = widget.project;
     final approving = project.refusal(Permission.approveEntries, words);
-    final sending = project.refusal(Permission.sendEntries, words);
+    final changing = row.mayChange ? '' : words.text(refusalKeyOf(row.changeRefusal, 'expenses'));
+    final unsent = project.refusal(Permission.sendEntries, words);
+    final sending = unsent.isNotEmpty ? unsent : changing;
     final removing = row.removalRefusal(project, words);
     final describing = row.descriptionRefusal(project, words);
     return Column(
@@ -82,7 +84,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
               Expanded(
                 child: reasonedButton(FilledButton.tonal, AddEntryScreen.approveKey, words.approvalsApprove, once(() => _approve(row)), reason: approving),
               ),
-            if (row.isDraft && row.mayChange)
+            if (row.isDraft)
               Expanded(
                 child: reasonedButton(OutlinedButton.new, AddEntryScreen.sendDraftKey, words.entriesSend, once(_sendDraft), reason: sending),
               ),
@@ -94,7 +96,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
         )),
         if (_askingRemove) _removeQuestion(words),
         reasonedButton(OutlinedButton.new, AddEntryScreen.describeKey, words.entriesEditDescription, () => showDialog<void>(context: context, builder: (_) => EntryDescriptionDialog(opened: widget.opened, description: widget.description)), reason: describing),
-        if (!row.mayChange) Text(words.text(refusalKeyOf(row.changeRefusal, 'expenses')), key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
+        if (!row.mayChange) Text(changing, key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

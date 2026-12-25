@@ -139,6 +139,9 @@ class Project {
   /// Why the signed-in user may not use what [permission] allows here, empty while they may: «يحتاج صلاحية «…»» (redix-api #208 R7).
   String lacking(Permission permission, WordGetters words) => may(permission) ? '' : permission.lackedIn(words);
 
+  /// Why the signed-in user may not open a screen asking [needs], any one of them opening it, empty while they may or it asks none (redix-api #208 D15).
+  String lackingAny(List<Permission> needs, WordGetters words) => needs.isEmpty || needs.any(may) ? '' : lacking(needs.first, words);
+
   /// Why the signed-in user may not change what [permission] allows now, empty while they may ([mayChange]): the project finished first, then the
   /// permission they lack (redix-api #208 R7).
   String refusal(Permission permission, WordGetters words) => isFinished ? words.projectsProjectFinished : lacking(permission, words);

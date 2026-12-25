@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:redix/auth/permission.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:uuid/uuid.dart';
 
@@ -118,7 +119,7 @@ class Given {
       'email': email,
       'displayName': displayName,
       'mobile': mobile,
-      'permissions': [for (final permission in {if (!bare) ...Permission.everyMember, ...permissions}) permission.name],
+      'permissions': [for (final permission in {if (!bare) ...await _everyMember(), ...permissions}) permission.name],
       'roleName': roleName,
       'unseenTableIds': unseenTables,
     }, await _tokenOf(manager));
@@ -147,7 +148,7 @@ class Given {
   static Future<void> joinApproved(String request, {required Person by}) async {
     await _post('${by.project}/join-requests/$request/approve', {
       'roleName': '',
-      'permissions': [for (final permission in Permission.everyMember) permission.name],
+      'permissions': [for (final permission in await _everyMember()) permission.name],
       'unseenTableIds': <String>[],
     }, await _tokenOf(by));
   }
@@ -219,7 +220,7 @@ class Given {
   /// [by] adds [person] to the project of [by].
   static Future<void> joined(Person person, {required Person by, List<Permission> permissions = const []}) async {
     final token = await _tokenOf(by);
-    await _post('${by.project}/users', {'email': person.email, 'permissions': [for (final permission in Permission.everyMember) permission.name]}, token);
+    await _post('${by.project}/users', {'email': person.email, 'permissions': [for (final permission in await _everyMember()) permission.name]}, token);
     await ticked(person, permissions, by: by);
   }
 
@@ -676,6 +677,14 @@ class Given {
     final session = await _post('/auth/email-code/finish', {'login': email, 'install': _install, 'code': await Pc.codeFor(email)});
     _tokens[email] = (token: session['accessToken'] as String, at: DateTime.now());
     return session;
+  }
+
+  /// The permissions every member holds, as the API's config answers them, the list the app's form ticks (redix-api #208 R5, findings row 645).
+  static Future<List<Permission>> _everyMember() async {
+    if (config.everyMember.isEmpty) {
+      await config.refresh();
+    }
+    return config.everyMember;
   }
 
   static Future<Map<String, dynamic>> _post(String path, Map<String, Object> body, [String token = '']) async {

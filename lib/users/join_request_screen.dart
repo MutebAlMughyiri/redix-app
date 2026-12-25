@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
+import '../config/app_config.dart';
 import '../projects/project.dart';
 import '../ui/bottom_button.dart';
 import '../ui/form_error.dart';
@@ -68,7 +69,7 @@ class JoinRequestScreen extends StatefulWidget {
 
 class _JoinRequestScreenState extends State<JoinRequestScreen> {
   final _roleName = TextEditingController();
-  final _ticked = {Permission.readProject, ...Permission.everyMember};
+  final _ticked = {Permission.readProject, ...config.everyMember};
   final _unseen = <String>{};
   var _message = '';
 

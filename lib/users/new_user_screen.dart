@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../projects/project.dart';
+import '../config/app_config.dart';
 import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
@@ -71,7 +72,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
   final _email = TextEditingController();
   final _roleName = TextEditingController();
   var _message = '';
-  final _ticked = {Permission.readProject, ...Permission.everyMember};
+  final _ticked = {Permission.readProject, ...config.everyMember};
   final _unseen = <String>{};
 
   @override

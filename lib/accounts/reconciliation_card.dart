@@ -11,6 +11,7 @@ import 'reconciliation.dart';
 import 'difference_band.dart';
 import '../ui/amount_line.dart';
 import '../projects/project.dart';
+import '../format/parts_line.dart';
 
 /// What the accounts should hold, what they really held, and the difference, red while it is not zero (BR-08).
 class ReconciliationCard extends StatelessWidget {
@@ -58,7 +59,7 @@ class ReconciliationCard extends StatelessWidget {
       children: [
         DifferenceBand(label: words.reconciliationsDifference, difference: figures.difference, figureKey: differenceKey),
         if (figures.difference != 0) Text(words.reconciliationsDifferenceExplain, key: differenceExplainKey, style: theme.textTheme.bodySmall),
-        Text('${words.reconciliationsLastUpdated}: ${formatDate(project.clockOf(figures.at))}', key: lastUpdatedKey, style: theme.textTheme.bodySmall),
+        Text(labelled(words.reconciliationsLastUpdated, formatDate(project.clockOf(figures.at))), key: lastUpdatedKey, style: theme.textTheme.bodySmall),
       ],
     );
   }

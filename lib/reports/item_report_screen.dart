@@ -102,7 +102,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     final descriptionIndex = columns.indexWhere((column) => column.holds == ColumnHolds.description);
     final details = [
       for (var index = 0; index < columns.length && index < row.values.length; index++)
-        if (index != descriptionIndex && row.values[index].isNotEmpty) '${columns[index].name}: ${columns[index].holds.shown(row.values[index])}',
+        if (index != descriptionIndex && row.values[index].isNotEmpty) labelled(columns[index].name, columns[index].holds.shown(row.values[index])),
     ];
     return ListTile(
       key: ItemReportScreen.rowKey(row.entryId),
@@ -135,7 +135,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
               Text(formatMoney(table.total), key: ItemReportScreen.tableTotalKey(table.id), style: Theme.of(context).textTheme.titleSmall),
             ],
           ),
-          if (report.showsTablePercentages) Text('${words.reportsOfItem}: ${formatShare(table.total, report.total)}', key: ItemReportScreen.tableShareKey(table.id)),
+          if (report.showsTablePercentages) Text(labelled(words.reportsOfItem, formatShare(table.share)), key: ItemReportScreen.tableShareKey(table.id)),
           if (table.kind == ItemTableKind.contract) Text(table.contractLineIn(words), key: ItemReportScreen.contractKey(table.id)),
           if (table.isOverrun) refusalText(context, words.reportsOverrun, ItemReportScreen.overrunKey(table.id)),
           _rows(table, rows),

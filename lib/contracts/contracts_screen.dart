@@ -189,7 +189,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   key: ContractsScreen.filterChoiceKey,
                   values: ContractFilter.values,
                   selected: _filter,
-                  labelOf: (filter) => '${words.text(filter.wordKey)} · ${contracts.all.where(filter.keeps).length}',
+                  labelOf: (filter) => partsLine([words.text(filter.wordKey), '${contracts.all.where(filter.keeps).length}']),
                   keyOf: ContractsScreen.filterKey,
                   onChanged: (filter) => setState(() => _filter = filter),
                 ),

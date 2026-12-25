@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../ui/part_keys.dart';
+import '../config/app_config.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../auth/permission.dart';
@@ -62,7 +63,7 @@ class HoldingTicks extends StatelessWidget {
         PermissionTicks(
           keyOf: keyOf,
           holds: ticked.contains,
-          onChangedOf: (permission) => permission == Permission.readProject || (granting.isNotEmpty && !Permission.everyMember.contains(permission))
+          onChangedOf: (permission) => permission == Permission.readProject || (granting.isNotEmpty && !config.everyMember.contains(permission))
               ? null
               : (isTicked) => change(() => isTicked ? ticked.add(permission) : ticked.remove(permission)),
         ),

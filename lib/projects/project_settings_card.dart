@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../accounts/accounts_screen.dart';
 import '../approvals/approvals_screen.dart';
-import '../auth/permission.dart';
 import '../contracts/contracts_screen.dart';
 import '../documents/documents_screen.dart';
 import '../history/project_history_screen.dart';
@@ -13,10 +12,12 @@ import '../home/home_screen.dart';
 import '../reports/item_reports_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
+import '../reports/vat_statement_screen.dart';
 import '../settings/payment_methods_screen.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
+import '../ui/reasoned_button.dart';
 import '../users/my_permissions_screen.dart';
 import '../users/join_requests_screen.dart';
 import '../users/permission_requests_screen.dart';
@@ -24,11 +25,14 @@ import '../users/users_screen.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'project_info_screen.dart';
+import 'screen_needs.dart';
+import '../format/parts_line.dart';
 
-/// The open project's buttons, with what the signed-in user's permissions allow, four to a page, two by two, swiped sideways page by page with dots under them (the owner,
-/// 11 Nov 2026), going round: on from the last page comes the first, and back from the first the last. The first page holds the four used most: Contracts, Reports, the item reports and Suppliers; then Accounts, the VAT refund, Approvals and
-/// Documents, then the project's own: More info, the user's own permissions, its users and its payment methods; the project's files are on More info (the
-/// owner, 8 Dec 2026). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
+/// The open project's 16 buttons, every one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
+/// sideways page by page with dots under them (the owner, 11 Nov 2026), going round: on from the last page comes the first, and back from the first the
+/// last. The first page holds the four used most: Contracts, Reports and the expense and revenue item reports; then Suppliers, Accounts, the VAT statement
+/// and Approvals; then Documents, More info, the project's history and the user's own permissions; then its users, the permission requests, the join
+/// requests and its payment methods. The project's files are on More info (the owner, 8 Dec 2026). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
 /// says first, in one line, that it is read-only (redix-api 93).
 class ProjectSettingsCard extends StatefulWidget {
   /// The card of [project], calling [onOpen] with the route of the screen a button opens.
@@ -59,18 +63,22 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     super.dispose();
   }
 
-  /// A button opening [path], gray with a [reason], why the user may not open it, shown on a long press (redix-api #208 R1, D14: gray, never hidden),
-  /// and gray for an empty path, a screen not built yet, saying it comes in the next release when no permission is lacking (findings row 536). Its
-  /// name takes two lines at most.
-  Widget _button(Key key, String label, String path, [String reason = '']) => Tooltip(
-    message: reason.isEmpty && path.isEmpty ? Words.of(context).commonNextRelease : reason,
-    child: TextButton(
-      key: key,
+  /// A button opening [path], gray with why the user may not open the screen at the route [route], as [screenNeeds] says, shown on a long press (redix-api
+  /// #208 R1, D14: gray, never hidden), and gray for an empty path, a screen not built yet, saying it comes in the next release when no permission is lacking
+  /// (findings row 536). Its name takes two lines at most.
+  Widget _button(Key key, String label, String path, String route, [SummarySide side = SummarySide.expenses]) {
+    final words = Words.of(context);
+    final lacking = widget.project.lackingAny(screenNeeds(route, side: side), words);
+    return reasonedButton(
+      TextButton.new,
+      key,
+      label,
+      path.isEmpty ? null : () => widget.onOpen(path),
+      reason: lacking.isEmpty && path.isEmpty ? words.commonNextRelease : lacking,
       style: TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),
-      onPressed: path.isEmpty || reason.isNotEmpty ? null : () => widget.onOpen(path),
-      child: Text(label, key: key.label, maxLines: 2, overflow: TextOverflow.ellipsis),
-    ),
-  );
+      maxLines: 2,
+    );
+  }
 
   /// [buttons] two to a row, in two rows sharing the page's height.
   Widget _twoByTwo(List<Widget> buttons) => Column(
@@ -97,25 +105,30 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     final words = Words.of(context);
     final project = widget.project;
     final id = project.id;
-    String lacking(Permission permission) => project.lacking(permission, words);
     final buttons = [
-      _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), lacking(Permission.seeContracts)),
-      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), lacking(Permission.seeReports)),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), lacking(Permission.seeExpenses)),
-      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), lacking(Permission.seeRevenue)),
-      _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), lacking(Permission.seeSuppliers)),
-      _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), lacking(Permission.seeAccounts)),
+      _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), ContractsScreen.path),
+      _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), ReportsScreen.path),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), ItemReportsScreen.path),
+      _button(
+        HomeScreen.itemReportsKey(id, SummarySide.revenue),
+        words.summaryRevenue,
+        ItemReportsScreen.pathOf(id, SummarySide.revenue),
+        ItemReportsScreen.path,
+        SummarySide.revenue,
+      ),
+      _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), SuppliersScreen.path),
+      _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), AccountsScreen.path),
       // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.
-      _button(HomeScreen.vatKey(id), words.vatTitle, '', lacking(Permission.seeVat)),
-      _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id), lacking(Permission.seeApprovals)),
-      _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id), lacking(Permission.seeDocuments)),
-      _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id)),
-      _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id), lacking(Permission.seeProjectHistory)),
-      _button(HomeScreen.myPermissionsKey(id), words.permissionsMine, MyPermissionsScreen.pathOf(id)),
-      _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id), lacking(Permission.seeUsers)),
-      _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id), lacking(Permission.seePermissionRequests)),
-      _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id), lacking(Permission.seeJoinRequests)),
-      _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id), lacking(Permission.seePaymentMethods)),
+      _button(HomeScreen.vatKey(id), words.vatTitle, '', VatStatementScreen.path),
+      _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id), ApprovalsScreen.path),
+      _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id), DocumentsScreen.path),
+      _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id), ProjectInfoScreen.path),
+      _button(HomeScreen.projectHistoryKey(id), words.historyProjectTitle, ProjectHistoryScreen.pathOf(id), ProjectHistoryScreen.path),
+      _button(HomeScreen.myPermissionsKey(id), words.permissionsMine, MyPermissionsScreen.pathOf(id), MyPermissionsScreen.path),
+      _button(HomeScreen.usersKey(id), words.usersTitle, UsersScreen.pathOf(id), UsersScreen.path),
+      _button(HomeScreen.permissionRequestsKey(id), words.permissionRequestsListTitle, PermissionRequestsScreen.pathOf(id), PermissionRequestsScreen.path),
+      _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id), JoinRequestsScreen.path),
+      _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id), PaymentMethodsScreen.path),
     ];
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(
@@ -127,7 +140,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
             ListTile(
               key: HomeScreen.finishedKey(id),
               dense: true,
-              title: Text('${words.projectsFinished} · ${words.projectsReadOnly}', key: HomeScreen.finishedKey(id).title),
+              title: Text(partsLine([words.projectsFinished, words.projectsReadOnly]), key: HomeScreen.finishedKey(id).title),
             ),
             const Divider(height: 1),
           ],

@@ -193,8 +193,8 @@ enum HistoryThing {
   /// A periodic report.
   periodicReport,
 
-  /// A permission of a person.
-  permission,
+  /// A permission of a person, named by its word.
+  permission(nameIn: _permissionWord),
 
   /// A person in the project.
   person,
@@ -208,12 +208,18 @@ enum HistoryThing {
   /// A table ticked or unticked for a person (redix-api #106).
   tableSight;
 
+  const HistoryThing({this.nameIn = _asKept});
+
   /// The key of the word naming it.
   String get wordKey => 'history.thing.$name';
 
-  /// The record's [name] in [words]: a permission's is its word, every other's the name it has.
-  String nameIn(Words words, String name) => this == permission ? words.text('permissions.$name') : name;
+  /// A record's name in words, from the name it has: a permission's is its word, every other's that name (redix-api #225 row 647).
+  final String Function(Words words, String name) nameIn;
 }
+
+String _asKept(Words words, String name) => name;
+
+String _permissionWord(Words words, String name) => words.text('permissions.$name');
 
 /// One line of «سجل المشروع», as the API answers it.
 class ProjectHistoryLine implements HistoryLine {
