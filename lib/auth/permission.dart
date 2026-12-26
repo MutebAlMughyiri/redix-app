@@ -270,6 +270,9 @@ enum Permission {
   /// Disable and enable items.
   disableItems(PermissionGroup.structure),
 
+  /// Delete an item holding no table.
+  deleteItems(PermissionGroup.structure),
+
   /// Add tables.
   addTables(PermissionGroup.structure),
 

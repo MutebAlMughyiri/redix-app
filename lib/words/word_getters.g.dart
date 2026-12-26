@@ -317,6 +317,9 @@ mixin WordGetters {
   /// The word `categories.itemHasEntries`.
   String get categoriesItemHasEntries => text('categories.itemHasEntries');
 
+  /// The word `categories.itemHasTables`.
+  String get categoriesItemHasTables => text('categories.itemHasTables');
+
   /// The word `categories.itemName`.
   String get categoriesItemName => text('categories.itemName');
 
@@ -1873,6 +1876,12 @@ mixin WordGetters {
 
   /// The word `permissions.deleteEntriesHint`.
   String get permissionsDeleteEntriesHint => text('permissions.deleteEntriesHint');
+
+  /// The word `permissions.deleteItems`.
+  String get permissionsDeleteItems => text('permissions.deleteItems');
+
+  /// The word `permissions.deleteItemsHint`.
+  String get permissionsDeleteItemsHint => text('permissions.deleteItemsHint');
 
   /// The word `permissions.deletePaymentMethods`.
   String get permissionsDeletePaymentMethods => text('permissions.deletePaymentMethods');
