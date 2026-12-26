@@ -46,12 +46,12 @@ void main() {
       expect((entry['kind'], entry['amount']), ('partnersEquity', -700));
     });
 
-    phoneCase('R5: رأس المال is found by its name, in either spelling', ($) async {
+    phoneCase("R5, redix-api #226 G2: رأس المال is found by its word in the phone's language, in either spelling", ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       await $.onAddEntry(manager);
       await $.tapOn(AddEntryScreen.tableKey);
-      await $(TablePicker.searchKey).enterText('راس المال');
+      await $(TablePicker.searchKey).enterText($.words.itemsCapital.replaceAll('أ', 'ا'));
       await $.reach($(TablePicker.optionKey(table)));
     });
 
