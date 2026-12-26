@@ -59,7 +59,7 @@ void main() {
   });
 
   test('redix-api #196 R8: an entry table requires the columns it names, marked on their fields, and no other', () {
-    final table = EntryTable.fromJson({'id': 'table-0', 'kind': 'table', 'name': 'الحفر', 'columnKeys': ['custom.area', 'description'], 'requiredKeys': ['custom.area']}, itemId: 'item-0', itemName: 'الحفر', side: Side.expenses);
+    final table = EntryTable.fromJson({'id': 'table-0', 'kind': 'table', 'name': 'الحفر', 'columnKeys': ['custom.area', 'description'], 'requiredKeys': ['custom.area']}, itemId: 'item-0', itemName: 'الحفر', side: Side.expenses, builtIn: BuiltIn.none);
     final area = columnOf('number');
     final note = ProjectColumn.fromJson({'id': 'column-1', 'key': 'description', 'name': 'الوصف', 'holds': 'description', 'showInReports': true, 'choices': <Object>[]});
 

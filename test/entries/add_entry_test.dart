@@ -104,7 +104,7 @@ void main() {
       table['id']! as String,
   ];
 
-  String chosenTable(WidgetTester tester) => tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.label;
+  String chosenTable(WidgetTester tester) => tester.widget<Text>(find.byKey(AddEntryScreen.tableKey.field.label)).data!;
 
   /// Fills everything an expense needs, for a test whose subject is something else.
   Future<void> fill(WidgetTester tester, ({FakeApi api, FakeCapture capture, String item, String otherItem, String supplier, String cash, String method, String custody, String bank}) opened) async {

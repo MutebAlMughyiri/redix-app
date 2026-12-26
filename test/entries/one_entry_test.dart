@@ -53,19 +53,32 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
       expect(text(tester, TablePicker.optionKey(refund).title), 'استرداد الضريبة');
-      expect(text(tester, TablePicker.optionKey(FakeApi.firstTableOf(itemNamed(api, 'رأس المال'))).title), 'رأس المال');
+      expect(text(tester, TablePicker.optionKey(FakeApi.firstTableOf(itemNamed(api, 'رأس المال'))).title), 'en items.capital');
       expect(text(tester, TablePicker.optionKey(capital).title), 'شريك أ');
     });
 
-    testWidgets('redix-api #109 (the owner, 8 Nov 2026: "راس المال" found nothing): the search finds رأس المال by its name in either spelling, with every table under it', (tester) async {
+    testWidgets('redix-api #226 G2, findings row 659: رأس المال is named by its word in the person\'s language, in the list, the search and the field', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
-      await tester.enterText(find.byKey(TablePicker.searchKey), 'راس المال');
+      await tester.enterText(find.byKey(TablePicker.searchKey), 'items.capital');
       await tester.pumpAndSettle();
 
       expect(find.byKey(TablePicker.optionKey(capital)), findsOneWidget);
       expect(find.byKey(TablePicker.optionKey(refund)), findsNothing);
+      await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(capital))));
+      expect(text(tester, AddEntryScreen.tableKey.field.label), 'شريك أ (en items.capital)');
+    });
+
+    testWidgets('redix-api #109 (the owner, 8 Nov 2026: "راس المال" found nothing): the search finds an item by its name in either spelling, with its tables under it', (tester) async {
+      final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+
+      await tester.enterText(find.byKey(TablePicker.searchKey), 'استرداد الضريبه');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(TablePicker.optionKey(refund)), findsOneWidget);
+      expect(find.byKey(TablePicker.optionKey(capital)), findsNothing);
       expect(find.byKey(TablePicker.noMatchKey), findsNothing);
     });
 

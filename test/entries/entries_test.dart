@@ -15,7 +15,6 @@ import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
-import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 
 
@@ -738,7 +737,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
 
       expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'en entries.edit');
-      expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.label, 'مقاول الحديد (بند الحديد)');
+      expect(tester.widget<Text>(find.byKey(AddEntryScreen.tableKey.field.label)).data, 'مقاول الحديد (بند الحديد)');
       expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
       await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
       await tester.pumpAndSettle();

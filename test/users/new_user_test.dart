@@ -140,6 +140,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('redix-api #226 G2, findings row 659: رأس المال\'s tick is named by its word in the person\'s language', (tester) async {
+      final (api, _, _) = await openWithCapital(tester);
+      final capital = api.categories['project-0']!.expand((line) => line['items']! as List<Map<String, Object>>).singleWhere((item) => item['builtIn'] == 'capital')['id']! as String;
+
+      expect(tester.widget<Text>(find.byKey(TableTicks.itemKey(capital).title)).data, 'en items.capital');
+    });
+
     testWidgets('a table unticked is sent unseen with the new person; one ticked again is not', (tester) async {
       final (api, khaled, saad) = await openWithCapital(tester);
       await tap(tester, TableTicks.tableKey(khaled).body);

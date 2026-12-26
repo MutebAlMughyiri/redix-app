@@ -7,6 +7,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../entries/entry_tables.dart';
 import '../ui/part_keys.dart';
+import '../words/words.dart';
 
 /// The project's tables as «الجداول» ticks them (redix-api #106 R4, D8): every group and contract by category and item, in the order of the report, finished ones included; one
 /// the signed-in user does not see is listed only to someone who manages the people, who can tick it back (G2).
@@ -62,13 +63,13 @@ class TableTicks extends StatelessWidget {
     ),
   );
 
-  Widget _item(TableItem item) {
+  Widget _item(TableItem item, Words words) {
     final ids = [for (final table in item.tables) table.id];
     final seen = ids.where(sees).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _tick(itemKey(item.id), item.name, seen == ids.length ? true : (seen == 0 ? false : null), onChangedOf(ids)),
+        _tick(itemKey(item.id), item.nameIn(words), seen == ids.length ? true : (seen == 0 ? false : null), onChangedOf(ids)),
         for (final table in item.tables) _tick(tableKey(table.id), table.name, sees(table.id), onChangedOf([table.id]), start: 32),
       ],
     );
@@ -77,6 +78,7 @@ class TableTicks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final words = Words.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -87,13 +89,13 @@ class TableTicks extends StatelessWidget {
         if (hint.isNotEmpty) Text(hint, key: headingKey.subtitle, style: theme.textTheme.bodySmall),
         for (final category in categories)
           if (category.standsAlone)
-            _item(category.items.single)
+            _item(category.items.single, words)
           else
             ExpansionTile(
               key: categoryKey(category.id),
               tilePadding: EdgeInsets.zero,
               title: Text(category.name, key: categoryKey(category.id).title),
-              children: [for (final item in category.items) _item(item)],
+              children: [for (final item in category.items) _item(item, words)],
             ),
       ],
     );

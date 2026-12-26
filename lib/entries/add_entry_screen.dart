@@ -507,14 +507,15 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   Future<String> _record(bool submit) async {
+    final title = _table.labelIn(Words.of(context));
     final refusal = _asks(ColumnHolds.file) ? await whileBusy(context, _file.keep(widget.attachments)) : '';
     if (refusal == 'attachments.noConnection') {
-      return widget.recording.keep(_body(submit), _file.picked, editing: widget.editingId, title: _table.label, details: _supplier.name);
+      return widget.recording.keep(_body(submit), _file.picked, editing: widget.editingId, title: title, details: _supplier.name);
     }
     if (refusal.isNotEmpty) {
       return refusal;
     }
-    return widget.recording.record(_body(submit), editing: widget.editingId, title: _table.label, details: _supplier.name);
+    return widget.recording.record(_body(submit), editing: widget.editingId, title: title, details: _supplier.name);
   }
 
   /// Says [wordKey] once the entry [entryId] is kept by the API, offering to share it (redix-app #83, R1). Everything the action needs is taken now, since the screen closes.

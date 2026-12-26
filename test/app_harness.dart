@@ -1572,10 +1572,11 @@ class FakeApi {
       Side.partnersEquity => permissions.contains('recordPartnersEquity'),
     };
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
-    Map<String, Object> itemOf(String id, Object name, {required String side}) => {
+    Map<String, Object> itemOf(String id, Object name, {required String side, String builtIn = 'none'}) => {
       'id': id,
       'name': name,
       'side': side,
+      'builtIn': builtIn,
       'tables': [
         if (records(side))
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
@@ -1601,7 +1602,7 @@ class FakeApi {
           'standsAlone': category['standsAlone']!,
           'items': [
             for (final item in (category['items']! as List<Map<String, Object>>).where((item) => item['isActive']! as bool))
-              if (itemOf(item['id']! as String, item['name']!, side: item['side']! as String) case final offered when (offered['tables']! as List<Object>).isNotEmpty) offered,
+              if (itemOf(item['id']! as String, item['name']!, side: item['side']! as String, builtIn: item['builtIn']! as String) case final offered when (offered['tables']! as List<Object>).isNotEmpty) offered,
           ],
         },
       if (elsewhere.isNotEmpty)
