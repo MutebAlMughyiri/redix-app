@@ -50,7 +50,7 @@ void main() {
       await onApprovals($, manager);
       await $.reach($(ApprovalsScreen.cardKey(second)));
       await $.tapOn(ApprovalsScreen.selectAllKey);
-      await $.saysContaining(ApprovalsScreen.approveSelectedKey, '2');
+      await $.saysContaining(ApprovalsScreen.approveSelectedKey.label, '2');
       await $.tapOn(ApprovalsScreen.approveSelectedKey);
       await $.gone($(ApprovalsScreen.cardKey(first)));
       await $.gone($(ApprovalsScreen.cardKey(second)));

@@ -46,16 +46,16 @@ void main() {
       await $.openProject(manager.projectId);
       await $.reach($(HomeScreen.entriesHeadingKey(manager.projectId)));
       final calls = await Pc.callsOf(manager.id);
-      expect(calls..sort(), ['GET /notifications', 'GET /projects/{id}/accounts', 'GET /projects/{id}/entries', 'GET /projects/{id}/sync']);
+      expect(calls..sort(), ['GET /notifications', 'GET /projects/{id}/accounts/offered', 'GET /projects/{id}/entries', 'GET /projects/{id}/sync']);
     });
 
-    phoneCase('R3: showing the details reads the summary then, once, and its figures show', ($) async {
+    phoneCase('R3: showing the details reads the summary and what waits then, once each, and its figures show', ($) async {
       final manager = await Given.manager();
       await onAFoldedHome($, manager);
       await Pc.markCalls();
       await $.tapOn(HomeScreen.collapseKey);
       await $.says(SummaryCard.expensesKey, '0.00');
-      expect(await Pc.callsOf(manager.id), ['GET /projects/{id}/summary']);
+      expect((await Pc.callsOf(manager.id))..sort(), ['GET /projects/{id}/summary', 'GET /projects/{id}/waiting']);
     });
 
     phoneCase('R8: opening the reports and coming back reads nothing again', ($) async {
@@ -83,7 +83,7 @@ void main() {
       await $.messageShows('expenses.sent');
       final calls = await Pc.callsOf(manager.id);
       await $.idOf('entries.row.', () => Given.entryOf(manager, 250));
-      expect(readsIn(calls)..sort(), ['GET /projects', 'GET /projects/{id}/accounts', 'GET /projects/{id}/entries']);
+      expect(readsIn(calls)..sort(), ['GET /projects', 'GET /projects/{id}/accounts/offered', 'GET /projects/{id}/entries']);
     });
 
     phoneCase('R7: an entry removed and brought back on a folded home reads no summary and no list of the Entries screen, never opened', ($) async {
