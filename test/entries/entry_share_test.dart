@@ -70,7 +70,7 @@ void main() {
     for (final (kind, tableName, lines) in [
       ('contractorPayment', 'بند اللياسة', ['en entries.contractorPayments · مشروع A', 'en entryShare.item: بند اللياسة']),
       ('revenue', 'بيع الوحدات', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: بيع الوحدات']),
-      ('revenue', 'شريك أ (رأس المال)', ['en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)']),
+      ('partnersEquity', 'شريك أ (رأس المال)', ['en categories.sidePartnersEquity · مشروع A', 'en entryShare.item: شريك أ (رأس المال)']),
     ]) {
       testWidgets('R3, R4: a $kind of «$tableName» shares the same way, saying what it is and its table, and leaving out a payment method and notes it does not have', (tester) async {
         final opened = await openEntries(tester, (api) => api.addEntry(kind: kind, tableName: tableName, status: 'approved'));

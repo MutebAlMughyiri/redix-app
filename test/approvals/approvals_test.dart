@@ -108,24 +108,24 @@ void main() {
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
   });
 
-  testWidgets('R16, redix-api #193 R38: revenue waits named after its table and its sheet, or its sheet alone for the table named as it, and says it is revenue', (tester) async {
+  testWidgets('R16, redix-api #193 R38: revenue and partners\' equity wait named after their table and its sheet, or the sheet alone for the table named as it, and say which they are', (tester) async {
     await openInbox(tester, (api) {
       api
-        ..addPending(kind: 'revenue', amount: 300, tableName: 'شريك أ (رأس المال)')
+        ..addPending(kind: 'partnersEquity', amount: 300, tableName: 'شريك أ (رأس المال)')
         ..addPending(kind: 'revenue', amount: 140);
     });
 
     expect(tester.widget<Text>(find.byKey(ApprovalsScreen.itemKey('entry-0'))).data, 'شريك أ (رأس المال)');
-    expect(tester.widget<Text>(find.byKey(ApprovalsScreen.kindKey('entry-0'))).data, 'en categories.sideRevenue');
+    expect(tester.widget<Text>(find.byKey(ApprovalsScreen.kindKey('entry-0'))).data, 'en categories.sidePartnersEquity');
     expect(tester.widget<Text>(find.byKey(ApprovalsScreen.itemKey('entry-1'))).data, 'بند اللياسة');
     expect(tester.widget<Text>(find.byKey(ApprovalsScreen.kindKey('entry-1'))).data, 'en categories.sideRevenue');
   });
 
-  testWidgets('R16: an expense shows no kind line, and the purchases filter leaves out revenue', (tester) async {
+  testWidgets('R16: an expense shows no kind line, and the purchases filter leaves out partners\' equity and revenue', (tester) async {
     final api = await openInbox(tester, (api) {
       api
         ..addPending()
-        ..addPending(kind: 'revenue', tableName: 'شريك أ (رأس المال)')
+        ..addPending(kind: 'partnersEquity', tableName: 'شريك أ (رأس المال)')
         ..addPending(kind: 'revenue');
     });
     expect(find.byKey(ApprovalsScreen.kindKey('entry-0')), findsNothing);

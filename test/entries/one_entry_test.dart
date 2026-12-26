@@ -114,11 +114,11 @@ void main() {
 
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
       final id = api.sentEntries.single['id']! as String;
-      api.addEntry(id: id, kind: 'revenue', tableName: 'شريك أ (رأس المال)', amount: 1000);
+      api.addEntry(id: id, kind: 'partnersEquity', tableName: 'شريك أ (رأس المال)', amount: 1000);
       await act(tester, api, () => tester.tap(find.byKey(messageKeyOf('expenses.sent').icon)));
 
       final lines = capture.sharedTexts.single.split('\n');
-      expect((lines.first, lines[1], lines.last), ('en categories.sideRevenue · مشروع A', 'en entryShare.item: شريك أ (رأس المال)', 'https://redix.test/projects/project-0/entries/$id/open'));
+      expect((lines.first, lines[1], lines.last), ('en categories.sidePartnersEquity · مشروع A', 'en entryShare.item: شريك أ (رأس المال)', 'https://redix.test/projects/project-0/entries/$id/open'));
     });
 
     testWidgets('R7, redix-api findings row 517 R3: «سحب مبلغ» of «نوع الحركة» makes it a withdrawal', (tester) async {
@@ -241,18 +241,18 @@ void main() {
   });
 
   group('the screens that lost their buttons', () {
-    testWidgets('No Revenue screen: the home has no Revenue, and القيود lists revenue by its table, and its sheet when that is called something else', (tester) async {
+    testWidgets('No Revenue screen: the home has no Revenue, and القيود lists revenue and partners\' equity by their table, and its sheet when that is called something else', (tester) async {
       final (:api, capture: _, refund: _, capital: _, account: _) = await openAddEntry(tester);
       api
         ..addEntry(kind: 'revenue', status: 'approved', tableName: 'استرجاع ضرائب', amount: 140)
-        ..addEntry(kind: 'revenue', status: 'pendingApproval', tableName: 'شريك أ (رأس المال)', amount: -300);
+        ..addEntry(kind: 'partnersEquity', status: 'pendingApproval', tableName: 'شريك أ (رأس المال)', amount: -300);
       await act(tester, api, () => tester.pageBack());
       await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
 
       expect(text(tester, EntriesScreen.rowKey('entry-0').title), 'استرجاع ضرائب');
       expect(text(tester, EntriesScreen.detailsKey('entry-0')), startsWith('en entries.numberOf 1 · en categories.sideRevenue'), reason: 'redix-api #128, D5: the number leads the details line');
       expect(text(tester, EntriesScreen.rowKey('entry-1').title), 'شريك أ (رأس المال)');
-      expect(text(tester, EntriesScreen.detailsKey('entry-1')), startsWith('en entries.numberOf 2 · en categories.sideRevenue'));
+      expect(text(tester, EntriesScreen.detailsKey('entry-1')), startsWith('en entries.numberOf 2 · en categories.sidePartnersEquity'));
     });
 
     testWidgets('R14, redix-api #119: an approved revenue entry\'s sheet offers no Edit, and حذف gray without the removal; a rejected one offers Fix, as an expense\'s does', (tester) async {
@@ -303,10 +303,10 @@ void main() {
     final capital = FakeApi.tableIdsOf(api.addCapital('project-0', ['شريك أ'])).last;
     final account = api.addAccount('project-0', 'حساب المؤسسة')['id']! as String;
     api
-      ..addEntry(kind: 'revenue', status: 'rejected', rejectionReason: 'أرفق الإيصال', tableName: 'شريك أ (رأس المال)', amount: -300)
+      ..addEntry(kind: 'partnersEquity', status: 'rejected', rejectionReason: 'أرفق الإيصال', tableName: 'شريك أ (رأس المال)', amount: -300)
       ..entryDetails['entry-0'] = {
         'tableId': capital,
-        'entry': {'id': 'entry-0', 'kind': 'revenue', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': -300, 'movement': 'minus', 'accountId': account, 'description': 'سحب', 'columnValues': '{}'},
+        'entry': {'id': 'entry-0', 'kind': 'partnersEquity', 'status': 'rejected', 'entryDate': '2026-11-05', 'amount': -300, 'movement': 'minus', 'accountId': account, 'description': 'سحب', 'columnValues': '{}'},
         'isOutsideContract': false,
         'attachments': const <Object>[],
       };
