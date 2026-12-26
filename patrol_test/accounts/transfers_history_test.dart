@@ -216,10 +216,10 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 5000, accountId: account)]);
       final reader = await Given.member(manager, unseenTables: [table]);
-      final money = await historyLine(manager, (line) => line['kind'] == 'entryIn' && line['entryKind'] == 'revenue');
+      final money = await historyLine(manager, (line) => line['kind'] == 'entryIn' && line['entryKind'] == 'partnersEquity');
       await onAccounts($, manager);
       await onHistory($);
-      await $.saysContaining(AccountHistoryScreen.lineKey(money).title, $.words.categoriesSideRevenue);
+      await $.saysContaining(AccountHistoryScreen.lineKey(money).title, $.words.categoriesSidePartnersEquity);
       await $.startApp();
       await onAccounts($, reader);
       await onHistory($);

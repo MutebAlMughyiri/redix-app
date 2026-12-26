@@ -39,6 +39,16 @@ extension MoneySteps on PatrolIntegrationTester {
   /// The home says [count] revenue entries wait for approval, coming to [amount], and no expense does.
   Future<void> revenueWaiting(int count, String amount) => says(SummaryCard.pendingKey.subtitle, '${words.summaryPendingHint}\n${words.reportsPendingRevenue} ($count): $amount');
 
+  /// The home says [count] entries of the partners' equity wait for approval, coming to [amount], and nothing else does (redix-api #226 A10).
+  Future<void> partnersWaiting(int count, String amount) => says(SummaryCard.pendingKey.subtitle, '${words.summaryPendingHint}\n${words.reportsPendingPartnersEquity} ($count): $amount');
+
+  /// The home's partners' equity: its [capital], the net profit and the distributions, which add up to the surplus with it (redix-api #226 R4).
+  Future<void> partnersFigures({required String capital, String netProfit = '0.00', String distributions = '0.00'}) async {
+    await says(SummaryCard.partnersLineKey('capital'), capital);
+    await says(SummaryCard.partnersLineKey('netProfit'), netProfit);
+    await says(SummaryCard.partnersLineKey('distributions'), distributions);
+  }
+
   /// The home says nothing waits.
   Future<void> nothingWaits() => gone(this(SummaryCard.pendingKey));
 

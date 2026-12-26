@@ -112,6 +112,12 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
           for (final (number, category) in report.revenueCategories.indexed) _line(PeriodicReportScreen.lineKey('revenue', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('revenue', 'total'), words.summaryRevenue, report.revenue, isStrong: true),
         ]),
+        if (report.holdsPartners)
+          _section('partners', words.categoriesSidePartnersEquity, [
+            _line(PeriodicReportScreen.lineKey('partners', 'capital'), words.itemsCapital, report.capital),
+            _line(PeriodicReportScreen.lineKey('partners', 'netProfit'), words.summaryNetProfit, report.netProfit),
+            _line(PeriodicReportScreen.lineKey('partners', 'distributions'), words.itemsDistributions, report.distributions),
+          ]),
         _section('categories', words.summaryByCategory, [
           for (final (number, category) in report.categories.indexed) _line(PeriodicReportScreen.lineKey('categories', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('categories', 'total'), words.summaryExpenses, report.expenses, isStrong: true),
@@ -123,6 +129,8 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), counted(words.reportsPendingExpenses, report.waiting.expensesCount), report.waiting.expensesAmount),
           if (report.waiting.revenueCount > 0)
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), counted(words.reportsPendingRevenue, report.waiting.revenueCount), report.waiting.revenueAmount),
+          if (report.waiting.partnersCount > 0)
+            _line(PeriodicReportScreen.lineKey('surplus', 'pendingPartners'), counted(words.reportsPendingPartnersEquity, report.waiting.partnersCount), report.waiting.partnersAmount),
         ]),
       ],
     );

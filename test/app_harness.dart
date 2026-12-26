@@ -23,6 +23,7 @@ import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
+import 'package:redix/structure/category.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
@@ -157,6 +158,8 @@ Map<String, String> wordsIn(String language) => {
     for (final permission in Permission.values) ...[permission.wordKey, permission.hintKey],
     for (final group in PermissionGroup.values) group.wordKey,
     'permissions.needs', 'permissions.needsEveryTable', 'permissions.tableHidden',
+    'items.capital', 'items.distributions', 'categories.sidePartnersEquity', 'summary.netProfit', 'reports.pendingPartnersEquity', 'reports.partnerShare', 'reports.profitRate',
+    'reports.profit', 'reports.due', 'reports.overdrawn',
   ])
     key: '$language $key',
   'users.lastSeen': '$language users.lastSeen {0}',
@@ -227,7 +230,7 @@ const quickRejectionReasons = ['approvals.reasonUnclear', 'approvals.reasonAmoun
 const member = ['readProject', ...everyMember];
 
 /// What a project manager who also does the finance may do in a project.
-const managerAndFinance = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'recordRevenue', 'sendEntries', 'describeEntries', 'attachInvoices', 'manageAnyEntry', 'deleteEntries', 'seeApprovals', 'approveEntries', 'rejectEntries', 'seeApprovalHistory', 'seeAccounts', 'seeAccountHistory', 'addAccounts', 'editAccounts', 'disableAccounts', 'deleteAccounts', 'transferMoney', 'reconcileAccounts', 'chargeAnyAccount', 'seeSuppliers', 'addSupplier', 'editSuppliers', 'disableSuppliers', 'approveSuppliers', 'seeContracts', 'addContracts', 'editContracts', 'disableContracts', 'attachContractDocuments', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'generateReports', 'downloadReports', 'seeVat', 'downloadVatStatement', 'seeUsers', 'addUsers', 'editUsers', 'grantPermissions', 'tickTables', 'nameRoles', 'disableUsers', 'seePermissionRequests', 'approvePermissionRequests', 'rejectPermissionRequests', 'seeJoinRequests', 'approveJoinRequests', 'rejectJoinRequests', 'seeStructure', 'addCategories', 'editCategories', 'disableCategories', 'deleteCategories', 'addItems', 'editItems', 'disableItems', 'addTables', 'editTables', 'deleteTables', 'addColumns', 'editColumns', 'deleteColumns', 'seePaymentMethods', 'addPaymentMethods', 'editPaymentMethods', 'disablePaymentMethods', 'deletePaymentMethods', 'editProject', 'addUnits', 'editUnits', 'deleteUnits', 'closeProject', 'seeDocuments', 'addDocuments', 'deleteDocuments', 'exportProjectFile', 'importProjectFile', 'archiveProject', 'retrieveProject'];
+const managerAndFinance = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'recordRevenue', 'recordPartnersEquity', 'sendEntries', 'describeEntries', 'attachInvoices', 'manageAnyEntry', 'deleteEntries', 'seeApprovals', 'approveEntries', 'rejectEntries', 'seeApprovalHistory', 'seeAccounts', 'seeAccountHistory', 'addAccounts', 'editAccounts', 'disableAccounts', 'deleteAccounts', 'transferMoney', 'reconcileAccounts', 'chargeAnyAccount', 'seeSuppliers', 'addSupplier', 'editSuppliers', 'disableSuppliers', 'approveSuppliers', 'seeContracts', 'addContracts', 'editContracts', 'disableContracts', 'attachContractDocuments', 'seeExpenses', 'seeRevenue', 'seePartnersEquity', 'seeItemReports', 'seeContractReports', 'seeReports', 'generateReports', 'downloadReports', 'seeVat', 'downloadVatStatement', 'seeUsers', 'addUsers', 'editUsers', 'grantPermissions', 'tickTables', 'nameRoles', 'disableUsers', 'seePermissionRequests', 'approvePermissionRequests', 'rejectPermissionRequests', 'seeJoinRequests', 'approveJoinRequests', 'rejectJoinRequests', 'seeStructure', 'addCategories', 'editCategories', 'disableCategories', 'deleteCategories', 'addItems', 'editItems', 'disableItems', 'addTables', 'editTables', 'deleteTables', 'addColumns', 'editColumns', 'deleteColumns', 'seePaymentMethods', 'addPaymentMethods', 'editPaymentMethods', 'disablePaymentMethods', 'deletePaymentMethods', 'editProject', 'addUnits', 'editUnits', 'deleteUnits', 'closeProject', 'seeDocuments', 'addDocuments', 'deleteDocuments', 'exportProjectFile', 'importProjectFile', 'archiveProject', 'retrieveProject'];
 
 /// What someone in the field may do in a project.
 const field = ['readProject', 'seeSummary', 'seeOthersEntries', 'recordEntries', 'sendEntries', 'describeEntries', 'attachInvoices', 'deleteEntries', 'seeAccounts', 'seeAccountHistory', 'seeSuppliers', 'addSupplier', 'seeContracts', 'seeExpenses', 'seeRevenue', 'seeItemReports', 'seeContractReports', 'seeReports', 'seeVat', 'seeDocuments'];
@@ -242,7 +245,7 @@ const onePixelPng = [
   0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ];
 
-/// Report 1 as the API answers it once issued.
+/// Report 1 as the API answers it once issued, before the partners' equity was built in: its رأس المال among the revenue, as it reads back (redix-api #226 G9).
 Map<String, Object> issuedReport() => {
   'number': 1,
   'issuedAt': '2026-11-05T20:00:00Z',
@@ -260,20 +263,29 @@ Map<String, Object> issuedReport() => {
   'categories': [
     {'id': 'category-1', 'name': 'التشطيب', 'total': 140, 'entryCount': 0, 'items': <Map<String, Object>>[]},
   ],
+  'partnersCategories': <Map<String, Object>>[],
+  'capital': 0,
+  'netProfit': 0,
+  'distributions': 0,
   'surplus': 860,
   'reconciliationDifference': 40,
   'pendingCount': 0,
   'pendingAmount': 0,
   'pendingRevenueCount': 0,
   'pendingRevenueAmount': 0,
+  'pendingPartnersCount': 0,
+  'pendingPartnersAmount': 0,
 };
 
-/// What waits for approval, as the API answers it: [expensesCount] expenses coming to [expensesAmount], and [revenueCount] revenue entries adding [revenueAmount].
-Map<String, Object> waiting({int expensesCount = 0, double expensesAmount = 0, int revenueCount = 0, double revenueAmount = 0}) => {
+/// What waits for approval, as the API answers it: [expensesCount] expenses coming to [expensesAmount], [revenueCount] revenue entries adding [revenueAmount],
+/// and [partnersCount] entries of the partners' equity adding [partnersAmount].
+Map<String, Object> waiting({int expensesCount = 0, double expensesAmount = 0, int revenueCount = 0, double revenueAmount = 0, int partnersCount = 0, double partnersAmount = 0}) => {
   'expensesCount': expensesCount,
   'expensesAmount': expensesAmount,
   'revenueCount': revenueCount,
   'revenueAmount': revenueAmount,
+  'partnersCount': partnersCount,
+  'partnersAmount': partnersAmount,
 };
 
 /// The phone's camera and files, as the app's tests see them: each answers what the test chose, and nothing until it chooses.
@@ -745,6 +757,9 @@ class FakeApi {
     return entry;
   }
 
+  /// The partners' equity of a summary a test wrote without it: none put in, none taken out (redix-api #226).
+  static const noPartnersEquity = {'capital': 0, 'netProfit': 0, 'distributions': 0};
+
   /// What the summary answers.
   var summaryAnswer = <String, Object>{
     'revenue': 0,
@@ -754,6 +769,9 @@ class FakeApi {
     'reconciliationDifference': 0,
     'waiting': waiting(),
     'completionPercent': 0,
+    'capital': 0,
+    'netProfit': 0,
+    'distributions': 0,
     'categories': <Map<String, Object>>[],
     'revenueCategories': <Map<String, Object>>[],
   };
@@ -762,7 +780,7 @@ class FakeApi {
   /// The addresses item reports were read at: an item's, or one contract's (the owner, 12 Nov 2026).
   final itemReportReads = <String>[];
 
-  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'categoryHoldsOthers': true, 'total': 0, 'showsTablePercentages': false, 'tables': <Map<String, Object>>[]};
+  var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'categoryHoldsOthers': true, 'total': 0, 'showsTablePercentages': false, 'builtIn': 'none', 'tables': <Map<String, Object>>[]};
 
   /// The project's documents, as the API holds them.
   final documentRows = <Map<String, Object>>[];
@@ -1042,6 +1060,8 @@ class FakeApi {
       'units': [for (final (index, unit) in units.indexed) {'id': '$id-unit-$index', 'name': unit}],
       'timeZone': 'Asia/Riyadh',
       'utcOffsetMinutes': 180,
+      'capitalItemId': '$id-capital',
+      'distributionsItemId': '$id-distributions',
       'permissions': permissions,
       'unseenTables': <String>[],
     };
@@ -1446,11 +1466,15 @@ class FakeApi {
     return _json({}, 200);
   }
 
-  /// The categories of [list] an entry of [type] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items of that type, and none left
-  /// with no item.
-  List<Map<String, Object>> _offeredOf(String projectId, List<Map<String, Object>> list, String type) => [
+  /// The categories of [list] an entry on [side] may choose from, as the API's OfferedOf answers them: the active ones, each with its active items on that side but the
+  /// built-in ones, and none left with no item.
+  List<Map<String, Object>> _offeredOf(String projectId, List<Map<String, Object>> list, String side) => [
         for (final category in list.where((category) => category['isActive']! as bool))
-          if ([for (final item in category['items']! as List<Map<String, Object>>) if ((item['isActive']! as bool) && item['type'] == type) _listed(projectId, item)] case final items
+          if ([
+                for (final item in category['items']! as List<Map<String, Object>>)
+                  if ((item['isActive']! as bool) && item['side'] == side && item['builtIn'] == BuiltIn.none.name) _listed(projectId, item),
+              ]
+              case final items
               when items.isNotEmpty)
             {...category, 'items': items},
       ];
@@ -1458,34 +1482,34 @@ class FakeApi {
   /// [item] as the API lists it: with its tables, its contracts among them, each with the columns it ticks (redix-api #196 R3).
   Map<String, Object> _listed(String projectId, Map<String, Object> item) => {...item, 'tables': tablesOf(projectId, item['id']! as String)};
 
-  /// Adds a category to the project [projectId], as the API holds it, of expenses until a revenue item goes into it.
-  Map<String, Object> addCategory(String projectId, String name, {bool isActive = true, bool isRevenue = false}) {
-    final category = <String, Object>{'id': 'category-${_nextStructureId++}', 'name': name, 'isRevenue': isRevenue, 'isActive': isActive, 'standsAlone': false, 'items': <Map<String, Object>>[]};
+  /// Adds a category to the project [projectId] on [side], as the API holds it.
+  Map<String, Object> addCategory(String projectId, String name, {bool isActive = true, Side side = Side.expenses}) {
+    final category = <String, Object>{'id': 'category-${_nextStructureId++}', 'name': name, 'side': side.name, 'isActive': isActive, 'standsAlone': false, 'items': <Map<String, Object>>[]};
     categories.putIfAbsent(projectId, () => []).add(category);
     return category;
   }
 
   /// Adds an item standing alone to the project [projectId], as the API lists it (redix-api #193, R19).
-  Map<String, Object> addStandingItem(String projectId, String name, {bool isRevenue = false, List<String> tables = const [], String setId = ''}) {
-    final line = addCategory(projectId, name, isRevenue: isRevenue)..['standsAlone'] = true;
-    final item = addItem(line, name, isRevenue: isRevenue, tables: tables, setId: setId);
+  Map<String, Object> addStandingItem(String projectId, String name, {Side side = Side.expenses, BuiltIn builtIn = BuiltIn.none, List<String> tables = const [], String setId = ''}) {
+    final line = addCategory(projectId, name, side: side)..['standsAlone'] = true;
+    final item = addItem(line, name, side: side, builtIn: builtIn, tables: tables, setId: setId);
     line['id'] = item['id']!;
     return item;
   }
 
-  /// Adds an item to [category], as the API holds it: a table named as it and one for each name of [tables], on the column set [setId] or on one of its own.
-  Map<String, Object> addItem(Map<String, Object> category, String name, {bool isRevenue = false, bool isActive = true, List<String> tables = const [], String setId = ''}) {
+  /// Adds an item on [side] to [category], as the API holds it: a table named as it and one for each name of [tables], on the column set [setId] or on one of its own.
+  Map<String, Object> addItem(Map<String, Object> category, String name, {Side side = Side.expenses, BuiltIn builtIn = BuiltIn.none, bool isActive = true, List<String> tables = const [], String setId = ''}) {
     final id = 'item-${_nextStructureId++}';
     final item = <String, Object>{
       'id': id,
       'name': name,
-      'type': isRevenue ? 'revenue' : 'expenses',
+      'side': side.name,
+      'builtIn': builtIn.name,
       'isActive': isActive,
-      'showsTablePercentages': false,
       'tables': <Map<String, Object>>[for (final table in [name, ...tables]) _table(table, setId.isEmpty ? setOf(id) : setId)],
     };
     (category['items']! as List<Map<String, Object>>).add(item);
-    category['isRevenue'] = category['isRevenue'] == true || isRevenue;
+    category['side'] = side.name;
     return item;
   }
 
@@ -1498,8 +1522,10 @@ class FakeApi {
   /// The ids of the tables of [item], as [addItem] answered it, in their order.
   static List<String> tableIdsOf(Map<String, Object> item) => [for (final table in item['tables']! as List<Map<String, Object>>) table['id']! as String];
 
-  /// Adds رأس المال to the project [projectId], a revenue sheet standing alone, holding a table for each of [tables] beside its own.
-  Map<String, Object> addCapital(String projectId, List<String> tables) => addStandingItem(projectId, 'رأس المال', isRevenue: true, tables: tables, setId: capitalSet);
+  /// Adds رأس المال to the project [projectId], the built-in item of the partners' equity standing alone, holding a table for each of [tables] beside its own
+  /// (redix-api #226).
+  Map<String, Object> addCapital(String projectId, List<String> tables) =>
+      addStandingItem(projectId, 'رأس المال', side: Side.partnersEquity, builtIn: BuiltIn.capital, tables: tables, setId: capitalSet);
 
   /// What the tables of رأس المال tick, neither a supplier nor a payment method.
   static const capitalSet = 'capital-set';
@@ -1537,16 +1563,21 @@ class FakeApi {
 
   /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101, #193): by active category, each active item with its tables, its active
   /// contracts' among them. A contract on an item the test never added to a category is listed under one category of its own. A revenue item's tables are whoever records
-  /// revenue's, or everyone's when [everyTable].
+  /// revenue's, a built-in item's whoever records the partners' equity's (redix-api #226 D9), or everyone's when [everyTable].
   List<Map<String, Object>> entryTablesOf(String projectId, {bool everyTable = false}) {
-    final recordsRevenue = everyTable || (projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>).contains('recordRevenue');
+    final permissions = projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>;
+    bool records(String side) => everyTable || switch (Side.values.byName(side)) {
+      Side.expenses => true,
+      Side.revenue => permissions.contains('recordRevenue'),
+      Side.partnersEquity => permissions.contains('recordPartnersEquity'),
+    };
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
-    Map<String, Object> itemOf(String id, Object name, {required bool isRevenue}) => {
+    Map<String, Object> itemOf(String id, Object name, {required String side}) => {
       'id': id,
       'name': name,
-      'isRevenue': isRevenue,
+      'side': side,
       'tables': [
-        if (recordsRevenue || !isRevenue)
+        if (records(side))
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
             {
               for (final key in ['id', 'kind', 'name']) key: table[key]!,
@@ -1570,7 +1601,7 @@ class FakeApi {
           'standsAlone': category['standsAlone']!,
           'items': [
             for (final item in (category['items']! as List<Map<String, Object>>).where((item) => item['isActive']! as bool))
-              if (itemOf(item['id']! as String, item['name']!, isRevenue: item['type'] == 'revenue') case final offered when (offered['tables']! as List<Object>).isNotEmpty) offered,
+              if (itemOf(item['id']! as String, item['name']!, side: item['side']! as String) case final offered when (offered['tables']! as List<Object>).isNotEmpty) offered,
           ],
         },
       if (elsewhere.isNotEmpty)
@@ -1578,7 +1609,7 @@ class FakeApi {
           'id': 'category-of-contracts',
           'name': 'العقود',
           'standsAlone': false,
-          'items': [for (final MapEntry(key: itemId, value: name) in elsewhere.entries) itemOf(itemId, name, isRevenue: false)],
+          'items': [for (final MapEntry(key: itemId, value: name) in elsewhere.entries) itemOf(itemId, name, side: Side.expenses.name)],
         },
     ].where((category) => (category['items']! as List<Object>).isNotEmpty).toList();
   }
@@ -1587,7 +1618,7 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final list = categories.putIfAbsent(segments[1], () => []);
     if (request.method == 'GET' && segments.last == 'offered') {
-      return _json(_offeredOf(segments[1], list, request.url.queryParameters['itemType']!), 200);
+      return _json(_offeredOf(segments[1], list, request.url.queryParameters['side']!), 200);
     }
     if (request.method == 'GET') {
       return _json([
@@ -2023,7 +2054,7 @@ class FakeApi {
       return _json(request.method == 'POST' ? periodicRows.first : periodicRows, 200);
     }
     if (segments.length == 3 && segments[2] == 'summary') {
-      return heldSummary.future.then((_) => _json(summaryAnswer, 200));
+      return heldSummary.future.then((_) => _json({...noPartnersEquity, ...summaryAnswer}, 200));
     }
     // What waits, the same figures the summary carries, as the API answers both from one owner (redix-api findings row 638).
     if (segments.length == 3 && segments[2] == 'waiting') {
@@ -2031,7 +2062,7 @@ class FakeApi {
     }
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);
-      return _json(itemReportAnswer, 200);
+      return _json({'builtIn': BuiltIn.none.name, ...itemReportAnswer}, 200);
     }
     if (segments.length == 4 && segments[2] == 'reconciliations' && segments[3] == 'latest') {
       return _json(reconciliationAnswer, 200);

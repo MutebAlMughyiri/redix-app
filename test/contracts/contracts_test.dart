@@ -13,6 +13,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/report_files.dart';
 import 'package:redix/reports/report_file_buttons.dart';
+import 'package:redix/structure/category.dart';
 import 'package:redix/structure/item_picker.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -289,7 +290,7 @@ void main() {
   testWidgets("redix-api #107 step 6: the item picker offers the active items of expenses alone, as the API offers them, so no other item is sent (itemNotOffered)", (tester) async {
     late String revenue, disabled, another;
     final opened = await openContracts(tester, arrange: (api, category) {
-      revenue = api.addItem(api.addCategory('project-0', 'الإيرادات', isRevenue: true), 'بيع الوحدات', isRevenue: true)['id'] as String;
+      revenue = api.addItem(api.addCategory('project-0', 'الإيرادات', side: Side.revenue), 'بيع الوحدات', side: Side.revenue)['id'] as String;
       disabled = api.addItem(category, 'الدهان', isActive: false)['id'] as String;
       another = api.addItem(category, 'الكهرباء')['id'] as String;
     });

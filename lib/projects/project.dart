@@ -53,11 +53,16 @@ class Project {
       units = [for (final unit in json['units'] as List<dynamic>) Unit.fromJson(unit as Map<String, dynamic>)],
       timeZone = json['timeZone'] as String,
       utcOffsetMinutes = json['utcOffsetMinutes'] as int,
+      capitalItemId = json['capitalItemId'] as String,
+      distributionsItemId = json['distributionsItemId'] as String,
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
-  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, _permissions = const {}, _unseenTables = const {};
+  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, capitalItemId = '', distributionsItemId = '', _permissions = const {}, _unseenTables = const {};
+
+  /// Its built-in رأس المال and توزيعات الأرباح, which Project settings' two buttons open (redix-api #226 A2).
+  final String capitalItemId, distributionsItemId;
 
   /// The time zone the project is in, its IANA name: its entries' today is counted there.
   final String timeZone;
@@ -158,6 +163,6 @@ class Project {
   /// [permission], as the web's `contractReportRefusal` says it (redix-api #208 R7, R13).
   String tableLacking(String tableId, Permission permission, WordGetters words) => seesTable(tableId) ? lacking(permission, words) : words.permissionsTableHidden;
 
-  /// Whether the signed-in user may record an expense or revenue here now, which opens Add entry (redix-api #208 D16).
-  bool get mayEnterEntries => mayChange(Permission.recordEntries) || mayChange(Permission.recordRevenue);
+  /// Whether the signed-in user may record an expense, revenue or the partners' equity here now, which opens Add entry (redix-api #208 D16, #226 D9).
+  bool get mayEnterEntries => mayChange(Permission.recordEntries) || mayChange(Permission.recordRevenue) || mayChange(Permission.recordPartnersEquity);
 }

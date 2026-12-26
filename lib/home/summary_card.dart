@@ -16,6 +16,7 @@ import '../words/words.dart';
 import '../ui/app_color.dart';
 import '../reports/category_share.dart';
 import '../format/parts_line.dart';
+import '../ui/amount_line.dart';
 
 /// The project's figures at a glance (UC-049): what waits for approval, for whoever sees the approvals with See summary or without it, as the web's home draws it
 /// (redix-api findings row 638), the surplus, the completion (UC-063), the reconciliation difference, and the revenue and expenses
@@ -36,6 +37,12 @@ class SummaryCard extends StatefulWidget {
 
   /// The expenses.
   static const expensesKey = Key('summary.expenses');
+
+  /// The partners' equity under the revenue and expenses (redix-api #226 D7).
+  static const partnersKey = Key('summary.partners');
+
+  /// The partners' equity line [name]: capital, netProfit or distributions, as the web's summary names it.
+  static Key partnersLineKey(String name) => Key('summary.partners.$name');
 
   /// The category [id], under the side opened.
   static Key categoryKey(String id) => Key('summary.category.$id');
@@ -148,6 +155,7 @@ class _SummaryCardState extends State<SummaryCard> {
               words.summaryPendingHint,
               if (waiting.expensesCount > 0) labelled(counted(words.reportsPendingExpenses, waiting.expensesCount), formatMoney(waiting.expensesAmount)),
               if (waiting.revenueCount > 0) labelled(counted(words.reportsPendingRevenue, waiting.revenueCount), formatMoney(waiting.revenueAmount)),
+              if (waiting.partnersCount > 0) labelled(counted(words.reportsPendingPartnersEquity, waiting.partnersCount), formatMoney(waiting.partnersAmount)),
             ].join('\n'),
             key: SummaryCard.pendingKey.subtitle,
           ),
@@ -157,6 +165,32 @@ class _SummaryCardState extends State<SummaryCard> {
       );
     },
   );
+
+  /// The partners' equity: the capital, the net profit - revenue less expenses - and the distributions, below zero, which add up to the surplus above
+  /// (redix-api #226 R4), as the web's home shows them.
+  Widget _partners(SummaryFigures figures) {
+    final words = Words.of(context);
+    return Card.filled(
+      key: SummaryCard.partnersKey.card,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
+          children: [
+            Text(words.categoriesSidePartnersEquity, key: SummaryCard.partnersKey.label, style: Theme.of(context).textTheme.bodySmall),
+            for (final (name, label, figure) in [
+              ('capital', words.itemsCapital, figures.capital),
+              ('netProfit', words.summaryNetProfit, figures.netProfit),
+              ('distributions', words.itemsDistributions, figures.distributions),
+            ])
+              amountLine(SummaryCard.partnersLineKey(name), label, formatMoney(figure)),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _figures(SummaryFigures figures) {
     final words = Words.of(context);
@@ -178,6 +212,7 @@ class _SummaryCardState extends State<SummaryCard> {
           ],
         ),
         for (final side in _opened) _categories(side, figures),
+        _partners(figures),
       ],
     );
   }

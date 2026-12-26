@@ -16,9 +16,10 @@ import '../app_harness.dart';
 void main() {
   const project = 'project-0';
   final first = [HomeScreen.contractsKey(project), HomeScreen.reportsKey(project), HomeScreen.itemReportsKey(project, SummarySide.expenses), HomeScreen.itemReportsKey(project, SummarySide.revenue)];
-  final second = [HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project), HomeScreen.vatKey(project), HomeScreen.approvalsKey(project)];
-  final third = [HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project), HomeScreen.projectHistoryKey(project), HomeScreen.myPermissionsKey(project)];
-  final fourth = [HomeScreen.usersKey(project), HomeScreen.permissionRequestsKey(project), HomeScreen.joinRequestsKey(project), HomeScreen.paymentMethodsKey(project)];
+  final second = [HomeScreen.builtInKey(project, '$project-capital'), HomeScreen.builtInKey(project, '$project-distributions'), HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project)];
+  final third = [HomeScreen.vatKey(project), HomeScreen.approvalsKey(project), HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project)];
+  final fourth = [HomeScreen.projectHistoryKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project), HomeScreen.permissionRequestsKey(project)];
+  final fifth = [HomeScreen.joinRequestsKey(project), HomeScreen.paymentMethodsKey(project)];
 
   /// The app started and the home of a project opened, in [locale], seen with [permissions].
   Future<FakeApi> openHome(WidgetTester tester, {List<String> permissions = managerAndFinance, Locale locale = const Locale('en')}) async {
@@ -44,7 +45,7 @@ void main() {
   testWidgets('redix-api #131, #208 R1: without seeing the reports, the expenses and the revenue, Reports, المصروفات and الإيرادات show gray, never hidden, and Contracts still opens', (tester) async {
     await openHome(tester, permissions: [for (final permission in managerAndFinance) if (!['seeReports', 'seeExpenses', 'seeRevenue'].contains(permission)) permission]);
 
-    expectPage(first, [second, third, fourth]);
+    expectPage(first, [second, third, fourth, fifth]);
     expect(isEnabled(tester, HomeScreen.reportsKey(project)), isFalse);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.expenses)), isFalse);
     expect(isEnabled(tester, HomeScreen.itemReportsKey(project, SummarySide.revenue)), isFalse);
@@ -69,12 +70,12 @@ void main() {
   testWidgets('the card opens on its first page: the four used most, two by two, with a dot per page and the first one wide', (tester) async {
     await openHome(tester);
 
-    expectPage(first, [second, third, fourth]);
+    expectPage(first, [second, third, fourth, fifth]);
     expect(tester.getTopLeft(find.byKey(first[0])).dy, tester.getTopLeft(find.byKey(first[1])).dy);
     expect(tester.getTopLeft(find.byKey(first[2])).dy, greaterThan(tester.getTopLeft(find.byKey(first[0])).dy));
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 3)), findsOneWidget);
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 4)), findsNothing);
-    expect(pageShown(tester, 4), 0);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 4)), findsOneWidget);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 5)), findsNothing);
+    expect(pageShown(tester, 5), 0);
   });
 
   for (final language in ['en', 'ar']) {
@@ -82,19 +83,22 @@ void main() {
       await openHome(tester, locale: Locale(language));
 
       await swipeProjectSettings(tester);
-      expectPage(second, [first, third, fourth]);
-      expect(pageShown(tester, 4), 1);
-      expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse, reason: 'the owner, 12 Nov 2026: grayed until the next release');
+      expectPage(second, [first, third, fourth, fifth]);
+      expect(pageShown(tester, 5), 1);
+      expect(isEnabled(tester, HomeScreen.builtInKey(project, '$project-capital')), isTrue, reason: 'redix-api #226 D9: whoever sees the partners\' equity opens رأس المال');
 
       await swipeProjectSettings(tester);
-      expectPage(third, [first, second, fourth]);
+      expectPage(third, [first, second, fourth, fifth]);
+      expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse, reason: 'the owner, 12 Nov 2026: grayed until the next release');
       await swipeProjectSettings(tester);
-      expectPage(fourth, [first, second, third]);
+      expectPage(fourth, [first, second, third, fifth]);
       expect(isEnabled(tester, HomeScreen.permissionRequestsKey(project)), isTrue, reason: 'redix-api #112, #208: whoever sees permission requests opens them');
+      await swipeProjectSettings(tester);
+      expectPage(fifth, [first, second, third, fourth]);
 
       await swipeProjectSettings(tester, back: true);
-      expectPage(third, [first, second, fourth]);
-      expect(pageShown(tester, 4), 2);
+      expectPage(fourth, [first, second, third, fifth]);
+      expect(pageShown(tester, 5), 3);
     });
   }
 
@@ -112,12 +116,12 @@ void main() {
     await openHome(tester);
 
     await swipeProjectSettings(tester, back: true);
-    expectPage(fourth, [first, second, third]);
-    expect(pageShown(tester, 4), 3);
+    expectPage(fifth, [first, second, third, fourth]);
+    expect(pageShown(tester, 5), 4);
 
     await swipeProjectSettings(tester);
-    expectPage(first, [second, third, fourth]);
-    expect(pageShown(tester, 4), 0);
+    expectPage(first, [second, third, fourth, fifth]);
+    expect(pageShown(tester, 5), 0);
   });
 
   testWidgets('a page swiped to stays on coming back from a screen it opened, and the next start opens on the first page', (tester) async {
@@ -132,14 +136,14 @@ void main() {
     expect(find.byKey(HomeScreen.contractsKey(project)), findsOneWidget);
   });
 
-  testWidgets('redix-api #208 R1: the pages hold every button: a field supervisor\'s Approvals, Users and Payment methods stand gray, and the pages stay four', (tester) async {
+  testWidgets('redix-api #208 R1: the pages hold every button: a field supervisor\'s Approvals, Users and Payment methods stand gray, and the pages stay five', (tester) async {
     await openHome(tester, permissions: field);
 
     for (final key in [HomeScreen.approvalsKey(project), HomeScreen.usersKey(project), HomeScreen.paymentMethodsKey(project)]) {
       await showProjectSetting(tester, key);
       expect(isEnabled(tester, key), isFalse, reason: '$key');
     }
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 3)), findsOneWidget);
-    expect(find.byKey(HomeScreen.settingsDotKey(project, 4)), findsNothing);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 4)), findsOneWidget);
+    expect(find.byKey(HomeScreen.settingsDotKey(project, 5)), findsNothing);
   });
 }

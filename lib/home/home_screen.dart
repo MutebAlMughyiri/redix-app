@@ -149,6 +149,9 @@ class HomeScreen extends StatefulWidget {
   /// The way into the item reports of the project [id] (the owner, 9 Nov 2026).
   static Key itemReportsKey(String id, SummarySide side) => Key('home.itemReports.${side.name}.$id');
 
+  /// The way into the report of the built-in item [itemId] of the project [id], رأس المال or توزيعات الأرباح (redix-api #226 A2).
+  static Key builtInKey(String id, String itemId) => Key('home.builtIn.$itemId.$id');
+
   /// The way into the VAT refund of the project [id] (the owner, 9 Nov 2026).
   static Key vatKey(String id) => Key('home.vat.$id');
 

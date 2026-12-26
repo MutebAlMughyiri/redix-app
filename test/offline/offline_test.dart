@@ -388,7 +388,7 @@ void main() {
     final root = await Directory.systemTemp.createTemp('redix-store');
     addTearDown(() => root.delete(recursive: true));
     final store = FolderStore(() async => root);
-    const name = '/projects/a b/categories/offered?itemType=purchases';
+    const name = '/projects/a b/categories/offered?side=expenses';
 
     expect(await store.read('copies', name), isEmpty);
 

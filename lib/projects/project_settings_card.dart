@@ -9,6 +9,7 @@ import '../contracts/contracts_screen.dart';
 import '../documents/documents_screen.dart';
 import '../history/project_history_screen.dart';
 import '../home/home_screen.dart';
+import '../reports/item_report_screen.dart';
 import '../reports/item_reports_screen.dart';
 import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
@@ -28,11 +29,11 @@ import 'project_info_screen.dart';
 import 'screen_needs.dart';
 import '../format/parts_line.dart';
 
-/// The open project's 16 buttons, every one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
+/// The open project's 18 buttons, every one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
 /// sideways page by page with dots under them (the owner, 11 Nov 2026), going round: on from the last page comes the first, and back from the first the
-/// last. The first page holds the four used most: Contracts, Reports and the expense and revenue item reports; then Suppliers, Accounts, the VAT statement
-/// and Approvals; then Documents, More info, the project's history and the user's own permissions; then its users, the permission requests, the join
-/// requests and its payment methods. The project's files are on More info (the owner, 8 Dec 2026). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
+/// last. The first page holds the four used most: Contracts, Reports and the expense and revenue item reports; then the two built-in items, رأس المال and
+/// توزيعات الأرباح (redix-api #226 A2), Suppliers and Accounts; then the VAT statement, Approvals, Documents and More info; then the project's history, the
+/// user's own permissions, its users and the permission requests; then the join requests and its payment methods. The project's files are on More info (the owner, 8 Dec 2026). Nothing is kept: the card opens on its first page. Settings is an icon in the home's top bar. A finished project
 /// says first, in one line, that it is read-only (redix-api 93).
 class ProjectSettingsCard extends StatefulWidget {
   /// The card of [project], calling [onOpen] with the route of the screen a button opens.
@@ -63,12 +64,12 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     super.dispose();
   }
 
-  /// A button opening [path], gray with why the user may not open the screen at the route [route], as [screenNeeds] says, shown on a long press (redix-api
-  /// #208 R1, D14: gray, never hidden), and gray for an empty path, a screen not built yet, saying it comes in the next release when no permission is lacking
-  /// (findings row 536). Its name takes two lines at most.
-  Widget _button(Key key, String label, String path, String route, [SummarySide side = SummarySide.expenses]) {
+  /// A button opening [path], gray with why the user may not open the screen at the route [route], as [screenNeeds] says of it on [side] or for a built-in
+  /// item when [isPartnersEquity], shown on a long press (redix-api #208 R1, D14: gray, never hidden), and gray for an empty path, a screen not built yet,
+  /// saying it comes in the next release when no permission is lacking (findings row 536). Its name takes two lines at most.
+  Widget _button(Key key, String label, String path, String route, {SummarySide side = SummarySide.expenses, bool isPartnersEquity = false}) {
     final words = Words.of(context);
-    final lacking = widget.project.lackingAny(screenNeeds(route, side: side), words);
+    final lacking = widget.project.lackingAny(screenNeeds(route, side: side, isPartnersEquity: isPartnersEquity), words);
     return reasonedButton(
       TextButton.new,
       key,
@@ -109,13 +110,9 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), ContractsScreen.path),
       _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), ReportsScreen.path),
       _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), ItemReportsScreen.path),
-      _button(
-        HomeScreen.itemReportsKey(id, SummarySide.revenue),
-        words.summaryRevenue,
-        ItemReportsScreen.pathOf(id, SummarySide.revenue),
-        ItemReportsScreen.path,
-        SummarySide.revenue,
-      ),
+      _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), ItemReportsScreen.path, side: SummarySide.revenue),
+      for (final (itemId, word) in [(project.capitalItemId, words.itemsCapital), (project.distributionsItemId, words.itemsDistributions)])
+        _button(HomeScreen.builtInKey(id, itemId), word, ItemReportScreen.pathOf(id, itemId), ItemReportScreen.path, isPartnersEquity: true),
       _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), SuppliersScreen.path),
       _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), AccountsScreen.path),
       // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.

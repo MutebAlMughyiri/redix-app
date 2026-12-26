@@ -14,6 +14,7 @@ import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
+import 'package:redix/structure/category.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
@@ -31,7 +32,7 @@ void main() {
     addTearDown(tester.view.reset);
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, units: ['الفلة']);
     api.addItem(api.addCategory('project-0', 'التشطيب'), 'البلاط');
-    final refund = api.addItem(api.addCategory('project-0', 'الإيرادات', isRevenue: true), 'استرداد الضريبة', isRevenue: true);
+    final refund = api.addItem(api.addCategory('project-0', 'الإيرادات', side: Side.revenue), 'استرداد الضريبة', side: Side.revenue);
     final capital = api.addCapital('project-0', ['شريك أ']);
     final account = api.addAccount('project-0', 'حساب المؤسسة');
     final capture = FakeCapture();

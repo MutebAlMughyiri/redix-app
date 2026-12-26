@@ -28,6 +28,7 @@ import 'package:redix/reports/vat_statement_screen.dart';
 import 'package:redix/settings/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
+import 'package:redix/structure/category.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/messages.dart';
@@ -152,6 +153,7 @@ final List<Gate> _gates = [
   _tile('Reports on the home', Permission.seeReports, HomeScreen.reportsKey),
   _tile('المصروفات on the home', Permission.seeExpenses, (id) => HomeScreen.itemReportsKey(id, SummarySide.expenses)),
   _tile('الإيرادات on the home', Permission.seeRevenue, (id) => HomeScreen.itemReportsKey(id, SummarySide.revenue)),
+  _tile('رأس المال on the home (redix-api #226 D9)', Permission.seePartnersEquity, (id) => HomeScreen.builtInKey(id, '$id-capital')),
   _tile('Suppliers on the home', Permission.seeSuppliers, HomeScreen.suppliersKey),
   _tile('Accounts on the home', Permission.seeAccounts, HomeScreen.accountsKey),
   _tile('Approvals on the home', Permission.seeApprovals, HomeScreen.approvalsKey),
@@ -413,9 +415,16 @@ final List<Gate> _appearances = [
   (
     name: 'A revenue item in Add entry\'s table list',
     permission: Permission.recordRevenue,
-    arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات', isRevenue: true), 'إيرادات أخرى', isRevenue: true),
+    arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات', side: Side.revenue), 'إيرادات أخرى', side: Side.revenue),
     steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey)],
     control: _key(TablePicker.categoryKey('الإيرادات')),
+  ),
+  (
+    name: 'A partner\'s table of رأس المال in Add entry\'s table list (redix-api #226 D9)',
+    permission: Permission.recordPartnersEquity,
+    arrange: (api) => api.addCapital(_project, ['خالد']),
+    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey)],
+    control: (api) => find.byKey(TablePicker.optionKey(FakeApi.tableIdsOf(api.categories[_project]!.expand((line) => line['items']! as List<Map<String, Object>>).singleWhere((item) => item['builtIn'] == 'capital')).last)),
   ),
   (name: 'A shared file as a new expense', permission: Permission.recordEntries, arrange: _nothing, steps: [_shareAPicture], control: _key(ShareScreen.newEntryKey)),
 ];

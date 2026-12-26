@@ -227,7 +227,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
   late final _entryTablesOf = _kept((projectId) => EntryTables(widget.session, projectId));
   late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
-  late final _expenseItemsOf = _kept((projectId) => OfferedItems(widget.session, projectId, ItemType.expenses));
+  late final _expenseItemsOf = _kept((projectId) => OfferedItems(widget.session, projectId, Side.expenses));
   final _periodicReports = <String, PeriodicReport>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
 

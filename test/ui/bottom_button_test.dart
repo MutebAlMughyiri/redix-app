@@ -120,7 +120,7 @@ void main() {
   }
 
   for (final (key, lacked) in [
-    (HomeScreen.addEntryKey(_project), [Permission.recordEntries, Permission.recordRevenue]),
+    (HomeScreen.addEntryKey(_project), [Permission.recordEntries, Permission.recordRevenue, Permission.recordPartnersEquity]),
     (SuppliersScreen.addKey, [Permission.addSupplier]),
     (ContractsScreen.addKey, [Permission.addContracts]),
   ]) {

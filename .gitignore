@@ -53,4 +53,4 @@ app.*.map.json
 .patrol.env
 patrol_test/screenshots/
 # Each Patrol run's record and page, the last 10 runs (redix-api #216).
-reports/
+/reports/

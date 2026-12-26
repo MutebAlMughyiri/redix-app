@@ -10,6 +10,7 @@ import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../support/given.dart';
+import '../support/money_steps.dart';
 import '../support/pc.dart';
 import '../support/phone_case.dart';
 import '../support/steps.dart';
@@ -98,18 +99,18 @@ void main() {
       await $.says(SummaryCard.categoryKey(id).trailing, '100.00');
     });
 
-    phoneCase('BR-06: revenue opens its categories and its sheets in none in the structure\'s order, رأس المال added last, adding up to the revenue', ($) async {
+    phoneCase("BR-06, redix-api #226 A3, R4: revenue opens its categories, رأس المال none of them, and the partners' equity under it adds up to the surplus with the net profit", ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'A');
       await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 500), await Given.revenue(manager, amount: 300)]);
       await $.onTheHome(manager);
-      await $.says(SummaryCard.revenueKey, '800.00');
+      await $.says(SummaryCard.revenueKey, '300.00');
       await $(SummaryCard.revenueKey.body).tap();
-      final capital = await $.idOf('summary.category.', () => Given.categoryNamed(manager, 'رأس المال'));
       final refund = await $.idOf('summary.category.', () => Given.categoryNamed(manager, 'استرجاع ضرائب'));
-      await $.says(SummaryCard.categoryKey(capital).trailing, '500.00');
       await $.says(SummaryCard.categoryKey(refund).trailing, '300.00');
-      expect($.topOf(SummaryCard.categoryKey(capital)), greaterThan($.topOf(SummaryCard.categoryKey(refund))));
+      expect($(SummaryCard.categoryKey(await Given.categoryNamed(manager, 'رأس المال'))), findsNothing);
+      await $.partnersFigures(capital: '500.00', netProfit: '300.00');
+      await $.says(SummaryCard.surplusKey, '800.00 ${$.words.accountsRiyal}');
     });
 
     phoneCase('UC-063: the completion the API computed shows, with no cost line beside it', ($) async {

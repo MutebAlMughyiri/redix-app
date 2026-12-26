@@ -6,7 +6,7 @@
 /// every table kept it when it stopped being fixed (redix-api #211 G7).
 const projectTables = '''
 {
-  "format": "redix.project", "version": 5, "project": "مشروع A",
+  "format": "redix.project", "version": 6, "project": "مشروع A",
   "columns": [
     {"name": "المورد", "holds": "supplier", "showInReports": true},
     {"name": "سعر الحبة", "holds": "money", "showInReports": true},

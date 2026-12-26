@@ -1,13 +1,33 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-/// What an item is for (FR-38), as the API names it: its side of the summary (redix-api #193, R21).
-enum ItemType {
+import '../words/words.dart';
+
+/// The side of the summary an item is on (FR-38), as the API names it (redix-api #193 R21, #226 D0).
+enum Side {
   /// What is spent.
   expenses,
 
   /// What comes in.
   revenue,
+
+  /// The partners' money, رأس المال and توزيعات الأرباح, the two items built into every project and nothing else.
+  partnersEquity,
+}
+
+/// Which of the two items built into every project an item is, as the API names it (redix-api #226 D11); [none] for every other item.
+enum BuiltIn {
+  /// An item someone added.
+  none,
+
+  /// رأس المال, whose tables are the partners' capital.
+  capital,
+
+  /// توزيعات الأرباح, whose tables are what each partner took out.
+  distributions;
+
+  /// The item's name in [words]: a built-in item's is its word, as the web names it, and any other keeps [typed], as it was typed.
+  String nameIn(String typed, Words words) => this == none ? typed : words.text('items.$name');
 }
 
 /// An item (البند) under a category, as the API answers it.

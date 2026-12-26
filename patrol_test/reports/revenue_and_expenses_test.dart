@@ -100,13 +100,15 @@ void main() {
       await $.says(ScreenTitle.subjectKey, 'التبليط');
     });
 
-    phoneCase('redix-api #193 R33: رأس المال is a sheet of its own, and its report holds a table per partner', ($) async {
+    phoneCase('redix-api #193 R33, #226 A2: رأس المال is built in, opened from its own button and never among the revenue, and its report holds a table per partner', ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 500)]);
+      final capital = await Given.itemNamed(manager, 'رأس المال');
       await onReports($, manager, side: SummarySide.revenue);
-      final item = await $.idOf('itemReports.item.', () => Given.itemNamed(manager, 'رأس المال'));
-      await $.tapOn(ItemReportsScreen.itemKey(item));
+      expect($(ItemReportsScreen.itemKey(capital)), findsNothing);
+      await $.back();
+      await $.tapOn(HomeScreen.builtInKey(manager.projectId, capital));
       await $.reach($(ItemReportScreen.rowsKey(table)));
     });
 
@@ -147,14 +149,12 @@ void main() {
 
     phoneCase("BR-31, redix-api #184: with a table unticked someone sees only the others", ($) async {
       final manager = await Given.manager();
-      final member = await Given.member(manager, permissions: [Permission.seeRevenue, Permission.seeItemReports]);
+      final member = await Given.member(manager, permissions: [Permission.seePartnersEquity, Permission.seeItemReports]);
       final own = await Given.capitalTable(manager, 'B');
       final other = await Given.capitalTable(manager, 'C');
       await Given.tableUnticked(manager, member, other);
       await Given.entriesApproved(manager, [await Given.capitalMoney(manager, own), await Given.capitalMoney(manager, other)]);
-      await onReports($, member, side: SummarySide.revenue);
-      final item = await $.idOf('itemReports.item.', () => Given.itemNamed(member, 'رأس المال'));
-      await $.tapOn(ItemReportsScreen.itemKey(item));
+      await $.fromTheHome(member, HomeScreen.builtInKey(member.projectId, await Given.itemNamed(manager, 'رأس المال')));
       await $.reach($(ItemReportScreen.rowsKey(own)));
       expect($(ItemReportScreen.rowsKey(other)), findsNothing);
     });

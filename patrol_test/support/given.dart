@@ -259,7 +259,7 @@ class Given {
 
   /// [manager] adds the category [name], of the expenses unless it [isRevenue], and its id is answered.
   static Future<String> category(Person manager, String name, {bool isRevenue = false}) async {
-    final made = await _post('${manager.project}/categories', {'name': name, 'isRevenue': isRevenue}, await _tokenOf(manager));
+    final made = await _post('${manager.project}/categories', {'name': name, 'side': isRevenue ? 'revenue' : 'expenses'}, await _tokenOf(manager));
     return made['id'] as String;
   }
 
@@ -268,7 +268,7 @@ class Given {
   static Future<String> item(Person manager, String categoryId, String name, {bool isRevenue = false, List<String> columns = const []}) async {
     final made = await _post('${manager.project}/items', {
       'name': name,
-      'type': isRevenue ? 'revenue' : 'expenses',
+      'side': isRevenue ? 'revenue' : 'expenses',
       if (categoryId.isNotEmpty) 'categoryId': categoryId,
       'tables': [
         {'name': '', 'columns': await _ticksOf(manager, columns.isNotEmpty ? columns : isRevenue ? revenueColumns : purchaseColumns)},
@@ -350,7 +350,7 @@ class Given {
     for (final category in categories) {
       for (final item in (category['items'] as List<dynamic>).cast<Map<String, dynamic>>()) {
         final tables = (item['tables'] as List<dynamic>).cast<Map<String, dynamic>>().where((table) => table['kind'] == 'table');
-        if (item['isRevenue'] == false && tables.isNotEmpty) {
+        if (item['side'] == 'expenses' && tables.isNotEmpty) {
           return (category: category['name'] as String, itemId: item['id'] as String, itemName: item['name'] as String, tableId: tables.first['id'] as String);
         }
       }
@@ -398,17 +398,18 @@ class Given {
     await _post('${manager.project}/payment-methods/$methodId/disable', {}, await _tokenOf(manager));
   }
 
-  /// [manager] adds a partner's table [name] to رأس المال, a sheet of the revenue on the columns a new project has for it (redix-api #193, R33), made with it when the project
-  /// has none yet, and the table's id is answered.
+  /// [manager] adds a partner's table [name] to رأس المال, built into every project (redix-api #226), ticking a revenue table's columns, and the table's id is answered.
   static Future<String> capitalTable(Person manager, String name) async {
-    final items = _rowsUnder(await _get('${manager.project}/categories', await _tokenOf(manager)), 'items').where((item) => item['name'] == 'رأس المال');
-    final capital = items.isEmpty ? await item(manager, '', 'رأس المال', isRevenue: true) : items.single['id'] as String;
-    return table(manager, capital, name);
+    final capital = await itemNamed(manager, 'رأس المال');
+    await _post('${manager.project}/items/$capital/tables', {'name': name, 'columns': await _ticksOf(manager, revenueColumns)}, await _tokenOf(manager));
+    return tableNamed(manager, capital, name);
   }
 
-  /// [manager] has the sheet of the item [itemId] calculate each table's percentage.
-  static Future<void> percentagesShown(Person manager, String itemId) async {
-    await _put('${manager.project}/items/$itemId/table-percentages', {'isOn': true}, await _tokenOf(manager));
+  /// [manager] adds the partner's table [name] to توزيعات الأرباح for their table [capitalTableId] in رأس المال (redix-api #226 D2), and its id is answered.
+  static Future<String> distributionTable(Person manager, String name, String capitalTableId) async {
+    final distributions = await itemNamed(manager, 'توزيعات الأرباح');
+    await _post('${manager.project}/items/$distributions/tables', {'name': name, 'columns': await _ticksOf(manager, revenueColumns), 'capitalTableId': capitalTableId}, await _tokenOf(manager));
+    return tableNamed(manager, distributions, name);
   }
 
   /// [manager] unticks the table [tableId] for [person], who then no longer sees its entries (redix-api #106).
@@ -442,7 +443,7 @@ class Given {
     final contractName = name.isEmpty ? 'Contract ${unique()}' : name;
     final categories = await _getList('${manager.project}/categories', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final item = items.firstWhere((item) => item['type'] == 'expenses');
+    final item = items.firstWhere((item) => item['side'] == 'expenses');
     await _post('${manager.project}/items/${item['id']}/tables', {
       'name': contractName,
       'isContract': true,
@@ -517,7 +518,7 @@ class Given {
     final token = await _tokenOf(manager);
     final categories = await _getList('${manager.project}/entry-tables', token);
     final items = categories.expand((category) => category['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final item = items.firstWhere((item) => item['isRevenue'] == true && (item['tables'] as List<dynamic>).isNotEmpty);
+    final item = items.firstWhere((item) => item['side'] == 'revenue' && (item['tables'] as List<dynamic>).isNotEmpty);
     final table = (item['tables'] as List<dynamic>).first as Map<String, dynamic>;
     return _record(manager, token, {'itemId': item['id'] as String, 'tableId': table['id'] as String, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, 'submit': sent});
   }
@@ -526,6 +527,12 @@ class Given {
   static Future<String> capitalMoney(Person manager, String tableId, {bool sent = true, num amount = 500, bool withdrawal = false, String accountId = ''}) async {
     final token = await _tokenOf(manager);
     return _record(manager, token, {'itemId': await itemNamed(manager, 'رأس المال'), 'tableId': tableId, 'amount': amount, 'accountId': accountId.isEmpty ? await account(manager) : accountId, if (withdrawal) 'movement': 'minus', 'submit': sent});
+  }
+
+  /// What the partner whose table in توزيعات الأرباح is [tableId] took out, [amount], of the account [accountId], entered by [manager] and sent for approval. Its id is answered.
+  static Future<String> distributionMoney(Person manager, String tableId, String accountId, {num amount = 500}) async {
+    final token = await _tokenOf(manager);
+    return _record(manager, token, {'itemId': await itemNamed(manager, 'توزيعات الأرباح'), 'tableId': tableId, 'amount': amount, 'accountId': accountId, 'movement': 'minus', 'submit': true});
   }
 
   /// [person] deletes the entry [entryId], which was never approved.

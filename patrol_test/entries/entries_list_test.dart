@@ -62,7 +62,7 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(mine)));
     });
 
-    phoneCase('redix-api #110: القيود lists every kind: expenses and revenue, each saying what it is, and redix-api #193 R38: named by its table and its sheet', ($) async {
+    phoneCase("redix-api #110: القيود lists every kind: expenses, revenue and the partners' equity, each saying what it is, and redix-api #193 R38: named by its table and its sheet", ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       final table = await Given.capitalTable(manager, 'C');
@@ -73,7 +73,8 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(purchase)));
       await $.goTo($(EntriesScreen.detailsKey(revenue)));
       await $.goTo($(EntriesScreen.detailsKey(money)));
-      expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(money))).data, contains($.words.categoriesSideRevenue));
+      expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(revenue))).data, contains($.words.categoriesSideRevenue));
+      expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(money))).data, contains($.words.categoriesSidePartnersEquity));
       await $.says(EntriesScreen.rowKey(money).title, 'C (رأس المال)');
     });
 

@@ -407,7 +407,7 @@ void main() {
           'categoryName': '', 'categoryHoldsOthers': true,
           'total': 3000,
           'showsTablePercentages': showsShares,
-          'tables': [table('table-a', 'شريك أ', 2000, 66.67), table('table-b', 'شريك ب', 1000, 33.33)],
+          'tables': [table('table-a', 'شريك أ', 2000, 66.6666666667), table('table-b', 'شريك ب', 1000, 33.3333333333)],
         };
     });
     await openSide(tester, api, SummarySide.expenses);
@@ -415,12 +415,12 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ItemReportsScreen.itemKey('item-1'))));
   }
 
-  testWidgets('redix-api #193 R37, D34: a sheet that calculates its tables\' shares says each one\'s with two decimals, under its total', (tester) async {
+  testWidgets('redix-api #193 R37, #226 D14: a sheet that shows its tables\' shares says each partner\'s with ten decimals, under its total', (tester) async {
     await openCapitalReport(tester, showsShares: true);
 
     expect(text(tester, ItemReportScreen.totalKey), '3,000.00 ر.س');
-    expect(text(tester, ItemReportScreen.tableShareKey('table-a')), 'en reports.ofItem: 66.67%');
-    expect(text(tester, ItemReportScreen.tableShareKey('table-b')), 'en reports.ofItem: 33.33%');
+    expect(text(tester, ItemReportScreen.tableShareKey('table-a')), 'en reports.partnerShare: 66.6666666667%');
+    expect(text(tester, ItemReportScreen.tableShareKey('table-b')), 'en reports.partnerShare: 33.3333333333%');
   });
 
   testWidgets('redix-api #193 R37: a sheet that does not calculate them says none', (tester) async {

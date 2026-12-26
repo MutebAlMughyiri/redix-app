@@ -63,7 +63,7 @@ class CategoryTotal {
 
 /// A side of a project's figures: what came in or what went out (deep review, 9 Nov 2026).
 enum SummarySide {
-  /// The revenue, رأس المال among it.
+  /// The revenue.
   revenue('summary.revenue', categoriesOf: _revenueCategories, totalOf: _revenue),
 
   /// The expenses.
@@ -99,11 +99,25 @@ class SummaryFigures {
       wasReconciled = json['wasReconciled'] as bool,
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
       completionPercent = (json['completionPercent'] as num).toDouble(),
+      capital = (json['capital'] as num).toDouble(),
+      netProfit = (json['netProfit'] as num).toDouble(),
+      distributions = (json['distributions'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)],
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)];
 
   /// Nothing yet.
-  SummaryFigures.none() : revenue = 0, expenses = 0, surplus = 0, wasReconciled = false, reconciliationDifference = 0, completionPercent = 0, categories = const [], revenueCategories = const [];
+  SummaryFigures.none()
+    : revenue = 0,
+      expenses = 0,
+      surplus = 0,
+      wasReconciled = false,
+      reconciliationDifference = 0,
+      completionPercent = 0,
+      capital = 0,
+      netProfit = 0,
+      distributions = 0,
+      categories = const [],
+      revenueCategories = const [];
 
   /// Everything that came in.
   final double revenue;
@@ -111,8 +125,17 @@ class SummaryFigures {
   /// Every approved expense: the project's cost.
   final double expenses;
 
-  /// Revenue less expenses.
+  /// What the account should hold: the net profit and the partners' equity, رأس المال and توزيعات الأرباح (redix-api #226 R4).
   final double surplus;
+
+  /// What the partners put in, رأس المال (redix-api #226 D7).
+  final double capital;
+
+  /// Revenue less expenses.
+  final double netProfit;
+
+  /// What the partners took out, توزيعات الأرباح, below zero.
+  final double distributions;
 
   /// True once the accounts were checked against the books.
   final bool wasReconciled;
@@ -127,7 +150,7 @@ class SummaryFigures {
   /// Each category's total.
   final List<CategoryTotal> categories;
 
-  /// Each category holding revenue items, رأس المال first as the structure orders it, adding up to [revenue] (BR-06, AC-46.7, redix-api #109).
+  /// Each category holding revenue items, as the structure orders them, adding up to [revenue] (BR-06, AC-46.7, redix-api #109).
   final List<CategoryTotal> revenueCategories;
 }
 

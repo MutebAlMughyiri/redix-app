@@ -31,7 +31,7 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
   final today = DateTime.now().toIso8601String().substring(0, 10);
   return utf8.encode(jsonEncode({
     'format': 'redix.project',
-    'version': 5,
+    'version': 6,
     'project': 'مشروع الاختبار',
     'report': {'number': 3, 'date': today, 'time': '00:00'},
     'columns': [

@@ -81,6 +81,9 @@ enum Permission {
   /// Record and change one's own revenue entry.
   recordRevenue(PermissionGroup.entries),
 
+  /// Record and change one's own capital paid in or distribution taken out (redix-api #226 D9).
+  recordPartnersEquity(PermissionGroup.entries),
+
   /// Send a draft for approval.
   sendEntries(PermissionGroup.entries),
 
@@ -176,6 +179,9 @@ enum Permission {
 
   /// The Revenue screen.
   seeRevenue(PermissionGroup.reports),
+
+  /// The Capital and Profit distributions screens, and their lines on the summary (redix-api #226 D9).
+  seePartnersEquity(PermissionGroup.reports),
 
   /// See items' reports.
   seeItemReports(PermissionGroup.reports),

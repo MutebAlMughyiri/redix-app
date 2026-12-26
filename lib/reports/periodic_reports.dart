@@ -85,6 +85,10 @@ class PeriodicReportFigures {
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       revenue = (json['revenue'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
+      holdsPartners = (json['partnersCategories'] as List<dynamic>).isNotEmpty,
+      capital = (json['capital'] as num).toDouble(),
+      netProfit = (json['netProfit'] as num).toDouble(),
+      distributions = (json['distributions'] as num).toDouble(),
       surplus = (json['surplus'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
       waiting = WaitingFigures.ofReport(json);
@@ -101,6 +105,10 @@ class PeriodicReportFigures {
       revenueCategories = const [],
       revenue = 0,
       categories = const [],
+      holdsPartners = false,
+      capital = 0,
+      netProfit = 0,
+      distributions = 0,
       surplus = 0,
       reconciliationDifference = 0,
       waiting = const WaitingFigures.none();
@@ -134,6 +142,18 @@ class PeriodicReportFigures {
 
   /// Each category's total.
   final List<ReportLine> categories;
+
+  /// Whether it was issued since the partners' equity was built in, and so holds it: one issued earlier reads back as it was (redix-api #226 G9).
+  final bool holdsPartners;
+
+  /// What the partners put in, رأس المال.
+  final double capital;
+
+  /// Revenue less expenses.
+  final double netProfit;
+
+  /// What the partners took out, توزيعات الأرباح, below zero.
+  final double distributions;
 
   /// The surplus.
   final double surplus;

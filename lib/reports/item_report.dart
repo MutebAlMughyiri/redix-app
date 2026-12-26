@@ -5,6 +5,7 @@ import '../api_object.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
+import '../structure/category.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 import '../words/words.dart';
@@ -57,6 +58,10 @@ class TableReport {
       paid = (json['paid'] as num).toDouble(),
       remaining = (json['remaining'] as num).toDouble(),
       isOverrun = json['isOverrun'] as bool,
+      partner = switch (json['partner']) {
+        final Map<String, dynamic> partner => PartnerShare.fromJson(partner),
+        _ => const PartnerShare.none(),
+      },
       columns = [for (final column in json['columns'] as List<dynamic>) ReportColumn.fromJson(column as Map<String, dynamic>)],
       rows = [for (final row in json['rows'] as List<dynamic>) ItemEntryRow.fromJson(row as Map<String, dynamic>)];
 
@@ -90,6 +95,9 @@ class TableReport {
   /// True when more was paid than a contract is worth.
   final bool isOverrun;
 
+  /// What a partner's table in توزيعات الأرباح says of them; none for any other table.
+  final PartnerShare partner;
+
   /// The columns it prints, in their order (redix-api #129, R1).
   final List<ReportColumn> columns;
 
@@ -104,6 +112,43 @@ class TableReport {
   ]);
 }
 
+/// What a partner's table in توزيعات الأرباح says of them (UC-040, redix-api #226 A13): every figure the API's, of the whole capital whoever reads it.
+class PartnerShare {
+  /// A partner's figures as the API answers them.
+  PartnerShare.fromJson(Map<String, dynamic> json)
+    : capital = (json['capital'] as num).toDouble(),
+      share = (json['share'] as num).toDouble(),
+      rate = (json['rate'] as num).toDouble(),
+      profit = (json['profit'] as num).toDouble(),
+      due = (json['due'] as num).toDouble(),
+      remaining = (json['remaining'] as num).toDouble(),
+      isOverdrawn = json['isOverdrawn'] as bool;
+
+  /// No partner.
+  const PartnerShare.none() : capital = 0, share = 0, rate = 0, profit = 0, due = 0, remaining = 0, isOverdrawn = false;
+
+  /// What their table in رأس المال holds.
+  final double capital;
+
+  /// Its share of the whole capital, in percent to ten decimals.
+  final double share;
+
+  /// The profit rate: the net profit's share of the whole capital, in percent.
+  final double rate;
+
+  /// Their profit: the capital times the net profit over the whole capital.
+  final double profit;
+
+  /// Their capital and their profit.
+  final double due;
+
+  /// What is due less what they took out; below zero when they took more (D3).
+  final double remaining;
+
+  /// True when they took more than is due to them.
+  final bool isOverdrawn;
+}
+
 /// Everything spent on one item (UC-050).
 class ItemReportFigures {
   /// A report as the API answers it.
@@ -113,10 +158,11 @@ class ItemReportFigures {
       categoryHoldsOthers = json['categoryHoldsOthers'] as bool,
       total = (json['total'] as num).toDouble(),
       showsTablePercentages = json['showsTablePercentages'] as bool,
+      builtIn = BuiltIn.values.byName(json['builtIn'] as String),
       tables = [for (final table in json['tables'] as List<dynamic>) TableReport.fromJson(table as Map<String, dynamic>)];
 
   /// Nothing yet.
-  ItemReportFigures.none() : itemName = '', categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, tables = const [];
+  ItemReportFigures.none() : itemName = '', categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, builtIn = BuiltIn.none, tables = const [];
 
   /// The item's name.
   final String itemName;
@@ -130,15 +176,22 @@ class ItemReportFigures {
   /// Everything in its tables.
   final double total;
 
-  /// Whether it calculates each table's share of that (AC-46.9).
+  /// Whether it shows each table's share of that, as the built-in رأس المال does (AC-46.9, redix-api #226 D11).
   final bool showsTablePercentages;
+
+  /// Which built-in item it is, if any.
+  final BuiltIn builtIn;
+
+  /// Its name in [words], a built-in item's its word (redix-api #226).
+  String nameIn(Words words) => builtIn.nameIn(itemName, words);
 
   /// Its tables, in their order.
   final List<TableReport> tables;
 
   /// Whether it holds one table of entries, which is then the item itself: its rows show under the item's total, with no card repeating the item's name and
-  /// total (UC-050, the owner 8 Dec 2026). A contract's card says its value, paid and remaining, which the item's total does not, so a contract keeps it.
-  bool get holdsOneTable => tables.length == 1 && tables.single.kind != ItemTableKind.contract;
+  /// total (UC-050, the owner 8 Dec 2026). A contract's card says its value, paid and remaining, which the item's total does not, so a contract keeps it, and a
+  /// built-in item's tables are its partners, each card saying whose share it is (redix-api #226).
+  bool get holdsOneTable => tables.length == 1 && tables.single.kind != ItemTableKind.contract && builtIn == BuiltIn.none;
 }
 
 /// The report of one item of a project.

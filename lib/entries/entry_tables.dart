@@ -3,14 +3,15 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../structure/category.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,
-/// and a revenue item's revenue. Every entry asks the same things; what a table adds is answered here and nowhere else.
+/// a revenue item's revenue, and a partner's table the partners' equity (redix-api #226). Every entry asks the same things; what a table adds is answered here and nowhere else.
 class EntryTable {
-  /// The table the API describes in [json], of the item [itemId] named [itemName], a revenue item when [isRevenue].
-  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.isRevenue})
+  /// The table the API describes in [json], of the item [itemId] named [itemName] on [side].
+  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.side})
     : id = json['id'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
@@ -18,7 +19,7 @@ class EntryTable {
       requiredKeys = (json['requiredKeys'] as List<dynamic>).cast<String>();
 
   /// No table chosen yet.
-  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', isRevenue = false, columnKeys = const [], requiredKeys = const [];
+  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', side = Side.expenses, columnKeys = const [], requiredKeys = const [];
 
   /// The table's id, a contract's own.
   final String id;
@@ -35,8 +36,8 @@ class EntryTable {
   /// Its item's name.
   final String itemName;
 
-  /// True for a revenue item's table, whose entries are revenue.
-  final bool isRevenue;
+  /// Its item's side, which says what its entries are.
+  final Side side;
 
   /// The keys of the project's columns it ticks, which an entry in it is asked, in their order, as the API says (FR-41, redix-api #196 R3).
   final List<String> columnKeys;
@@ -56,9 +57,9 @@ class EntryTable {
   /// True while none is chosen.
   bool get isNone => id.isEmpty;
 
-  /// True on the expense side: its entry may be a deduction, and is paid from an account the signed-in user may pay from. Revenue uses any of the
-  /// project's accounts (redix-api #110, D7).
-  bool get isExpense => !isRevenue;
+  /// True on the expense side: its entry may be a deduction, and is paid from an account the signed-in user may pay from. Revenue and the partners' equity
+  /// use any of the project's accounts (redix-api #110 D7, #226 G6).
+  bool get isExpense => side == Side.expenses;
 
   /// True for a contract's payments, which show the contract's figures.
   bool get asksContract => kind == ItemTableKind.contract;
@@ -73,10 +74,10 @@ class EntryTable {
 /// An item and the tables of it an expense may go into, in the order its sheet prints them.
 class TableItem {
   /// The item the API describes in [json].
-  TableItem.fromJson(Map<String, dynamic> json) : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, json['isRevenue'] as bool);
+  TableItem.fromJson(Map<String, dynamic> json) : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, Side.values.byName(json['side'] as String));
 
-  TableItem._(this.id, this.name, List<dynamic> tables, bool isRevenue)
-    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, isRevenue: isRevenue)];
+  TableItem._(this.id, this.name, List<dynamic> tables, Side side)
+    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, side: side)];
 
   /// The item's id.
   final String id;

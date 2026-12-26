@@ -4,6 +4,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/summary.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
@@ -81,6 +82,22 @@ void main() {
         expect($.isEnabled(key), isFalse, reason: '$key');
       }
       expect($.isEnabled(HomeScreen.contractsKey(id)), isTrue);
+    });
+
+    phoneCase("redix-api #226 D9: without seePartnersEquity رأس المال and توزيعات الأرباح are gray, never hidden; with it each opens its report", ($) async {
+      final manager = await Given.manager();
+      final capital = await Given.itemNamed(manager, 'رأس المال');
+      final distributions = await Given.itemNamed(manager, 'توزيعات الأرباح');
+      final without = await Given.member(manager, permissions: [Permission.seeItemReports]);
+      await $.onTheHome(without);
+      for (final item in [capital, distributions]) {
+        await $.goTo($(HomeScreen.builtInKey(without.projectId, item)));
+        expect($.isEnabled(HomeScreen.builtInKey(without.projectId, item)), isFalse, reason: item);
+      }
+      final holding = await Given.member(manager, permissions: [Permission.seePartnersEquity, Permission.seeItemReports]);
+      await $.onTheHome(holding);
+      await $.tapOn(HomeScreen.builtInKey(holding.projectId, distributions));
+      await $.reach($(ItemReportScreen.totalKey));
     });
 
     phoneCase('everyone has Accounts, Suppliers, Contracts, Reports, المصروفات, الإيرادات, Actual balances, VAT, Documents, More info and My permissions', ($) async {

@@ -7,6 +7,6 @@ import 'category.dart';
 
 /// What an entry of one side may choose from, by line: a category's items, or an item standing alone. The API owns what is on offer (AC-05.3, AC-38.1).
 class OfferedItems extends ApiList<Category> {
-  /// The items of the project [projectId] on offer for [type], seen through [session].
-  OfferedItems(Session session, String projectId, ItemType type) : super(session, '/projects/$projectId/categories/offered?itemType=${type.name}', 'categories', Category.fromJson);
+  /// The items of the project [projectId] on offer on [side], seen through [session].
+  OfferedItems(Session session, String projectId, Side side) : super(session, '/projects/$projectId/categories/offered?side=${side.name}', 'categories', Category.fromJson);
 }

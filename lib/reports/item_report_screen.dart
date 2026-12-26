@@ -17,6 +17,7 @@ import '../ui/screen_title.dart';
 import '../ui/search_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
+import '../structure/category.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 import 'item_report.dart';
@@ -68,6 +69,12 @@ class ItemReportScreen extends StatefulWidget {
 
   /// The alert of the overrun contract [id].
   static Key overrunKey(String id) => Key('itemReport.overrun.$id');
+
+  /// The partner's line [name] of the table [id] in توزيعات الأرباح: capital, share, rate, profit, due or remaining, as the web names it.
+  static Key partnerKey(String id, String name) => Key('itemReport.partner.$id.$name');
+
+  /// The alert of the partner of the table [id] who took more than is due to them.
+  static Key overdrawnKey(String id) => Key('itemReport.partner.$id.overdrawn');
 
   /// The card of the table [id].
   static Key tableKey(String id) => Key('itemReport.table.$id');
@@ -135,14 +142,33 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
               Text(formatMoney(table.total), key: ItemReportScreen.tableTotalKey(table.id), style: Theme.of(context).textTheme.titleSmall),
             ],
           ),
-          if (report.showsTablePercentages) Text(labelled(words.reportsOfItem, formatShare(table.share)), key: ItemReportScreen.tableShareKey(table.id)),
+          if (report.showsTablePercentages) Text(labelled(words.reportsPartnerShare, formatShare(table.share)), key: ItemReportScreen.tableShareKey(table.id)),
           if (table.kind == ItemTableKind.contract) Text(table.contractLineIn(words), key: ItemReportScreen.contractKey(table.id)),
           if (table.isOverrun) refusalText(context, words.reportsOverrun, ItemReportScreen.overrunKey(table.id)),
+          if (report.builtIn == BuiltIn.distributions) ..._partner(table, words),
           _rows(table, rows),
         ],
       ),
     ),
   );
+
+  /// What a partner's table in توزيعات الأرباح says under its total, as the web's partnerLines do (UC-040, redix-api #226): the capital of their table in رأس المال,
+  /// their share of the whole capital, the profit rate, their profit, what is due to them and what remains, with the alert when they took more (D3).
+  List<Widget> _partner(TableReport table, Words words) {
+    final partner = table.partner;
+    return [
+      for (final (name, label, figure) in [
+        ('capital', words.itemsCapital, formatMoney(partner.capital)),
+        ('share', words.reportsPartnerShare, formatShare(partner.share)),
+        ('rate', words.reportsProfitRate, formatShare(partner.rate)),
+        ('profit', words.reportsProfit, formatMoney(partner.profit)),
+        ('due', words.reportsDue, formatMoney(partner.due)),
+        ('remaining', words.contractsRemaining, formatMoney(partner.remaining)),
+      ])
+        amountLine(ItemReportScreen.partnerKey(table.id, name), label, figure),
+      if (partner.isOverdrawn) refusalText(context, words.reportsOverdrawn, ItemReportScreen.overdrawnKey(table.id)),
+    ];
+  }
 
   /// The report as [report] holds it: the item's total, its files, and the tables holding what was typed.
   Widget _report(ItemReportFigures report, Words words) => Column(
@@ -152,7 +178,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
+        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.nameIn(words), reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
       ),
       for (final table in report.tables)
         if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children))
@@ -170,11 +196,11 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
         return SearchScope(
           onTyped: (typed) => setState(() => _typed = typed),
           child: Scaffold(
-            appBar: AppBar(title: ScreenTitle(report.itemName, subject: report.categoryHoldsOthers ? report.categoryName : widget.project.name), actions: const [SearchIcons()]),
+            appBar: AppBar(title: ScreenTitle(report.nameIn(words), subject: report.categoryHoldsOthers ? report.categoryName : widget.project.name), actions: const [SearchIcons()]),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SearchLine(hint: words.commonSearchIn.fill([report.itemName])),
+                SearchLine(hint: words.commonSearchIn.fill([report.nameIn(words)])),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(16),

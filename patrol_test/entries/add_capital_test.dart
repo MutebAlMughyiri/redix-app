@@ -43,7 +43,7 @@ void main() {
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       final entry = (await Given.entries(manager)).single;
-      expect((entry['kind'], entry['amount']), ('revenue', -700));
+      expect((entry['kind'], entry['amount']), ('partnersEquity', -700));
     });
 
     phoneCase('R5: رأس المال is found by its name, in either spelling', ($) async {
@@ -67,10 +67,10 @@ void main() {
       await $.messageShows('expenses.sent');
     });
 
-    phoneCase('R9, redix-api #208 R3: without recording revenue no table of رأس المال is offered', ($) async {
+    phoneCase("R9, redix-api #208 R3, #226 D9: without recording the partners' equity no table of رأس المال is offered, recording revenue or not", ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
-      final member = await Given.member(manager, permissions: [Permission.recordEntries]);
+      final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.recordRevenue]);
       await $.onAddEntry(member);
       await $.tapOn(AddEntryScreen.tableKey);
       await $.reach($(TablePicker.searchKey));

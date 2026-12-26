@@ -17,7 +17,7 @@ void main() {
     expect(moment.isAtSameMomentAs(DateTime.utc(2026, 11, 15, 22, 30)), isTrue);
     final riyadh = Project.fromJson({
       'id': 'project-0', 'name': 'مشروع A', 'startDate': '2026-11-01', 'status': 'active', 'rejectionReason': '', 'description': '', 'location': '', 'isInactive': false,
-      'units': <Object>[], 'permissions': <Object>[], 'roleName': '', 'unseenTables': <Object>[], 'timeZone': 'Asia/Riyadh',
+      'units': <Object>[], 'permissions': <Object>[], 'roleName': '', 'unseenTables': <Object>[], 'timeZone': 'Asia/Riyadh', 'capitalItemId': '', 'distributionsItemId': '',
       'utcOffsetMinutes': 180,
     });
     expect(formatMoment(riyadh.clockOf(moment)), '16.11.2026 01:30');

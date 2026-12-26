@@ -266,6 +266,15 @@ mixin WordGetters {
   /// The word `biometrics.useCode`.
   String get biometricsUseCode => text('biometrics.useCode');
 
+  /// The word `categories.builtInItem`.
+  String get categoriesBuiltInItem => text('categories.builtInItem');
+
+  /// The word `categories.capitalTableNamed`.
+  String get categoriesCapitalTableNamed => text('categories.capitalTableNamed');
+
+  /// The word `categories.capitalTableTaken`.
+  String get categoriesCapitalTableTaken => text('categories.capitalTableTaken');
+
   /// The word `categories.categoryHasItems`.
   String get categoriesCategoryHasItems => text('categories.categoryHasItems');
 
@@ -289,6 +298,9 @@ mixin WordGetters {
 
   /// The word `categories.hint`.
   String get categoriesHint => text('categories.hint');
+
+  /// The word `categories.invalidCapitalTable`.
+  String get categoriesInvalidCapitalTable => text('categories.invalidCapitalTable');
 
   /// The word `categories.invalidName`.
   String get categoriesInvalidName => text('categories.invalidName');
@@ -338,6 +350,9 @@ mixin WordGetters {
   /// The word `categories.oneMinus`.
   String get categoriesOneMinus => text('categories.oneMinus');
 
+  /// The word `categories.partnersEquitySide`.
+  String get categoriesPartnersEquitySide => text('categories.partnersEquitySide');
+
   /// The word `categories.refused`.
   String get categoriesRefused => text('categories.refused');
 
@@ -353,6 +368,9 @@ mixin WordGetters {
   /// The word `categories.sideExpenses`.
   String get categoriesSideExpenses => text('categories.sideExpenses');
 
+  /// The word `categories.sidePartnersEquity`.
+  String get categoriesSidePartnersEquity => text('categories.sidePartnersEquity');
+
   /// The word `categories.sideRevenue`.
   String get categoriesSideRevenue => text('categories.sideRevenue');
 
@@ -367,9 +385,6 @@ mixin WordGetters {
 
   /// The word `categories.tableNameTaken`.
   String get categoriesTableNameTaken => text('categories.tableNameTaken');
-
-  /// The word `categories.tablePercentages`.
-  String get categoriesTablePercentages => text('categories.tablePercentages');
 
   /// The word `categories.tables`.
   String get categoriesTables => text('categories.tables');
@@ -1367,6 +1382,12 @@ mixin WordGetters {
   /// The word `home.widgetReadAt`.
   String get homeWidgetReadAt => text('home.widgetReadAt');
 
+  /// The word `items.capital`.
+  String get itemsCapital => text('items.capital');
+
+  /// The word `items.distributions`.
+  String get itemsDistributions => text('items.distributions');
+
   /// The word `items.new`.
   String get itemsNew => text('items.new');
 
@@ -2156,6 +2177,12 @@ mixin WordGetters {
   /// The word `permissions.recordEntriesHint`.
   String get permissionsRecordEntriesHint => text('permissions.recordEntriesHint');
 
+  /// The word `permissions.recordPartnersEquity`.
+  String get permissionsRecordPartnersEquity => text('permissions.recordPartnersEquity');
+
+  /// The word `permissions.recordPartnersEquityHint`.
+  String get permissionsRecordPartnersEquityHint => text('permissions.recordPartnersEquityHint');
+
   /// The word `permissions.recordRevenue`.
   String get permissionsRecordRevenue => text('permissions.recordRevenue');
 
@@ -2272,6 +2299,12 @@ mixin WordGetters {
 
   /// The word `permissions.seeOthersEntriesHint`.
   String get permissionsSeeOthersEntriesHint => text('permissions.seeOthersEntriesHint');
+
+  /// The word `permissions.seePartnersEquity`.
+  String get permissionsSeePartnersEquity => text('permissions.seePartnersEquity');
+
+  /// The word `permissions.seePartnersEquityHint`.
+  String get permissionsSeePartnersEquityHint => text('permissions.seePartnersEquityHint');
 
   /// The word `permissions.seePaymentMethods`.
   String get permissionsSeePaymentMethods => text('permissions.seePaymentMethods');
@@ -2417,6 +2450,9 @@ mixin WordGetters {
   /// The word `projectWorkbook.actualBalance`.
   String get projectWorkbookActualBalance => text('projectWorkbook.actualBalance');
 
+  /// The word `projectWorkbook.capitalTable`.
+  String get projectWorkbookCapitalTable => text('projectWorkbook.capitalTable');
+
   /// The word `projectWorkbook.category`.
   String get projectWorkbookCategory => text('projectWorkbook.category');
 
@@ -2497,9 +2533,6 @@ mixin WordGetters {
 
   /// The word `projectWorkbook.showInReports`.
   String get projectWorkbookShowInReports => text('projectWorkbook.showInReports');
-
-  /// The word `projectWorkbook.showsTablePercentages`.
-  String get projectWorkbookShowsTablePercentages => text('projectWorkbook.showsTablePercentages');
 
   /// The word `projectWorkbook.side`.
   String get projectWorkbookSide => text('projectWorkbook.side');
@@ -2900,6 +2933,9 @@ mixin WordGetters {
   /// The word `reports.downloaded`.
   String get reportsDownloaded => text('reports.downloaded');
 
+  /// The word `reports.due`.
+  String get reportsDue => text('reports.due');
+
   /// The word `reports.entriesCount`.
   String get reportsEntriesCount => text('reports.entriesCount');
 
@@ -2957,11 +2993,17 @@ mixin WordGetters {
   /// The word `reports.ofSide`.
   String get reportsOfSide => text('reports.ofSide');
 
+  /// The word `reports.overdrawn`.
+  String get reportsOverdrawn => text('reports.overdrawn');
+
   /// The word `reports.overrun`.
   String get reportsOverrun => text('reports.overrun');
 
   /// The word `reports.paid`.
   String get reportsPaid => text('reports.paid');
+
+  /// The word `reports.partnerShare`.
+  String get reportsPartnerShare => text('reports.partnerShare');
 
   /// The word `reports.path`.
   String get reportsPath => text('reports.path');
@@ -2975,6 +3017,9 @@ mixin WordGetters {
   /// The word `reports.pendingExpenses`.
   String get reportsPendingExpenses => text('reports.pendingExpenses');
 
+  /// The word `reports.pendingPartnersEquity`.
+  String get reportsPendingPartnersEquity => text('reports.pendingPartnersEquity');
+
   /// The word `reports.pendingRevenue`.
   String get reportsPendingRevenue => text('reports.pendingRevenue');
 
@@ -2986,6 +3031,12 @@ mixin WordGetters {
 
   /// The word `reports.print`.
   String get reportsPrint => text('reports.print');
+
+  /// The word `reports.profit`.
+  String get reportsProfit => text('reports.profit');
+
+  /// The word `reports.profitRate`.
+  String get reportsProfitRate => text('reports.profitRate');
 
   /// The word `reports.refused`.
   String get reportsRefused => text('reports.refused');
@@ -3227,6 +3278,9 @@ mixin WordGetters {
   /// The word `summary.loadFailed`.
   String get summaryLoadFailed => text('summary.loadFailed');
 
+  /// The word `summary.netProfit`.
+  String get summaryNetProfit => text('summary.netProfit');
+
   /// The word `summary.pending`.
   String get summaryPending => text('summary.pending');
 
@@ -3325,6 +3379,9 @@ mixin WordGetters {
 
   /// The word `swipe.removed`.
   String get swipeRemoved => text('swipe.removed');
+
+  /// The word `tables.capitalTable`.
+  String get tablesCapitalTable => text('tables.capitalTable');
 
   /// The word `tables.edit`.
   String get tablesEdit => text('tables.edit');

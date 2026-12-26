@@ -10,7 +10,10 @@ enum EntryKind {
   contractorPayment('entries.contractorPayments'),
 
   /// Revenue on a revenue item.
-  revenue('categories.sideRevenue');
+  revenue('categories.sideRevenue'),
+
+  /// Money a partner put into رأس المال or took out of توزيعات الأرباح (redix-api #226).
+  partnersEquity('categories.sidePartnersEquity');
 
   const EntryKind(this.wordKey);
 
