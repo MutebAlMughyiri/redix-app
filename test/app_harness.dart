@@ -899,6 +899,9 @@ class FakeApi {
   /// The paths the app read, in order.
   final sentReads = <String>[];
 
+  /// Each request's path and the language it asked the API to answer in, `Accept-Language`, in order (redix-api findings row 660).
+  final sentLanguages = <(String, String)>[];
+
   /// Access tokens the API treats as expired, answering 401 with no body.
   final expiredAccessTokens = <String>{};
 
@@ -911,6 +914,7 @@ class FakeApi {
     if (!online || unreachable.contains(path)) {
       throw http.ClientException('offline');
     }
+    sentLanguages.add((path, request.headers['Accept-Language'] ?? ''));
     if (request.method == 'GET') {
       sentReads.add(path);
     } else if (!path.startsWith('/auth')) {

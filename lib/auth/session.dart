@@ -57,6 +57,9 @@ class Session extends ChangeNotifier {
   static const _googleVerifierKey = 'googleVerifier';
 
   var _accessToken = '';
+
+  /// The language the app shows, which every request asks the API to answer in: a built-in item named by its word in it (redix-api findings row 660).
+  var _language = '';
   var _refreshToken = '';
   var _userId = '';
   var _displayName = '';
@@ -411,7 +414,10 @@ class Session extends ChangeNotifier {
     return _changesMade != before;
   }
 
-  Map<String, String> get _authorized => {'Authorization': 'Bearer $_accessToken'};
+  /// Asks the API to answer in [language], the app's, from now on.
+  void speak(String language) => _language = language;
+
+  Map<String, String> get _authorized => {'Authorization': 'Bearer $_accessToken', if (_language.isNotEmpty) 'Accept-Language': _language};
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     final response = await _answerTo(request);

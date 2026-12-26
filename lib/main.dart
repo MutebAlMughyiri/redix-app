@@ -591,9 +591,11 @@ class _RedixAppState extends State<RedixApp> {
     row.open(_router, _notifications, _projects);
   }
 
-  /// What speaks the app's language outside it: the icon's menu and the widget (redix-app #86 R5), and the pushes (redix-app #52 R12).
+  /// What speaks the app's language outside it: the icon's menu and the widget (redix-app #86 R5), the pushes (redix-app #52 R12), and the API,
+  /// which answers in it (redix-api findings row 660).
   void _tellOutside(String language, Words words) {
     unawaited(LauncherAddEntry.showWords(words));
+    widget.session.speak(language);
     _pushes.speak(language);
   }
 
