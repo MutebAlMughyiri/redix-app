@@ -37,8 +37,8 @@
 
 | Call | When |
 | --- | --- |
-| `POST /auth/email-code`, with `Accept-Language` the phone's language | Send sign-in code; Send another code |
-| `POST /auth/email-code/finish` | Sign in |
+| `POST /auth/sign-in-code`, with `Accept-Language` the phone's language | Send sign-in code; Send another code |
+| `POST /auth/sign-in-code/finish` | Sign in |
 | `GET /auth/google/start`, in the phone's browser; `POST /auth/google/finish` | Google (redix-api #188) |
 | `POST /auth/refresh` | At start, when the phone keeps a session; when the app comes back to the screen; 30 seconds before the access token runs out, at the `accessTokenExpiresAt` of the last session answer; after a refused request (redix-api #126 R6) |
 

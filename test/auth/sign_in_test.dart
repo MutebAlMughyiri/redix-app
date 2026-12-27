@@ -114,7 +114,7 @@ void main() {
     await askForCode(tester, api, login: ' b@example.com ');
 
     final (path, body, language) = api.sentCodeRequests.single;
-    expect([path, language], ['/auth/email-code', 'ar']);
+    expect([path, language], ['/auth/sign-in-code', 'ar']);
     expect(body, {'login': 'b@example.com'});
     expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'ar signIn.codeTitle');
     expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'ar signIn.codeSent b@example.com');

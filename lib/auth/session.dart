@@ -188,7 +188,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login)});
-      final response = await timed(apiClient.post(apiUri('/auth/email-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      final response = await timed(apiClient.post(apiUri('/auth/sign-in-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
       await config.holdCodeLifetime();
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
@@ -207,7 +207,7 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
-      final response = await timed(apiClient.post(apiUri('/auth/email-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      final response = await timed(apiClient.post(apiUri('/auth/sign-in-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
       return await _opened(response);
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');

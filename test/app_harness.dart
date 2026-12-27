@@ -457,13 +457,13 @@ class FakeApi {
   /// The paths whose every request fails as the network does, like a read that takes longer than the app waits.
   final unreachable = <String>{};
 
-  /// The status and problem code `POST /auth/email-code/finish` answers; 200 opens a session, and an empty code an empty body.
+  /// The status and problem code `POST /auth/sign-in-code/finish` answers; 200 opens a session, and an empty code an empty body.
   var signInAnswer = (status: 200, code: '');
 
   /// The status and problem code `POST /auth/google/finish` answers; 200 opens a session (redix-api #188 R8).
   var googleFinishAnswer = (status: 200, code: '');
 
-  /// What the app sent to `POST /auth/email-code/finish`: the login, the install and the code.
+  /// What the app sent to `POST /auth/sign-in-code/finish`: the login, the install and the code.
   final signIns = <Map<String, dynamic>>[];
 
   /// What the app sent to `POST /auth/google/finish`: the code, the verifier and the install.
@@ -605,7 +605,7 @@ class FakeApi {
   /// What the app sent to `PUT /me`.
   final sentDetails = <Map<String, dynamic>>[];
 
-  /// The status and problem code `POST /auth/email-code`, `POST /me/email` and `POST /me/email/confirm` answer, by path; a path not named
+  /// The status and problem code `POST /auth/sign-in-code`, `POST /me/email` and `POST /me/email/confirm` answer, by path; a path not named
   /// answers as the API does when it takes the request (redix-api #127). An empty code sends none.
   final codeAnswers = <String, ({int status, String code})>{};
 
@@ -953,7 +953,7 @@ class FakeApi {
     if (path == '/me/emails') {
       return _answerEmailChoices(request);
     }
-    if (path == '/auth/email-code' || path.startsWith('/me/email')) {
+    if (path == '/auth/sign-in-code' || path.startsWith('/me/email')) {
       return _answerCode(request);
     }
     if (path == '/me') {
@@ -973,7 +973,7 @@ class FakeApi {
     if (path.startsWith('/users')) {
       return _answerUsers(request);
     }
-    if (path == '/auth/email-code/finish') {
+    if (path == '/auth/sign-in-code/finish') {
       signIns.add(_bodyOf(request));
       usesBiometrics = false;
     }
@@ -996,7 +996,7 @@ class FakeApi {
       usesBiometrics = biometricsStatus == 200 ? on : usesBiometrics;
     }
     final (status, code) = switch (path) {
-      '/auth/email-code/finish' => (signInAnswer.status, signInAnswer.code),
+      '/auth/sign-in-code/finish' => (signInAnswer.status, signInAnswer.code),
       '/auth/google/finish' => (googleFinishAnswer.status, googleFinishAnswer.code),
       '/auth/biometrics' => (biometricsStatus, 'refused'),
       _ => (refreshStatus, 'sessionExpired'),

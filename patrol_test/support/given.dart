@@ -680,8 +680,8 @@ class Given {
 
   /// Signs [email] in with the code mailed to it, as the app does, making its account if none holds it (redix-api #190 R19).
   static Future<Map<String, dynamic>> _signedIn(String email) async {
-    await _post('/auth/email-code', {'login': email, 'install': _install});
-    final session = await _post('/auth/email-code/finish', {'login': email, 'install': _install, 'code': await Pc.codeFor(email)});
+    await _post('/auth/sign-in-code', {'login': email, 'install': _install});
+    final session = await _post('/auth/sign-in-code/finish', {'login': email, 'install': _install, 'code': await Pc.codeFor(email)});
     _tokens[email] = (token: session['accessToken'] as String, at: DateTime.now());
     return session;
   }
