@@ -18,9 +18,9 @@ import 'package:redix/home/home_screen.dart';
 import '../app_harness.dart';
 
 void main() {
-  /// B's Permissions, B holding [permissions], in a project whose رأس المال has the tables خالد and سعد.
-  Future<FakeApi> openScreen(WidgetTester tester, {List<String> permissions = reader}) async {
-    final api = FakeApi()..addProject('مشروع A');
+  /// B's Permissions, B holding [permissions], opened by someone holding [openerHolds], in a project whose رأس المال has the tables خالد and سعد.
+  Future<FakeApi> openScreen(WidgetTester tester, {List<String> permissions = reader, List<String> openerHolds = managerAndFinance}) async {
+    final api = FakeApi()..addProject('مشروع A', permissions: openerHolds);
     api.addCapital('project-0', ['خالد', 'سعد']);
     final manager = api.addUser('A', email: 'owner@example.com');
     final user = api.addUser('B', email: 'b@example.com');
@@ -154,5 +154,13 @@ void main() {
 
     expect((await tableTick(tester, tableNamed(api, 'سعد'))).onChanged, isNull);
     expect(tester.widget<Text>(find.byKey(TableTicks.headingKey.subtitle)).data, contains('en permissions.managerSeesEveryTable'));
+  });
+
+  testWidgets('findings row 669: for whoever does not remove users «قراءة المشروع» stands gray, the hint saying so, and every other tick still works', (tester) async {
+    await openScreen(tester, openerHolds: [for (final name in managerAndFinance) if (name != 'removeUsers') name]);
+
+    expect(tester.widget<CheckboxListTile>(tick(Permission.readProject)).onChanged, isNull);
+    expect(tester.widget<CheckboxListTile>(tick(Permission.recordEntries)).onChanged, isNotNull);
+    expect(tester.widget<Text>(find.byKey(UserPermissionsScreen.hintKey)).data, contains('en permissions.removeUsers'));
   });
 }

@@ -1856,6 +1856,12 @@ mixin WordGetters {
   /// The word `permissions.deleteColumnsHint`.
   String get permissionsDeleteColumnsHint => text('permissions.deleteColumnsHint');
 
+  /// The word `permissions.deleteContracts`.
+  String get permissionsDeleteContracts => text('permissions.deleteContracts');
+
+  /// The word `permissions.deleteContractsHint`.
+  String get permissionsDeleteContractsHint => text('permissions.deleteContractsHint');
+
   /// The word `permissions.deleteDocuments`.
   String get permissionsDeleteDocuments => text('permissions.deleteDocuments');
 
@@ -2212,6 +2218,12 @@ mixin WordGetters {
 
   /// The word `permissions.removeApprovedEntriesHint`.
   String get permissionsRemoveApprovedEntriesHint => text('permissions.removeApprovedEntriesHint');
+
+  /// The word `permissions.removeUsers`.
+  String get permissionsRemoveUsers => text('permissions.removeUsers');
+
+  /// The word `permissions.removeUsersHint`.
+  String get permissionsRemoveUsersHint => text('permissions.removeUsersHint');
 
   /// The word `permissions.restoreEntries`.
   String get permissionsRestoreEntries => text('permissions.restoreEntries');

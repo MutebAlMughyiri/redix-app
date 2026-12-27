@@ -84,13 +84,14 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(user.displayName, key: UserPermissionsScreen.nameKey, style: theme.textTheme.titleMedium),
-                Text(partsLine([words.permissionsHint, granting]), key: UserPermissionsScreen.hintKey, style: theme.textTheme.bodySmall),
+                Text(partsLine([words.permissionsHint, granting, widget.project.refusal(Permission.removeUsers, words)]), key: UserPermissionsScreen.hintKey, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 12),
                 PermissionTicks(
                   keyOf: UserPermissionsScreen.permissionKey,
                   holds: user.holds,
-                  onChangedOf: (permission) =>
-                      granting.isNotEmpty ? null : (ticked) => showRefusalOf(context, ticked ? users.give(user, permission) : users.take(user, permission)),
+                  onChangedOf: (permission) => widget.project.refusal(permission.takeAsks, words).isNotEmpty
+                      ? null
+                      : (ticked) => showRefusalOf(context, ticked ? users.give(user, permission) : users.take(user, permission)),
                 ),
                 TableTicks(
                   heading: words.usersTables,

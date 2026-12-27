@@ -364,6 +364,13 @@ final List<Gate> _gates = [
     control: _key(UserPermissionsScreen.permissionKey(Permission.transferMoney).body),
   ),
   (
+    name: '«قراءة المشروع»\'s tick on someone\'s Permissions, which takes them out of the project (findings row 669)',
+    permission: Permission.removeUsers,
+    arrange: _aPerson,
+    steps: _openPermissions,
+    control: _key(UserPermissionsScreen.permissionKey(Permission.readProject).body),
+  ),
+  (
     name: 'A table\'s tick on someone\'s Permissions (redix-api #208 D6)',
     permission: Permission.tickTables,
     arrange: _aPerson,
@@ -450,8 +457,8 @@ void main() {
 
   test('findings row 134, redix-api #208: every permission the app reads has a gate here; readProject is membership itself, chargeAnyAccount only widens the accounts '
       'offered, seeOthersEntries only narrows the entries listed, seeVat waits on the parked VAT statement, approveSuppliers only says whether a quick-added supplier '
-      'waits, and the structure\'s and describeEntries\' controls are the web\'s alone', () {
-    final web = {for (final permission in Permission.values) if (permission.group == PermissionGroup.structure) permission, Permission.describeEntries};
+      'waits, and the structure\'s, a contract\'s Delete\'s and describeEntries\' controls are the web\'s alone', () {
+    final web = {for (final permission in Permission.values) if (permission.group == PermissionGroup.structure) permission, Permission.deleteContracts, Permission.describeEntries};
     expect({for (final gate in [..._gates, ..._appearances]) gate.permission},
         Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.seeVat, Permission.approveSuppliers, ...web}));
   });

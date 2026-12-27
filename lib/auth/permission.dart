@@ -171,6 +171,9 @@ enum Permission {
   /// Disable and enable contracts.
   disableContracts(PermissionGroup.contracts),
 
+  /// Delete a contract table holding no entry (findings row 668).
+  deleteContracts(PermissionGroup.contracts),
+
   /// Attach contracts' documents.
   attachContractDocuments(PermissionGroup.contracts),
 
@@ -227,6 +230,9 @@ enum Permission {
 
   /// Disable and enable users.
   disableUsers(PermissionGroup.users),
+
+  /// Take a person out of the project, unticking their «قراءة المشروع» (findings row 669).
+  removeUsers(PermissionGroup.users),
 
   /// See permission requests.
   seePermissionRequests(PermissionGroup.requests),
@@ -352,6 +358,10 @@ enum Permission {
 
   /// The permissions [names] name, leaving out a name this app does not know, so a permission the API adds later reads as nothing (redix-api #208 R14).
   static List<Permission> named(Iterable<Object?> names) => values.where((permission) => names.contains(permission.name)).toList();
+
+  /// What taking it from someone asks: [removeUsers] for [readProject], which takes them out of the project (findings row 669), and
+  /// [grantPermissions] for any other, as the API's users.TakeAsks says.
+  Permission get takeAsks => this == readProject ? removeUsers : grantPermissions;
 
   /// The key of the word naming it.
   String get wordKey => 'permissions.$name';
