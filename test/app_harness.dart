@@ -17,7 +17,7 @@ import 'package:redix/offline/local_store.dart';
 import 'package:redix/attachments/invoice_capture.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/biometrics.dart';
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/session.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -2441,8 +2441,8 @@ Future<void> askForCode(WidgetTester tester, FakeApi api, {String login = 'b@exa
 
 /// Types [code] on the screen the code is typed on, and signs in.
 Future<void> enterCode(WidgetTester tester, FakeApi api, {String code = '4829'}) => act(tester, api, () async {
-  await tester.enterText(find.byKey(EmailCodeScreen.codeKey), code);
-  await tester.tap(find.byKey(EmailCodeScreen.submitKey));
+  await tester.enterText(find.byKey(SignInCodeScreen.codeKey), code);
+  await tester.tap(find.byKey(SignInCodeScreen.submitKey));
 });
 
 /// Signs in as [login] with the code its email brought, as a person does.

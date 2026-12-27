@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
 import 'package:redix/legal/legal_page.dart';
@@ -45,11 +45,11 @@ void main() {
       final manager = await Given.manager();
       await $.startApp();
       await $.fillAndPressDone(SignInScreen.loginKey, manager.email);
-      await $.reach($(EmailCodeScreen.codeKey));
+      await $.reach($(SignInCodeScreen.codeKey));
       final code = await Pc.codeFor(manager.email);
-      await $.fillAndPressDone(EmailCodeScreen.codeKey, code == '000000' ? '000001' : '000000');
-      await $.says(EmailCodeScreen.messageKey, $.words.signInCodeWrong);
-      await $.fillAndPressDone(EmailCodeScreen.codeKey, code);
+      await $.fillAndPressDone(SignInCodeScreen.codeKey, code == '000000' ? '000001' : '000000');
+      await $.says(SignInCodeScreen.messageKey, $.words.signInCodeWrong);
+      await $.fillAndPressDone(SignInCodeScreen.codeKey, code);
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
 
@@ -58,7 +58,7 @@ void main() {
       await $.startApp();
       await $.askForCode(manager.email);
       await $.restartApp();
-      await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
+      await $.saysContaining(SignInCodeScreen.sentKey, manager.email);
       await $.enterCode(await Pc.codeFor(manager.email));
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
@@ -73,9 +73,9 @@ void main() {
       await Pc.restoreNetwork();
       await $(NoWordsScreen.retryKey).tap();
       await $.askForCode(manager.email);
-      await $.reach($(EmailCodeScreen.timerKey));
-      expect($(EmailCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
-      expect($.isEnabled(EmailCodeScreen.submitKey), isTrue);
+      await $.reach($(SignInCodeScreen.timerKey));
+      expect($(SignInCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
+      expect($.isEnabled(SignInCodeScreen.submitKey), isTrue);
       await $.enterCode(await Pc.codeFor(manager.email));
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
@@ -84,13 +84,13 @@ void main() {
       final manager = await Given.manager();
       await $.startApp();
       await $.askForCode(manager.email);
-      await $.reach($(EmailCodeScreen.timerKey));
+      await $.reach($(SignInCodeScreen.timerKey));
       await Future<void>.delayed(config.codeLifetime);
-      await $.says(EmailCodeScreen.timerKey, $.words.signInCodeExpired);
-      expect($.isEnabled(EmailCodeScreen.submitKey), isFalse);
-      await $.tapOn(EmailCodeScreen.anotherKey);
-      await $.until(() => $.isEnabled(EmailCodeScreen.submitKey));
-      expect($(EmailCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
+      await $.says(SignInCodeScreen.timerKey, $.words.signInCodeExpired);
+      expect($.isEnabled(SignInCodeScreen.submitKey), isFalse);
+      await $.tapOn(SignInCodeScreen.anotherKey);
+      await $.until(() => $.isEnabled(SignInCodeScreen.submitKey));
+      expect($(SignInCodeScreen.timerKey).text, isNot($.words.signInCodeExpired));
       await $.enterCode(await Pc.codeFor(manager.email));
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });
@@ -128,8 +128,8 @@ void main() {
       final manager = await Given.manager();
       await $.startApp();
       await $.askForCode(manager.email);
-      await $.saysContaining(EmailCodeScreen.sentKey, manager.email);
-      expect($.isEnabled(EmailCodeScreen.anotherKey), isTrue);
+      await $.saysContaining(SignInCodeScreen.sentKey, manager.email);
+      expect($.isEnabled(SignInCodeScreen.anotherKey), isTrue);
       await $.picture('sign-in-code');
     });
 
@@ -139,9 +139,9 @@ void main() {
       await $.askForCode(manager.email);
       final code = await Pc.codeFor(manager.email);
       await $.enterCode(code == '0000' ? '1111' : '0000');
-      await $.says(EmailCodeScreen.messageKey, $.words.signInCodeWrong);
-      expect(find.byKey(EmailCodeScreen.messageKey).hitTestable(), findsOneWidget);
-      expect($.tester.getTopLeft(find.byKey(EmailCodeScreen.messageKey)).dy, lessThan($.tester.getTopLeft(find.byKey(EmailCodeScreen.codeKey)).dy));
+      await $.says(SignInCodeScreen.messageKey, $.words.signInCodeWrong);
+      expect(find.byKey(SignInCodeScreen.messageKey).hitTestable(), findsOneWidget);
+      expect($.tester.getTopLeft(find.byKey(SignInCodeScreen.messageKey)).dy, lessThan($.tester.getTopLeft(find.byKey(SignInCodeScreen.codeKey)).dy));
       await $.enterCode(code);
       await $.reach($(ProjectsScreen.cardKey(manager.projectId)));
     });

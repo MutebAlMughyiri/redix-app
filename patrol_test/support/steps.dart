@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/session.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
@@ -148,10 +148,10 @@ extension Steps on PatrolIntegrationTester {
 
   /// Types [code] on the screen it is asked on and sends it, returning once the API has answered.
   Future<void> enterCode(String code) async {
-    await reach(this(EmailCodeScreen.codeKey));
-    await this(EmailCodeScreen.codeKey).enterText(code);
-    await tapOn(EmailCodeScreen.submitKey);
-    await answered(EmailCodeScreen.submitKey);
+    await reach(this(SignInCodeScreen.codeKey));
+    await this(SignInCodeScreen.codeKey).enterText(code);
+    await tapOn(SignInCodeScreen.submitKey);
+    await answered(SignInCodeScreen.submitKey);
   }
 
   /// Signs in from the sign-in screen with the code mailed to [email].

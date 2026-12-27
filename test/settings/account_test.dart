@@ -12,7 +12,7 @@ import 'package:redix/ui/search_icons.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/accounts/account.dart';
 import 'package:redix/accounts/accounts_screen.dart';
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_screen.dart';
@@ -266,8 +266,8 @@ void main() {
 
     await askForCode(tester, api);
     await act(tester, api, () async {
-      await tester.enterText(find.byKey(EmailCodeScreen.codeKey), '4829');
-      await tester.tap(find.byKey(EmailCodeScreen.submitKey));
+      await tester.enterText(find.byKey(SignInCodeScreen.codeKey), '4829');
+      await tester.tap(find.byKey(SignInCodeScreen.submitKey));
       for (var frame = 0; frame < 20; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         expect(find.byKey(ProjectsScreen.cardKey('project-0')), findsNothing);
@@ -315,7 +315,7 @@ void main() {
       [SignInScreen.logoKey, SignInScreen.titleKey, SignInScreen.loginKey, SignInScreen.sendCodeKey].forEach(expectFits);
 
       await askForCode(tester, api);
-      [ScreenTitle.titleKey, EmailCodeScreen.sentKey, EmailCodeScreen.codeKey, EmailCodeScreen.submitKey, EmailCodeScreen.anotherKey].forEach(expectFits);
+      [ScreenTitle.titleKey, SignInCodeScreen.sentKey, SignInCodeScreen.codeKey, SignInCodeScreen.submitKey, SignInCodeScreen.anotherKey].forEach(expectFits);
       await enterCode(tester, api);
       final runningId = running['id'] as String;
       final finishedId = finished['id'] as String;

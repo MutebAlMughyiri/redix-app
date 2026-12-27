@@ -13,7 +13,7 @@ import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../words/words.dart';
-import 'email_code_screen.dart';
+import 'sign_in_code_screen.dart';
 import 'session.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
@@ -87,7 +87,7 @@ class _SignInScreenState extends State<SignInScreen> {
       _login.text = waiting;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          unawaited(context.push(EmailCodeScreen.path, extra: waiting));
+          unawaited(context.push(SignInCodeScreen.path, extra: waiting));
         }
       });
     } else if (widget.session.canUnlock) {
@@ -118,7 +118,7 @@ class _SignInScreenState extends State<SignInScreen> {
     setState(() => _message = refusal);
     if (refusal.isEmpty) {
       unawaited(widget.localConfig.keepCodeAskedFor(_login.text));
-      unawaited(context.push(EmailCodeScreen.path, extra: _login.text));
+      unawaited(context.push(SignInCodeScreen.path, extra: _login.text));
     }
   }
 

@@ -20,9 +20,9 @@ import 'api.dart';
 import 'attachments/attachments.dart';
 import 'attachments/invoice_capture.dart';
 import 'attachments/picked_file.dart';
-import 'auth/session.dart';
-import 'auth/email_code_screen.dart';
 import 'auth/google_signed_in_screen.dart';
+import 'auth/session.dart';
+import 'auth/sign_in_code_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'config/network_inspector.dart';
 import 'contracts/contract_standings.dart';
@@ -253,9 +253,9 @@ class _RedixAppState extends State<RedixApp> {
       GoRoute(path: UpdateScreen.path, builder: (context, state) => const UpdateScreen()),
       GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: widget.session, language: widget.language, localConfig: widget.localConfig)),
       GoRoute(
-        path: EmailCodeScreen.path,
+        path: SignInCodeScreen.path,
         redirect: (context, state) => state.extra is String ? null : SignInScreen.path,
-        builder: (context, state) => EmailCodeScreen(session: widget.session, login: state.extra! as String, localConfig: widget.localConfig),
+        builder: (context, state) => SignInCodeScreen(session: widget.session, login: state.extra! as String, localConfig: widget.localConfig),
       ),
       GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(session: widget.session, link: state.uri, localConfig: widget.localConfig)),
       GoRoute(
@@ -549,13 +549,13 @@ class _RedixAppState extends State<RedixApp> {
       return HomeScreen.landingOf(session);
     }
     if (!session.isOpen) {
-      if (location == SignInScreen.path || location == EmailCodeScreen.path || location == GoogleSignedInScreen.path) {
+      if (location == SignInScreen.path || location == SignInCodeScreen.path || location == GoogleSignedInScreen.path) {
         return null;
       }
       _afterSignIn = location;
       return SignInScreen.path;
     }
-    if (location != SignInScreen.path && location != EmailCodeScreen.path) {
+    if (location != SignInScreen.path && location != SignInCodeScreen.path) {
       return null;
     }
     final asked = _afterSignIn;

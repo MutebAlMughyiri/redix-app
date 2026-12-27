@@ -6,7 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/api.dart';
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
 import 'package:redix/legal/legal_page.dart';
@@ -24,7 +24,7 @@ void main() {
   tearDown(() => config.apply({}));
   String message(WidgetTester tester) => tester.widget<Text>(find.byKey(SignInScreen.messageKey)).data!;
 
-  String codeMessage(WidgetTester tester) => tester.widget<Text>(find.byKey(EmailCodeScreen.messageKey)).data!;
+  String codeMessage(WidgetTester tester) => tester.widget<Text>(find.byKey(SignInCodeScreen.messageKey)).data!;
 
   testWidgets('without a session the app opens on sign-in', (tester) async {
     await pumpRedix(tester, FakeApi());
@@ -104,7 +104,7 @@ void main() {
     }
 
     expect(api.sentCodeRequests, isEmpty);
-    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+    expect(find.byKey(SignInCodeScreen.codeKey), findsNothing);
   });
 
   testWidgets("redix-api #190 R1, R14: Send code asks for a code in the phone's language, and opens the screen that says where it went", (tester) async {
@@ -117,7 +117,7 @@ void main() {
     expect([path, language], ['/auth/sign-in-code', 'ar']);
     expect(body, {'login': 'b@example.com'});
     expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'ar signIn.codeTitle');
-    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'ar signIn.codeSent b@example.com');
+    expect(tester.widget<Text>(find.byKey(SignInCodeScreen.sentKey)).data, 'ar signIn.codeSent b@example.com');
   });
 
   testWidgets('redix-api #190 R16: a mobile typed in Arabic digits is sent in Western digits, and the next screen names no email', (tester) async {
@@ -127,7 +127,7 @@ void main() {
     await askForCode(tester, api, login: '٠٥٠٠٠٠٠٠٠٠');
 
     expect(api.sentCodeRequests.single.$2['login'], '0500000000');
-    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'en signIn.codeSentForMobile');
+    expect(tester.widget<Text>(find.byKey(SignInCodeScreen.sentKey)).data, 'en signIn.codeSentForMobile');
   });
 
   testWidgets('FR-01, NFR-09: the right code opens home and keeps the session in secure storage', (tester) async {
@@ -151,7 +151,7 @@ void main() {
     await signIn(tester, api);
 
     expect(codeMessage(tester), 'en signIn.codeWrong');
-    expectErrorAbove(tester, EmailCodeScreen.messageKey, EmailCodeScreen.codeKey);
+    expectErrorAbove(tester, SignInCodeScreen.messageKey, SignInCodeScreen.codeKey);
     expect(find.byKey(ProjectsScreen.titleKey), findsNothing);
   });
 
@@ -175,7 +175,7 @@ void main() {
 
     await askForCode(tester, api);
 
-    final code = tester.widget<TextField>(find.byKey(EmailCodeScreen.codeKey));
+    final code = tester.widget<TextField>(find.byKey(SignInCodeScreen.codeKey));
     expect((code.keyboardType, code.autofocus, code.decoration!.labelText), (TextInputType.number, true, 'en auth.code'));
     expect(code.autofillHints, [AutofillHints.oneTimeCode]);
   });
@@ -187,7 +187,7 @@ void main() {
 
     await act(tester, api, tester.pageBack);
 
-    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+    expect(find.byKey(SignInCodeScreen.codeKey), findsNothing);
     expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).controller!.text, 'b@example.com');
   });
 
@@ -198,7 +198,7 @@ void main() {
       final api = FakeApi();
       await pumpRedix(tester, api, preferences: askedAgo(const Duration(minutes: 1)));
 
-      expect(tester.widget<Text>(find.byKey(EmailCodeScreen.sentKey)).data, 'en signIn.codeSent b@example.com');
+      expect(tester.widget<Text>(find.byKey(SignInCodeScreen.sentKey)).data, 'en signIn.codeSent b@example.com');
       await act(tester, api, tester.pageBack);
       expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).controller!.text, 'b@example.com');
       expect(api.sentCodeRequests, isEmpty);
@@ -207,7 +207,7 @@ void main() {
     testWidgets("reopened after the code's minutes, the app opens at sign-in, empty", (tester) async {
       await pumpRedix(tester, FakeApi(), preferences: askedAgo(const Duration(minutes: 3)));
 
-      expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+      expect(find.byKey(SignInCodeScreen.codeKey), findsNothing);
       expect(tester.widget<TextField>(find.byKey(SignInScreen.loginKey)).controller!.text, '');
     });
 
@@ -238,11 +238,11 @@ void main() {
     final api = FakeApi();
     await pumpRedix(tester, api);
     await askForCode(tester, api);
-    TextButton another() => tester.widget<TextButton>(find.byKey(EmailCodeScreen.anotherKey));
+    TextButton another() => tester.widget<TextButton>(find.byKey(SignInCodeScreen.anotherKey));
 
-    expect(tester.widget<Text>(find.byKey(EmailCodeScreen.anotherKey.label)).data, 'en signIn.anotherCode');
-    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
-    await act(tester, api, () => tester.tap(find.byKey(EmailCodeScreen.anotherKey)));
+    expect(tester.widget<Text>(find.byKey(SignInCodeScreen.anotherKey.label)).data, 'en signIn.anotherCode');
+    await act(tester, api, () => tester.tap(find.byKey(SignInCodeScreen.anotherKey)));
+    await act(tester, api, () => tester.tap(find.byKey(SignInCodeScreen.anotherKey)));
 
     expect(api.sentCodeRequests, hasLength(3));
     expect(another().onPressed, isNotNull);
@@ -252,10 +252,10 @@ void main() {
     final api = FakeApi();
     await pumpRedix(tester, api);
 
-    await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(SignInScreen.loginKey))).go(EmailCodeScreen.path));
+    await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(SignInScreen.loginKey))).go(SignInCodeScreen.path));
 
     expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
-    expect(find.byKey(EmailCodeScreen.codeKey), findsNothing);
+    expect(find.byKey(SignInCodeScreen.codeKey), findsNothing);
   });
 
   testWidgets('a server answer that names no refusal says the server could not sign in, never that there is no connection', (tester) async {

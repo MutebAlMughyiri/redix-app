@@ -17,11 +17,11 @@ import 'code_countdown.dart';
 import 'code_way.dart';
 import 'session.dart';
 
-/// The code the email brought, typed to sign in (UC-002, redix-api #190 R6, R14, R18): where it went, the code, and another one whenever asked for. The arrow goes
+/// The sign-in code, brought by email or by Telegram, typed to sign in (redix-api findings row 674; UC-002, redix-api #190 R6, R14, R18): where it went, the code, and another one whenever asked for. The arrow goes
 /// back to the email. By Telegram, the first-time steps and REDIX's bot stand under the sent line (redix-api #215 R19, D13).
-class EmailCodeScreen extends StatefulWidget {
+class SignInCodeScreen extends StatefulWidget {
   /// The screen signing in to [session] as [login], the email or mobile the code was asked for, on the install [localConfig] names.
-  const EmailCodeScreen({super.key, required this.session, required this.login, required this.localConfig});
+  const SignInCodeScreen({super.key, required this.session, required this.login, required this.localConfig});
 
   /// The session this screen opens.
   final Session session;
@@ -60,10 +60,10 @@ class EmailCodeScreen extends StatefulWidget {
   static const openTelegramKey = Key('signIn.openTelegram');
 
   @override
-  State<EmailCodeScreen> createState() => _EmailCodeScreenState();
+  State<SignInCodeScreen> createState() => _SignInCodeScreenState();
 }
 
-class _EmailCodeScreenState extends State<EmailCodeScreen> {
+class _SignInCodeScreenState extends State<SignInCodeScreen> {
   final _code = TextEditingController();
   var _message = '';
 
@@ -101,7 +101,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     final way = CodeWay.of(widget.login);
     return CodeCountdown(
       timeLeft: () => widget.localConfig.codeTimeLeft(config.codeLifetime),
-      lineKey: EmailCodeScreen.timerKey,
+      lineKey: SignInCodeScreen.timerKey,
       builder: (line, open) => ActOnce(
         builder: (once) => Scaffold(
           appBar: AppBar(title: Text(words.signInCodeTitle, key: ScreenTitle.titleKey)),
@@ -111,24 +111,24 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(way.sentLine(words, widget.login), key: EmailCodeScreen.sentKey),
+                  Text(way.sentLine(words, widget.login), key: SignInCodeScreen.sentKey),
                   if (way == CodeWay.telegram) ...[
                     const SizedBox(height: 8),
-                    Text(words.signInTelegramFirstTime, key: EmailCodeScreen.telegramFirstTimeKey, style: Theme.of(context).textTheme.bodySmall),
+                    Text(words.signInTelegramFirstTime, key: SignInCodeScreen.telegramFirstTimeKey, style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      key: EmailCodeScreen.openTelegramKey,
+                      key: SignInCodeScreen.openTelegramKey,
                       onPressed: widget.session.openTelegram,
                       icon: Image.asset('assets/telegram/telegram.png', width: 18, height: 18),
-                      label: Text(words.signInOpenTelegram, key: EmailCodeScreen.openTelegramKey.label),
+                      label: Text(words.signInOpenTelegram, key: SignInCodeScreen.openTelegramKey.label),
                     ),
                   ],
                   const SizedBox(height: 8),
                   line,
                   const SizedBox(height: 16),
-                  if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: EmailCodeScreen.messageKey),
+                  if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: SignInCodeScreen.messageKey),
                   TextField(
-                    key: EmailCodeScreen.codeKey,
+                    key: SignInCodeScreen.codeKey,
                     controller: _code,
                     autofocus: true,
                     keyboardType: TextInputType.number,
@@ -138,16 +138,16 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    key: EmailCodeScreen.submitKey,
+                    key: SignInCodeScreen.submitKey,
                     onPressed: open ? once(_signIn) : null,
                     style: formButtonStyle,
-                    child: Text(words.signInSubmit, key: EmailCodeScreen.submitKey.label),
+                    child: Text(words.signInSubmit, key: SignInCodeScreen.submitKey.label),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
-                    key: EmailCodeScreen.anotherKey,
+                    key: SignInCodeScreen.anotherKey,
                     onPressed: once(_sendAnother),
-                    child: Text(words.signInAnotherCode, key: EmailCodeScreen.anotherKey.label),
+                    child: Text(words.signInAnotherCode, key: SignInCodeScreen.anotherKey.label),
                   ),
                 ],
               ),

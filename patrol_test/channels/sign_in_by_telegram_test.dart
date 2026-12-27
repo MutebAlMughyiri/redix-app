@@ -1,7 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:redix/auth/email_code_screen.dart';
+import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -21,11 +21,11 @@ void main() {
       await $.reach($(SignInScreen.loginKey));
       await $(SignInScreen.loginKey).enterText(mobile);
       await $.tapOn(SignInScreen.sendCodeKey);
-      await $.says(EmailCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
-      await $.says(EmailCodeScreen.telegramFirstTimeKey, $.words.signInTelegramFirstTime);
-      await $.says(EmailCodeScreen.openTelegramKey.label, $.words.signInOpenTelegram);
-      await $.leavesTheAppBy(EmailCodeScreen.openTelegramKey);
-      await $.says(EmailCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
+      await $.says(SignInCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
+      await $.says(SignInCodeScreen.telegramFirstTimeKey, $.words.signInTelegramFirstTime);
+      await $.says(SignInCodeScreen.openTelegramKey.label, $.words.signInOpenTelegram);
+      await $.leavesTheAppBy(SignInCodeScreen.openTelegramKey);
+      await $.says(SignInCodeScreen.sentKey, $.words.signInCodeSentToTelegram);
     });
   });
 }
