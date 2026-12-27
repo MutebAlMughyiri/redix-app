@@ -57,7 +57,7 @@ void main() {
       expect(text(tester, TablePicker.optionKey(capital).title), 'شريك أ');
     });
 
-    testWidgets('redix-api #226 G2, findings row 659: رأس المال is named by its word in the person\'s language, in the list, the search and the field', (tester) async {
+    testWidgets('redix-api #226 G2, findings rows 659 and 662: رأس المال shows as the API names it in the person\'s language, in the list, the search and the field', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 

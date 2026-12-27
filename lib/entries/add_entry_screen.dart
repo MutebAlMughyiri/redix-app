@@ -507,7 +507,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   Future<String> _record(bool submit) async {
-    final title = _table.labelIn(Words.of(context));
+    final title = _table.label;
     final refusal = _asks(ColumnHolds.file) ? await whileBusy(context, _file.keep(widget.attachments)) : '';
     if (refusal == 'attachments.noConnection') {
       return widget.recording.keep(_body(submit), _file.picked, editing: widget.editingId, title: title, details: _supplier.name);

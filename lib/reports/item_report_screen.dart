@@ -178,7 +178,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.nameIn(words), reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
+        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
       ),
       for (final table in report.tables)
         if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children))
@@ -196,11 +196,11 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
         return SearchScope(
           onTyped: (typed) => setState(() => _typed = typed),
           child: Scaffold(
-            appBar: AppBar(title: ScreenTitle(report.nameIn(words), subject: report.categoryHoldsOthers ? report.categoryName : widget.project.name), actions: const [SearchIcons()]),
+            appBar: AppBar(title: ScreenTitle(report.itemName, subject: report.categoryHoldsOthers ? report.categoryName : widget.project.name), actions: const [SearchIcons()]),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SearchLine(hint: words.commonSearchIn.fill([report.nameIn(words)])),
+                SearchLine(hint: words.commonSearchIn.fill([report.itemName])),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(16),

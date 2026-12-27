@@ -52,5 +52,5 @@ class TablePicker extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => PickerField(key: key.field, label: Words.of(context).entriesTable, value: chosen.labelIn(Words.of(context)), onTap: () => _choose(context));
+  Widget build(BuildContext context) => PickerField(key: key.field, label: Words.of(context).entriesTable, value: chosen.label, onTap: () => _choose(context));
 }

@@ -1,8 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../words/words.dart';
-
 /// The side of the summary an item is on (FR-38), as the API names it (redix-api #193 R21, #226 D0).
 enum Side {
   /// What is spent.
@@ -24,10 +22,7 @@ enum BuiltIn {
   capital,
 
   /// توزيعات الأرباح, whose tables are what each partner took out.
-  distributions;
-
-  /// The item's name in [words]: a built-in item's is its word, as the web names it, and any other keeps [typed], as it was typed.
-  String nameIn(String typed, Words words) => this == none ? typed : words.text('items.$name');
+  distributions,
 }
 
 /// An item (البند) under a category, as the API answers it.

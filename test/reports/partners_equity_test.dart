@@ -43,7 +43,7 @@ void main() {
   Future<FakeApi> openBuiltIn(WidgetTester tester, String builtIn, List<Map<String, Object>> tables, {bool showsShares = false}) async {
     final api = await openHome(tester, (api) {
       api.itemReportAnswer = {
-        'itemName': builtIn == 'capital' ? 'رأس المال' : 'توزيعات الأرباح',
+        'itemName': 'en items.$builtIn',
         'categoryName': '', 'categoryHoldsOthers': false,
         'total': -400,
         'showsTablePercentages': showsShares,

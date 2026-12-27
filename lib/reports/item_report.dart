@@ -164,7 +164,7 @@ class ItemReportFigures {
   /// Nothing yet.
   ItemReportFigures.none() : itemName = '', categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, builtIn = BuiltIn.none, tables = const [];
 
-  /// The item's name.
+  /// The item's name, as the API names it to the reader: a built-in item's by its word in their language (findings row 660).
   final String itemName;
 
   /// Its category.
@@ -181,9 +181,6 @@ class ItemReportFigures {
 
   /// Which built-in item it is, if any.
   final BuiltIn builtIn;
-
-  /// Its name in [words], a built-in item's its word (redix-api #226).
-  String nameIn(Words words) => builtIn.nameIn(itemName, words);
 
   /// Its tables, in their order.
   final List<TableReport> tables;

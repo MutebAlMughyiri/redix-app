@@ -6,13 +6,12 @@ import '../auth/session.dart';
 import '../structure/category.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
-import '../words/words.dart';
 
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,
 /// a revenue item's revenue, and a partner's table the partners' equity (redix-api #226). Every entry asks the same things; what a table adds is answered here and nowhere else.
 class EntryTable {
-  /// The table the API describes in [json], of the item [itemId] named [itemName] on [side], the built-in item [builtIn] or none.
-  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.side, required this.builtIn})
+  /// The table the API describes in [json], of the item [itemId] named [itemName] on [side].
+  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.side})
     : id = json['id'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
@@ -20,7 +19,7 @@ class EntryTable {
       requiredKeys = (json['requiredKeys'] as List<dynamic>).cast<String>();
 
   /// No table chosen yet.
-  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', side = Side.expenses, builtIn = BuiltIn.none, columnKeys = const [], requiredKeys = const [];
+  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', side = Side.expenses, columnKeys = const [], requiredKeys = const [];
 
   /// The table's id, a contract's own.
   final String id;
@@ -34,14 +33,11 @@ class EntryTable {
   /// Its item.
   final String itemId;
 
-  /// Its item's name, as it was typed.
+  /// Its item's name, as the API names it to the reader: a built-in item's by its word in their language (findings row 662).
   final String itemName;
 
   /// Its item's side, which says what its entries are.
   final Side side;
-
-  /// Which built-in item its item is, or none.
-  final BuiltIn builtIn;
 
   /// The keys of the project's columns it ticks, which an entry in it is asked, in their order, as the API says (FR-41, redix-api #196 R3).
   final List<String> columnKeys;
@@ -68,12 +64,9 @@ class EntryTable {
   /// True for a contract's payments, which show the contract's figures.
   bool get asksContract => kind == ItemTableKind.contract;
 
-  /// What a field shows of it in [words]: the table, then its sheet, the item, in brackets, as Contractor A (دفعات العظم) (the owner, 7 Nov 2026), a built-in item by its word
-  /// (redix-api #226 G2, findings row 659), as the web's tableLabel; one named as its item, its name alone (redix-api #193, R30).
-  String labelIn(Words words) {
-    final item = builtIn.nameIn(itemName, words);
-    return name == item ? name : '$name ($item)';
-  }
+  /// What a field shows of it: the table, then its sheet, the item, in brackets, as Contractor A (دفعات العظم) (the owner, 7 Nov 2026), as the web's tableLabel; one named
+  /// as its item, its name alone (redix-api #193, R30).
+  String get label => name == itemName ? name : '$name ($itemName)';
 
   /// True for the table named as its item, which shows as its item's row.
   bool get isNamedAfterItem => kind == ItemTableKind.table && name == itemName;
@@ -83,22 +76,16 @@ class EntryTable {
 class TableItem {
   /// The item the API describes in [json].
   TableItem.fromJson(Map<String, dynamic> json)
-    : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, Side.values.byName(json['side'] as String), BuiltIn.values.byName(json['builtIn'] as String));
+    : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, Side.values.byName(json['side'] as String));
 
-  TableItem._(this.id, this.name, List<dynamic> tables, Side side, this.builtIn)
-    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, side: side, builtIn: builtIn)];
+  TableItem._(this.id, this.name, List<dynamic> tables, Side side)
+    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, side: side)];
 
   /// The item's id.
   final String id;
 
-  /// The item's name, as it was typed.
+  /// The item's name, as the API names it to the reader: a built-in item's by its word in their language (findings row 662).
   final String name;
-
-  /// Which built-in item it is, or none.
-  final BuiltIn builtIn;
-
-  /// Its name in [words]: a built-in item's word, any other's as it was typed (redix-api #226 G2, findings row 659).
-  String nameIn(Words words) => builtIn.nameIn(name, words);
 
   /// Its tables.
   final List<EntryTable> tables;

@@ -1583,7 +1583,7 @@ class FakeApi {
     final active = (contracts[projectId] ?? const <Map<String, Object>>[]).where((contract) => contract['isActive']! as bool).toList();
     Map<String, Object> itemOf(String id, Object name, {required String side, String builtIn = 'none'}) => {
       'id': id,
-      'name': name,
+      'name': builtIn == 'none' ? name : 'en items.$builtIn',
       'side': side,
       'builtIn': builtIn,
       'tables': [

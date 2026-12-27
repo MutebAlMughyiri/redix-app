@@ -34,16 +34,16 @@ class _TableSheetState extends State<TableSheet> {
     widget.tables.loadOnOpenOnce();
   }
 
-  /// The tables of [item] on offer that the search keeps: all of them when the item's name in [words] holds what was typed, otherwise those whose own name does, in one
+  /// The tables of [item] on offer that the search keeps: all of them when the item's name holds what was typed, otherwise those whose own name does, in one
   /// spelling.
-  List<EntryTable> _keptOf(TableItem item, Words words) {
+  List<EntryTable> _keptOf(TableItem item) {
     bool holds(String name) => sameSpelling(name).contains(_typed);
     final offered = item.tables.where(widget.keeps).toList();
-    return holds(item.nameIn(words)) ? offered : offered.where((table) => holds(table.name)).toList();
+    return holds(item.name) ? offered : offered.where((table) => holds(table.name)).toList();
   }
 
-  /// The table named as the item, or the item's name in [words] when there is none, and under it each of its other [kept] tables.
-  List<Widget> _rowsOf(TableItem item, List<EntryTable> kept, Words words) {
+  /// The table named as the item, or the item's name when there is none, and under it each of its other [kept] tables.
+  List<Widget> _rowsOf(TableItem item, List<EntryTable> kept) {
     final general = kept.where((table) => table.isNamedAfterItem);
     ListTile row(EntryTable table, String title, {double indent = 16}) => ListTile(
       key: TablePicker.optionKey(table.id),
@@ -52,7 +52,7 @@ class _TableSheetState extends State<TableSheet> {
       onTap: () => Navigator.of(context).pop(table),
     );
     return [
-      if (general.isEmpty) ListTile(key: TablePicker.itemKey(item.id), title: Text(item.nameIn(words), key: TablePicker.itemKey(item.id).title), enabled: false) else row(general.first, item.nameIn(words)),
+      if (general.isEmpty) ListTile(key: TablePicker.itemKey(item.id), title: Text(item.name, key: TablePicker.itemKey(item.id).title), enabled: false) else row(general.first, item.name),
       for (final table in kept.where((table) => !table.isNamedAfterItem)) row(table, table.name, indent: 40),
     ];
   }
@@ -77,7 +77,7 @@ class _TableSheetState extends State<TableSheet> {
             ),
             ListenableBuilder(
               listenable: widget.tables,
-              builder: (context, _) => widget.tables.all.any((category) => category.items.any((item) => _keptOf(item, words).isNotEmpty)) || widget.tables.all.isEmpty
+              builder: (context, _) => widget.tables.all.any((category) => category.items.any((item) => _keptOf(item).isNotEmpty)) || widget.tables.all.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
                       padding: const EdgeInsets.all(16),
@@ -89,14 +89,14 @@ class _TableSheetState extends State<TableSheet> {
                 list: widget.tables,
                 emptyText: words.categoriesEmpty,
                 itemBuilder: (category) {
-                  final items = [for (final item in category.items) (item, _keptOf(item, words))].where((pair) => pair.$2.isNotEmpty).toList();
+                  final items = [for (final item in category.items) (item, _keptOf(item))].where((pair) => pair.$2.isNotEmpty).toList();
                   return items.isEmpty
                       ? const SizedBox.shrink()
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (!category.standsAlone) Text(category.name, key: TablePicker.categoryKey(category.name), style: Theme.of(context).textTheme.titleSmall),
-                            for (final (item, kept) in items) ..._rowsOf(item, kept, words),
+                            for (final (item, kept) in items) ..._rowsOf(item, kept),
                           ],
                         );
                 },
