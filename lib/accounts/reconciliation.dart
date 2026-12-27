@@ -67,6 +67,10 @@ class ReconciliationFigures {
   /// the difference (findings row 588), as the API works out a kept count; this is the preview of it as typed.
   double countedTotal(Map<String, double> counted) => balances.fold(unlistedBooks, (sum, row) => sum + (counted[row.accountId] ?? row.booksBalance));
 
+  /// What a count holding [counted] differs from the surplus: its counted total less the surplus, the preview of the API's
+  /// accounts.Reconciliation.DifferenceOf (findings row 605).
+  double differenceOf(Map<String, double> counted) => countedTotal(counted) - surplus;
+
   /// True once a check was done.
   bool get wasChecked => at.year > 1;
 }

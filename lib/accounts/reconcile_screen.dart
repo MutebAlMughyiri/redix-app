@@ -69,10 +69,10 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
   }
 
   /// The count as typed: an account left empty, or holding no number, at its books balance (findings row 588).
-  double get _total => widget.reconciliations.value.countedTotal({
+  Map<String, double> get _counted => {
     for (final MapEntry(key: accountId, value: field) in _fields.entries)
       if (!parseNumber(field.text).isNaN) accountId: parseNumber(field.text),
-  });
+  };
 
   /// The accounts typed, each with its figure: one left empty is left out of the count and shows unchecked (the owner, 24 Nov 2026, redix-api #107 D1).
   Map<String, double> get _typedBalances => {
@@ -120,8 +120,8 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
                   Text(labelled(words.reconciliationsBooks, formatMoney(row.booksBalance)), key: ReconcileScreen.booksKey(row.accountId), style: theme.textTheme.bodySmall),
                 ],
               ),
-            Text(labelled(words.reconciliationsActualTotal, formatMoney(_total)), key: ReconcileScreen.totalKey),
-            Text(labelled(words.reconciliationsDifference, formatMoney(_total - figures.surplus)), key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
+            Text(labelled(words.reconciliationsActualTotal, formatMoney(figures.countedTotal(_counted))), key: ReconcileScreen.totalKey),
+            Text(labelled(words.reconciliationsDifference, formatMoney(figures.differenceOf(_counted))), key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
             ActOnce(
               builder: (once) => reasonedButton(
                 FilledButton.new,
