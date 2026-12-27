@@ -2930,6 +2930,9 @@ mixin WordGetters {
   /// The word `registered.title`.
   String get registeredTitle => text('registered.title');
 
+  /// The word `reports.accountsTotal`.
+  String get reportsAccountsTotal => text('reports.accountsTotal');
+
   /// The word `reports.categoryAndItem`.
   String get reportsCategoryAndItem => text('reports.categoryAndItem');
 

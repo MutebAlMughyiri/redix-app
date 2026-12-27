@@ -91,6 +91,7 @@ class PeriodicReportFigures {
       distributions = (json['distributions'] as num).toDouble(),
       surplus = (json['surplus'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
+      reconciledAt = momentOf(json['reconciledAt'] as String),
       waiting = WaitingFigures.ofReport(json);
 
   /// Nothing yet.
@@ -111,6 +112,7 @@ class PeriodicReportFigures {
       distributions = 0,
       surplus = 0,
       reconciliationDifference = 0,
+      reconciledAt = DateTime(1),
       waiting = const WaitingFigures.none();
 
   /// Its number.
@@ -119,7 +121,7 @@ class PeriodicReportFigures {
   /// When it was issued.
   final DateTime issuedAt;
 
-  /// Each account's real balance.
+  /// Each account as the approved entries said at the issue (redix-api #227); one issued earlier, as last counted.
   final List<ReportLine> accounts;
 
   /// Their total.
@@ -158,8 +160,14 @@ class PeriodicReportFigures {
   /// The surplus.
   final double surplus;
 
-  /// The reconciliation difference.
+  /// The difference the latest count found, which no entry approved after it moves (redix-api #227).
   final double reconciliationDifference;
+
+  /// When the latest count found it, the year 1 for no count or a report issued before (redix-api #227 D3).
+  final DateTime reconciledAt;
+
+  /// Whether a count found [reconciliationDifference] on [reconciledAt].
+  bool get wasReconciled => reconciledAt.year > 1;
 
   /// What waited for approval when it was issued, as the summary's two figures (redix-api findings row 410).
   final WaitingFigures waiting;

@@ -72,6 +72,10 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     );
   }
 
+  /// «فرق المطابقة» with the day the count found it, as the report's PDF says it (redix-api #227 D3); none for no count or a report issued before.
+  String _reconciled(Words words, PeriodicReportFigures report) =>
+      report.wasReconciled ? '${words.reconciliationsDifference} (${formatDate(widget.project.clockOf(report.reconciledAt))})' : words.reconciliationsDifference;
+
   Widget _section(String name, String title, List<Widget> lines) => Card.outlined(
     key: PeriodicReportScreen.sectionKey(name),
     margin: const EdgeInsets.only(bottom: 12),
@@ -101,7 +105,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
         ),
         _section('accounts', words.accountsTitle, [
           for (final (number, account) in report.accounts.indexed) _line(PeriodicReportScreen.lineKey('accounts', '$number'), account.label, account.amount),
-          _line(PeriodicReportScreen.lineKey('accounts', 'total'), words.reconciliationsActualTotal, report.accountsTotal, isStrong: true),
+          _line(PeriodicReportScreen.lineKey('accounts', 'total'), words.reportsAccountsTotal, report.accountsTotal, isStrong: true),
         ]),
         _section('expenses', words.summaryExpenses, [
           _line(PeriodicReportScreen.lineKey('expenses', 'previous'), words.reportsPrevious, report.previousExpenses),
@@ -124,7 +128,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
         ]),
         _section('surplus', words.reportsSurplus, [
           _line(PeriodicReportScreen.surplusKey, words.reportsSurplus, report.surplus, isStrong: true),
-          _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), words.reconciliationsDifference, report.reconciliationDifference),
+          _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), _reconciled(words, report), report.reconciliationDifference),
           if (report.waiting.expensesCount > 0)
             _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), counted(words.reportsPendingExpenses, report.waiting.expensesCount), report.waiting.expensesAmount),
           if (report.waiting.revenueCount > 0)
