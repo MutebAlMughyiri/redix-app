@@ -153,7 +153,9 @@ class PartnerShare {
 class ItemReportFigures {
   /// A report as the API answers it.
   ItemReportFigures.fromJson(Map<String, dynamic> json)
-    : itemName = json['itemName'] as String,
+    : itemId = json['itemId'] as String,
+      itemName = json['itemName'] as String,
+      side = Side.values.byName(json['side'] as String),
       categoryName = json['categoryName'] as String,
       categoryHoldsOthers = json['categoryHoldsOthers'] as bool,
       total = (json['total'] as num).toDouble(),
@@ -162,10 +164,16 @@ class ItemReportFigures {
       tables = [for (final table in json['tables'] as List<dynamic>) TableReport.fromJson(table as Map<String, dynamic>)];
 
   /// Nothing yet.
-  ItemReportFigures.none() : itemName = '', categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, builtIn = BuiltIn.none, tables = const [];
+  ItemReportFigures.none() : itemId = '', itemName = '', side = Side.expenses, categoryName = '', categoryHoldsOthers = false, total = 0, showsTablePercentages = false, builtIn = BuiltIn.none, tables = const [];
+
+  /// The item's id.
+  final String itemId;
 
   /// The item's name, as the API names it to the reader: a built-in item's by its word in their language (findings row 660).
   final String itemName;
+
+  /// The side it is on, whose permission entering into it needs (redix-api #228).
+  final Side side;
 
   /// Its category.
   final String categoryName;

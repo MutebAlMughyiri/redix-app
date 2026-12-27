@@ -4,6 +4,7 @@
 import '../api.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
+import '../structure/category.dart';
 
 /// One item's total (BR-02).
 class ItemTotal {
@@ -64,15 +65,18 @@ class CategoryTotal {
 /// A side of a project's figures: what came in or what went out (deep review, 9 Nov 2026).
 enum SummarySide {
   /// The revenue.
-  revenue('summary.revenue', categoriesOf: _revenueCategories, totalOf: _revenue),
+  revenue('summary.revenue', side: Side.revenue, categoriesOf: _revenueCategories, totalOf: _revenue),
 
   /// The expenses.
-  expenses('summary.expenses', categoriesOf: _expenseCategories, totalOf: _expenses);
+  expenses('summary.expenses', side: Side.expenses, categoriesOf: _expenseCategories, totalOf: _expenses);
 
-  const SummarySide(this.wordKey, {required this.categoriesOf, required this.totalOf});
+  const SummarySide(this.wordKey, {required this.side, required this.categoriesOf, required this.totalOf});
 
   /// The word naming this side: الإيرادات or المصروفات.
   final String wordKey;
+
+  /// The side of the items it shows, whose tables its «إضافة قيد» opens on (redix-api #228 R13).
+  final Side side;
 
   /// This side's categories in a project's figures (redix-api #225 row 647).
   final List<CategoryTotal> Function(SummaryFigures figures) categoriesOf;

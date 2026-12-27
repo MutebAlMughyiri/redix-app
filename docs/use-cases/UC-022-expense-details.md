@@ -53,6 +53,7 @@ Tests are in `test/entries/add_entry_test.dart`, with the payment's in `add_entr
 | Rule | Code | Test |
 | --- | --- | --- |
 | R5: one إضافة قيد button at the bottom of the home opens the screen | `HomeScreen` | `entries_test`: R5 |
+| redix-api #228: a report screen's «إضافة قيد» opens it starting in the table it names (`?table=`), chosen once the tables on offer hold it, the list whole | `AddEntryScreen.tableId`, `AddEntryScreen.tablePathOf` | `report_add_entry_test.dart`: R7, R10 |
 | R10: the table decides the kind: an item's table takes the purchase, and the field names it as the table and then its item, مواد (البلاط) | `TablePicker`, `EntryTable.label` | R10: an item's named table |
 | R10, R11: a contract's table takes a contractor payment, sent with its contract's table | `_body`, `EntryTable.id` | `add_entry_contract_test`: R10, R11 |
 | R7: only tables taking a purchase or a contractor payment are offered | `GET /entry-tables` | redix-api's UC-022 |

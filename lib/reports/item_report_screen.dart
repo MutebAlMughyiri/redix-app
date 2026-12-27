@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
+import '../entries/add_entry_button.dart';
+import '../entries/entry_tables.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
@@ -31,14 +33,20 @@ import '../ui/row_stripe.dart';
 /// Contracts opens it (the owner, 12 Nov 2026). The search line over them keeps the rows holding what was typed, and every row of a table whose own name holds it (redix-app #104);
 /// the totals stay the item's.
 class ItemReportScreen extends StatefulWidget {
-  /// The report at [address], an item's or a contract's, of [project], read through [report].
-  const ItemReportScreen({super.key, required this.project, required this.address, required this.report, required this.files});
+  /// The report at [address], an item's or the contract [contractId]'s, of [project], read through [report], its «إضافة قيد» opening on one of [tables].
+  const ItemReportScreen({super.key, required this.project, required this.address, required this.report, required this.files, required this.tables, this.contractId = ''});
 
   /// The report's address on the API, which its files are named after.
   final String address;
 
   /// The way to its files.
   final ReportFiles files;
+
+  /// The tables on offer, which its «إضافة قيد» opens on (redix-api #228).
+  final EntryTables tables;
+
+  /// The contract whose table it holds alone; empty for an item's report.
+  final String contractId;
 
   /// The address of the screen.
   static const path = '/projects/:projectId/reports/items/:itemId';
@@ -54,6 +62,9 @@ class ItemReportScreen extends StatefulWidget {
 
   /// The item's total.
   static const totalKey = Key('itemReport.total');
+
+  /// «إضافة قيد», at the top beside the files (redix-api #228).
+  static const addEntryKey = Key('itemReport.addEntry');
 
   /// The total of the table [id].
   static Key tableTotalKey(String id) => Key('itemReport.tableTotal.$id');
@@ -170,7 +181,11 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     ];
   }
 
-  /// The report as [report] holds it: the item's total, its files, and the tables holding what was typed.
+  /// Whether [table] is this screen's, which its «إضافة قيد» may open on: the contract's own, or any of the item's, one holding nothing yet included though the
+  /// report leaves it out (redix-api #228).
+  bool _holds(ItemReportFigures report, EntryTable table) => widget.contractId.isEmpty ? table.itemId == report.itemId : table.id == widget.contractId;
+
+  /// The report as [report] holds it: the item's total, «إضافة قيد» and its files, and the tables holding what was typed.
   Widget _report(ItemReportFigures report, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -178,7 +193,14 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            AddEntryButton(buttonKey: ItemReportScreen.addEntryKey, project: widget.project, tables: widget.tables, side: report.side, holds: (table) => _holds(report, table)),
+            ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
+          ],
+        ),
       ),
       for (final table in report.tables)
         if (ListSearch.groupOf(table.name, table.rows, _textOf, _typed) case (isShown: true, :final children))

@@ -72,6 +72,7 @@ class AddEntryScreen extends StatefulWidget {
     this.editingId = '',
     this.isReading = false,
     this.rejectionReason = '',
+    this.tableId = '',
     required this.sharedFile,
     required this.project,
     required this.recording,
@@ -100,6 +101,9 @@ class AddEntryScreen extends StatefulWidget {
 
   /// Why it was rejected; empty otherwise.
   final String rejectionReason;
+
+  /// The table a new entry starts in, as a report screen's «إضافة قيد» names it (redix-api #228); empty to start in none. The list stays whole.
+  final String tableId;
 
   /// The project the entry belongs to.
   final Project project;
@@ -149,6 +153,9 @@ class AddEntryScreen extends StatefulWidget {
 
   /// The route of a new entry in the project [projectId].
   static String pathOf(String projectId) => '/projects/$projectId/entries/new';
+
+  /// The route of a new entry in the project [projectId] starting in the table [tableId] (redix-api #228).
+  static String tablePathOf(String projectId, String tableId) => '/projects/$projectId/entries/new?table=$tableId';
 
   /// The route of a new entry in the project [projectId] with the shared file.
   static String sharedPathOf(String projectId) => '/projects/$projectId/entries/new?shared=1';
@@ -319,6 +326,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       widget.accounts.loadOnOpen();
       widget.revenueAccounts.loadOnOpen();
     }
+    if (widget.tableId.isNotEmpty) {
+      widget.tables.addListener(_chooseNamedTable);
+    }
     widget.paymentMethods.loadOnOpen();
     widget.columns.loadOnOpen();
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
@@ -326,6 +336,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   @override
   void dispose() {
+    widget.tables.removeListener(_chooseNamedTable);
     for (final controller in [_amount, _description]) {
       controller.dispose();
     }
@@ -381,6 +392,15 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       return;
     }
     setState(() => _file.take(file));
+  }
+
+  /// Puts a new entry in the table [AddEntryScreen.tableId] names once the tables on offer hold it, then listens no more (redix-api #228).
+  void _chooseNamedTable() {
+    final named = widget.tables.tableOf(widget.tableId);
+    if (!named.isNone) {
+      widget.tables.removeListener(_chooseNamedTable);
+      _chooseTable(named);
+    }
   }
 
   /// Puts the entry in [table]; what was typed under a column it asks too stays.

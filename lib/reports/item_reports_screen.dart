@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
+import '../entries/add_entry_button.dart';
+import '../entries/entry_tables.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
@@ -27,14 +29,17 @@ import '../ui/row_stripe.dart';
 /// the side, opening on its items with theirs, each opening its report; an item standing alone is a row among them. The home's card shows the same categories and opens none of them. The search line over them keeps a
 /// category whose name, or an item's, holds what was typed, open on those items, or on all of them when its own name holds it (redix-app #104).
 class ItemReportsScreen extends StatefulWidget {
-  /// The items of [project] on its [side], named by its [summary]'s figures.
-  const ItemReportsScreen({super.key, required this.project, required this.summary, required this.side});
+  /// The items of [project] on its [side], named by its [summary]'s figures, its «إضافة قيد» opening on one of [tables].
+  const ItemReportsScreen({super.key, required this.project, required this.summary, required this.side, required this.tables});
 
   /// The screen's route.
   static const path = '/projects/:projectId/item-reports/:side';
 
   /// The route of the item reports of the project [projectId] on its [side].
   static String pathOf(String projectId, SummarySide side) => '/projects/$projectId/item-reports/${side.name}';
+
+  /// «إضافة قيد», at the top (redix-api #228).
+  static const addEntryKey = Key('itemReports.addEntry');
 
   /// The way into the report of the item [id].
   static Key itemKey(String id) => Key('itemReports.item.$id');
@@ -50,6 +55,9 @@ class ItemReportsScreen extends StatefulWidget {
 
   /// What it shows: the expenses or the revenue.
   final SummarySide side;
+
+  /// The tables on offer, the first of the side's opened by its «إضافة قيد» (redix-api #228 R13).
+  final EntryTables tables;
 
   @override
   State<ItemReportsScreen> createState() => _ItemReportsScreenState();
@@ -149,6 +157,13 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
                     padding: const EdgeInsets.all(16),
                     physics: ApiListBody.physics,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AddEntryButton(buttonKey: ItemReportsScreen.addEntryKey, project: widget.project, tables: widget.tables, side: side.side, holds: (table) => table.side == side.side),
+                        ),
+                      ),
                       for (final category in side.categoriesOf(figures))
                         if (ListSearch.groupOf(category.name, category.items, (item) => item.name, _typed) case (isShown: true, :final children))
                           category.standsAlone ? _item(category.items.single) : _category(category, children, side.totalOf(figures)),

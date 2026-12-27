@@ -119,5 +119,8 @@ class EntryTables extends ApiList<TableCategory> {
   EntryTables(Session session, String projectId) : super(session, '/projects/$projectId/entry-tables', 'categories', TableCategory.fromJson);
 
   /// The table [id]; none when it is not on offer.
-  EntryTable tableOf(String id) => all.expand((category) => category.items).expand((item) => item.tables).where((table) => table.id == id).firstOrNull ?? EntryTable.none();
+  EntryTable tableOf(String id) => firstOf((table) => table.id == id);
+
+  /// The first table on offer that [holds] keeps, in the API's order; none when there is none: the table a report screen's «إضافة قيد» opens on (redix-api #228).
+  EntryTable firstOf(bool Function(EntryTable table) holds) => all.expand((category) => category.items).expand((item) => item.tables).where(holds).firstOrNull ?? EntryTable.none();
 }

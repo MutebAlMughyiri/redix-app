@@ -1573,9 +1573,12 @@ class FakeApi {
 
   /// Every table an entry may go into, as `GET /entry-tables` answers (redix-app #84, redix-api #101, #193): by active category, each active item with its tables, its active
   /// contracts' among them. A contract on an item the test never added to a category is listed under one category of its own. A revenue item's tables are whoever records
-  /// revenue's, a built-in item's whoever records the partners' equity's (redix-api #226 D9), or everyone's when [everyTable].
+  /// revenue's, a built-in item's whoever records the partners' equity's (redix-api #226 D9), or everyone's when [everyTable]; a table unticked for the signed-in user
+  /// is left out unless [everyTable] (redix-api #106 R5).
   List<Map<String, Object>> entryTablesOf(String projectId, {bool everyTable = false}) {
-    final permissions = projects.singleWhere((project) => project['id'] == projectId)['permissions']! as List<String>;
+    final project = projects.singleWhere((project) => project['id'] == projectId);
+    final permissions = project['permissions']! as List<String>;
+    final unseen = (project['unseenTables']! as List<Object>).cast<String>();
     bool records(String side) => everyTable || switch (Side.values.byName(side)) {
       Side.expenses => true,
       Side.revenue => permissions.contains('recordRevenue'),
@@ -1590,14 +1593,15 @@ class FakeApi {
       'tables': [
         if (records(side))
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
-            {
-              for (final key in ['id', 'kind', 'name']) key: table[key]!,
-              'columnKeys': [for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String))) column['key']! as String],
-              'requiredKeys': [
-                for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String)))
-                  if (column['isRequired'] == true) column['key']! as String,
-              ],
-            },
+            if (everyTable || !unseen.contains(table['id']))
+              {
+                for (final key in ['id', 'kind', 'name']) key: table[key]!,
+                'columnKeys': [for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String))) column['key']! as String],
+                'requiredKeys': [
+                  for (final column in columnsAt(_ticksPath(projectId, table['setId']! as String)))
+                    if (column['isRequired'] == true) column['key']! as String,
+                ],
+              },
       ],
     };
 
@@ -2073,7 +2077,7 @@ class FakeApi {
     }
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);
-      return _json({'builtIn': BuiltIn.none.name, ...itemReportAnswer}, 200);
+      return _json({'itemId': segments[4], 'side': Side.expenses.name, 'builtIn': BuiltIn.none.name, ...itemReportAnswer}, 200);
     }
     if (segments.length == 4 && segments[2] == 'reconciliations' && segments[3] == 'latest') {
       return _json(reconciliationAnswer, 200);

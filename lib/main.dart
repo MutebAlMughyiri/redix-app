@@ -411,6 +411,7 @@ class _RedixAppState extends State<RedixApp> {
           project: _projectOf(state),
           summary: _summaryOf(state.projectId),
           side: SummarySide.values.firstWhere((side) => side.name == state.part('side'), orElse: () => SummarySide.expenses),
+          tables: _entryTablesOf(state.projectId),
         ),
       ),
       GoRoute(
@@ -485,6 +486,7 @@ class _RedixAppState extends State<RedixApp> {
     editingId: state.query('entry'),
     isReading: state.uri.queryParameters.containsKey('read'),
     rejectionReason: state.query('reason'),
+    tableId: state.query('table'),
     project: project,
     recording: _recordingOf(projectId),
     tables: _entryTablesOf(projectId),
@@ -506,6 +508,8 @@ class _RedixAppState extends State<RedixApp> {
     address: state.uri.path,
     report: _itemReportAt(state.uri.path),
     files: _reportFiles,
+    tables: _entryTablesOf(state.projectId),
+    contractId: state.part('contractId'),
   );
 
   /// Where «إضافة قيد» from the icon or the widget lands (redix-app #86, the rule), once the projects are read, so a start from the launcher knows whether the person may still
