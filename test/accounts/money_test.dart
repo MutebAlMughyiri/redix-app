@@ -39,11 +39,12 @@ void main() {
 
   String details(WidgetTester tester, String id) => tester.widget<Text>(find.byKey(AccountsScreen.detailsKey(id))).data!;
 
-  Map<String, Object> reconciled(double surplus, double total, {List<Map<String, Object>> balances = const []}) => {
+  Map<String, Object> reconciled(double surplus, double total, {List<Map<String, Object>> balances = const [], double unlistedBooks = 0}) => {
     'at': '2026-11-05T10:00:00Z',
     'surplus': surplus,
     'actualTotal': total,
     'difference': total - surplus,
+    'unlistedBooks': unlistedBooks,
     'balances': balances,
   };
 
@@ -167,6 +168,39 @@ void main() {
         {'accountId': 'account-a', 'actualBalance': 700.0},
         {'accountId': 'account-b', 'actualBalance': 200.5},
       ]);
+    });
+
+    testWidgets('findings row 588: an account left empty, and one the count does not list, count at their books and add nothing to the difference', (tester) async {
+      final (:api, capture: _) = await openBalances(tester, (api) {
+        api
+          ..addAccount('project-0', 'حساب')
+          ..reconciliationAnswer = reconciled(1050, 0, balances: [balanceRow('account-a', 800, 0), balanceRow('account-b', 200, 0)], unlistedBooks: 50);
+      });
+      await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '800');
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-b')), '');
+      await tester.pump();
+
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.totalKey)).data, contains('1,050.00'));
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.differenceKey)).data, contains('0.00'));
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.differenceKey)).data, isNot(contains('(')));
+    });
+
+    testWidgets('findings row 588: an account typed below its books shows the shortfall as the difference, whatever was left empty', (tester) async {
+      final (:api, capture: _) = await openBalances(tester, (api) {
+        api
+          ..addAccount('project-0', 'حساب')
+          ..reconciliationAnswer = reconciled(1050, 0, balances: [balanceRow('account-a', 800, 0), balanceRow('account-b', 200, 0)], unlistedBooks: 50);
+      });
+      await act(tester, api, () => tester.tap(find.byKey(AccountsScreen.updateKey)));
+
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '700');
+      await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-b')), '');
+      await tester.pump();
+
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.totalKey)).data, contains('950.00'));
+      expect(tester.widget<Text>(find.byKey(ReconcileScreen.differenceKey)).data, contains('(100.00)'));
     });
 
     testWidgets('redix-api #107 D1: a balance left empty is left out of the count, and with none typed Save stays gray', (tester) async {

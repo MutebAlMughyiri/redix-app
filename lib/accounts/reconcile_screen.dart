@@ -15,7 +15,7 @@ import 'reconciliation.dart';
 import '../ui/act_once.dart';
 import '../format/parts_line.dart';
 
-/// What each account and custody really holds (UC-041), with the total and the difference as they are typed.
+/// What each account and custody really holds (UC-041), with the total and the difference as they are typed, an account left empty at its books.
 class ReconcileScreen extends StatefulWidget {
   /// The screen entering through [reconciliations] in [project].
   const ReconcileScreen({super.key, required this.project, required this.reconciliations});
@@ -68,7 +68,11 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
     super.dispose();
   }
 
-  double get _total => _fields.values.map((field) => parseNumber(field.text)).where((number) => !number.isNaN).fold(0, (sum, number) => sum + number);
+  /// The count as typed: an account left empty, or holding no number, at its books balance (findings row 588).
+  double get _total => widget.reconciliations.value.countedTotal({
+    for (final MapEntry(key: accountId, value: field) in _fields.entries)
+      if (!parseNumber(field.text).isNaN) accountId: parseNumber(field.text),
+  });
 
   /// The accounts typed, each with its figure: one left empty is left out of the count and shows unchecked (the owner, 24 Nov 2026, redix-api #107 D1).
   Map<String, double> get _typedBalances => {

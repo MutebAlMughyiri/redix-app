@@ -857,7 +857,7 @@ class FakeApi {
   var moneyAnswer = (status: 200, code: '');
 
   /// What the accounts hold against the books.
-  var reconciliationAnswer = <String, Object>{'at': '0001-01-01T00:00:00', 'surplus': 0, 'actualTotal': 0, 'difference': 0, 'balances': <Map<String, Object>>[]};
+  var reconciliationAnswer = <String, Object>{'at': '0001-01-01T00:00:00', 'surplus': 0, 'actualTotal': 0, 'difference': 0, 'unlistedBooks': 0, 'balances': <Map<String, Object>>[]};
 
   /// The invoices the app attached: to which entry, and what it sent.
   final sentInvoices = <(String, Map<String, dynamic>)>[];

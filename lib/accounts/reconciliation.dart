@@ -39,10 +39,11 @@ class ReconciliationFigures {
       surplus = (json['surplus'] as num).toDouble(),
       actualTotal = (json['actualTotal'] as num).toDouble(),
       difference = (json['difference'] as num).toDouble(),
+      unlistedBooks = (json['unlistedBooks'] as num).toDouble(),
       balances = [for (final row in json['balances'] as List<dynamic>) ReconciliationBalance.fromJson(row as Map<String, dynamic>)];
 
   /// Nothing yet.
-  ReconciliationFigures.none() : at = DateTime(1), surplus = 0, actualTotal = 0, difference = 0, balances = const [];
+  ReconciliationFigures.none() : at = DateTime(1), surplus = 0, actualTotal = 0, difference = 0, unlistedBooks = 0, balances = const [];
 
   /// When the latest check was done.
   final DateTime at;
@@ -56,8 +57,15 @@ class ReconciliationFigures {
   /// That total less the surplus.
   final double difference;
 
+  /// The books balance of the accounts [balances] leaves out, disabled and never counted.
+  final double unlistedBooks;
+
   /// Each bank account and custody.
   final List<ReconciliationBalance> balances;
+
+  /// What the accounts held by a count of each account in [counted] at its figure: every other account at its books balance, so it adds nothing to
+  /// the difference (findings row 588), as the API works out a kept count; this is the preview of it as typed.
+  double countedTotal(Map<String, double> counted) => balances.fold(unlistedBooks, (sum, row) => sum + (counted[row.accountId] ?? row.booksBalance));
 
   /// True once a check was done.
   bool get wasChecked => at.year > 1;
