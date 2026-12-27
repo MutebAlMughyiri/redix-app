@@ -124,7 +124,7 @@ Map<String, String> wordsIn(String language) => {
     'categories.itemName', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
    
-    'history.thing.tableSight', 'history.thing.table', 'history.thing.columnSet', 'history.thing.list', 'history.thing.listChoice',
+    'history.thing.tableSight', 'history.thing.table', 'history.thing.columnChoice',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',

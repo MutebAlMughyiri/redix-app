@@ -1289,9 +1289,6 @@ mixin WordGetters {
   /// The word `history.thing.columnChoice`.
   String get historyThingColumnChoice => text('history.thing.columnChoice');
 
-  /// The word `history.thing.columnSet`.
-  String get historyThingColumnSet => text('history.thing.columnSet');
-
   /// The word `history.thing.contract`.
   String get historyThingContract => text('history.thing.contract');
 
@@ -1318,12 +1315,6 @@ mixin WordGetters {
 
   /// The word `history.thing.joinRequest`.
   String get historyThingJoinRequest => text('history.thing.joinRequest');
-
-  /// The word `history.thing.list`.
-  String get historyThingList => text('history.thing.list');
-
-  /// The word `history.thing.listChoice`.
-  String get historyThingListChoice => text('history.thing.listChoice');
 
   /// The word `history.thing.paymentMethod`.
   String get historyThingPaymentMethod => text('history.thing.paymentMethod');

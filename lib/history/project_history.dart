@@ -163,15 +163,6 @@ enum HistoryThing {
   /// A column of the project (redix-api #196).
   column,
 
-  /// A set of columns the tables used, in the history kept from before redix-api #196.
-  columnSet,
-
-  /// A list a column's choices came from, in the history kept from before redix-api #196.
-  list,
-
-  /// A choice of a list, in the history kept from before redix-api #196.
-  listChoice,
-
   /// A choice of a column (redix-api #196).
   columnChoice,
 
