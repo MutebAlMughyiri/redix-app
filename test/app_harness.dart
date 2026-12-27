@@ -1505,7 +1505,8 @@ class FakeApi {
     return item;
   }
 
-  /// Adds an item on [side] to [category], as the API holds it: a table named as it and one for each name of [tables], on the column set [setId] or on one of its own.
+  /// Adds an item on [side] to [category], as the API holds it: a table named as it, unless it is built in (`structure.AddBuiltIns` makes none, findings
+  /// row 661), and one for each name of [tables], on the column set [setId] or on one of its own.
   Map<String, Object> addItem(Map<String, Object> category, String name, {Side side = Side.expenses, BuiltIn builtIn = BuiltIn.none, bool isActive = true, List<String> tables = const [], String setId = ''}) {
     final id = 'item-${_nextStructureId++}';
     final item = <String, Object>{
@@ -1514,7 +1515,7 @@ class FakeApi {
       'side': side.name,
       'builtIn': builtIn.name,
       'isActive': isActive,
-      'tables': <Map<String, Object>>[for (final table in [name, ...tables]) _table(table, setId.isEmpty ? setOf(id) : setId)],
+      'tables': <Map<String, Object>>[for (final table in [if (builtIn == BuiltIn.none) name, ...tables]) _table(table, setId.isEmpty ? setOf(id) : setId)],
     };
     (category['items']! as List<Map<String, Object>>).add(item);
     category['side'] = side.name;
@@ -1530,8 +1531,8 @@ class FakeApi {
   /// The ids of the tables of [item], as [addItem] answered it, in their order.
   static List<String> tableIdsOf(Map<String, Object> item) => [for (final table in item['tables']! as List<Map<String, Object>>) table['id']! as String];
 
-  /// Adds رأس المال to the project [projectId], the built-in item of the partners' equity standing alone, holding a table for each of [tables] beside its own
-  /// (redix-api #226).
+  /// Adds رأس المال to the project [projectId], the built-in item of the partners' equity standing alone, holding a table for each of [tables] alone
+  /// (redix-api #226, findings row 661).
   Map<String, Object> addCapital(String projectId, List<String> tables) =>
       addStandingItem(projectId, 'رأس المال', side: Side.partnersEquity, builtIn: BuiltIn.capital, tables: tables, setId: capitalSet);
 

@@ -53,7 +53,7 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
 
       expect(text(tester, TablePicker.optionKey(refund).title), 'استرداد الضريبة');
-      expect(text(tester, TablePicker.optionKey(FakeApi.firstTableOf(itemNamed(api, 'رأس المال'))).title), 'en items.capital');
+      expect(text(tester, TablePicker.itemKey(itemNamed(api, 'رأس المال')['id']! as String).title), 'en items.capital');
       expect(text(tester, TablePicker.optionKey(capital).title), 'شريك أ');
     });
 

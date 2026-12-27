@@ -130,7 +130,7 @@ void main() {
       addTearDown(tester.view.reset);
       late List<String> tables;
       final api = await openForm(tester, arrange: (api) => tables = FakeApi.tableIdsOf(api.addCapital('project-0', ['خالد', 'سعد'])));
-      return (api, tables[1], tables[2]);
+      return (api, tables[0], tables[1]);
     }
 
     Future<void> tap(WidgetTester tester, Key key) async {
