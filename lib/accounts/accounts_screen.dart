@@ -123,6 +123,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
   void _transfer() => showDialog<void>(context: context, builder: (_) => TransferDialog(project: widget.project, accounts: widget.accounts));
 
+  /// Why Transfer stands gray, empty while it may be used: the project finished or the permission lacking first, then fewer than two active accounts
+  /// to move money between (redix-api #208 R7, findings row 598).
+  String _transferRefusal(Words words) {
+    final refusal = widget.project.refusal(Permission.transferMoney, words);
+    return refusal.isNotEmpty || widget.accounts.bankAndCash.length > 1 ? refusal : words.transfersNeedsTwoAccounts;
+  }
+
   void _add() => showDialog<void>(context: context, builder: (_) => AccountDialog(account: Account.none(), accounts: widget.accounts, members: widget.members));
 
   /// What was counted at the last check for each account it held, as its line says it.
@@ -159,8 +166,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
         builder: (context, _) => BottomButton(
           buttonKey: AccountsScreen.transferKey,
           label: words.transfersButton,
-          onPressed: accounts.bankAndCash.length > 1 ? _transfer : null,
-          reason: project.refusal(Permission.transferMoney, words),
+          onPressed: _transfer,
+          reason: _transferRefusal(words),
           second: BottomAction(
             key: AccountsScreen.updateKey,
             label: words.accountsReconcile,

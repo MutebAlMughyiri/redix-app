@@ -39,6 +39,9 @@ void main() {
 
   String details(WidgetTester tester, String id) => tester.widget<Text>(find.byKey(AccountsScreen.detailsKey(id))).data!;
 
+  /// What the control [key] says when touched and held: why it stands gray, empty while it works (redix-api #208 R7).
+  String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
+
   Map<String, Object> reconciled(double surplus, double total, {List<Map<String, Object>> balances = const [], double unlistedBooks = 0}) => {
     'at': '2026-11-05T10:00:00Z',
     'surplus': surplus,
@@ -215,9 +218,11 @@ void main() {
       await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-b')), '');
       await tester.pump();
       expect(isEnabled(tester, ReconcileScreen.saveKey), isFalse);
+      expect(reasonOf(tester, ReconcileScreen.saveKey), 'en reconciliations.nothingCounted', reason: 'findings row 598');
 
       await tester.enterText(find.byKey(ReconcileScreen.balanceKey('account-a')), '700');
       await tester.pump();
+      expect(reasonOf(tester, ReconcileScreen.saveKey), '');
       await act(tester, api, () => tester.tap(find.byKey(ReconcileScreen.saveKey)));
 
       expect(api.sentMoney.single.$2['balances'], [
@@ -288,7 +293,20 @@ void main() {
       await openBalances(tester, (api) => api..addAccount('project-0', 'حساب')..addAccount('project-0', 'قديم', isActive: false));
 
       expect(isEnabled(tester, AccountsScreen.transferKey), isFalse);
+      expect(reasonOf(tester, AccountsScreen.transferKey), 'en transfers.needsTwoAccounts');
       expect(isEnabled(tester, AccountsScreen.updateKey), isTrue);
+    });
+
+    testWidgets('findings row 598: with two active accounts Transfer works and says nothing', (tester) async {
+      await openBalances(tester, (api) => api..addAccount('project-0', 'حساب')..addAccount('project-0', 'كاش'));
+      expect(isEnabled(tester, AccountsScreen.transferKey), isTrue);
+      expect(reasonOf(tester, AccountsScreen.transferKey), '');
+    });
+
+    testWidgets('findings row 598: without transferMoney, Transfer gives its permission as the reason before the accounts', (tester) async {
+      await openBalances(tester, (api) => api.addAccount('project-0', 'حساب'), permissions: field);
+      expect(isEnabled(tester, AccountsScreen.transferKey), isFalse);
+      expect(reasonOf(tester, AccountsScreen.transferKey), 'en permissions.needs «en permissions.transferMoney»');
     });
   });
 }

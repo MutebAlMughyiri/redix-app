@@ -3104,9 +3104,6 @@ mixin WordGetters {
   /// The word `share.attached`.
   String get shareAttached => text('share.attached');
 
-  /// The word `share.entryNotAttachable`.
-  String get shareEntryNotAttachable => text('share.entryNotAttachable');
-
   /// The word `share.invoiceAlreadyAttached`.
   String get shareInvoiceAlreadyAttached => text('share.invoiceAlreadyAttached');
 
@@ -3526,6 +3523,9 @@ mixin WordGetters {
 
   /// The word `transfers.invalidNotes`.
   String get transfersInvalidNotes => text('transfers.invalidNotes');
+
+  /// The word `transfers.needsTwoAccounts`.
+  String get transfersNeedsTwoAccounts => text('transfers.needsTwoAccounts');
 
   /// The word `transfers.noConnection`.
   String get transfersNoConnection => text('transfers.noConnection');

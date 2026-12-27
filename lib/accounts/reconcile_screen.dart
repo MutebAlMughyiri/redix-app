@@ -8,11 +8,11 @@ import 'package:go_router/go_router.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/entry_field.dart';
-import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'reconciliation.dart';
 import '../ui/act_once.dart';
+import '../ui/reasoned_button.dart';
 import '../format/parts_line.dart';
 
 /// What each account and custody really holds (UC-041), with the total and the difference as they are typed, an account left empty at its books.
@@ -122,7 +122,15 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
               ),
             Text(labelled(words.reconciliationsActualTotal, formatMoney(_total)), key: ReconcileScreen.totalKey),
             Text(labelled(words.reconciliationsDifference, formatMoney(_total - figures.surplus)), key: ReconcileScreen.differenceKey, style: theme.textTheme.titleMedium),
-            ActOnce(builder: (once) => FilledButton(key: ReconcileScreen.saveKey, onPressed: _typedBalances.isEmpty ? null : once(_save), child: Text(words.reconciliationsSave, key: ReconcileScreen.saveKey.label))),
+            ActOnce(
+              builder: (once) => reasonedButton(
+                FilledButton.new,
+                ReconcileScreen.saveKey,
+                words.reconciliationsSave,
+                once(_save),
+                reason: _typedBalances.isEmpty ? words.reconciliationsNothingCounted : '',
+              ),
+            ),
           ],
         ),
       ),
