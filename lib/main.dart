@@ -200,6 +200,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _joinersOf = _kept((projectId) => Joiners(widget.session, projectId));
   late final _columnsOf = _kept((projectId) => ProjectColumns(widget.session, projectId));
   late final _paymentMethodsOf = _kept((projectId) => PaymentMethods(widget.session, projectId));
+  late final _offeredPaymentMethodsOf = _kept((projectId) => PaymentMethods.offered(widget.session, projectId));
   late final _accountsOf = _kept((projectId) => Accounts(widget.session, projectId));
   late final _reconciliationsOf = _kept((projectId) => Reconciliations(widget.session, projectId));
   late final _historyOf = _kept((projectId) => AccountHistory(widget.session, projectId));
@@ -489,7 +490,7 @@ class _RedixAppState extends State<RedixApp> {
     tables: _entryTablesOf(projectId),
     contracts: _contractStandingsOf(projectId),
     accounts: _offeredAccountsOf(projectId),
-    paymentMethods: _paymentMethodsOf(projectId),
+    paymentMethods: _offeredPaymentMethodsOf(projectId),
     suppliers: _suppliersOf(projectId),
     columns: _columnsOf(projectId),
     attachments: _attachmentsOf(projectId),

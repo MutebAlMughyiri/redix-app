@@ -53,7 +53,7 @@ class PaymentMethodField extends StatelessWidget {
           LabelledChips(
             key: choiceKey,
             label: label,
-            choices: [if (!isRequired) PaymentMethod.none(), ...paymentMethods.all.where((method) => method.isActive)],
+            choices: [if (!isRequired) PaymentMethod.none(), ...paymentMethods.all],
             keyOf: (method) => paymentMethodKey(method.id),
             nameOf: (method) => method.id.isEmpty ? words.expensesNone : method.name,
             isChosen: (method) => choice.paymentMethodId == method.id,

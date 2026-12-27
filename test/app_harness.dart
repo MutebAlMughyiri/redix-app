@@ -546,6 +546,9 @@ class FakeApi {
   /// What the app asked the supplier search, in order.
   final supplierSearches = <String>[];
 
+  /// The payment method lists the app read, by path: the whole list or the offered one (redix-api findings row 616).
+  final paymentMethodReads = <String>[];
+
   /// While a search for one of these is asked, its answer waits for the completer.
   final heldSupplierSearches = <String, Completer<void>>{};
 
@@ -1092,7 +1095,8 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final list = paymentMethods.putIfAbsent(segments[1], () => []);
     if (request.method == 'GET') {
-      return _json(list, 200);
+      paymentMethodReads.add(request.url.path);
+      return _json(segments.length == 4 && segments[3] == 'offered' ? list.where((method) => method['isActive'] == true).toList() : list, 200);
     }
     final body = _bodyOf(request);
     sentSettingsChanges.add((_written(request), body));

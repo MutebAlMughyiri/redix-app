@@ -12,11 +12,12 @@ class PaymentChoice {
   /// The payment method; empty for none.
   var paymentMethodId = '';
 
-  /// The accounts the entry may go through: the active ones of [accounts], and only those its chosen method of [methods] pays from once one is chosen (redix-app #109). The one
-  /// answer Add entry's form and what it sends both ask.
+  /// The accounts the entry may go through: the active ones of [accounts], and only those its chosen method pays from once one of those [methods] offers is chosen
+  /// (redix-app #109), every one for a method they do not offer, as the web's Add entry keeps it (redix-api findings row 616). The one answer Add entry's form and
+  /// what it sends both ask.
   List<Account> offeredIn(List<Account> accounts, List<PaymentMethod> methods) {
     final method = methods.where((method) => method.id == paymentMethodId).firstOrNull ?? PaymentMethod.none();
-    return accounts.where((account) => account.isActive && (paymentMethodId.isEmpty || method.paysFrom(account.id))).toList();
+    return accounts.where((account) => account.isActive && (method.id.isEmpty || method.paysFrom(account.id))).toList();
   }
 
   /// The account it is paid from: the one chosen while [accounts] offer it, or the only one there is; empty for none.

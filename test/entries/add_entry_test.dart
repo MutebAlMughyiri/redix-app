@@ -750,6 +750,14 @@ void main() {
     expect(find.byKey(PaymentMethodField.paymentMethodKey(disabled)), findsNothing);
   });
 
+  testWidgets('findings row 616: Add entry reads the payment methods the API offers, never the whole list', (tester) async {
+    final opened = await openExpense(tester);
+    await pickItem(tester, opened.api, opened.item);
+
+    expect(opened.api.paymentMethodReads, contains('/projects/project-0/payment-methods/offered'));
+    expect(opened.api.paymentMethodReads, isNot(contains('/projects/project-0/payment-methods')));
+  });
+
   testWidgets('a list that cannot be read says so, and Try again reads it', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
     await openProject(tester, api, capture: FakeCapture());

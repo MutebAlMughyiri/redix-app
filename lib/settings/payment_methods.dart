@@ -11,6 +11,10 @@ class PaymentMethods extends ApiList<PaymentMethod> {
   /// The payment methods of the project [projectId], seen through [session].
   PaymentMethods(Session session, this.projectId) : super(session, '/projects/$projectId/payment-methods', 'paymentMethods', PaymentMethod.fromJson);
 
+  /// The payment methods of the project [projectId] an entry may choose, as the API offers them (AC-40.1): Add entry's, as the web's is (redix-api findings
+  /// row 616).
+  PaymentMethods.offered(Session session, this.projectId) : super(session, '/projects/$projectId/payment-methods/offered', 'paymentMethods', PaymentMethod.fromJson);
+
   /// The project these payment methods belong to.
   final String projectId;
 
