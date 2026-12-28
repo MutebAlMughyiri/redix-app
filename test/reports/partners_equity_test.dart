@@ -107,9 +107,7 @@ void main() {
 
       expect(text(tester, SummaryCard.pendingKey.subtitle), isNot(contains('reports.pendingPartnersEquity')));
     });
-  });
 
-  group('the two built-in buttons', () {
     /// The home of a project that sells, seen with [permissions], the API answering any built-in item's report with [builtIn]'s.
     Future<FakeApi> openSellingHome(WidgetTester tester, String builtIn, {List<String> permissions = managerAndFinance}) => openHome(tester, (api) {
       api.summaryAnswer = {...api.summaryAnswer, ...sold};
@@ -134,7 +132,9 @@ void main() {
         expect(reasonOf(tester, key.body), 'en permissions.needs «en permissions.$permission»');
       });
     }
+  });
 
+  group('the two built-in buttons', () {
     testWidgets('redix-api #226 A2, D9: Project settings holds رأس المال and توزيعات الأرباح, each opening its report with its word for a name', (tester) async {
       await openBuiltIn(tester, 'distributions', [partnerTable('table-a', 'شريك أ')]);
 
