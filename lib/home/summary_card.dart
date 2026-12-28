@@ -23,8 +23,8 @@ import '../structure/category.dart';
 
 /// The project's figures at a glance (UC-049), in the owner's order (28 Dec 2026, redix-api #229): what waits for approval, for whoever sees the approvals with See summary
 /// or without it, as the web's home draws it (redix-api findings row 638); the surplus, the completion (UC-063) and the reconciliation difference; «رأس المال», opening its
-/// report; the revenue and the expenses side by side, each opening its categories and their shares under its arrow (the owner, 28 Dec 2026, in place of #229 G8); the net
-/// cost; and «البيع والربح» while «تفعيل البيع» is on, its «المبيعات» opening its report. A category opens nothing: its
+/// report; the revenue and the expenses side by side, each opening its categories and their shares under its arrow (the owner, 28 Dec 2026, in place of #229 G8); and
+/// «البيع والربح» while «تفعيل البيع» is on, its «المبيعات» opening its report, the net cost's one place (G18). A category opens nothing: its
 /// items and their reports are on الإيرادات والمصروفات, from the home's buttons (the owner, 9 Nov 2026).
 class SummaryCard extends StatefulWidget {
   /// The card of [summary] in [project], saying what [waiting] holds and calling [onApprovals] for it.
@@ -45,8 +45,6 @@ class SummaryCard extends StatefulWidget {
   /// رأس المال, in a box of its own (redix-api #229).
   static const capitalKey = Key('summary.capital');
 
-  /// The net cost, the expenses less the revenue (redix-api #229 R5).
-  static const netCostKey = Key('summary.netCost');
 
   /// «البيع والربح», shown while «تفعيل البيع» is on (redix-api #229 D4).
   static const salesKey = Key('summary.sales');
@@ -205,7 +203,7 @@ class _SummaryCardState extends State<SummaryCard> {
   );
 
   /// «البيع والربح»: the sales, the net cost, the profit - the sales less the net cost - its percent of the net cost, and the distributions, each as the API works it out
-  /// (BR-07, redix-api #229 D3), as the web's home shows them.
+  /// (BR-07, redix-api #229 D3), as the web's home shows them; the sales and the distributions open their reports (G16, G19).
   Widget _salesAndProfit(SummaryFigures figures) {
     final words = Words.of(context);
     return _box(SummaryCard.salesKey, [
@@ -215,9 +213,9 @@ class _SummaryCardState extends State<SummaryCard> {
         ('netCost', words.summaryNetCost, formatMoney(figures.netCost)),
         ('netProfit', words.summaryNetProfit, formatMoney(figures.netProfit)),
         ('profitPercent', words.summaryProfitPercent, '${formatPlain(figures.profitPercent)}%'),
-        ('distributions', words.itemsDistributions, formatMoney(figures.distributions)),
       ])
         amountLine(SummaryCard.salesLineKey(name), label, figure),
+      _opening(SummaryCard.salesLineKey('distributions'), words.itemsDistributions, formatMoney(figures.distributions), widget.project.distributionsItemId, BuiltIn.distributions),
     ]);
   }
 
@@ -242,10 +240,6 @@ class _SummaryCardState extends State<SummaryCard> {
           ],
         ),
         for (final side in _opened) _categories(side, figures),
-        _box(SummaryCard.netCostKey, [
-          amountLine(SummaryCard.netCostKey, words.summaryNetCost, formatMoney(figures.netCost)),
-          Text(words.summaryNetCostHint, key: SummaryCard.netCostKey.subtitle, style: theme.textTheme.bodySmall),
-        ]),
         if (widget.project.sells) _salesAndProfit(figures),
       ],
     );

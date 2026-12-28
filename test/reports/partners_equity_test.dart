@@ -58,14 +58,13 @@ void main() {
   group("the home's partners' equity", () {
     const sold = {'surplus': 1200, 'capital': 1000, 'expenses': 500, 'revenue': 200, 'netCost': 300, 'sales': 600, 'netProfit': 300, 'profitPercent': 100, 'distributions': 100};
 
-    testWidgets('redix-api #229: the capital stands in a box of its own, the net cost in another, and no partners\' equity box holds them', (tester) async {
+    testWidgets('redix-api #229 G18: the capital stands in a box of its own, the net cost nowhere but «البيع والربح», and no partners\' equity box holds them', (tester) async {
       await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, ...sold});
 
       expect(text(tester, SummaryCard.capitalKey.label), 'en items.capital');
       expect(text(tester, SummaryCard.capitalKey), '1,000.00');
-      expect(text(tester, SummaryCard.netCostKey.label), 'en summary.netCost');
-      expect(text(tester, SummaryCard.netCostKey), '300.00');
-      expect(text(tester, SummaryCard.netCostKey.subtitle), 'en summary.netCostHint');
+      expect(find.byKey(const Key('summary.netCost')), findsNothing);
+      expect(find.byKey(SummaryCard.salesLineKey('netCost')), findsNothing);
       expect(find.byKey(const Key('summary.partners').card), findsNothing);
     });
 
@@ -115,7 +114,11 @@ void main() {
       api.itemReportAnswer = {'itemName': 'en items.$builtIn', 'categoryName': '', 'categoryHoldsOthers': false, 'total': 0, 'showsTablePercentages': false, 'builtIn': builtIn, 'tables': <Object>[]};
     }, permissions: permissions);
 
-    for (final (builtIn, key, permission) in [('capital', SummaryCard.capitalKey, 'seePartnersEquity'), ('sales', SummaryCard.salesLineKey('sales'), 'seeRevenue')]) {
+    for (final (builtIn, key, permission) in [
+      ('capital', SummaryCard.capitalKey, 'seePartnersEquity'),
+      ('sales', SummaryCard.salesLineKey('sales'), 'seeRevenue'),
+      ('distributions', SummaryCard.salesLineKey('distributions'), 'seePartnersEquity'),
+    ]) {
       testWidgets('the owner, 28 Dec 2026: the home\'s $builtIn, touched, opens its report', (tester) async {
         final api = await openSellingHome(tester, builtIn);
 

@@ -160,7 +160,7 @@ Map<String, String> wordsIn(String language) => {
     'permissions.needs', 'permissions.needsEveryTable', 'permissions.tableHidden',
     'items.capital', 'items.distributions', 'categories.sidePartnersEquity', 'summary.netProfit', 'reports.pendingPartnersEquity', 'reports.partnerShare', 'reports.profitRate',
     'reports.profit', 'reports.due', 'reports.overdrawn',
-    'items.sales', 'summary.netCost', 'summary.netCostHint', 'summary.salesAndProfit', 'summary.profitPercent', 'projects.sells', 'projects.sellsHint',
+    'items.sales', 'summary.netCost', 'summary.salesAndProfit', 'summary.profitPercent', 'projects.sells', 'projects.sellsHint',
   ])
     key: '$language $key',
   'users.lastSeen': '$language users.lastSeen {0}',

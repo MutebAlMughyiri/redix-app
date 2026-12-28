@@ -3302,9 +3302,6 @@ mixin WordGetters {
   /// The word `summary.netCost`.
   String get summaryNetCost => text('summary.netCost');
 
-  /// The word `summary.netCostHint`.
-  String get summaryNetCostHint => text('summary.netCostHint');
-
   /// The word `summary.netProfit`.
   String get summaryNetProfit => text('summary.netProfit');
 
