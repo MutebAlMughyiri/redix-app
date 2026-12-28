@@ -9,8 +9,10 @@ lib/
   api.dart                  The API's address, from the environment's config file: `config/dev.json` for automated runs, `config/qa.json` for the owner's own testing, `config/prod.json` for a release (redix-api #118); and the one place an answer is read: `jsonOf`, `answerOf`, `refusalOf`, `madeFrom`
   api_list.dart             A list the API owns, as it last answered, and the way to change it
   api_object.dart           Something the API owns, as it last answered, and the way to change it
-  main.dart                 The app: its theme, its languages, and its screens
+  app_routes.dart           Where the app goes: every screen's route and what it is built from, and where an address leads instead
+  main.dart                 The app: its start, its theme, its languages, and what it reaches while closed
   naming.dart               Whether what was typed may name something of a project, as the API's naming rule takes it (redix-api #107)
+  project_cache.dart        Each project's owners the screens read, made the first time a screen asks and kept while the app runs
   accounts/
     account.dart            What kind of account holds a project's money, as the API names it, each knowing its word
     account_dialog.dart     Asks for an account's name and who holds it, and for a new account its type, which is set once; no balance (redix-app #89)
@@ -348,7 +350,7 @@ A platform widget or package is used only through its owner here; a screen never
 | Remove a row, asking in place | `Dismissible` | `SwipeToRemove` (`lib/ui/swipe_to_remove.dart`) |
 | A button pressed once while its work runs | `FilledButton` and the rest | `ActOnce` (`lib/ui/act_once.dart`) |
 | A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |
-| Go to a screen, come back | `go_router` | the routes in `lib/main.dart` |
+| Go to a screen, come back | `go_router` | `AppRoutes` (`lib/app_routes.dart`) |
 | A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
 | The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
