@@ -19,6 +19,7 @@ import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
 import '../reports/vat_statement_screen.dart';
 import '../settings/payment_methods_screen.dart';
+import '../structure/category.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../users/join_request_screen.dart';
 import '../users/join_requests_screen.dart';
@@ -29,9 +30,10 @@ import '../users/users_screen.dart';
 
 /// The permissions the project's screen at the route [path] asks, any one of them opening it, as the web's tabs ask them (redix-api #208 D15); none for a screen
 /// every member opens. Add entry asks one of recording entries, revenue and the partners' equity unless [isEditing], the item reports the [side]'s permission, and
-/// the report of a built-in item, [isPartnersEquity], seeing the partners' equity, as the web's capital and distributions tabs ask it (redix-api #226 D9). The one
+/// the report of a [builtIn] item seeing what it holds: the revenue for المبيعات, the partners' equity for the other two, as the web's sales, capital and
+/// distributions tabs ask it (redix-api #226 D9, #229 D1). The one
 /// map the route guard and the settings card both read (redix-api #225 row 641).
-List<Permission> screenNeeds(String path, {bool isEditing = false, SummarySide side = SummarySide.expenses, bool isPartnersEquity = false}) => switch (path) {
+List<Permission> screenNeeds(String path, {bool isEditing = false, SummarySide side = SummarySide.expenses, BuiltIn builtIn = BuiltIn.none}) => switch (path) {
   const ('${HomeScreen.path}/${AddEntryScreen.path}') when !isEditing => const [Permission.recordEntries, Permission.recordRevenue, Permission.recordPartnersEquity],
   ApprovalsScreen.path => const [Permission.seeApprovals],
   ApprovalHistoryScreen.path => const [Permission.seeApprovalHistory],
@@ -42,7 +44,8 @@ List<Permission> screenNeeds(String path, {bool isEditing = false, SummarySide s
   ContractsScreen.path => const [Permission.seeContracts],
   ReportsScreen.path || PeriodicReportScreen.path => const [Permission.seeReports],
   ItemReportsScreen.path => [if (side == SummarySide.revenue) Permission.seeRevenue else Permission.seeExpenses],
-  ItemReportScreen.path when isPartnersEquity => const [Permission.seePartnersEquity],
+  ItemReportScreen.path when builtIn == BuiltIn.sales => const [Permission.seeRevenue],
+  ItemReportScreen.path when builtIn != BuiltIn.none => const [Permission.seePartnersEquity],
   ItemReportScreen.path => const [Permission.seeItemReports, Permission.seeContractReports],
   VatStatementScreen.path => const [Permission.seeVat],
   ProjectHistoryScreen.path => const [Permission.seeProjectHistory],

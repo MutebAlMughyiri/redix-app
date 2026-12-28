@@ -22,7 +22,7 @@ Future<({String category, String item, String table, String itemName})> newExpen
   return (category: category, item: item, table: await Given.table(manager, item, 'جدول $name'), itemName: itemName);
 }
 
-/// The home of [manager] opens its expense categories.
+/// The home of [manager], its expense categories in view.
 Future<void> openExpenseCategories(PatrolIntegrationTester $, Person manager) async {
   await $.onTheHome(manager);
   await $.reach($(SummaryCard.expensesKey));

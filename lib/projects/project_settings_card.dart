@@ -15,6 +15,7 @@ import '../reports/reports_screen.dart';
 import '../reports/summary.dart';
 import '../reports/vat_statement_screen.dart';
 import '../settings/payment_methods_screen.dart';
+import '../structure/category.dart';
 import '../suppliers/suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
@@ -65,11 +66,11 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
   }
 
   /// A button opening [path], gray with why the user may not open the screen at the route [route], as [screenNeeds] says of it on [side] or for a built-in
-  /// item when [isPartnersEquity], shown on a long press (redix-api #208 R1, D14: gray, never hidden), and gray for an empty path, a screen not built yet,
+  /// [builtIn] item, shown on a long press (redix-api #208 R1, D14: gray, never hidden), and gray for an empty path, a screen not built yet,
   /// saying it comes in the next release when no permission is lacking (findings row 536). Its name takes two lines at most.
-  Widget _button(Key key, String label, String path, String route, {SummarySide side = SummarySide.expenses, bool isPartnersEquity = false}) {
+  Widget _button(Key key, String label, String path, String route, {SummarySide side = SummarySide.expenses, BuiltIn builtIn = BuiltIn.none}) {
     final words = Words.of(context);
-    final lacking = widget.project.lackingAny(screenNeeds(route, side: side, isPartnersEquity: isPartnersEquity), words);
+    final lacking = widget.project.lackingAny(screenNeeds(route, side: side, builtIn: builtIn), words);
     return reasonedButton(
       TextButton.new,
       key,
@@ -111,8 +112,12 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), ReportsScreen.path),
       _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), ItemReportsScreen.path),
       _button(HomeScreen.itemReportsKey(id, SummarySide.revenue), words.summaryRevenue, ItemReportsScreen.pathOf(id, SummarySide.revenue), ItemReportsScreen.path, side: SummarySide.revenue),
-      for (final (itemId, word) in [(project.capitalItemId, words.itemsCapital), (project.distributionsItemId, words.itemsDistributions)])
-        _button(HomeScreen.builtInKey(id, itemId), word, ItemReportScreen.pathOf(id, itemId), ItemReportScreen.path, isPartnersEquity: true),
+      for (final (itemId, word, builtIn) in [
+        (project.capitalItemId, words.itemsCapital, BuiltIn.capital),
+        (project.distributionsItemId, words.itemsDistributions, BuiltIn.distributions),
+        (project.salesItemId, words.itemsSales, BuiltIn.sales),
+      ])
+        _button(HomeScreen.builtInKey(id, itemId), word, ItemReportScreen.pathOf(id, itemId), ItemReportScreen.path, builtIn: builtIn),
       _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), SuppliersScreen.path),
       _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), AccountsScreen.path),
       // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.

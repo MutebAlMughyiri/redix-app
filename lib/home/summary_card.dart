@@ -17,14 +17,18 @@ import '../ui/app_color.dart';
 import '../reports/category_share.dart';
 import '../format/parts_line.dart';
 import '../ui/amount_line.dart';
+import '../projects/screen_needs.dart';
+import '../reports/item_report_screen.dart';
+import '../structure/category.dart';
 
-/// The project's figures at a glance (UC-049): what waits for approval, for whoever sees the approvals with See summary or without it, as the web's home draws it
-/// (redix-api findings row 638), the surplus, the completion (UC-063), the reconciliation difference, and the revenue and expenses
-/// totals, each opening to its categories with their totals, رأس المال among them (redix-api #109). A category opens nothing: its items and their reports are on
-/// الإيرادات والمصروفات, from the home's buttons (the owner, 9 Nov 2026).
+/// The project's figures at a glance (UC-049), in the owner's order (28 Dec 2026, redix-api #229): what waits for approval, for whoever sees the approvals with See summary
+/// or without it, as the web's home draws it (redix-api findings row 638); the surplus, the completion (UC-063) and the reconciliation difference; «رأس المال», opening its
+/// report; the revenue and the expenses side by side, each opening its categories and their shares under its arrow (the owner, 28 Dec 2026, in place of #229 G8); the net
+/// cost; and «البيع والربح» while «تفعيل البيع» is on, its «المبيعات» opening its report. A category opens nothing: its
+/// items and their reports are on الإيرادات والمصروفات, from the home's buttons (the owner, 9 Nov 2026).
 class SummaryCard extends StatefulWidget {
   /// The card of [summary] in [project], saying what [waiting] holds and calling [onApprovals] for it.
-  const SummaryCard({super.key, required this.project, required this.summary, required this.waiting, required this.onApprovals});
+  const SummaryCard({super.key, required this.project, required this.summary, required this.waiting, required this.onApprovals, required this.onOpen});
 
   /// The line saying how many wait for approval.
   static const pendingKey = Key('summary.pending');
@@ -38,11 +42,17 @@ class SummaryCard extends StatefulWidget {
   /// The expenses.
   static const expensesKey = Key('summary.expenses');
 
-  /// The partners' equity under the revenue and expenses (redix-api #226 D7).
-  static const partnersKey = Key('summary.partners');
+  /// رأس المال, in a box of its own (redix-api #229).
+  static const capitalKey = Key('summary.capital');
 
-  /// The partners' equity line [name]: capital, netProfit or distributions, as the web's summary names it.
-  static Key partnersLineKey(String name) => Key('summary.partners.$name');
+  /// The net cost, the expenses less the revenue (redix-api #229 R5).
+  static const netCostKey = Key('summary.netCost');
+
+  /// «البيع والربح», shown while «تفعيل البيع» is on (redix-api #229 D4).
+  static const salesKey = Key('summary.sales');
+
+  /// The line [name] of «البيع والربح»: sales, netCost, netProfit, profitPercent or distributions, as the web's summary names it.
+  static Key salesLineKey(String name) => Key('summary.sales.$name');
 
   /// The category [id], under the side opened.
   static Key categoryKey(String id) => Key('summary.category.$id');
@@ -64,6 +74,9 @@ class SummaryCard extends StatefulWidget {
 
   /// The project.
   final Project project;
+
+  /// Opens a screen by its path: «رأس المال»'s and «المبيعات»'s reports (the owner, 28 Dec 2026).
+  final ValueChanged<String> onOpen;
 
   /// Its figures.
   final Summary summary;
@@ -134,6 +147,31 @@ class _SummaryCardState extends State<SummaryCard> {
     ],
   );
 
+  /// [figure], labelled [label] and keyed [key], opening the report of the built-in item [itemId] when touched, as Project settings' button does, or quiet
+  /// saying why when touched and held while the user may not open it (redix-api #208 R1, D14: gray, never hidden; the owner, 28 Dec 2026).
+  Widget _opening(Key key, String label, String figure, String itemId, BuiltIn builtIn) {
+    final lacking = widget.project.lackingAny(screenNeeds(ItemReportScreen.path, builtIn: builtIn), Words.of(context));
+    final style = AppColor.quiet.textUnless(context, lacking.isEmpty);
+    return Tooltip(
+      message: lacking,
+      child: InkWell(
+        key: key.body,
+        onTap: lacking.isEmpty ? () => widget.onOpen(ItemReportScreen.pathOf(widget.project.id, itemId)) : null,
+        child: amountLine(key, label, figure, labelStyle: style, amountStyle: style),
+      ),
+    );
+  }
+
+  /// A box of the card holding [children], keyed [key]'s card part.
+  Widget _box(Key key, List<Widget> children) => Card.filled(
+    key: key.card,
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: children),
+    ),
+  );
+
   /// What waits for approval, as a card opening Approvals; nothing while nothing waits or the user does not see the approvals.
   Widget _waiting() => ListenableBuilder(
     listenable: widget.waiting,
@@ -166,30 +204,21 @@ class _SummaryCardState extends State<SummaryCard> {
     },
   );
 
-  /// The partners' equity: the capital, the net profit - revenue less expenses - and the distributions, which the surplus above takes off
-  /// (redix-api #226 R4), as the web's home shows them.
-  Widget _partners(SummaryFigures figures) {
+  /// «البيع والربح»: the sales, the net cost, the profit - the sales less the net cost - its percent of the net cost, and the distributions, each as the API works it out
+  /// (BR-07, redix-api #229 D3), as the web's home shows them.
+  Widget _salesAndProfit(SummaryFigures figures) {
     final words = Words.of(context);
-    return Card.filled(
-      key: SummaryCard.partnersKey.card,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Text(words.categoriesSidePartnersEquity, key: SummaryCard.partnersKey.label, style: Theme.of(context).textTheme.bodySmall),
-            for (final (name, label, figure) in [
-              ('capital', words.itemsCapital, figures.capital),
-              ('netProfit', words.summaryNetProfit, figures.netProfit),
-              ('distributions', words.itemsDistributions, figures.distributions),
-            ])
-              amountLine(SummaryCard.partnersLineKey(name), label, formatMoney(figure)),
-          ],
-        ),
-      ),
-    );
+    return _box(SummaryCard.salesKey, [
+      Text(words.summarySalesAndProfit, key: SummaryCard.salesKey.label, style: Theme.of(context).textTheme.bodySmall),
+      _opening(SummaryCard.salesLineKey('sales'), words.itemsSales, formatMoney(figures.sales), widget.project.salesItemId, BuiltIn.sales),
+      for (final (name, label, figure) in [
+        ('netCost', words.summaryNetCost, formatMoney(figures.netCost)),
+        ('netProfit', words.summaryNetProfit, formatMoney(figures.netProfit)),
+        ('profitPercent', words.summaryProfitPercent, '${formatPlain(figures.profitPercent)}%'),
+        ('distributions', words.itemsDistributions, formatMoney(figures.distributions)),
+      ])
+        amountLine(SummaryCard.salesLineKey(name), label, figure),
+    ]);
   }
 
   Widget _figures(SummaryFigures figures) {
@@ -204,6 +233,7 @@ class _SummaryCardState extends State<SummaryCard> {
         Text(labelled(words.summaryCompletion, '${formatPlain(figures.completionPercent)}%'), key: SummaryCard.completionKey),
         LinearProgressIndicator(key: SummaryCard.completionBarKey, value: (figures.completionPercent / 100).clamp(0, 1)),
         if (figures.wasReconciled) DifferenceBand(label: words.summaryDifference, difference: figures.reconciliationDifference, figureKey: SummaryCard.differenceKey),
+        _box(SummaryCard.capitalKey, [_opening(SummaryCard.capitalKey, words.itemsCapital, formatMoney(figures.capital), widget.project.capitalItemId, BuiltIn.capital)]),
         Row(
           spacing: 8,
           children: [
@@ -212,7 +242,11 @@ class _SummaryCardState extends State<SummaryCard> {
           ],
         ),
         for (final side in _opened) _categories(side, figures),
-        _partners(figures),
+        _box(SummaryCard.netCostKey, [
+          amountLine(SummaryCard.netCostKey, words.summaryNetCost, formatMoney(figures.netCost)),
+          Text(words.summaryNetCostHint, key: SummaryCard.netCostKey.subtitle, style: theme.textTheme.bodySmall),
+        ]),
+        if (widget.project.sells) _salesAndProfit(figures),
       ],
     );
   }

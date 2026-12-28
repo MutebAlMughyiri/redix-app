@@ -252,6 +252,11 @@ class Given {
     await _put('${manager.project}/location', {'location': link}, await _tokenOf(manager));
   }
 
+  /// [manager] turns «تفعيل البيع» on, so their project's home shows «البيع والربح» (redix-api #229 D4).
+  static Future<void> sells(Person manager) async {
+    await _put('${manager.project}/sales', {'sells': true}, await _tokenOf(manager));
+  }
+
   /// [manager] closes their project.
   static Future<void> closed(Person manager) async {
     await _post('${manager.project}/close', {}, await _tokenOf(manager));

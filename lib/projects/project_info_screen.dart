@@ -140,6 +140,9 @@ class ProjectInfoScreen extends StatefulWidget {
   /// No location yet, while the project has none.
   static const noLocationKey = Key('projectInfo.noLocation');
 
+  /// «تفعيل البيع», gray without editProject, saying why when touched and held (redix-api #229 D4, #208 R1).
+  static const sellsKey = Key('projectInfo.sells');
+
   /// The menu of the location, its choice gray without editProject.
   static const locationMenuKey = Key('projectInfo.locationMenu');
 
@@ -372,6 +375,17 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
                   ),
                   rowMenu(ProjectInfoScreen.locationMenuKey, [rowMenuItem(ProjectInfoScreen.changeLocationKey, words.projectInfoLocation, () => _askForLocation(project), reason: editing)]),
                 ],
+              ),
+              Tooltip(
+                message: editing,
+                child: SwitchListTile(
+                  key: ProjectInfoScreen.sellsKey,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(words.projectsSells, key: ProjectInfoScreen.sellsKey.title),
+                  subtitle: Text(words.projectsSellsHint, key: ProjectInfoScreen.sellsKey.subtitle),
+                  value: project.sells,
+                  onChanged: editing.isEmpty ? (sells) => showRefusalOf(context, widget.projects.sell(project, sells)) : null,
+                ),
               ),
               const Divider(height: 24),
               OverflowBar(

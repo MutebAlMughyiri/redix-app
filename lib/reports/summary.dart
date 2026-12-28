@@ -98,13 +98,16 @@ class SummaryFigures {
   /// The figures as the API answers them.
   SummaryFigures.fromJson(Map<String, dynamic> json)
     : revenue = (json['revenue'] as num).toDouble(),
+      sales = (json['sales'] as num).toDouble(),
       expenses = (json['expenses'] as num).toDouble(),
+      netCost = (json['netCost'] as num).toDouble(),
       surplus = (json['surplus'] as num).toDouble(),
       wasReconciled = json['wasReconciled'] as bool,
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
       completionPercent = (json['completionPercent'] as num).toDouble(),
       capital = (json['capital'] as num).toDouble(),
       netProfit = (json['netProfit'] as num).toDouble(),
+      profitPercent = (json['profitPercent'] as num).toDouble(),
       distributions = (json['distributions'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)],
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) CategoryTotal.fromJson(row as Map<String, dynamic>)];
@@ -112,31 +115,43 @@ class SummaryFigures {
   /// Nothing yet.
   SummaryFigures.none()
     : revenue = 0,
+      sales = 0,
       expenses = 0,
+      netCost = 0,
       surplus = 0,
       wasReconciled = false,
       reconciliationDifference = 0,
       completionPercent = 0,
       capital = 0,
       netProfit = 0,
+      profitPercent = 0,
       distributions = 0,
       categories = const [],
       revenueCategories = const [];
 
-  /// Everything that came in.
+  /// The revenue, the sales never in it (BR-06, redix-api #229 R4).
   final double revenue;
 
-  /// Every approved expense: the project's cost.
+  /// What the units sold for, «المبيعات» (redix-api #229 D1).
+  final double sales;
+
+  /// Every approved expense.
   final double expenses;
 
-  /// What the account should hold: the net profit and the partners' equity, رأس المال and توزيعات الأرباح (redix-api #226 R4).
+  /// What the project cost: the expenses less the revenue, as the API works it out (BR-07, redix-api #229 R5).
+  final double netCost;
+
+  /// What the accounts should hold: the capital less the net cost, plus the sales, less the distributions (BR-07, redix-api #229 R5).
   final double surplus;
 
   /// What the partners put in, رأس المال (redix-api #226 D7).
   final double capital;
 
-  /// Revenue less expenses.
+  /// The sales less the net cost (redix-api #229 R10).
   final double netProfit;
+
+  /// The net profit as a part of the net cost, 0 while it is 0 (redix-api #229 R11).
+  final double profitPercent;
 
   /// What the partners took out, توزيعات الأرباح, below zero.
   final double distributions;
@@ -154,7 +169,7 @@ class SummaryFigures {
   /// Each category's total.
   final List<CategoryTotal> categories;
 
-  /// Each category holding revenue items, as the structure orders them, adding up to [revenue] (BR-06, AC-46.7, redix-api #109).
+  /// Each category holding revenue items, as the structure orders them, adding up to [revenue], «المبيعات» never among them (BR-06, AC-46.7, redix-api #109, #229).
   final List<CategoryTotal> revenueCategories;
 }
 

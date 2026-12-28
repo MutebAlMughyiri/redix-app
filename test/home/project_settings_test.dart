@@ -12,14 +12,15 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 
 /// The owner, 11 Nov 2026: the home's Project settings come four to a page, two by two, swiped sideways with dots under them; the first page holds the four used most.
-/// Nothing is kept: the card opens on its first page. Since 12 Nov المصروفات and الإيرادات are two buttons there, and الموردون opens the second page.
+/// Nothing is kept: the card opens on its first page. Since 12 Nov المصروفات and الإيرادات are two buttons there; the second page opens with the built-in
+/// items, رأس المال, توزيعات الأرباح and, since redix-api #229, المبيعات.
 void main() {
   const project = 'project-0';
   final first = [HomeScreen.contractsKey(project), HomeScreen.reportsKey(project), HomeScreen.itemReportsKey(project, SummarySide.expenses), HomeScreen.itemReportsKey(project, SummarySide.revenue)];
-  final second = [HomeScreen.builtInKey(project, '$project-capital'), HomeScreen.builtInKey(project, '$project-distributions'), HomeScreen.suppliersKey(project), HomeScreen.accountsKey(project)];
-  final third = [HomeScreen.vatKey(project), HomeScreen.approvalsKey(project), HomeScreen.documentsKey(project), HomeScreen.projectInfoKey(project)];
-  final fourth = [HomeScreen.projectHistoryKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project), HomeScreen.permissionRequestsKey(project)];
-  final fifth = [HomeScreen.joinRequestsKey(project), HomeScreen.paymentMethodsKey(project)];
+  final second = [HomeScreen.builtInKey(project, '$project-capital'), HomeScreen.builtInKey(project, '$project-distributions'), HomeScreen.builtInKey(project, '$project-sales'), HomeScreen.suppliersKey(project)];
+  final third = [HomeScreen.accountsKey(project), HomeScreen.vatKey(project), HomeScreen.approvalsKey(project), HomeScreen.documentsKey(project)];
+  final fourth = [HomeScreen.projectInfoKey(project), HomeScreen.projectHistoryKey(project), HomeScreen.myPermissionsKey(project), HomeScreen.usersKey(project)];
+  final fifth = [HomeScreen.permissionRequestsKey(project), HomeScreen.joinRequestsKey(project), HomeScreen.paymentMethodsKey(project)];
 
   /// The app started and the home of a project opened, in [locale], seen with [permissions].
   Future<FakeApi> openHome(WidgetTester tester, {List<String> permissions = managerAndFinance, Locale locale = const Locale('en')}) async {
@@ -86,15 +87,16 @@ void main() {
       expectPage(second, [first, third, fourth, fifth]);
       expect(pageShown(tester, 5), 1);
       expect(isEnabled(tester, HomeScreen.builtInKey(project, '$project-capital')), isTrue, reason: 'redix-api #226 D9: whoever sees the partners\' equity opens رأس المال');
+      expect(isEnabled(tester, HomeScreen.builtInKey(project, '$project-sales')), isTrue, reason: 'redix-api #229: whoever sees the revenue opens المبيعات');
 
       await swipeProjectSettings(tester);
       expectPage(third, [first, second, fourth, fifth]);
       expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse, reason: 'the owner, 12 Nov 2026: grayed until the next release');
       await swipeProjectSettings(tester);
       expectPage(fourth, [first, second, third, fifth]);
-      expect(isEnabled(tester, HomeScreen.permissionRequestsKey(project)), isTrue, reason: 'redix-api #112, #208: whoever sees permission requests opens them');
       await swipeProjectSettings(tester);
       expectPage(fifth, [first, second, third, fourth]);
+      expect(isEnabled(tester, HomeScreen.permissionRequestsKey(project)), isTrue, reason: 'redix-api #112, #208: whoever sees permission requests opens them');
 
       await swipeProjectSettings(tester, back: true);
       expectPage(fourth, [first, second, third, fifth]);

@@ -1385,6 +1385,9 @@ mixin WordGetters {
   /// The word `items.new`.
   String get itemsNew => text('items.new');
 
+  /// The word `items.sales`.
+  String get itemsSales => text('items.sales');
+
   /// The word `joinProject.adminNotAdded`.
   String get joinProjectAdminNotAdded => text('joinProject.adminNotAdded');
 
@@ -2831,6 +2834,12 @@ mixin WordGetters {
   /// The word `projects.save`.
   String get projectsSave => text('projects.save');
 
+  /// The word `projects.sells`.
+  String get projectsSells => text('projects.sells');
+
+  /// The word `projects.sellsHint`.
+  String get projectsSellsHint => text('projects.sellsHint');
+
   /// The word `projects.startDate`.
   String get projectsStartDate => text('projects.startDate');
 
@@ -3290,6 +3299,12 @@ mixin WordGetters {
   /// The word `summary.loadFailed`.
   String get summaryLoadFailed => text('summary.loadFailed');
 
+  /// The word `summary.netCost`.
+  String get summaryNetCost => text('summary.netCost');
+
+  /// The word `summary.netCostHint`.
+  String get summaryNetCostHint => text('summary.netCostHint');
+
   /// The word `summary.netProfit`.
   String get summaryNetProfit => text('summary.netProfit');
 
@@ -3299,8 +3314,14 @@ mixin WordGetters {
   /// The word `summary.pendingHint`.
   String get summaryPendingHint => text('summary.pendingHint');
 
+  /// The word `summary.profitPercent`.
+  String get summaryProfitPercent => text('summary.profitPercent');
+
   /// The word `summary.revenue`.
   String get summaryRevenue => text('summary.revenue');
+
+  /// The word `summary.salesAndProfit`.
+  String get summarySalesAndProfit => text('summary.salesAndProfit');
 
   /// The word `summary.surplus`.
   String get summarySurplus => text('summary.surplus');

@@ -84,10 +84,13 @@ class PeriodicReportFigures {
       expensesDifference = (json['expensesDifference'] as num).toDouble(),
       revenueCategories = [for (final row in json['revenueCategories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       revenue = (json['revenue'] as num).toDouble(),
+      netCost = (json['netCost'] as num).toDouble(),
+      sales = (json['sales'] as num).toDouble(),
       categories = [for (final row in json['categories'] as List<dynamic>) ReportLine((row as Map<String, dynamic>)['name'] as String, (row['total'] as num).toDouble())],
       holdsPartners = (json['partnersCategories'] as List<dynamic>).isNotEmpty,
       capital = (json['capital'] as num).toDouble(),
       netProfit = (json['netProfit'] as num).toDouble(),
+      profitPercent = (json['profitPercent'] as num).toDouble(),
       distributions = (json['distributions'] as num).toDouble(),
       surplus = (json['surplus'] as num).toDouble(),
       reconciliationDifference = (json['reconciliationDifference'] as num).toDouble(),
@@ -105,10 +108,13 @@ class PeriodicReportFigures {
       expensesDifference = 0,
       revenueCategories = const [],
       revenue = 0,
+      netCost = 0,
+      sales = 0,
       categories = const [],
       holdsPartners = false,
       capital = 0,
       netProfit = 0,
+      profitPercent = 0,
       distributions = 0,
       surplus = 0,
       reconciliationDifference = 0,
@@ -136,11 +142,17 @@ class PeriodicReportFigures {
   /// The difference (BR-09).
   final double expensesDifference;
 
-  /// Each line of the revenue side, as the structure orders them.
+  /// Each line of the revenue side, as the structure orders them, «المبيعات» never among them (redix-api #229 R4).
   final List<ReportLine> revenueCategories;
 
   /// All revenue.
   final double revenue;
+
+  /// The expenses less the revenue (BR-07, redix-api #229 R5).
+  final double netCost;
+
+  /// What the units sold for, «المبيعات» (redix-api #229 D1); 0 in a report issued before.
+  final double sales;
 
   /// Each category's total.
   final List<ReportLine> categories;
@@ -151,8 +163,11 @@ class PeriodicReportFigures {
   /// What the partners put in, رأس المال.
   final double capital;
 
-  /// Revenue less expenses.
+  /// The sales less the net cost (redix-api #229 R10).
   final double netProfit;
+
+  /// The net profit as a part of the net cost, 0 while it is 0 (redix-api #229 R11).
+  final double profitPercent;
 
   /// What the partners took out, توزيعات الأرباح, below zero.
   final double distributions;

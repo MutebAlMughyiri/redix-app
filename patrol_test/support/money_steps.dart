@@ -42,11 +42,13 @@ extension MoneySteps on PatrolIntegrationTester {
   /// The home says [count] entries of the partners' equity wait for approval, coming to [amount], and nothing else does (redix-api #226 A10).
   Future<void> partnersWaiting(int count, String amount) => says(SummaryCard.pendingKey.subtitle, '${words.summaryPendingHint}\n${words.reportsPendingPartnersEquity} ($count): $amount');
 
-  /// The home's partners' equity: its [capital], the net profit and the distributions, which add up to the surplus with it (redix-api #226 R4).
-  Future<void> partnersFigures({required String capital, String netProfit = '0.00', String distributions = '0.00'}) async {
-    await says(SummaryCard.partnersLineKey('capital'), capital);
-    await says(SummaryCard.partnersLineKey('netProfit'), netProfit);
-    await says(SummaryCard.partnersLineKey('distributions'), distributions);
+  /// The home's «رأس المال» box says [capital] (redix-api #229).
+  Future<void> capitalFigure(String capital) => says(SummaryCard.capitalKey, capital);
+
+  /// The home's «البيع والربح» says [netProfit] and [distributions], the project selling (redix-api #229 D3, D4).
+  Future<void> salesAndProfit({String netProfit = '0.00', String distributions = '0.00'}) async {
+    await says(SummaryCard.salesLineKey('netProfit'), netProfit);
+    await says(SummaryCard.salesLineKey('distributions'), distributions);
   }
 
   /// The home says nothing waits.

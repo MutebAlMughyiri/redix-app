@@ -8,7 +8,8 @@ import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 
 /// The tables a report screen's «إضافة قيد» keeps Add entry to (redix-api #228, the owner 28 Dec 2026): its side's, its item's, or the one table it shows, carried in
-/// Add entry's address as scope.side, scope.item and scope.table, as the web's is. A scope naming none keeps every table, as the home's «إضافة قيد» does.
+/// Add entry's address as scope.side, scope.item and scope.table, as the web's is. A scope naming none keeps every table, as the home's «إضافة قيد» does. A side's keeps
+/// no built-in item's: «المبيعات» has its own page, never الإيرادات's (redix-api #229 G7).
 class EntryScope {
   /// The tables on the side named [side], of the item [itemId], and the one [tableId]; each empty keeps any.
   const EntryScope({this.side = '', this.itemId = '', this.tableId = ''});
@@ -25,8 +26,10 @@ class EntryScope {
   /// Whether it names nothing, and so keeps every table.
   bool get keepsEvery => side.isEmpty && itemId.isEmpty && tableId.isEmpty;
 
-  /// Whether it keeps [table].
-  bool holds(EntryTable table) => (side.isEmpty || table.side.name == side) && (itemId.isEmpty || table.itemId == itemId) && (tableId.isEmpty || table.id == tableId);
+  /// Whether it keeps [table]: its item's, and of them the one table it names; else its side's that no built-in item holds; as the web's entryScope does.
+  bool holds(EntryTable table) => itemId.isEmpty
+      ? side.isEmpty || (table.side.name == side && table.builtIn == BuiltIn.none)
+      : table.itemId == itemId && (tableId.isEmpty || table.id == tableId);
 
   /// The scope as Add entry's address carries it.
   Map<String, String> get query => {'scope.side': side, if (itemId.isNotEmpty) 'scope.item': itemId, if (tableId.isNotEmpty) 'scope.table': tableId};
@@ -35,8 +38,8 @@ class EntryScope {
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,
 /// a revenue item's revenue, and a partner's table the partners' equity (redix-api #226). Every entry asks the same things; what a table adds is answered here and nowhere else.
 class EntryTable {
-  /// The table the API describes in [json], of the item [itemId] named [itemName] on [side].
-  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.side})
+  /// The table the API describes in [json], of the item [itemId] named [itemName] on [side], built in as [builtIn].
+  EntryTable.fromJson(Map<String, dynamic> json, {required this.itemId, required this.itemName, required this.side, required this.builtIn})
     : id = json['id'] as String,
       kind = ItemTableKind.values.byName(json['kind'] as String),
       name = json['name'] as String,
@@ -44,7 +47,7 @@ class EntryTable {
       requiredKeys = (json['requiredKeys'] as List<dynamic>).cast<String>();
 
   /// No table chosen yet.
-  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', side = Side.expenses, columnKeys = const [], requiredKeys = const [];
+  EntryTable.none() : id = '', kind = ItemTableKind.table, name = '', itemId = '', itemName = '', side = Side.expenses, builtIn = BuiltIn.none, columnKeys = const [], requiredKeys = const [];
 
   /// The table's id, a contract's own.
   final String id;
@@ -63,6 +66,9 @@ class EntryTable {
 
   /// Its item's side, which says what its entries are.
   final Side side;
+
+  /// Whether its item is one built into every project, and which (redix-api #226 G2, #229 G7).
+  final BuiltIn builtIn;
 
   /// The keys of the project's columns it ticks, which an entry in it is asked, in their order, as the API says (FR-41, redix-api #196 R3).
   final List<String> columnKeys;
@@ -101,10 +107,10 @@ class EntryTable {
 class TableItem {
   /// The item the API describes in [json].
   TableItem.fromJson(Map<String, dynamic> json)
-    : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, Side.values.byName(json['side'] as String));
+    : this._(json['id'] as String, json['name'] as String, json['tables'] as List<dynamic>, Side.values.byName(json['side'] as String), BuiltIn.values.byName(json['builtIn'] as String));
 
-  TableItem._(this.id, this.name, List<dynamic> tables, Side side)
-    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, side: side)];
+  TableItem._(this.id, this.name, List<dynamic> tables, Side side, BuiltIn builtIn)
+    : tables = [for (final table in tables) EntryTable.fromJson(table as Map<String, dynamic>, itemId: id, itemName: name, side: side, builtIn: builtIn)];
 
   /// The item's id.
   final String id;

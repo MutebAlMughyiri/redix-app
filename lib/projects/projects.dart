@@ -51,6 +51,10 @@ class Projects extends ApiList<Project> {
   Future<String> locate(Project project, String link) async =>
       isMapLink(link) ? await put('/projects/${project.id}/location', {'location': link}) : 'projects.invalidLocation';
 
+  /// Turns «تفعيل البيع» of [project] to [sells], which shows or hides «البيع والربح» on its home and changes no figure (redix-api #229 D4). Returns an empty string once
+  /// kept, otherwise the word key of the refusal.
+  Future<String> sell(Project project, bool sells) => put('/projects/${project.id}/sales', {'sells': sells});
+
   /// Puts [project] in the zone [timeZone], one the API offers (redix-app #107). Returns an empty string once put, otherwise the word key of the refusal.
   Future<String> setTimeZone(Project project, String timeZone) => put('/projects/${project.id}/time-zone', {'timeZone': timeZone});
 

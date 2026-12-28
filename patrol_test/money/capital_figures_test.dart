@@ -50,7 +50,7 @@ void main() {
       await $.homeFigures(surplus: '0.00', revenue: '0.00', expenses: '0.00');
       await $.approveOnThePhone(manager, (await Given.waitingIds(manager)).single);
       await $.homeFigures(surplus: '5,000.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '5,000.00');
+      await $.capitalFigure('5,000.00');
       await openCapital($, manager);
       await $.says(ItemReportScreen.totalKey, '5,000.00 ${$.words.accountsRiyal}');
       await backHome($);
@@ -67,7 +67,7 @@ void main() {
       await $.says(ItemReportScreen.totalKey, '700.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '700.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '700.00');
+      await $.capitalFigure('700.00');
       await $.accountStands(manager, account, '700.00');
     });
 
@@ -80,7 +80,7 @@ void main() {
       await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '1,000.00');
+      await $.capitalFigure('1,000.00');
       await $.partnersWaiting(1, '500.00');
     });
 
@@ -91,7 +91,7 @@ void main() {
       await Given.capitalMoney(manager, table, amount: 700, withdrawal: true);
       await $.onTheHome(manager);
       await $.homeFigures(surplus: '1,000.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '1,000.00');
+      await $.capitalFigure('1,000.00');
       await $.partnersWaiting(1, '(700.00)');
     });
 
@@ -104,7 +104,7 @@ void main() {
       await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '1,000.00');
+      await $.capitalFigure('1,000.00');
       await $.nothingWaits();
     });
 
@@ -118,7 +118,7 @@ void main() {
       await $.says(ItemReportScreen.totalKey, '1,000.00 ${$.words.accountsRiyal}');
       await backHome($);
       await $.homeFigures(surplus: '1,000.00', revenue: '0.00', expenses: '0.00');
-      await $.partnersFigures(capital: '1,000.00');
+      await $.capitalFigure('1,000.00');
       await $.accountStands(manager, account, '1,000.00');
     });
 
@@ -156,8 +156,10 @@ void main() {
       await approvedMoney(manager, second, 3000, accountId: account);
       final distribution = await Given.distributionTable(manager, 'C', first);
       await Given.entriesApproved(manager, [await Given.distributionMoney(manager, distribution, account, amount: 400)]);
+      await Given.sells(manager);
       await $.onTheHome(manager);
-      await $.partnersFigures(capital: '4,000.00', distributions: '(400.00)');
+      await $.capitalFigure('4,000.00');
+      await $.salesAndProfit(distributions: '(400.00)');
       await openCapital($, manager, name: 'توزيعات الأرباح');
       await $.says(ItemReportScreen.partnerKey(distribution, 'capital'), '1,000.00');
       await $.says(ItemReportScreen.partnerKey(distribution, 'share'), '25.0000000000%');

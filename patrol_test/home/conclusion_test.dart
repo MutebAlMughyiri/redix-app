@@ -99,17 +99,19 @@ void main() {
       await $.says(SummaryCard.categoryKey(id).trailing, '100.00');
     });
 
-    phoneCase("BR-06, redix-api #226 A3, R4: revenue opens its categories, رأس المال none of them, and the partners' equity under it adds up to the surplus with the net profit", ($) async {
+    phoneCase("BR-06, redix-api #229: revenue opens its categories, رأس المال none of them, in a box of its own, and the profit adds up to the surplus with it", ($) async {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'A');
       await Given.entriesApproved(manager, [await Given.capitalMoney(manager, table, amount: 500), await Given.revenue(manager, amount: 300)]);
+      await Given.sells(manager);
       await $.onTheHome(manager);
       await $.says(SummaryCard.revenueKey, '300.00');
       await $(SummaryCard.revenueKey.body).tap();
       final refund = await $.idOf('summary.category.', () => Given.categoryNamed(manager, 'استرجاع ضرائب'));
       await $.says(SummaryCard.categoryKey(refund).trailing, '300.00');
       expect($(SummaryCard.categoryKey(await Given.categoryNamed(manager, 'رأس المال'))), findsNothing);
-      await $.partnersFigures(capital: '500.00', netProfit: '300.00');
+      await $.capitalFigure('500.00');
+      await $.salesAndProfit(netProfit: '300.00');
       await $.says(SummaryCard.surplusKey, '800.00 ${$.words.accountsRiyal}');
     });
 

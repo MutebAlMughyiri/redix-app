@@ -30,6 +30,9 @@ enum BuiltIn {
 
   /// توزيعات الأرباح, whose tables are what each partner took out.
   distributions,
+
+  /// المبيعات, whose tables are what the units sold for, apart from the revenue (redix-api #229 D1).
+  sales,
 }
 
 /// An item (البند) under a category, as the API answers it.

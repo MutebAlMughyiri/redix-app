@@ -55,14 +55,19 @@ class Project {
       utcOffsetMinutes = json['utcOffsetMinutes'] as int,
       capitalItemId = json['capitalItemId'] as String,
       distributionsItemId = json['distributionsItemId'] as String,
+      salesItemId = json['salesItemId'] as String,
+      sells = json['sells'] as bool,
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
   /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
-  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, capitalItemId = '', distributionsItemId = '', _permissions = const {}, _unseenTables = const {};
+  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, capitalItemId = '', distributionsItemId = '', salesItemId = '', sells = false, _permissions = const {}, _unseenTables = const {};
 
-  /// Its built-in رأس المال and توزيعات الأرباح, which Project settings' two buttons open (redix-api #226 A2).
-  final String capitalItemId, distributionsItemId;
+  /// Its built-in رأس المال, توزيعات الأرباح and المبيعات, which Project settings' three buttons open (redix-api #226 A2, #229 D1).
+  final String capitalItemId, distributionsItemId, salesItemId;
+
+  /// Whether its summary shows «البيع والربح», «تفعيل البيع» (redix-api #229 D4); it changes no figure.
+  final bool sells;
 
   /// The time zone the project is in, its IANA name: its entries' today is counted there.
   final String timeZone;

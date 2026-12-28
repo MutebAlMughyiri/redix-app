@@ -56,15 +56,43 @@ void main() {
   }
 
   group("the home's partners' equity", () {
-    testWidgets('redix-api #226 R4, D7: the summary shows the capital, the net profit and the distributions under the revenue and expenses', (tester) async {
-      await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, 'surplus': 1200, 'capital': 1000, 'netProfit': 300, 'distributions': 100});
+    const sold = {'surplus': 1200, 'capital': 1000, 'expenses': 500, 'revenue': 200, 'netCost': 300, 'sales': 600, 'netProfit': 300, 'profitPercent': 100, 'distributions': 100};
 
-      expect(text(tester, SummaryCard.partnersKey.label), 'en categories.sidePartnersEquity');
-      expect(text(tester, SummaryCard.partnersLineKey('capital').label), 'en items.capital');
-      expect(text(tester, SummaryCard.partnersLineKey('capital')), '1,000.00');
-      expect(text(tester, SummaryCard.partnersLineKey('netProfit').label), 'en summary.netProfit');
-      expect(text(tester, SummaryCard.partnersLineKey('netProfit')), '300.00');
-      expect(text(tester, SummaryCard.partnersLineKey('distributions')), '100.00');
+    testWidgets('redix-api #229: the capital stands in a box of its own, the net cost in another, and no partners\' equity box holds them', (tester) async {
+      await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, ...sold});
+
+      expect(text(tester, SummaryCard.capitalKey.label), 'en items.capital');
+      expect(text(tester, SummaryCard.capitalKey), '1,000.00');
+      expect(text(tester, SummaryCard.netCostKey.label), 'en summary.netCost');
+      expect(text(tester, SummaryCard.netCostKey), '300.00');
+      expect(text(tester, SummaryCard.netCostKey.subtitle), 'en summary.netCostHint');
+      expect(find.byKey(const Key('summary.partners').card), findsNothing);
+    });
+
+    testWidgets('redix-api #229 D4, negative: «البيع والربح» stays out while «تفعيل البيع» is off', (tester) async {
+      await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, ...sold});
+
+      expect(find.byKey(SummaryCard.salesKey.card), findsNothing);
+      expect(text(tester, SummaryCard.surplusKey), '1,200.00 ر.س');
+    });
+
+    testWidgets("redix-api #229 D3, D4: «البيع والربح» shows the sales, the net cost, the profit, its percent and the distributions as the API works them out, while the project sells", (tester) async {
+      await openHome(tester, (api) {
+        api.summaryAnswer = {...api.summaryAnswer, ...sold};
+        api.projects.single['sells'] = true;
+      });
+
+      expect(text(tester, SummaryCard.salesKey.label), 'en summary.salesAndProfit');
+      for (final (name, word, figure) in [
+        ('sales', 'en items.sales', '600.00'),
+        ('netCost', 'en summary.netCost', '300.00'),
+        ('netProfit', 'en summary.netProfit', '300.00'),
+        ('profitPercent', 'en summary.profitPercent', '100%'),
+        ('distributions', 'en items.distributions', '100.00'),
+      ]) {
+        expect(text(tester, SummaryCard.salesLineKey(name).label), word);
+        expect(text(tester, SummaryCard.salesLineKey(name)), figure);
+      }
     });
 
     testWidgets("redix-api #226 A10: what waits of the partners' equity is counted and shown on its own line", (tester) async {
@@ -82,6 +110,31 @@ void main() {
   });
 
   group('the two built-in buttons', () {
+    /// The home of a project that sells, seen with [permissions], the API answering any built-in item's report with [builtIn]'s.
+    Future<FakeApi> openSellingHome(WidgetTester tester, String builtIn, {List<String> permissions = managerAndFinance}) => openHome(tester, (api) {
+      api.summaryAnswer = {...api.summaryAnswer, ...sold};
+      api.projects.single['sells'] = true;
+      api.itemReportAnswer = {'itemName': 'en items.$builtIn', 'categoryName': '', 'categoryHoldsOthers': false, 'total': 0, 'showsTablePercentages': false, 'builtIn': builtIn, 'tables': <Object>[]};
+    }, permissions: permissions);
+
+    for (final (builtIn, key, permission) in [('capital', SummaryCard.capitalKey, 'seePartnersEquity'), ('sales', SummaryCard.salesLineKey('sales'), 'seeRevenue')]) {
+      testWidgets('the owner, 28 Dec 2026: the home\'s $builtIn, touched, opens its report', (tester) async {
+        final api = await openSellingHome(tester, builtIn);
+
+        await act(tester, api, () => tester.tap(find.byKey(key.body)));
+
+        expect(tester.widget<ScreenTitle>(find.byType(ScreenTitle)).title, 'en items.$builtIn');
+      });
+
+      testWidgets('the owner, 28 Dec 2026, #208 R1, negative: without $permission the home\'s $builtIn shows its figure, opens nothing and says why', (tester) async {
+        await openSellingHome(tester, builtIn, permissions: [...managerAndFinance]..remove(permission));
+
+        expect(find.byKey(key), findsOneWidget);
+        expect(tester.widget<InkWell>(find.byKey(key.body)).onTap, isNull);
+        expect(reasonOf(tester, key.body), 'en permissions.needs «en permissions.$permission»');
+      });
+    }
+
     testWidgets('redix-api #226 A2, D9: Project settings holds رأس المال and توزيعات الأرباح, each opening its report with its word for a name', (tester) async {
       await openBuiltIn(tester, 'distributions', [partnerTable('table-a', 'شريك أ')]);
 
@@ -148,14 +201,17 @@ void main() {
       return api;
     }
 
-    testWidgets("redix-api #226 G9: a report issued since the partners' equity was built in shows it, and what of it waited", (tester) async {
+    testWidgets("redix-api #226 G9, #229 Q2, Q3: a report issued since the partners' equity was built in shows its capital and distributions under the revenue, with no heading of their own, and what of it waited", (tester) async {
       await openReport(tester, {
         ...issuedReport(),
         'partnersCategories': [
           {'id': 'item-capital', 'name': 'رأس المال', 'total': 1000, 'entryCount': 1, 'items': <Map<String, Object>>[]},
         ],
         'capital': 1000,
+        'netCost': 140,
+        'sales': 0,
         'netProfit': -140,
+        'profitPercent': -100,
         'distributions': 0,
         'pendingPartnersCount': 2,
         'pendingPartnersAmount': 200,
@@ -164,7 +220,11 @@ void main() {
       final capital = PeriodicReportScreen.lineKey('partners', 'capital');
       await tester.ensureVisible(find.byKey(capital));
       expect(text(tester, capital), '1,000.00');
-      expect(text(tester, PeriodicReportScreen.lineKey('partners', 'netProfit')), '(140.00)');
+      expect(text(tester, PeriodicReportScreen.lineKey('partners', 'distributions')), '0.00');
+      for (final (name, figure) in [('netCost', '140.00'), ('sales', '0.00'), ('netProfit', '(140.00)'), ('profitPercent', '-100%')]) {
+        expect(text(tester, PeriodicReportScreen.lineKey('revenue', name)), figure);
+      }
+      expect(find.byKey(PeriodicReportScreen.sectionKey('partners')), findsNothing);
       final waited = PeriodicReportScreen.lineKey('surplus', 'pendingPartners');
       await tester.ensureVisible(find.byKey(waited));
       expect(text(tester, waited.label), 'en reports.pendingPartnersEquity (2)');

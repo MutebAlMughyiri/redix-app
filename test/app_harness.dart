@@ -160,6 +160,7 @@ Map<String, String> wordsIn(String language) => {
     'permissions.needs', 'permissions.needsEveryTable', 'permissions.tableHidden',
     'items.capital', 'items.distributions', 'categories.sidePartnersEquity', 'summary.netProfit', 'reports.pendingPartnersEquity', 'reports.partnerShare', 'reports.profitRate',
     'reports.profit', 'reports.due', 'reports.overdrawn',
+    'items.sales', 'summary.netCost', 'summary.netCostHint', 'summary.salesAndProfit', 'summary.profitPercent', 'projects.sells', 'projects.sellsHint',
   ])
     key: '$language $key',
   'users.lastSeen': '$language users.lastSeen {0}',
@@ -260,12 +261,15 @@ Map<String, Object> issuedReport() => {
     {'id': 'category-capital', 'name': 'رأس المال', 'total': 1000, 'entryCount': 0, 'items': <Map<String, Object>>[]},
   ],
   'revenue': 1000,
+  'netCost': -860,
+  'sales': 0,
   'categories': [
     {'id': 'category-1', 'name': 'التشطيب', 'total': 140, 'entryCount': 0, 'items': <Map<String, Object>>[]},
   ],
   'partnersCategories': <Map<String, Object>>[],
   'capital': 0,
-  'netProfit': 0,
+  'netProfit': 860,
+  'profitPercent': 0,
   'distributions': 0,
   'surplus': 860,
   'reconciliationDifference': 40,
@@ -761,8 +765,8 @@ class FakeApi {
     return entry;
   }
 
-  /// The partners' equity of a summary a test wrote without it: none put in, none taken out (redix-api #226).
-  static const noPartnersEquity = {'capital': 0, 'netProfit': 0, 'distributions': 0};
+  /// The figures a summary a test wrote without them answers: none put in, taken out or sold, and no cost (redix-api #226, #229).
+  static const unwrittenFigures = {'capital': 0, 'netProfit': 0, 'distributions': 0, 'sales': 0, 'netCost': 0, 'profitPercent': 0};
 
   /// What the summary answers.
   var summaryAnswer = <String, Object>{
@@ -1070,6 +1074,8 @@ class FakeApi {
       'utcOffsetMinutes': 180,
       'capitalItemId': '$id-capital',
       'distributionsItemId': '$id-distributions',
+      'salesItemId': '$id-sales',
+      'sells': false,
       'permissions': permissions,
       'unseenTables': <String>[],
     };
@@ -1589,6 +1595,7 @@ class FakeApi {
       'id': id,
       'name': builtIn == 'none' ? name : 'en items.$builtIn',
       'side': side,
+      'builtIn': builtIn,
       'tables': [
         if (records(side))
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
@@ -2068,7 +2075,7 @@ class FakeApi {
       return _json(request.method == 'POST' ? periodicRows.first : periodicRows, 200);
     }
     if (segments.length == 3 && segments[2] == 'summary') {
-      return heldSummary.future.then((_) => _json({...noPartnersEquity, ...summaryAnswer}, 200));
+      return heldSummary.future.then((_) => _json({...unwrittenFigures, ...summaryAnswer}, 200));
     }
     // What waits, the same figures the summary carries, as the API answers both from one owner (redix-api findings row 638).
     if (segments.length == 3 && segments[2] == 'waiting') {

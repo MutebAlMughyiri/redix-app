@@ -64,11 +64,14 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     widget.report.loadOnOpen();
   }
 
-  Widget _line(Key key, String label, double amount, {bool isStrong = false}) {
+  Widget _line(Key key, String label, double amount, {bool isStrong = false}) => _figure(key, label, formatMoney(amount), isStrong: isStrong);
+
+  /// A line saying [figure], written already, as [_line] says an amount.
+  Widget _figure(Key key, String label, String figure, {bool isStrong = false}) {
     final style = isStrong ? const TextStyle(fontWeight: FontWeight.bold) : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: amountLine(key, label, formatMoney(amount), labelStyle: style, amountStyle: style),
+      child: amountLine(key, label, figure, labelStyle: style, amountStyle: style),
     );
   }
 
@@ -115,13 +118,15 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
         _section('revenue', words.summaryRevenue, [
           for (final (number, category) in report.revenueCategories.indexed) _line(PeriodicReportScreen.lineKey('revenue', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('revenue', 'total'), words.summaryRevenue, report.revenue, isStrong: true),
-        ]),
-        if (report.holdsPartners)
-          _section('partners', words.categoriesSidePartnersEquity, [
+          _line(PeriodicReportScreen.lineKey('revenue', 'netCost'), words.summaryNetCost, report.netCost),
+          _line(PeriodicReportScreen.lineKey('revenue', 'sales'), words.itemsSales, report.sales),
+          _line(PeriodicReportScreen.lineKey('revenue', 'netProfit'), words.summaryNetProfit, report.netProfit),
+          _figure(PeriodicReportScreen.lineKey('revenue', 'profitPercent'), words.summaryProfitPercent, '${formatPlain(report.profitPercent)}%'),
+          if (report.holdsPartners) ...[
             _line(PeriodicReportScreen.lineKey('partners', 'capital'), words.itemsCapital, report.capital),
-            _line(PeriodicReportScreen.lineKey('partners', 'netProfit'), words.summaryNetProfit, report.netProfit),
             _line(PeriodicReportScreen.lineKey('partners', 'distributions'), words.itemsDistributions, report.distributions),
-          ]),
+          ],
+        ]),
         _section('categories', words.summaryByCategory, [
           for (final (number, category) in report.categories.indexed) _line(PeriodicReportScreen.lineKey('categories', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('categories', 'total'), words.summaryExpenses, report.expenses, isStrong: true),
