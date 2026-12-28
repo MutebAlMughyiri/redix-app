@@ -7,6 +7,31 @@ import '../structure/category.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 
+/// The tables a report screen's «إضافة قيد» keeps Add entry to (redix-api #228, the owner 28 Dec 2026): its side's, its item's, or the one table it shows, carried in
+/// Add entry's address as scope.side, scope.item and scope.table, as the web's is. A scope naming none keeps every table, as the home's «إضافة قيد» does.
+class EntryScope {
+  /// The tables on the side named [side], of the item [itemId], and the one [tableId]; each empty keeps any.
+  const EntryScope({this.side = '', this.itemId = '', this.tableId = ''});
+
+  /// The name of the side it keeps; empty for any.
+  final String side;
+
+  /// The item it keeps; empty for any.
+  final String itemId;
+
+  /// The one table it keeps; empty for any.
+  final String tableId;
+
+  /// Whether it names nothing, and so keeps every table.
+  bool get keepsEvery => side.isEmpty && itemId.isEmpty && tableId.isEmpty;
+
+  /// Whether it keeps [table].
+  bool holds(EntryTable table) => (side.isEmpty || table.side.name == side) && (itemId.isEmpty || table.itemId == itemId) && (tableId.isEmpty || table.id == tableId);
+
+  /// The scope as Add entry's address carries it.
+  Map<String, String> get query => {'scope.side': side, if (itemId.isNotEmpty) 'scope.item': itemId, if (tableId.isNotEmpty) 'scope.table': tableId};
+}
+
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,
 /// a revenue item's revenue, and a partner's table the partners' equity (redix-api #226). Every entry asks the same things; what a table adds is answered here and nowhere else.
 class EntryTable {

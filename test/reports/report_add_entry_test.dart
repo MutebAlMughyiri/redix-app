@@ -15,8 +15,8 @@ import 'package:redix/ui/picker_field.dart';
 
 import '../app_harness.dart';
 
-/// «إضافة قيد» at the top of every report screen (redix-api #228): once, never beside a row, opening Add entry on the screen's first table on offer with the list
-/// whole, and gray with the reason when there is none.
+/// «إضافة قيد» at the top of every report screen (redix-api #228): once, never beside a row, opening Add entry kept to the screen's tables and starting on the
+/// first of them on offer, and gray with the reason when there is none.
 void main() {
   /// Every permission of the manager's but [taken].
   List<String> without(String taken) => [for (final permission in managerAndFinance) if (permission != taken) permission];
@@ -71,11 +71,19 @@ void main() {
     return tester.widget<PickerField>(find.byKey(AddEntryScreen.tableKey.field)).value;
   }
 
+  /// Whether Add entry's table list, opened, offers the table [id].
+  Future<bool> offers(WidgetTester tester, FakeApi api, String id) async {
+    if (find.byKey(TablePicker.optionKey(id)).evaluate().isEmpty && find.byType(BottomSheet).evaluate().isEmpty) {
+      await tapVisible(tester, api, AddEntryScreen.tableKey);
+    }
+    return find.byKey(TablePicker.optionKey(id)).evaluate().isNotEmpty;
+  }
+
   bool isGray(WidgetTester tester, Key key) => tester.widget<FilledButton>(find.byKey(key)).onPressed == null;
 
   String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
 
-  testWidgets("R7, R10: رأس المال shows one «إضافة قيد» at its top and none on its tables, opening Add entry on Partner A's table with every table still offered", (tester) async {
+  testWidgets("R7, R10: رأس المال shows one «إضافة قيد» at its top and none on its tables, opening Add entry on Partner A's table, its list رأس المال's tables alone", (tester) async {
     final api = await openHome(tester);
     await openCapital(tester, api);
     final [partnerA, partnerB] = partnersOf(api);
@@ -84,17 +92,19 @@ void main() {
     expect(find.descendant(of: find.byKey(ItemReportScreen.tableKey(partnerA)), matching: find.byType(FilledButton)), findsNothing);
     expect(await addEntryFrom(tester, api, ItemReportScreen.addEntryKey), 'Partner A (en items.capital)');
 
-    await tapVisible(tester, api, AddEntryScreen.tableKey);
-    expect(find.byKey(TablePicker.optionKey(partnerB)), findsOneWidget, reason: 'R10: the list stays whole');
-    expect(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(itemNamed(api, 'Excavation')))), findsOneWidget);
+    expect(await offers(tester, api, partnerB), isTrue);
+    expect(await offers(tester, api, FakeApi.firstTableOf(itemNamed(api, 'Excavation'))), isFalse, reason: 'R10: the list keeps to the screen (the owner, 28 Dec 2026)');
+    expect(await offers(tester, api, FakeApi.firstTableOf(itemNamed(api, 'Sales'))), isFalse);
   });
 
-  testWidgets("R7: a contract's report opens Add entry on that contract's table", (tester) async {
+  testWidgets("R7, R10: a contract's report opens Add entry on that contract's table alone", (tester) async {
     final api = await openHome(tester);
     final contract = api.addContract('project-0', 'Contractor A', itemName: 'Excavation', itemId: itemNamed(api, 'Excavation')['id']! as String);
     await openFromTheHome(tester, api, ItemReportScreen.contractPathOf('project-0', contract['id']! as String));
 
     expect(await addEntryFrom(tester, api, ItemReportScreen.addEntryKey), 'Contractor A (Excavation)');
+    expect(await offers(tester, api, contract['id']! as String), isTrue);
+    expect(await offers(tester, api, FakeApi.firstTableOf(itemNamed(api, 'Excavation'))), isFalse);
   });
 
   testWidgets("R11: without recordPartnersEquity رأس المال's «إضافة قيد» is gray naming it, while Expenses' opens", (tester) async {
@@ -110,17 +120,31 @@ void main() {
     expect(isGray(tester, ItemReportsScreen.addEntryKey), isFalse);
   });
 
-  testWidgets("R13: Expenses' «إضافة قيد» opens on the first expense table, and Revenue's on the first revenue table", (tester) async {
+  testWidgets("R13, R10: Expenses' «إضافة قيد» opens on the first expense table, its list the expense tables alone", (tester) async {
     final api = await openHome(tester);
     await openSide(tester, api, SummarySide.expenses);
-    expect(await addEntryFrom(tester, api, ItemReportsScreen.addEntryKey), 'Excavation');
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(await addEntryFrom(tester, api, ItemReportsScreen.addEntryKey), 'Excavation');
+    expect(await offers(tester, api, FakeApi.firstTableOf(itemNamed(api, 'Sales'))), isFalse);
+    expect(await offers(tester, api, partnersOf(api).first), isFalse);
+  });
+
+  testWidgets("R13, R10: Revenue's «إضافة قيد» opens on the first revenue table, its list the revenue tables alone", (tester) async {
+    final api = await openHome(tester);
     await openSide(tester, api, SummarySide.revenue);
+
     expect(await addEntryFrom(tester, api, ItemReportsScreen.addEntryKey), 'Sales');
+    expect(await offers(tester, api, FakeApi.firstTableOf(itemNamed(api, 'Excavation'))), isFalse);
+  });
+
+  testWidgets("R10: the home's «إضافة قيد» still lists every table, starting in none", (tester) async {
+    final api = await openHome(tester);
+    await tapVisible(tester, api, HomeScreen.addEntryKey('project-0'));
+
+    expect(tester.widget<PickerField>(find.byKey(AddEntryScreen.tableKey.field)).value, '');
+    for (final id in [FakeApi.firstTableOf(itemNamed(api, 'Excavation')), FakeApi.firstTableOf(itemNamed(api, 'Sales')), ...partnersOf(api)]) {
+      expect(await offers(tester, api, id), isTrue, reason: id);
+    }
   });
 
   testWidgets("R11: without recordRevenue Revenue's «إضافة قيد» is gray naming it", (tester) async {

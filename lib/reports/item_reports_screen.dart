@@ -161,7 +161,7 @@ class _ItemReportsScreenState extends State<ItemReportsScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: AddEntryButton(buttonKey: ItemReportsScreen.addEntryKey, project: widget.project, tables: widget.tables, side: side.side, holds: (table) => table.side == side.side),
+                          child: AddEntryButton(buttonKey: ItemReportsScreen.addEntryKey, project: widget.project, tables: widget.tables, side: side.side),
                         ),
                       ),
                       for (final category in side.categoriesOf(figures))

@@ -486,7 +486,7 @@ class _RedixAppState extends State<RedixApp> {
     editingId: state.query('entry'),
     isReading: state.uri.queryParameters.containsKey('read'),
     rejectionReason: state.query('reason'),
-    tableId: state.query('table'),
+    scope: EntryScope(side: state.query('scope.side'), itemId: state.query('scope.item'), tableId: state.query('scope.table')),
     project: project,
     recording: _recordingOf(projectId),
     tables: _entryTablesOf(projectId),

@@ -181,10 +181,6 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     ];
   }
 
-  /// Whether [table] is this screen's, which its «إضافة قيد» may open on: the contract's own, or any of the item's, one holding nothing yet included though the
-  /// report leaves it out (redix-api #228).
-  bool _holds(ItemReportFigures report, EntryTable table) => widget.contractId.isEmpty ? table.itemId == report.itemId : table.id == widget.contractId;
-
   /// The report as [report] holds it: the item's total, «إضافة قيد» and its files, and the tables holding what was typed.
   Widget _report(ItemReportFigures report, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,7 +193,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AddEntryButton(buttonKey: ItemReportScreen.addEntryKey, project: widget.project, tables: widget.tables, side: report.side, holds: (table) => _holds(report, table)),
+            AddEntryButton(buttonKey: ItemReportScreen.addEntryKey, project: widget.project, tables: widget.tables, side: report.side, itemId: report.itemId, tableId: widget.contractId),
             ReportFileButtons(files: widget.files, address: widget.address, name: report.itemName, reason: widget.project.lacking(Permission.downloadReports, Words.of(context)), kinds: const [ReportFileKind.pdf, ReportFileKind.excel]),
           ],
         ),

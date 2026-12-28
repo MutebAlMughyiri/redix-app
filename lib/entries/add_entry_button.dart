@@ -12,12 +12,12 @@ import '../words/words.dart';
 import 'add_entry_screen.dart';
 import 'entry_tables.dart';
 
-/// «إضافة قيد» at the top of a report screen, once and never beside its rows (redix-api #228, the owner 28 Dec 2026): it opens Add entry on the first table on
-/// offer that [holds] keeps, in the API's order, the list whole, as the web's does. It is gray with the reason when there is none: the project finished, [side]'s
-/// permission lacking, or the screen's tables stopped.
+/// «إضافة قيد» at the top of a report screen, once and never beside its rows (redix-api #228, the owner 28 Dec 2026): it opens Add entry kept to the screen's tables,
+/// [side]'s, the item [itemId]'s or the one table [tableId], starting in the first of them on offer, as the web's does. It is gray with the reason when there is
+/// none: the project finished, [side]'s permission lacking, or the screen's tables stopped.
 class AddEntryButton extends StatefulWidget {
-  /// The button keyed [buttonKey] of [project], opening on the first of [tables] that [holds] keeps, on [side].
-  const AddEntryButton({super.key, required this.buttonKey, required this.project, required this.tables, required this.side, required this.holds});
+  /// The button keyed [buttonKey] of [project], opening Add entry on those of [tables] on [side], of the item [itemId] and the one [tableId], each empty for any.
+  const AddEntryButton({super.key, required this.buttonKey, required this.project, required this.tables, required this.side, this.itemId = '', this.tableId = ''});
 
   /// The button's key; its + and label take their parts of it.
   final Key buttonKey;
@@ -31,8 +31,11 @@ class AddEntryButton extends StatefulWidget {
   /// The side of the screen's tables, whose permission the gray button names.
   final Side side;
 
-  /// Whether a table is the screen's.
-  final bool Function(EntryTable table) holds;
+  /// The item whose tables the screen shows; empty for a side's screen.
+  final String itemId;
+
+  /// The one table the screen shows, a contract's; empty for more.
+  final String tableId;
 
   @override
   State<AddEntryButton> createState() => _AddEntryButtonState();
@@ -56,7 +59,8 @@ class _AddEntryButtonState extends State<AddEntryButton> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.tables,
     builder: (context, _) {
-      final table = widget.tables.firstOf(widget.holds);
+      final scope = EntryScope(side: widget.side.name, itemId: widget.itemId, tableId: widget.tableId);
+      final table = widget.tables.firstOf(scope.holds);
       final reason = widget.tables.waitsForItsFirstAnswer ? '' : _reasonFor(table, Words.of(context));
       final key = widget.buttonKey;
       return Tooltip(
@@ -66,7 +70,7 @@ class _AddEntryButtonState extends State<AddEntryButton> {
             key: key,
             icon: Icon(Icons.add, key: key.icon),
             label: Text(Words.of(context).entriesNew, key: key.label),
-            onPressed: table.isNone || reason.isNotEmpty ? null : once(() => context.push(AddEntryScreen.tablePathOf(widget.project.id, table.id), extra: widget.project)),
+            onPressed: table.isNone || reason.isNotEmpty ? null : once(() => context.push(AddEntryScreen.scopedPathOf(widget.project.id, scope), extra: widget.project)),
           ),
         ),
       );

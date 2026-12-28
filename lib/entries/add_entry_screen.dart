@@ -72,7 +72,7 @@ class AddEntryScreen extends StatefulWidget {
     this.editingId = '',
     this.isReading = false,
     this.rejectionReason = '',
-    this.tableId = '',
+    this.scope = const EntryScope(),
     required this.sharedFile,
     required this.project,
     required this.recording,
@@ -102,8 +102,9 @@ class AddEntryScreen extends StatefulWidget {
   /// Why it was rejected; empty otherwise.
   final String rejectionReason;
 
-  /// The table a new entry starts in, as a report screen's «إضافة قيد» names it (redix-api #228); empty to start in none. The list stays whole.
-  final String tableId;
+  /// The tables a new entry is kept to, as a report screen's «إضافة قيد» names them, starting in the first (redix-api #228); one naming none keeps every table and
+  /// starts in none.
+  final EntryScope scope;
 
   /// The project the entry belongs to.
   final Project project;
@@ -154,8 +155,8 @@ class AddEntryScreen extends StatefulWidget {
   /// The route of a new entry in the project [projectId].
   static String pathOf(String projectId) => '/projects/$projectId/entries/new';
 
-  /// The route of a new entry in the project [projectId] starting in the table [tableId] (redix-api #228).
-  static String tablePathOf(String projectId, String tableId) => '/projects/$projectId/entries/new?table=$tableId';
+  /// The route of a new entry in the project [projectId] kept to [scope] (redix-api #228).
+  static String scopedPathOf(String projectId, EntryScope scope) => Uri(path: pathOf(projectId), queryParameters: scope.query).toString();
 
   /// The route of a new entry in the project [projectId] with the shared file.
   static String sharedPathOf(String projectId) => '/projects/$projectId/entries/new?shared=1';
@@ -326,8 +327,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       widget.accounts.loadOnOpen();
       widget.revenueAccounts.loadOnOpen();
     }
-    if (widget.tableId.isNotEmpty) {
-      widget.tables.addListener(_chooseNamedTable);
+    if (!widget.scope.keepsEvery) {
+      widget.tables.addListener(_chooseFirstInScope);
     }
     widget.paymentMethods.loadOnOpen();
     widget.columns.loadOnOpen();
@@ -336,7 +337,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   @override
   void dispose() {
-    widget.tables.removeListener(_chooseNamedTable);
+    widget.tables.removeListener(_chooseFirstInScope);
     for (final controller in [_amount, _description]) {
       controller.dispose();
     }
@@ -394,12 +395,12 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     setState(() => _file.take(file));
   }
 
-  /// Puts a new entry in the table [AddEntryScreen.tableId] names once the tables on offer hold it, then listens no more (redix-api #228).
-  void _chooseNamedTable() {
-    final named = widget.tables.tableOf(widget.tableId);
-    if (!named.isNone) {
-      widget.tables.removeListener(_chooseNamedTable);
-      _chooseTable(named);
+  /// Puts a new entry in the first table on offer [AddEntryScreen.scope] keeps once the tables are read, then listens no more (redix-api #228).
+  void _chooseFirstInScope() {
+    final first = widget.tables.firstOf(widget.scope.holds);
+    if (!first.isNone) {
+      widget.tables.removeListener(_chooseFirstInScope);
+      _chooseTable(first);
     }
   }
 
@@ -579,7 +580,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// Which table it goes into, and why it was rejected or when it was entered.
   List<Widget> _whatItIsFor(Words words) => [
     if (widget.rejectionReason.isNotEmpty) refusalText(context, labelled(words.entriesReason, widget.rejectionReason), AddEntryScreen.rejectionKey),
-    TablePicker(key: AddEntryScreen.tableKey, tables: widget.tables, chosen: _table, onChanged: _chooseTable),
+    TablePicker(key: AddEntryScreen.tableKey, tables: widget.tables, chosen: _table, onChanged: _chooseTable, keeps: widget.scope.holds),
     if (!_row.isNone) Text(labelled(words.entriesEnteredAt, formatMoment(widget.project.clockOf(_row.enteredAt))), key: AddEntryScreen.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
   ];
 

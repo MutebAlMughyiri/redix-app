@@ -2077,7 +2077,8 @@ class FakeApi {
     }
     if (segments.length == 5 && segments[2] == 'reports' && (segments[3] == 'items' || segments[3] == 'contracts')) {
       itemReportReads.add(request.url.path);
-      return _json({'itemId': segments[4], 'side': Side.expenses.name, 'builtIn': BuiltIn.none.name, ...itemReportAnswer}, 200);
+      final contract = (contracts[segments[1]] ?? []).where((contract) => contract['id'] == segments[4]).firstOrNull;
+      return _json({'itemId': contract?['itemId'] ?? segments[4], 'side': Side.expenses.name, 'builtIn': BuiltIn.none.name, ...itemReportAnswer}, 200);
     }
     if (segments.length == 4 && segments[2] == 'reconciliations' && segments[3] == 'latest') {
       return _json(reconciliationAnswer, 200);
