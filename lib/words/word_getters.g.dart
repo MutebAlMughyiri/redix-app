@@ -986,6 +986,9 @@ mixin WordGetters {
   /// The word `expenses.amount`.
   String get expensesAmount => text('expenses.amount');
 
+  /// The word `expenses.appTooOld`.
+  String get expensesAppTooOld => text('expenses.appTooOld');
+
   /// The word `expenses.date`.
   String get expensesDate => text('expenses.date');
 
@@ -994,6 +997,9 @@ mixin WordGetters {
 
   /// The word `expenses.entryApproved`.
   String get expensesEntryApproved => text('expenses.entryApproved');
+
+  /// The word `expenses.entryChangedSince`.
+  String get expensesEntryChangedSince => text('expenses.entryChangedSince');
 
   /// The word `expenses.entryExists`.
   String get expensesEntryExists => text('expenses.entryExists');
@@ -1472,6 +1478,9 @@ mixin WordGetters {
   /// The word `notifications.addedToProject`.
   String get notificationsAddedToProject => text('notifications.addedToProject');
 
+  /// The word `notifications.addedToProjectEmail`.
+  String get notificationsAddedToProjectEmail => text('notifications.addedToProjectEmail');
+
   /// The word `notifications.addedToProjectTelegram`.
   String get notificationsAddedToProjectTelegram => text('notifications.addedToProjectTelegram');
 
@@ -1487,11 +1496,26 @@ mixin WordGetters {
   /// The word `notifications.entryApproved`.
   String get notificationsEntryApproved => text('notifications.entryApproved');
 
+  /// The word `notifications.entryApprovedNumbered`.
+  String get notificationsEntryApprovedNumbered => text('notifications.entryApprovedNumbered');
+
   /// The word `notifications.entryRejected`.
   String get notificationsEntryRejected => text('notifications.entryRejected');
 
+  /// The word `notifications.entryRejectedNumbered`.
+  String get notificationsEntryRejectedNumbered => text('notifications.entryRejectedNumbered');
+
+  /// The word `notifications.entryRemoved`.
+  String get notificationsEntryRemoved => text('notifications.entryRemoved');
+
+  /// The word `notifications.entryRemovedNumbered`.
+  String get notificationsEntryRemovedNumbered => text('notifications.entryRemovedNumbered');
+
   /// The word `notifications.entrySubmitted`.
   String get notificationsEntrySubmitted => text('notifications.entrySubmitted');
+
+  /// The word `notifications.entrySubmittedNumbered`.
+  String get notificationsEntrySubmittedNumbered => text('notifications.entrySubmittedNumbered');
 
   /// The word `notifications.huaweiApp`.
   String get notificationsHuaweiApp => text('notifications.huaweiApp');
@@ -1526,14 +1550,23 @@ mixin WordGetters {
   /// The word `notifications.permissionRequested`.
   String get notificationsPermissionRequested => text('notifications.permissionRequested');
 
+  /// The word `notifications.permissionsChanged`.
+  String get notificationsPermissionsChanged => text('notifications.permissionsChanged');
+
   /// The word `notifications.projectApproved`.
   String get notificationsProjectApproved => text('notifications.projectApproved');
+
+  /// The word `notifications.projectRegistered`.
+  String get notificationsProjectRegistered => text('notifications.projectRegistered');
 
   /// The word `notifications.projectRejected`.
   String get notificationsProjectRejected => text('notifications.projectRejected');
 
   /// The word `notifications.refused`.
   String get notificationsRefused => text('notifications.refused');
+
+  /// The word `notifications.removedFromProject`.
+  String get notificationsRemovedFromProject => text('notifications.removedFromProject');
 
   /// The word `notifications.title`.
   String get notificationsTitle => text('notifications.title');
