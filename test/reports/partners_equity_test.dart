@@ -59,14 +59,14 @@ void main() {
 
   group("the home's partners' equity", () {
     testWidgets('redix-api #226 R4, D7: the summary shows the capital, the net profit and the distributions under the revenue and expenses', (tester) async {
-      await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, 'surplus': 1200, 'capital': 1000, 'netProfit': 300, 'distributions': -100});
+      await openHome(tester, (api) => api.summaryAnswer = {...api.summaryAnswer, 'surplus': 1200, 'capital': 1000, 'netProfit': 300, 'distributions': 100});
 
       expect(text(tester, SummaryCard.partnersKey.label), 'en categories.sidePartnersEquity');
       expect(text(tester, SummaryCard.partnersLineKey('capital').label), 'en items.capital');
       expect(text(tester, SummaryCard.partnersLineKey('capital')), '1,000.00');
       expect(text(tester, SummaryCard.partnersLineKey('netProfit').label), 'en summary.netProfit');
       expect(text(tester, SummaryCard.partnersLineKey('netProfit')), '300.00');
-      expect(text(tester, SummaryCard.partnersLineKey('distributions')), '(100.00)');
+      expect(text(tester, SummaryCard.partnersLineKey('distributions')), '100.00');
     });
 
     testWidgets("redix-api #226 A10: what waits of the partners' equity is counted and shown on its own line", (tester) async {

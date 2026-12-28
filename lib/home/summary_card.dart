@@ -166,7 +166,7 @@ class _SummaryCardState extends State<SummaryCard> {
     },
   );
 
-  /// The partners' equity: the capital, the net profit - revenue less expenses - and the distributions, below zero, which add up to the surplus above
+  /// The partners' equity: the capital, the net profit - revenue less expenses - and the distributions, which the surplus above takes off
   /// (redix-api #226 R4), as the web's home shows them.
   Widget _partners(SummaryFigures figures) {
     final words = Words.of(context);
