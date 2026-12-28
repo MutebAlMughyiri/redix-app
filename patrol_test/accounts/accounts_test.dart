@@ -56,6 +56,7 @@ void main() {
       await onAccounts($, manager);
       await $.tapOn(AccountsScreen.addKey);
       await $(AccountsScreen.typeKey(AccountType.cashCustody)).tap();
+      await $.reach($(AccountsScreen.accountNameKey));
       await $(AccountsScreen.accountNameKey).enterText('كاش مع مدير المشروع');
       await $.chooseMember(AccountsScreen.custodianKey, manager.id);
       await $.picture('account-dialog');
@@ -179,6 +180,7 @@ void main() {
       await onAccounts($, manager);
       await $.tapOn(AccountsScreen.addKey);
       await $(AccountsScreen.typeKey(AccountType.cashCustody)).tap();
+      await $.reach($(AccountsScreen.accountNameKey));
       await $(AccountsScreen.accountNameKey).enterText('كاش');
       await $(ChangeDialog.saveKey).tap();
       await $.says(ChangeDialog.messageKey, $.words.accountsCustodianRequired);
