@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../contracts/contract.dart';
 import '../format/number_format.dart';
 import '../words/words.dart';
-import '../entries/add_entry_screen.dart';
+import '../entries/add_entry_keys.dart';
 import '../ui/labelled_figure.dart';
 import '../ui/app_color.dart';
 
@@ -36,14 +36,14 @@ class ContractFigures extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            LabelledFigure(label: words.contractsValue, figure: contract.hasNoValue ? words.contractsValueNotSet : formatMoney(contract.value), figureKey: AddEntryScreen.valueKey),
-            LabelledFigure(label: words.contractsPaid, figure: formatMoney(contract.paid), figureKey: AddEntryScreen.paidKey),
-            LabelledFigure(label: words.contractorPaymentsRemainingAfter, figure: contract.hasNoValue ? '—' : formatMoney(contract.remainingAfter(counted)), figureKey: AddEntryScreen.remainingKey, color: isOverrun ? error : null),
+            LabelledFigure(label: words.contractsValue, figure: contract.hasNoValue ? words.contractsValueNotSet : formatMoney(contract.value), figureKey: AddEntryKeys.valueKey),
+            LabelledFigure(label: words.contractsPaid, figure: formatMoney(contract.paid), figureKey: AddEntryKeys.paidKey),
+            LabelledFigure(label: words.contractorPaymentsRemainingAfter, figure: contract.hasNoValue ? '—' : formatMoney(contract.remainingAfter(counted)), figureKey: AddEntryKeys.remainingKey, color: isOverrun ? error : null),
           ],
         ),
-        if (contract.pending != 0) Text('${words.contractsPending} ${formatMoney(contract.pending)}', key: AddEntryScreen.pendingKey, style: theme.textTheme.bodySmall),
-        if (!contract.hasNoValue) LinearProgressIndicator(key: AddEntryScreen.progressKey, value: contract.value == 0 ? 1 : (reached / contract.value).clamp(0, 1), color: isOverrun ? error : null),
-        if (isOverrun) Text(words.contractorPaymentsOverrun, key: AddEntryScreen.overrunKey, style: TextStyle(color: error)),
+        if (contract.pending != 0) Text('${words.contractsPending} ${formatMoney(contract.pending)}', key: AddEntryKeys.pendingKey, style: theme.textTheme.bodySmall),
+        if (!contract.hasNoValue) LinearProgressIndicator(key: AddEntryKeys.progressKey, value: contract.value == 0 ? 1 : (reached / contract.value).clamp(0, 1), color: isOverrun ? error : null),
+        if (isOverrun) Text(words.contractorPaymentsOverrun, key: AddEntryKeys.overrunKey, style: TextStyle(color: error)),
       ],
     );
   }

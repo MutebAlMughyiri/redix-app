@@ -17,62 +17,74 @@ import '../support/phone_case.dart';
 import '../support/phone_screens.dart';
 import '../support/steps.dart';
 
-/// Signs [person] in and opens the VAT statement.
+/// Signs [person] in and opens the VAT refund page.
 Future<void> onStatement(PatrolIntegrationTester $, Person person) async {
   await $.openPathFromTheHome(person, VatStatementScreen.pathOf(person.projectId));
-  await $.reach($(VatStatementScreen.modeKey));
+  await $.reach($(VatStatementScreen.fromKey));
 }
 
-/// The workbook button of the quarter the statement opens on.
-PatrolFinder excelButton(PatrolIntegrationTester $) => $(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(DateTime.now())), ReportFileKind.excel));
+/// The button of [kind] of the quarter the page opens on.
+PatrolFinder fileButton(PatrolIntegrationTester $, ReportFileKind kind) => $(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(DateTime.now())), kind));
+
+/// An approved purchase of [amount] that [manager] recorded today.
+Future<void> approvedToday(Person manager, {num amount = 115}) async => Given.entriesApproved(manager, [await Given.entry(manager, amount: amount)]);
 
 void main() {
-  phoneClass('The VAT statement (UC-047)', () {
-    phoneCase('AC-32.2: a quarter\'s Excel covers its first to its last day, and nothing else', ($) async {
+  phoneClass('The VAT refund page (UC-056)', () {
+    phoneCase('redix-app #113: the page opens on this quarter and lists its approved expenses, with how many they are and how many have no file', ($) async {
       final manager = await Given.manager();
+      await approvedToday(manager);
       await onStatement($, manager);
-      await excelButton($).waitUntilExists();
-      expect(excelButton($), findsOneWidget);
-      expect($(ReportFileButtons.buttonKey('x', ReportFileKind.pdf)), findsNothing);
+      await $.reach($(VatStatementScreen.countKey));
+      await $.saysContaining(VatStatementScreen.countKey, '1');
+      await $.saysContaining(VatStatementScreen.withoutFilesKey, '1');
     });
 
-    phoneCase('AC-32.2: a half-year takes six months, chosen by its year and half alone', ($) async {
+    phoneCase('redix-app #113: an empty period lists nothing and grays both downloads', ($) async {
       final manager = await Given.manager();
       await onStatement($, manager);
-      await $.tapOn(VatStatementScreen.halfYearKey);
-      await $.pumpAndSettle();
-      await $.reach($(VatStatementScreen.firstHalfKey));
-      await $.reach($(VatStatementScreen.secondHalfKey));
-      for (var quarter = 1; quarter <= 4; quarter++) {
-        expect($(QuarterPicker.quarterKey(quarter)), findsNothing);
+      await $.reach($(VatStatementScreen.emptyKey));
+      for (final kind in [ReportFileKind.excel, ReportFileKind.vatFiles]) {
+        expect($.tester.widget<ButtonStyleButton>(fileButton($, kind)).enabled, isFalse);
       }
     });
 
-    phoneCase('AC-32.2: a custom period takes the days picked', ($) async {
+    phoneCase('AC-32.2: a quarter button fills the period with its first and its last day', ($) async {
       final manager = await Given.manager();
       await onStatement($, manager);
-      await $.tapOn(VatStatementScreen.customKey);
+      final year = DateTime.now().year;
+      await $.tapOn(QuarterPicker.quarterKey(1));
       await $.pumpAndSettle();
-      await $.reach($(VatStatementScreen.fromKey));
-      await $.reach($(VatStatementScreen.toKey));
+      await $.says(VatStatementScreen.fromKey.label, formatDate(DateTime(year)));
+      await $.says(VatStatementScreen.toKey.label, formatDate(DateTime(year, 3, 31)));
     });
 
-    phoneCase('D20: the statement hands on its workbook for the period shown', ($) async {
+    phoneCase('AC-32.2: the page hands on its workbook for the period shown', ($) async {
       final manager = await Given.manager();
+      await approvedToday(manager);
       await onStatement($, manager);
-      await excelButton($).waitUntilExists();
-      await excelButton($).tap();
+      await $.reach(fileButton($, ReportFileKind.excel));
+      await fileButton($, ReportFileKind.excel).tap();
       await $.pumpAndSettle();
       await $(ReportFileButtons.handingKey(VatStatementScreen.fileNameOf(quarterOf(DateTime.now())), ReportFileKind.excel, FileHandling.share)).tap(settlePolicy: SettlePolicy.noSettle);
       await $.shareSheetOffers('vat');
     });
 
-    phoneCase('AC-32.2: a custom period never ends before it starts: a first day after the last moves the last day', ($) async {
+    phoneCase('redix-app #113: the page hands on the files of the period shown as one ZIP', ($) async {
+      final manager = await Given.manager();
+      await approvedToday(manager);
+      await onStatement($, manager);
+      await $.reach(fileButton($, ReportFileKind.vatFiles));
+      await fileButton($, ReportFileKind.vatFiles).tap();
+      await $.pumpAndSettle();
+      await $(ReportFileButtons.handingKey(VatStatementScreen.fileNameOf(quarterOf(DateTime.now())), ReportFileKind.vatFiles, FileHandling.share)).tap(settlePolicy: SettlePolicy.noSettle);
+      await $.shareSheetOffers('vat');
+    });
+
+    phoneCase('AC-32.2: a period never ends before it starts: a first day after the last moves the last day to it', ($) async {
       final manager = await Given.manager();
       await onStatement($, manager);
-      final day = DateTime.now().add(const Duration(days: 30));
-      await $.tapOn(VatStatementScreen.customKey);
-      await $.pumpAndSettle();
+      final day = DateTime.now().add(const Duration(days: 120));
       await $.tapOn(VatStatementScreen.fromKey);
       await $.pumpAndSettle();
       await $.tester.tap(find.byIcon(Icons.edit_outlined));
@@ -86,24 +98,28 @@ void main() {
       await $.says(VatStatementScreen.toKey.label, formatDate(day));
     });
 
-    phoneCase('redix-api #131, #208 R3: without downloadVatStatement the workbook shows gray, never hidden', ($) async {
-      final member = await Given.member(await Given.manager(), permissions: [Permission.seeVat]);
+    phoneCase('redix-api #131, #208 R3: without downloadVatStatement the list shows and both downloads show gray, never hidden', ($) async {
+      final manager = await Given.manager();
+      await approvedToday(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeVat]);
       await onStatement($, member);
-      await $.reach(excelButton($));
-      expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);
+      await $.reach($(VatStatementScreen.countKey));
+      for (final kind in [ReportFileKind.excel, ReportFileKind.vatFiles]) {
+        expect($.tester.widget<ButtonStyleButton>(fileButton($, kind)).enabled, isFalse);
+      }
     });
 
-    phoneCase('findings row 498, redix-api #106 R12, BR-26: the workbook is whoever sees every table\'s, gray once a table is unticked for them', ($) async {
+    phoneCase('findings row 498, redix-api #106 R12, BR-26: the page is whoever sees every table\'s, and says why once a table is unticked for them', ($) async {
       final manager = await Given.manager();
+      await approvedToday(manager);
       final member = await Given.member(manager, permissions: [Permission.seeVat, Permission.downloadVatStatement]);
       await onStatement($, member);
-      await $.reach(excelButton($));
-      expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isTrue);
+      await $.reach(fileButton($, ReportFileKind.excel));
+      expect($.tester.widget<ButtonStyleButton>(fileButton($, ReportFileKind.excel)).enabled, isTrue);
       final table = await Given.firstPurchaseTable(manager);
       await Given.tableUnticked(manager, member, await Given.table(manager, table.itemId, 'الأعمدة'));
-      await onStatement($, member);
-      await $.reach(excelButton($));
-      expect($.tester.widget<ButtonStyleButton>(excelButton($)).enabled, isFalse);
+      await $.openPathFromTheHome(member, VatStatementScreen.pathOf(member.projectId));
+      await $.reach($(VatStatementScreen.refusalKey));
     });
   });
 }

@@ -39,7 +39,7 @@ The business behind every page is the [BRS](https://claude.ai/artifact/JJPc1nSe6
 | [Load the project file](guide/project-file.md) | Whoever holds «تصدير ملف المشروع» or «تحميل ملف المشروع» |
 | [Archive and retrieve a project](guide/archive-and-retrieve.md) | Whoever holds «أرشفة المشروع» or «استرجاع المشروع», with every table |
 | [Reconciliation](guide/money.md) | Whoever holds «يرى الحسابات» reads; «مطابقة الأرصدة», with every table, enters |
-| [Revenue and the VAT statement](guide/revenue-and-vat.md) | Everyone reads; finance records |
+| [Revenue and the VAT refund](guide/revenue-and-vat.md) | Everyone reads; finance records |
 | [The summary and the reports](guide/reports.md) | Everyone reads; finance issues; owner and finance export |
 
 ## Use cases
@@ -80,7 +80,7 @@ Numbered in build order; the same number in the API's documentation is the same 
 | [UC-038, UC-039, UC-046](use-cases/UC-038-share.md) | Share a file to the app, and attach it or start an expense with it | Whoever enters expenses |
 | [UC-049, UC-050, UC-051, UC-063](use-cases/UC-049-summary-and-reports.md) | The summary on the home, an item's report, the contracts, completion and cost | Everyone in the project |
 | [UC-053, UC-059](use-cases/UC-053-reports.md) | Issue and read the periodic report; print or share any report | Everyone reads; finance issues |
-| [UC-047, UC-056](use-cases/UC-047-revenue-and-vat.md) | Take the VAT statement's workbook; revenue is entered from Add entry | Everyone reads; finance records |
+| [UC-047, UC-056](use-cases/UC-047-revenue-and-vat.md) | The VAT refund page: a period's approved expenses, their workbook and their files as one ZIP; revenue is entered from Add entry | Everyone reads; finance records |
 | [UC-040 to UC-041](use-cases/UC-040-money.md) | See balances and reconcile; record money into رأس المال | Everyone reads; finance enters |
 | [UC-066](use-cases/UC-066-register-a-project.md) | Register a project from the project list, and approve it | Anyone signed in registers; only the admin approves |
 | [UC-062](use-cases/UC-062-sign-out.md) | Sign out of this phone | Every signed-in user |

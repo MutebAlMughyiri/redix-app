@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../ui/busy.dart';
 import '../ui/change_dialog.dart';
@@ -23,7 +23,7 @@ class DocumentDialog extends StatefulWidget {
   final Documents documents;
 
   /// How the file is picked.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   @override
   State<DocumentDialog> createState() => _DocumentDialogState();

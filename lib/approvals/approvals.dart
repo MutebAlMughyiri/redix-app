@@ -8,6 +8,9 @@ import '../config/app_config.dart';
 import '../ui/reason_sheet.dart';
 import 'pending_approval.dart';
 
+/// What approving came to (UC-032): the word key of its refusal, empty once asked, and what it could not approve, by id, with the word key of why (findings row 691).
+typedef ApprovalAnswer = ({String refusal, Map<String, String> failed});
+
 /// What waits for a decision in a project (UC-031), and the way to decide it (UC-032).
 class Approvals extends ApiList<PendingApproval> {
   /// The inbox of the project [projectId], seen through [session].
@@ -16,14 +19,17 @@ class Approvals extends ApiList<PendingApproval> {
   /// The project whose entries these are.
   final String projectId;
 
-  /// What the last [approve] could not approve, by id, with the word key of why.
-  Map<String, String> get failed => {
-    for (final failure in lastAnswer.list('failed'))
-      (failure as Map<String, dynamic>)['entryId'] as String: refusalOf(failure, 'approvals'),
-  };
-
-  /// Approves the entries [ids]. Returns an empty string once asked, otherwise the word key of the refusal; [failed] says what could not go.
-  Future<String> approve(Iterable<String> ids) => change('/projects/$projectId/entries/approve', {'entryIds': ids.toList()});
+  /// Approves the entries [ids], and answers what it came to.
+  Future<ApprovalAnswer> approve(Iterable<String> ids) async {
+    final answer = await changeAnswered('/projects/$projectId/entries/approve', {'entryIds': ids.toList()});
+    return (
+      refusal: answer.refusal,
+      failed: {
+        for (final failure in answer.body.list('failed'))
+          (failure as Map<String, dynamic>)['entryId'] as String: refusalOf(failure, 'approvals'),
+      },
+    );
+  }
 
 
   /// Rejects the entry [id], saying [reason]. Returns an empty string once rejected, otherwise the word key of the refusal, a reason the API would refuse refused here first (AC-19.1, redix-api #107 R2).

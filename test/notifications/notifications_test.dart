@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -91,7 +91,7 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
 
-    expect(find.byKey(AddEntryScreen.changeKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.changeKey), findsOneWidget);
     expect(api.notificationRows.single['isRead'], isTrue);
 
     await act(tester, api, () => tester.pageBack());

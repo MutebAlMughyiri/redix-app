@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
-import 'package:redix/attachments/invoice_capture.dart';
+import 'package:redix/attachments/phone_files.dart';
 import 'package:redix/attachments/picked_file.dart';
 
 /// A picture of a made-up invoice, a different one for each photo taken in the case, since the same file is refused on a second entry (BR-22).
@@ -44,7 +44,7 @@ Uint8List madeUpPicture() {
 }
 
 /// A camera that hands over a picture, because no test can point a phone's camera at an invoice. It is the one stand-in: files, the share sheet and the printer are the phone's own (redix-app #92).
-class CameraWithAPicture extends InvoiceCapture {
+class CameraWithAPicture extends PhoneFiles {
   /// The camera whose every photo is of a made-up invoice.
   CameraWithAPicture();
 

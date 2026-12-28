@@ -14,7 +14,7 @@ kept for the record.
 
 ## Screens
 
-No screen of its own, as the canvas draws it: the code is read from the invoice's picture, and what was read shows under it. `InvoiceCapture.qrTextOf` asks the phone's own barcode reader (`mobile_scanner`, reading a file rather than the camera). `InvoiceQr.parse` is plain code: it decodes the base64, walks tag, length and value, and keeps tags 1 to 5, so a newer code's longer tags are not looked at.
+No screen of its own, as the canvas draws it: the code is read from the invoice's picture, and what was read shows under it. `PhoneFiles.qrTextOf` asks the phone's own barcode reader (`mobile_scanner`, reading a file rather than the camera). `InvoiceQr.parse` is plain code: it decodes the base64, walks tag, length and value, and keeps tags 1 to 5, so a newer code's longer tags are not looked at.
 
 The date stays as the invoice wrote it. A code's time usually ends in `Z` whether or not it is truly UTC, and the day a person checks is the one printed.
 
@@ -22,13 +22,13 @@ On `AddEntryScreen` (the rest is in UC-021 and UC-022):
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| QR code read | `AddEntryScreen.qrReadKey` | A title over what was read |
-| Seller, VAT number | `AddEntryScreen.qrSellerKey`, `qrVatNumberKey` | |
-| Date and time | `AddEntryScreen.qrTimeKey` | Also fills the expense's date |
-| Total | `AddEntryScreen.qrAmountsKey` | Also fills the total |
-| No supplier holds the number | `AddEntryScreen.qrSupplierMissingKey` | |
-| Add this supplier | `AddEntryScreen.qrAddSupplierKey` | Opens the quick add with the seller and its number filled; for whoever holds `addSupplier` |
-| No QR code could be read | `AddEntryScreen.qrMessageKey` | The fields stay open |
+| QR code read | `AddEntryKeys.qrReadKey` | A title over what was read |
+| Seller, VAT number | `AddEntryKeys.qrSellerKey`, `qrVatNumberKey` | |
+| Date and time | `AddEntryKeys.qrTimeKey` | Also fills the expense's date |
+| Total | `AddEntryKeys.qrAmountsKey` | Also fills the total |
+| No supplier holds the number | `AddEntryKeys.qrSupplierMissingKey` | |
+| Add this supplier | `AddEntryKeys.qrAddSupplierKey` | Opens the quick add with the seller and its number filled; for whoever holds `addSupplier` |
+| No QR code could be read | `AddEntryKeys.qrMessageKey` | The fields stay open |
 
 A picture is read; a PDF is not, because the phone's reader takes only pictures.
 
@@ -47,7 +47,7 @@ Tests are in `test/expenses/invoice_qr_test.dart` and `test/entries/add_entry_qr
 | AC-11.2: anything else is no code; the message shows and the fields stay open | `InvoiceQr.parse`, `_readQr` | `invoice_qr_test`: AC-11.2, twice; `add_entry_qr_test`: AC-11.2 |
 | A supplier not in the register is offered a quick add | `_addSupplierFromQr` | `add_entry_qr_test`: supplier not in the register; who cannot add a supplier |
 | A picture is read, from the camera or the files; a PDF is not | `_takeFrom` | a PDF is not looked at; a picture from the files is read too; a picture taken again |
-| The phone's real barcode reader reads a picture of a made-up invoice's QR code, and it reaches the API | `InvoiceCapture.qrTextOf` | `patrol_test/entries/invoice_capture_test.dart`: the camera hands the screen a picture, and the phone's real reader reads it |
+| The phone's real barcode reader reads a picture of a made-up invoice's QR code, and it reaches the API | `PhoneFiles.qrTextOf` | `patrol_test/entries/invoice_capture_test.dart`: the camera hands the screen a picture, and the phone's real reader reads it |
 
 ## Not run
 

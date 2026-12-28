@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
@@ -34,10 +34,10 @@ Future<void> fillNote(PatrolIntegrationTester $, ({Person manager, String accoun
   await $.onAddEntry(made.manager);
   final table = await Given.firstPurchaseTable(made.manager);
   await $.pickTable(table.tableId);
-  await $.tapOn(AddEntryScreen.supplierKey);
+  await $.tapOn(AddEntryKeys.supplierKey);
   await $.tapOn(SupplierPicker.rowKey(made.supplier));
   await $.pumpAndSettle();
-  await $.fill(AddEntryScreen.descriptionKey, 'مرتجع');
+  await $.fill(AddEntryKeys.descriptionKey, 'مرتجع');
   await $.fillAmount(amount, movement: MovementType.minus);
   await $.choosePayment(made.manager, made.account);
 }

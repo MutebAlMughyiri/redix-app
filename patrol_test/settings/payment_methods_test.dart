@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
@@ -92,7 +92,7 @@ void main() {
       await Given.paymentMethodDisabled(manager, disabled);
       final table = await Given.firstPurchaseTable(manager);
       await $.fromTheHome(manager, HomeScreen.addEntryKey(manager.projectId));
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.tapOn(TablePicker.optionKey(table.tableId));
       await $.goTo($(PaymentMethodField.paymentMethodKey(offered)));
       expect($(PaymentMethodField.paymentMethodKey(disabled)), findsNothing);

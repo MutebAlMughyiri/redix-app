@@ -20,11 +20,11 @@ The project's home, `HomeScreen`:
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Take a picture, or Take again | `AddEntryScreen.cameraKey` | Opens the camera, which also opens by itself when the screen does |
-| Pick from files | `AddEntryScreen.filesKey` | Opens the phone's files for a JPEG, a PNG or a PDF |
-| The picture | `AddEntryScreen.invoicePictureKey` | |
-| The name of a PDF, or what goes here | `AddEntryScreen.invoiceNameKey` | |
-| Why the last try gave no file | `AddEntryScreen.invoiceMessageKey` | |
+| Take a picture, or Take again | `AddEntryKeys.cameraKey` | Opens the camera, which also opens by itself when the screen does |
+| Pick from files | `AddEntryKeys.filesKey` | Opens the phone's files for a JPEG, a PNG or a PDF |
+| The picture | `AddEntryKeys.invoicePictureKey` | |
+| The name of a PDF, or what goes here | `AddEntryKeys.invoiceNameKey` | |
+| Why the last try gave no file | `AddEntryKeys.invoiceMessageKey` | |
 
 The contract's dialog, `ContractDialog` (UC-020):
 
@@ -34,7 +34,7 @@ The contract's dialog, `ContractDialog` (UC-020):
 | Add a document | `ContractsScreen.addDocumentKey` | Picks a file and keeps it at once; the contract names it on save |
 | Why a document was not kept | `ContractsScreen.documentMessageKey` | |
 
-`InvoiceCapture` is the one place that touches the camera and the files. `RedixApp` takes it, so tests stand in for hardware they do not have.
+`PhoneFiles` is the one place that touches the camera and the files. `RedixApp` takes it, so tests stand in for hardware they do not have.
 
 ## API calls
 
@@ -48,11 +48,11 @@ The contract's dialog, `ContractDialog` (UC-020):
 | Rule | Code | Test |
 | --- | --- | --- |
 | FR-10: the camera opens only when asked, and its picture stays on the screen (the owner, 8 Nov 2026) | `AddEntryScreen`, `EntryFile` | `add_entry_invoice_test`: FR-10 (the owner, 8 Nov 2026); `one_entry_test`: Add entry never opens the camera by itself, and the photo stays where it was when a table is picked |
-| FR-10: the scanner finds and crops the invoice | `InvoiceCapture.fromCamera`, by the phone's scanner | Not run: see below |
+| FR-10: the scanner finds and crops the invoice | `PhoneFiles.fromCamera`, by the phone's scanner | Not run: see below |
 | NFR-06, AC-10.1: the file is under 1 MB | `compressedPicture` | `picture_compression_test`: a photo comes back under 1 MB |
 | A picture at most 2000 pixels long stays readable | `compressedPicture` | `picture_compression_test`; the reading itself is not run: see below |
 | A picture already under 1 MB is untouched | `compressedPicture` | `picture_compression_test` |
-| No camera permission: the message says so, and the files stay offered | `InvoiceCapture.fromCamera`, `InvoiceSection` | `add_entry_invoice_test`: no camera permission |
+| No camera permission: the message says so, and the files stay offered | `PhoneFiles.fromCamera`, `InvoiceSection` | `add_entry_invoice_test`: no camera permission |
 | Going back keeps what was there | `AddEntryScreen` | `add_entry_invoice_test`: going back |
 | A contract's dialog shows its documents; a picked one is kept and named on save, and a refused one says why | `ContractDialog` | `contracts_test`: the dialog shows a contract's documents; a document the API refuses |
 

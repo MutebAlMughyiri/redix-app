@@ -11,7 +11,7 @@ import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
@@ -91,7 +91,7 @@ void _nothing(FakeApi api) {}
 
 /// The first table of the one item of the project's one category.
 /// Add entry with the first table chosen, which asks its columns (findings row 518).
-final List<Step> _onATable = [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey), _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api))))];
+final List<Step> _onATable = [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryKeys.tableKey), _tap((api) => find.byKey(TablePicker.optionKey(_firstTable(api))))];
 
 String _firstTable(FakeApi api) => FakeApi.firstTableOf((api.categories[_project]!.single['items']! as List<Map<String, Object>>).single);
 
@@ -156,6 +156,7 @@ final List<Gate> _gates = [
   _tile('رأس المال on the home (redix-api #226 D9)', Permission.seePartnersEquity, (id) => HomeScreen.builtInKey(id, '$id-capital')),
   _tile('Suppliers on the home', Permission.seeSuppliers, HomeScreen.suppliersKey),
   _tile('Accounts on the home', Permission.seeAccounts, HomeScreen.accountsKey),
+  _tile('VAT refund on the home (redix-app #113)', Permission.seeVat, HomeScreen.vatKey),
   _tile('Approvals on the home', Permission.seeApprovals, HomeScreen.approvalsKey),
   _tile('Documents on the home', Permission.seeDocuments, HomeScreen.documentsKey),
   _tile('«سجل المشروع» on the home (redix-api #86)', Permission.seeProjectHistory, HomeScreen.projectHistoryKey),
@@ -231,7 +232,7 @@ final List<Gate> _gates = [
     name: 'Quick add in the supplier picker',
     permission: Permission.addSupplier,
     arrange: _aCategoryWithAnItem,
-    steps: [..._onATable, _tapKey(AddEntryScreen.supplierKey)],
+    steps: [..._onATable, _tapKey(AddEntryKeys.supplierKey)],
     control: _key(SupplierPicker.quickAddKey),
   ),
   (
@@ -310,7 +311,7 @@ final List<Gate> _gates = [
   (
     name: 'The VAT statement\'s working files',
     permission: Permission.downloadVatStatement,
-    arrange: _nothing,
+    arrange: (api) => api.vatAnswer = vatStatementOf([1]),
     steps: [_openProject, (tester, api, capture) => openFromTheHome(tester, api, VatStatementScreen.pathOf(_project))],
     control: _key(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(riyadhToday())), ReportFileKind.excel)),
   ),
@@ -318,19 +319,19 @@ final List<Gate> _gates = [
   (name: 'Approve on Approvals', permission: Permission.approveEntries, arrange: (api) => api.addPending(), steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.approveKey('entry-0'))),
   (name: 'Reject on Approvals', permission: Permission.rejectEntries, arrange: (api) => api.addPending(), steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.rejectKey('entry-0'))),
   (name: 'Approval history', permission: Permission.seeApprovalHistory, arrange: _nothing, steps: _on(HomeScreen.approvalsKey), control: _key(ApprovalsScreen.historyKey)),
-  (name: 'Approve on an opened entry', permission: Permission.approveEntries, arrange: (api) => api.addEntry(), steps: _openEntry, control: _key(AddEntryScreen.approveKey)),
-  (name: 'Send on one\'s own draft', permission: Permission.sendEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.sendDraftKey)),
-  (name: 'Remove on one\'s own draft', permission: Permission.deleteEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
+  (name: 'Approve on an opened entry', permission: Permission.approveEntries, arrange: (api) => api.addEntry(), steps: _openEntry, control: _key(AddEntryKeys.approveKey)),
+  (name: 'Send on one\'s own draft', permission: Permission.sendEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryKeys.sendDraftKey)),
+  (name: 'Remove on one\'s own draft', permission: Permission.deleteEntries, arrange: (api) => api.addEntry(status: 'draft'), steps: _openEntry, control: _key(AddEntryKeys.removeKey)),
   // A draft is its author's alone until it is sent (BR-42), so handling others' entries reaches theirs once they wait.
-  (name: 'Remove on someone else\'s waiting entry', permission: Permission.manageAnyEntry, arrange: (api) => api.addEntry(isMine: false), steps: _openEntry, control: _key(AddEntryScreen.removeKey)),
+  (name: 'Remove on someone else\'s waiting entry', permission: Permission.manageAnyEntry, arrange: (api) => api.addEntry(isMine: false), steps: _openEntry, control: _key(AddEntryKeys.removeKey)),
   (
     name: 'Remove on an approved entry (redix-api #119)',
     permission: Permission.removeApprovedEntries,
     arrange: (api) => api.addEntry(status: 'approved'),
     steps: _openEntry,
-    control: _key(AddEntryScreen.removeKey),
+    control: _key(AddEntryKeys.removeKey),
   ),
-  (name: 'The camera in إضافة قيد', permission: Permission.attachInvoices, arrange: _aCategoryWithAnItem, steps: _onATable, control: _key(AddEntryScreen.cameraKey)),
+  (name: 'The camera in إضافة قيد', permission: Permission.attachInvoices, arrange: _aCategoryWithAnItem, steps: _onATable, control: _key(AddEntryKeys.cameraKey)),
   (name: 'Add a payment method', permission: Permission.addPaymentMethods, arrange: _nothing, steps: _on(HomeScreen.paymentMethodsKey), control: _key(PaymentMethodsScreen.addKey)),
   (
     name: 'A payment method\'s Rename, in its ⋮',
@@ -423,14 +424,14 @@ final List<Gate> _appearances = [
     name: 'A revenue item in Add entry\'s table list',
     permission: Permission.recordRevenue,
     arrange: (api) => api.addItem(api.addCategory(_project, 'الإيرادات', side: Side.revenue), 'إيرادات أخرى', side: Side.revenue),
-    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey)],
+    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryKeys.tableKey)],
     control: _key(TablePicker.categoryKey('الإيرادات')),
   ),
   (
     name: 'A partner\'s table of رأس المال in Add entry\'s table list (redix-api #226 D9)',
     permission: Permission.recordPartnersEquity,
     arrange: (api) => api.addCapital(_project, ['خالد']),
-    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryScreen.tableKey)],
+    steps: [..._on(HomeScreen.addEntryKey), _tapKey(AddEntryKeys.tableKey)],
     control: (api) => find.byKey(TablePicker.optionKey(FakeApi.tableIdsOf(api.categories[_project]!.expand((line) => line['items']! as List<Map<String, Object>>).singleWhere((item) => item['builtIn'] == 'capital')).last)),
   ),
   (name: 'A shared file as a new expense', permission: Permission.recordEntries, arrange: _nothing, steps: [_shareAPicture], control: _key(ShareScreen.newEntryKey)),
@@ -456,11 +457,11 @@ void main() {
   List<String> without(Permission permission) => [for (final name in _every) if (name != permission.name) name];
 
   test('findings row 134, redix-api #208: every permission the app reads has a gate here; readProject is membership itself, chargeAnyAccount only widens the accounts '
-      'offered, seeOthersEntries only narrows the entries listed, seeVat waits on the parked VAT statement, approveSuppliers only says whether a quick-added supplier '
+      'offered, seeOthersEntries only narrows the entries listed, approveSuppliers only says whether a quick-added supplier '
       'waits, and the structure\'s, a contract\'s Delete\'s and describeEntries\' controls are the web\'s alone', () {
     final web = {for (final permission in Permission.values) if (permission.group == PermissionGroup.structure) permission, Permission.deleteContracts, Permission.describeEntries};
     expect({for (final gate in [..._gates, ..._appearances]) gate.permission},
-        Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.seeVat, Permission.approveSuppliers, ...web}));
+        Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.approveSuppliers, ...web}));
   });
 
   for (final gate in _gates) {

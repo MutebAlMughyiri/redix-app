@@ -42,7 +42,7 @@ class _SupplierDialogState extends State<SupplierDialog> {
 
   Future<String> _save() async {
     final fields = (name: _name.text, vatNumber: _vatNumber.text, mobile: _mobile.text);
-    return _isNew ? widget.suppliers.add(fields) : widget.suppliers.edit(widget.supplier, fields);
+    return _isNew ? (await widget.suppliers.add(fields)).refusal : widget.suppliers.edit(widget.supplier, fields);
   }
 
   @override

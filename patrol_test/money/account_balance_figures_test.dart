@@ -3,7 +3,7 @@
 
 import 'package:patrol/patrol.dart';
 import 'package:redix/accounts/accounts_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/expenses/account_field.dart';
 import 'package:redix/home/home_screen.dart';
 
@@ -93,8 +93,8 @@ void main() {
       final second = await Given.account(manager);
       final entry = await Given.entry(manager, amount: 100, accountId: first);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
       await $.tapOn(AccountField.accountKey(second));
       await $.pumpAndSettle();
       await $.sendEntry();

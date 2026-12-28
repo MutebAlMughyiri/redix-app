@@ -9,7 +9,7 @@ import '../auth/session.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import 'file_kind.dart';
-import 'invoice_capture.dart';
+import 'phone_files.dart';
 import '../words/words.dart';
 import '../ui/act_once.dart';
 
@@ -56,7 +56,7 @@ class AttachmentScreen extends StatefulWidget {
   final Session session;
 
   /// How it is handed to the phone.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   @override
   State<AttachmentScreen> createState() => _AttachmentScreenState();

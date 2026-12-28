@@ -9,8 +9,10 @@ lib/
   api.dart                  The API's address, from the environment's config file: `config/dev.json` for automated runs, `config/qa.json` for the owner's own testing, `config/prod.json` for a release (redix-api #118); and the one place an answer is read: `jsonOf`, `answerOf`, `refusalOf`, `madeFrom`
   api_list.dart             A list the API owns, as it last answered, and the way to change it
   api_object.dart           Something the API owns, as it last answered, and the way to change it
-  main.dart                 The app: its theme, its languages, and its screens
+  app_routes.dart           Where the app goes: every screen's route and what it is built from, and where an address leads instead
+  main.dart                 The app: its start, its theme, its languages, and what it reaches while closed
   naming.dart               Whether what was typed may name something of a project, as the API's naming rule takes it (redix-api #107)
+  project_cache.dart        Each project's owners the screens read, made the first time a screen asks and kept while the app runs
   accounts/
     account.dart            What kind of account holds a project's money, as the API names it, each knowing its word
     account_dialog.dart     Asks for an account's name and who holds it, and for a new account its type, which is set once; no balance (redix-app #89)
@@ -27,6 +29,8 @@ lib/
     reconciliation.dart     One account against the books
     reconciliation_card.dart What the accounts should hold, what they really held, and the difference, red while it is not zero
   approvals/
+    approval_card.dart      An entry waiting in the inbox: its box to tick it among those approved together, its details, its file, Reject and Approve
+    approval_details.dart   What an entry waiting shows Finance: item, supplier, kind, its number and date, who entered it, a short account, description, amount
     approvals.dart          What waits for a decision in a project, and the way to decide it
     approvals_screen.dart   Finance's inbox: what waits, oldest first, to approve one at a time or many at once, or to reject saying why
     approval_history.dart   What was approved and rejected, by whom and when, a page at a time, as the HistoryList the other histories are
@@ -38,7 +42,7 @@ lib/
     attachments.dart        Keeps a project's files on the API, for an entry or a contract to name
     entry_file.dart         The file picked for an entry, why it could not be, and its id once the API keeps it, so it is kept once however often the entry is sent
     file_kind.dart          What a kept file is, by its content type, and the icon that shows it: the one owner of "is it a picture or a PDF" for whatever opens or lists a file
-    invoice_capture.dart    The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have
+    phone_files.dart        The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have
     picked_file.dart        What the camera or the files gave: a file, nothing when the person went back, or why neither
     picture_compression.dart A picture must be smaller than this many bytes to be kept: 1 MB, as the API counts it
   auth/
@@ -72,6 +76,8 @@ lib/
   entries/
     entry_description_dialog.dart  «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2)
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
+    add_entry_form.dart     What Add entry holds of an entry: the values typed and chosen, what stops it being sent as it stands, and the body sent for it
+    add_entry_keys.dart     The keys of Add entry and of the parts it is built of, apart from the screen so each part reads them without importing it
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
     entries_count.dart      How many entries a search keeps of those the person sees, «عدد القيود: 12 من 48», read apart so the list never waits for it
@@ -345,12 +351,12 @@ A platform widget or package is used only through its owner here; a screen never
 | Remove a row, asking in place | `Dismissible` | `SwipeToRemove` (`lib/ui/swipe_to_remove.dart`) |
 | A button pressed once while its work runs | `FilledButton` and the rest | `ActOnce` (`lib/ui/act_once.dart`) |
 | A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |
-| Go to a screen, come back | `go_router` | the routes in `lib/main.dart` |
+| Go to a screen, come back | `go_router` | `AppRoutes` (`lib/app_routes.dart`) |
 | A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
 | The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
 | Work done while offline | `http` | `Outbox` (`lib/offline/outbox.dart`) |
-| Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `lib/attachments/invoice_capture.dart` |
+| Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `PhoneFiles` (`lib/attachments/phone_files.dart`) |
 | The icon's menu, the home-screen widget | `quick_actions`, `home_widget` | `LauncherAddEntry` (`lib/launcher/launcher_add_entry.dart`) |
 
 ## Tests

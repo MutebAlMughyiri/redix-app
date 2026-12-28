@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 
@@ -23,10 +23,10 @@ Future<({Person manager, String account, String bill, String supplier})> onCredi
   final table = await Given.firstPurchaseTable(manager);
   await $.onAddEntry(manager);
   await $.pickTable(table.tableId);
-  await $.tapOn(AddEntryScreen.supplierKey);
+  await $.tapOn(AddEntryKeys.supplierKey);
   await $.tapOn(SupplierPicker.rowKey(supplier));
   await $.pumpAndSettle();
-  await $.fill(AddEntryScreen.descriptionKey, 'مرتجع');
+  await $.fill(AddEntryKeys.descriptionKey, 'مرتجع');
   return (manager: manager, account: account, bill: bill, supplier: supplier);
 }
 
@@ -36,7 +36,7 @@ void main() {
       final made = await onCreditNote($);
       await $.fillAmount('100', movement: MovementType.minus);
       await $.choosePayment(made.manager, made.account);
-      await $.tester.ensureVisible(find.byKey(AddEntryScreen.movementKey));
+      await $.tester.ensureVisible(find.byKey(AddEntryKeys.movementKey));
       await $.pumpAndSettle();
       await $.picture('add-expense-credit-note');
       await $.sendEntry();

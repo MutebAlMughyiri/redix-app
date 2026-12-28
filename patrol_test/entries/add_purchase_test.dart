@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
@@ -38,18 +38,18 @@ void main() {
       await $.onTheHome(manager);
       await $.reach($(HomeScreen.addEntryKey(manager.projectId)));
       await $(HomeScreen.addEntryKey(manager.projectId)).tap();
-      await $.reach($(AddEntryScreen.tableKey));
+      await $.reach($(AddEntryKeys.tableKey));
     });
 
     phoneCase('R10: a purchase on an item\'s table is sent for approval', ($) async {
       final made = await onPurchase($);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.fillAmount('1075');
       await $.picture('add-expense');
       await $.choosePayment(made.manager, made.account);
       await $.picture('add-expense-payment');
-      await $.goTo($(AddEntryScreen.sendKey));
+      await $.goTo($(AddEntryKeys.sendKey));
       await $.picture('add-expense-send');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -62,7 +62,7 @@ void main() {
       final table = await Given.firstPurchaseTable(manager);
       await $.onAddEntry(field);
       await $.pickTable(table.tableId);
-      await $.tapOn(AddEntryScreen.supplierKey);
+      await $.tapOn(AddEntryKeys.supplierKey);
       await $.reach($(SupplierPicker.searchKey));
       await $(SupplierPicker.searchKey).enterText('مورد جديد');
       await $.reach($(SupplierPicker.quickAddKey));
@@ -74,7 +74,7 @@ void main() {
       final named = await Given.table(manager, table.itemId, 'الجلاي');
       await $.onAddEntry(manager);
       await $.pickTable(named);
-      await $.says(AddEntryScreen.tableKey.field.label, 'الجلاي (${table.itemName})');
+      await $.says(AddEntryKeys.tableKey.field.label, 'الجلاي (${table.itemName})');
     });
 
     phoneCase('the table sheet searches items and tables, Arabic spelling read as one', ($) async {
@@ -82,7 +82,7 @@ void main() {
       final category = await Given.category(manager, 'Category ${Given.unique()}');
       await Given.item(manager, category, 'أعمال الحفر');
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('اعمال');
       await $.idOf('tablePicker.option.', () => Given.entryTableNamed(manager, 'أعمال الحفر'));
     });
@@ -107,7 +107,7 @@ void main() {
     phoneCase('what was typed is what the entry holds, figure for figure', ($) async {
       final made = await onPurchase($);
       await $.fillAmount('123.45');
-      await $.fill(AddEntryScreen.descriptionKey, 'دفعة أولى');
+      await $.fill(AddEntryKeys.descriptionKey, 'دفعة أولى');
       await $.choosePayment(made.manager, made.account);
       await $.saveDraft();
       await $.messageShows('expenses.saved');
@@ -126,15 +126,15 @@ void main() {
 
     phoneCase('FR-09: a photo is kept first, and shows on the entry', ($) async {
       final made = await onPurchase($);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.fillAmount('1075');
       await $.choosePayment(made.manager, made.account);
       await $.saveDraft();
       await $.messageShows('expenses.saved');
       final entry = (await Given.entries(made.manager)).single['id'] as String;
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.reach($(AddEntryKeys.invoicePictureKey));
     });
 
     phoneCase('AC-41.1: custom columns are drawn, marked and sent', ($) async {
@@ -146,7 +146,7 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.fill(AddEntryScreen.columnKey(column['key'] as String), '77');
+      await $.fill(AddEntryKeys.columnKey(column['key'] as String), '77');
       await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
@@ -160,9 +160,9 @@ void main() {
       await Given.columnRemoved(manager, quantity['id'] as String);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
-      await $.goTo($(AddEntryScreen.amountKey));
-      expect($(AddEntryScreen.columnKey(quantity['key'] as String)), findsNothing);
-      expect($(AddEntryScreen.descriptionKey), findsOneWidget);
+      await $.goTo($(AddEntryKeys.amountKey));
+      expect($(AddEntryKeys.columnKey(quantity['key'] as String)), findsNothing);
+      expect($(AddEntryKeys.descriptionKey), findsOneWidget);
     });
 
     phoneCase('AC-43.1: the suppliers used most come first, under their title', ($) async {
@@ -172,7 +172,7 @@ void main() {
       final table = await Given.firstPurchaseTable(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
-      await $.tapOn(AddEntryScreen.supplierKey);
+      await $.tapOn(AddEntryKeys.supplierKey);
       await $.says(SupplierPicker.mostUsedKey, $.words.suppliersMostUsed);
       await $.reach($(SupplierPicker.rowKey(supplier)));
     });
@@ -204,7 +204,7 @@ void main() {
       final capital = await Given.capitalTable(manager, 'A');
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       await $.onAddEntry(member);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(capital)), findsNothing);
     });
@@ -212,7 +212,7 @@ void main() {
     phoneCase('a table search that finds nothing says so', ($) async {
       final manager = await Given.manager();
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('لا يوجد ${Given.unique()}');
       await $.reach($(TablePicker.noMatchKey));
     });
@@ -221,14 +221,14 @@ void main() {
       await onPurchase($);
       await $.fillAmount('abc');
       await $.sendEntry();
-      await $.says(AddEntryScreen.messageKey, $.words.expensesInvalidAmount);
+      await $.says(AddEntryKeys.messageKey, $.words.expensesInvalidAmount);
     });
 
     phoneCase('a missing table or amount is refused here', ($) async {
       final manager = await Given.manager();
       await $.onAddEntry(manager);
       await $.sendEntry();
-      await $.reach($(AddEntryScreen.messageKey));
+      await $.reach($(AddEntryKeys.messageKey));
       expect(await Given.entries(manager), isEmpty);
     });
 
@@ -244,17 +244,17 @@ void main() {
       await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
-      await $.says(AddEntryScreen.messageKey, $.words.expensesRequiredColumnMissing);
+      await $.says(AddEntryKeys.messageKey, $.words.expensesRequiredColumnMissing);
     });
 
     phoneCase('redix-api #211 D2: the movement type starts empty, and a table requiring it does not send an entry without one', ($) async {
       final made = await onPurchase($);
-      await $.goTo($(AddEntryScreen.movementKey));
-      expect($.tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.none);
-      await $.fill(AddEntryScreen.amountKey, '50');
+      await $.goTo($(AddEntryKeys.movementKey));
+      expect($.tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryKeys.movementKey)).groupValue, MovementType.none);
+      await $.fill(AddEntryKeys.amountKey, '50');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
-      await $.says(AddEntryScreen.movementErrorKey, $.words.expensesRequiredColumnMissing);
+      await $.says(AddEntryKeys.movementErrorKey, $.words.expensesRequiredColumnMissing);
       expect(await Given.entries(made.manager), isEmpty);
     });
 
@@ -296,7 +296,7 @@ void main() {
       final table = await Given.firstPurchaseTable(manager);
       await Given.itemDisabled(manager, table.itemId);
       await $.fromTheHome(manager, HomeScreen.addEntryKey(manager.projectId));
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(table.tableId)), findsNothing);
     });
@@ -305,7 +305,7 @@ void main() {
       final manager = await Given.manager();
       final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
       await $.onAPurchase(member);
-      for (final key in [AddEntryScreen.cameraKey, AddEntryScreen.filesKey]) {
+      for (final key in [AddEntryKeys.cameraKey, AddEntryKeys.filesKey]) {
         await $.goTo($(key));
         expect($.isEnabled(key), isFalse, reason: '$key');
       }

@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/expenses/account_field.dart';
@@ -48,7 +48,7 @@ void main() {
     testWidgets('R3, R5, R13, redix-api #193 R33: Finance finds the revenue items, and رأس المال as one of them, its partner\'s table under it', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
 
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
 
       expect(text(tester, TablePicker.optionKey(refund).title), 'استرداد الضريبة');
       expect(text(tester, TablePicker.itemKey(itemNamed(api, 'رأس المال')['id']! as String).title), 'en items.capital');
@@ -57,7 +57,7 @@ void main() {
 
     testWidgets('redix-api #226 G2, findings rows 659 and 662: رأس المال shows as the API names it in the person\'s language, in the list, the search and the field', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
 
       await tester.enterText(find.byKey(TablePicker.searchKey), 'items.capital');
       await tester.pumpAndSettle();
@@ -65,12 +65,12 @@ void main() {
       expect(find.byKey(TablePicker.optionKey(capital)), findsOneWidget);
       expect(find.byKey(TablePicker.optionKey(refund)), findsNothing);
       await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(capital))));
-      expect(text(tester, AddEntryScreen.tableKey.field.label), 'شريك أ (en items.capital)');
+      expect(text(tester, AddEntryKeys.tableKey.field.label), 'شريك أ (en items.capital)');
     });
 
     testWidgets('redix-api #109 (the owner, 8 Nov 2026: "راس المال" found nothing): the search finds an item by its name in either spelling, with its tables under it', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
 
       await tester.enterText(find.byKey(TablePicker.searchKey), 'استرداد الضريبه');
       await tester.pumpAndSettle();
@@ -83,7 +83,7 @@ void main() {
     testWidgets('R9: someone who moves no money finds no revenue item, رأس المال among them', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester, permissions: field);
 
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
 
       expect(find.byKey(TablePicker.optionKey(refund)), findsNothing);
       expect(find.byKey(TablePicker.optionKey(capital)), findsNothing);
@@ -96,14 +96,14 @@ void main() {
       capture.files = picture();
       await pickTable(tester, api, capital);
 
-      expect(find.byKey(AddEntryScreen.movementKey), findsOneWidget);
-      expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.movementKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.supplierKey), findsNothing);
       expect(find.byKey(PaymentMethodField.choiceKey), findsNothing);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       final body = api.sentEntries.single;
       expect(api.sentEntryPaths.single, '/projects/project-0/entries');
@@ -111,7 +111,7 @@ void main() {
       expect((body.containsKey('paymentMethodId'), body.containsKey('supplierId')), (false, false));
       expect(body['attachmentId'], isNotNull);
       expect(text(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
-      expect(find.byKey(AddEntryScreen.sendKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.sendKey), findsNothing);
     });
 
     testWidgets('redix-app #83 R1: once sent, the message offers Share, which hands the entry the API now lists to the share sheet', (tester) async {
@@ -119,11 +119,11 @@ void main() {
       capture.files = picture();
       await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
 
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
       final id = api.sentEntries.single['id']! as String;
       api.addEntry(id: id, kind: 'partnersEquity', tableName: 'شريك أ (رأس المال)', amount: 1000);
       await act(tester, api, () => tester.tap(find.byKey(messageKeyOf('expenses.sent').icon)));
@@ -138,10 +138,10 @@ void main() {
       await pickTable(tester, api, capital);
 
       await chooseMovement(tester, api, MovementType.minus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '300');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '300');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect((api.sentEntries.single['movement'], api.sentEntries.single['amount']), ('minus', 300));
     });
@@ -151,12 +151,12 @@ void main() {
       await pickTable(tester, api, capital);
 
       expect(find.byType(SwitchListTile), findsNothing, reason: 'no "paid in cash"; سحب is a choice of «نوع الحركة» since redix-api #129 R7');
-      expect(find.byKey(AddEntryScreen.movementKey), findsOneWidget);
-      expect(find.byKey(AddEntryScreen.amountKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.movementKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.amountKey), findsOneWidget);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       final body = api.sentEntries.single;
       expect((body['amount'], body.containsKey('attachmentId'), body.containsKey('cashReason')), (1000.0, false, false));
@@ -165,15 +165,15 @@ void main() {
 
     testWidgets('the owner, 8 Nov 2026, findings row 518: Add entry never opens the camera by itself, and the file stands where its column stands, under the amount', (tester) async {
       final (:api, :capture, refund: _, :capital, account: _) = await openAddEntry(tester);
-      expect(find.byKey(AddEntryScreen.cameraKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.cameraKey), findsNothing);
 
       await pickTable(tester, api, capital);
       expect(capture.cameraOpened, 0);
       capture.camera = picture();
-      await tapVisible(tester, api, AddEntryScreen.cameraKey);
+      await tapVisible(tester, api, AddEntryKeys.cameraKey);
 
       expect(capture.cameraOpened, 1);
-      expect(tester.getTopLeft(find.byKey(AddEntryScreen.cameraKey)).dy > tester.getTopLeft(find.byKey(AddEntryScreen.amountKey)).dy, isTrue);
+      expect(tester.getTopLeft(find.byKey(AddEntryKeys.cameraKey)).dy > tester.getTopLeft(find.byKey(AddEntryKeys.amountKey)).dy, isTrue);
     });
   });
 
@@ -183,15 +183,15 @@ void main() {
       await pickTable(tester, api, refund);
 
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '140');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       final body = api.sentEntries.single;
       expect(api.sentEntryPaths.single, '/projects/project-0/entries');
       expect((body['tableId'], body['amount'], body['accountId'], body.containsKey('isWithdrawal'), body.containsKey('paymentMethodId')), (refund, 140.0, account, false, false));
       expect(body['itemId'], isNotEmpty);
-      expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.supplierKey), findsNothing);
       expect(text(tester, messageKeyOf('expenses.sent').label), 'en expenses.sent');
     });
 
@@ -200,37 +200,37 @@ void main() {
       await pickTable(tester, api, refund);
 
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '-140');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '-140');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(api.sentEntries, isEmpty);
-      expect(text(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+      expect(text(tester, AddEntryKeys.messageKey), 'en expenses.invalidAmount');
     });
 
     testWidgets('R10: an amount that is no number stops it before it is sent, and nothing is lost', (tester) async {
       final (:api, capture: _, :refund, capital: _, account: _) = await openAddEntry(tester);
       await pickTable(tester, api, refund);
 
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), 'كثير');
-      await tester.enterText(find.byKey(AddEntryScreen.descriptionKey), 'استرداد الربع الثالث');
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), 'كثير');
+      await tester.enterText(find.byKey(AddEntryKeys.descriptionKey), 'استرداد الربع الثالث');
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(api.sentEntries, isEmpty);
-      expect(text(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
-      expect(tester.widget<TextField>(find.byKey(AddEntryScreen.descriptionKey)).controller!.text, 'استرداد الربع الثالث');
+      expect(text(tester, AddEntryKeys.messageKey), 'en expenses.invalidAmount');
+      expect(tester.widget<TextField>(find.byKey(AddEntryKeys.descriptionKey)).controller!.text, 'استرداد الربع الثالث');
     });
 
     testWidgets('R8, D6 (the owner, 9 Nov 2026, reversing redix-api #101 D9): revenue is saved as a draft, as an expense is', (tester) async {
       final (:api, capture: _, :refund, capital: _, :account) = await openAddEntry(tester);
       await pickTable(tester, api, refund);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '140');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '140');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
 
-      await tester.ensureVisible(find.byKey(AddEntryScreen.draftKey));
+      await tester.ensureVisible(find.byKey(AddEntryKeys.draftKey));
       await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.draftKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.draftKey)));
 
       expect(api.sentEntries.single['submit'], isFalse);
       expect(text(tester, messageKeyOf('expenses.saved').label), 'en expenses.saved');
@@ -240,11 +240,11 @@ void main() {
       final (:api, capture: _, refund: _, :capital, :account) = await openAddEntry(tester);
       await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
       api.online = false;
 
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(text(tester, messageKeyOf('expenses.keptOnPhone').label), 'en expenses.keptOnPhone');
       expect(find.byKey(HomeScreen.waitingKey('project-0')), findsOneWidget);
@@ -275,12 +275,12 @@ void main() {
       await act(tester, api, () => tester.drag(listRows, const Offset(0, 1500)));
 
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
-      expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
-      expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
+      expect(isEnabled(tester, AddEntryKeys.removeKey), isFalse);
+      expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
       await act(tester, api, () => tester.pageBack());
 
       await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-1'))));
-      expect(text(tester, AddEntryScreen.changeKey.label), 'en entries.fix');
+      expect(text(tester, AddEntryKeys.changeKey.label), 'en entries.fix');
     });
 
     testWidgets('R12: a shared file offers New entry, and goes with a table of رأس المال picked in Add entry', (tester) async {
@@ -297,9 +297,9 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
       await pickTable(tester, api, capital);
       await chooseMovement(tester, api, MovementType.plus);
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '1000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '1000');
       await act(tester, api, () => tester.tap(find.byKey(AccountField.accountKey(account))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(capture.cameraOpened, 0);
       expect(api.sentEntries.single['attachmentId'], isNotNull);
@@ -326,13 +326,13 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
     await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
 
-    expect(tester.widget<TablePicker>(find.byKey(AddEntryScreen.tableKey)).chosen.id, capital);
-    expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.minus);
-    await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
+    expect(tester.widget<TablePicker>(find.byKey(AddEntryKeys.tableKey)).chosen.id, capital);
+    expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryKeys.movementKey)).groupValue, MovementType.minus);
+    await tester.ensureVisible(find.byKey(AddEntryKeys.sendKey));
     await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
     expect(api.sentEntryPaths.single, 'PUT /projects/project-0/entries/entry-0');
     final body = api.sentEntries.single;

@@ -15,7 +15,7 @@ import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
@@ -510,24 +510,24 @@ void main() {
       [
         ScreenTitle.titleKey,
         ScreenTitle.subjectKey,
-        AddEntryScreen.tableKey,
+        AddEntryKeys.tableKey,
       ].forEach(expectFits);
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
       await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(tiles)))));
       for (final key in [
-        AddEntryScreen.cameraKey,
-        AddEntryScreen.filesKey,
-        AddEntryScreen.invoiceNameKey,
-        AddEntryScreen.supplierKey,
-        AddEntryScreen.dateKey,
-        AddEntryScreen.movementKey.label,
-        AddEntryScreen.movementChoiceKey(MovementType.plus),
-        AddEntryScreen.movementChoiceKey(MovementType.minus),
-        AddEntryScreen.amountKey,
-        AddEntryScreen.descriptionKey,
-        AddEntryScreen.columnKey('entryType'),
-        AddEntryScreen.sendKey,
-        AddEntryScreen.draftKey,
+        AddEntryKeys.cameraKey,
+        AddEntryKeys.filesKey,
+        AddEntryKeys.invoiceNameKey,
+        AddEntryKeys.supplierKey,
+        AddEntryKeys.dateKey,
+        AddEntryKeys.movementKey.label,
+        AddEntryKeys.movementChoiceKey(MovementType.plus),
+        AddEntryKeys.movementChoiceKey(MovementType.minus),
+        AddEntryKeys.amountKey,
+        AddEntryKeys.descriptionKey,
+        AddEntryKeys.columnKey('entryType'),
+        AddEntryKeys.sendKey,
+        AddEntryKeys.draftKey,
       ]) {
         await tester.ensureVisible(find.byKey(key));
         await tester.pumpAndSettle();
@@ -535,28 +535,28 @@ void main() {
       }
       await pressBack(tester, api);
       await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey(runningId))));
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
       await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(api.contracts[runningId]!.first['id']! as String))));
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '5000');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '5000');
       await tester.pumpAndSettle();
       [
         ScreenTitle.titleKey,
         ScreenTitle.subjectKey,
-        AddEntryScreen.tableKey,
-        AddEntryScreen.valueKey,
-        AddEntryScreen.paidKey,
-        AddEntryScreen.remainingKey,
-        AddEntryScreen.overrunKey,
-        AddEntryScreen.amountKey,
-        AddEntryScreen.dateKey,
-        AddEntryScreen.insideKey,
-        AddEntryScreen.outsideKey,
-        AddEntryScreen.outsideExplainKey,
-        AddEntryScreen.cameraKey,
-        AddEntryScreen.filesKey,
-        AddEntryScreen.descriptionKey,
-        AddEntryScreen.sendKey,
-        AddEntryScreen.draftKey,
+        AddEntryKeys.tableKey,
+        AddEntryKeys.valueKey,
+        AddEntryKeys.paidKey,
+        AddEntryKeys.remainingKey,
+        AddEntryKeys.overrunKey,
+        AddEntryKeys.amountKey,
+        AddEntryKeys.dateKey,
+        AddEntryKeys.insideKey,
+        AddEntryKeys.outsideKey,
+        AddEntryKeys.outsideExplainKey,
+        AddEntryKeys.cameraKey,
+        AddEntryKeys.filesKey,
+        AddEntryKeys.descriptionKey,
+        AddEntryKeys.sendKey,
+        AddEntryKeys.draftKey,
       ].forEach(expectFits);
       await pressBack(tester, api);
 

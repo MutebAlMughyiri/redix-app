@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/attachments/attachment_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -33,7 +33,7 @@ Future<String> sentWithFile(PatrolIntegrationTester $, Person manager, String na
   await $.onAddEntry(manager);
   await $.pickTable(table.tableId);
   await $.chooseANewSupplier(manager);
-  await $.pickFromThePhone(AddEntryScreen.filesKey, name, bytes);
+  await $.pickFromThePhone(AddEntryKeys.filesKey, name, bytes);
   await $.fillAmount('100');
   await $.choosePayment(manager, account);
   await $.sendEntry();

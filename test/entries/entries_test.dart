@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/config/app_config.dart';
 import 'package:redix/attachments/attachment_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
@@ -156,13 +156,13 @@ void main() {
   testWidgets('the owner, 9 Nov 2026: whoever approves finds اعتماد beside Edit on a waiting entry read only, and approving it there approves it and goes back to the list', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry(), permissions: managerAndFinance);
     await openActions(tester, api, 'entry-0');
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.approveKey.label)).data, 'en approvals.approve');
-    expect(find.byKey(AddEntryScreen.changeKey), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.approveKey.label)).data, 'en approvals.approve');
+    expect(find.byKey(AddEntryKeys.changeKey), findsOneWidget);
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.approveKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.approveKey)));
 
     expect(api.sentApprovals.single, ['entry-0']);
-    expect(find.byKey(AddEntryScreen.approveKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.approveKey), findsNothing);
     expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsOneWidget);
   });
 
@@ -171,7 +171,7 @@ void main() {
     await openActions(tester, api, 'entry-0');
     final readsBefore = api.entryReads.length;
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.approveKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.approveKey)));
 
     expect(api.entryReads.sublist(readsBefore), hasLength(1));
   });
@@ -181,11 +181,11 @@ void main() {
     await openActions(tester, api, 'entry-0');
     api.addEntry(isMine: false);
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
     expect((api.sentEntryChanges.single.$1, api.sentEntryChanges.single.$2), ('entry-0', 'delete'));
-    expect(find.byKey(AddEntryScreen.removeKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.removeKey), findsNothing);
     expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsNothing);
     expect(find.byKey(EntriesScreen.rowKey('entry-1')), findsOneWidget);
   });
@@ -196,37 +196,37 @@ void main() {
 
     await openActions(tester, api, 'entry-0');
 
-    expect(find.byKey(AddEntryScreen.statusKey), findsNothing);
-    expect(find.byKey(AddEntryScreen.changeKey), findsNothing);
-    expect(find.byKey(AddEntryScreen.shareKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.statusKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.changeKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.shareKey), findsNothing);
   });
 
   testWidgets('the owner, 9 Nov 2026: without Approve entries, اعتماد on a waiting entry shows grayed', (tester) async {
     final field_ = await openEntries(tester, (api) => api.addEntry());
     await openActions(tester, field_, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.approveKey), isFalse);
+    expect(isEnabled(tester, AddEntryKeys.approveKey), isFalse);
     expect(field_.sentApprovals, isEmpty);
   });
 
   testWidgets('the owner, 9 Nov 2026: اعتماد on a draft or an approved entry is not offered, even to whoever approves', (tester) async {
     final api = await openEntries(tester, (api) => api..addEntry(status: 'draft')..addEntry(status: 'approved'), permissions: managerAndFinance);
     await openActions(tester, api, 'entry-0');
-    expect(find.byKey(AddEntryScreen.approveKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.approveKey), findsNothing);
     await act(tester, api, () => tester.pageBack());
 
     await openActions(tester, api, 'entry-1');
-    expect(find.byKey(AddEntryScreen.approveKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.approveKey), findsNothing);
   });
 
   testWidgets('the owner, 9 Nov 2026: an approval the API refuses for that entry says why, and the entry stays open', (tester) async {
     final api = await openEntries(tester, (api) => api..addEntry()..approvalFailures['entry-0'] = 'entryNotPending', permissions: managerAndFinance);
     await openActions(tester, api, 'entry-0');
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.approveKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.approveKey)));
 
     expect(text(tester, messageKeyOf('approvals.entryNotPending').label), 'en approvals.entryNotPending');
-    expect(find.byKey(AddEntryScreen.approveKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.approveKey), findsOneWidget);
   });
 
   testWidgets('a draft of their own can be changed, sent or swiped away', (tester) async {
@@ -234,8 +234,8 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsOneWidget);
 
     await openActions(tester, api, 'entry-0');
-    expect(find.byKey(AddEntryScreen.changeKey), findsOneWidget);
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendDraftKey)));
+    expect(find.byKey(AddEntryKeys.changeKey), findsOneWidget);
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendDraftKey)));
 
     expect(api.sentEntryChanges.single.$2, 'submit');
     expect(frameOf(tester, 'entry-0'), AppColor.waiting);
@@ -246,8 +246,8 @@ void main() {
 
     await openActions(tester, api, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en expenses.entryWaitingForDecision');
+    expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.cannotChangeKey)).data, 'en expenses.entryWaitingForDecision');
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsNothing);
   });
 
@@ -265,7 +265,7 @@ void main() {
 
     await openActions(tester, api, 'entry-0');
 
-    expect(find.byKey(AddEntryScreen.changeKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.changeKey), findsOneWidget);
   });
 
   testWidgets('redix-app #90 D4: someone else\'s entry offers the field Edit grayed', (tester) async {
@@ -273,16 +273,16 @@ void main() {
 
     await openActions(tester, api, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
+    expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
   });
 
   testWidgets('redix-api #119, #208 R1: what is approved cannot be changed, and حذف works only for whoever holds the removal, gray for anyone else', (tester) async {
     final field_ = await openEntries(tester, (api) => api.addEntry(status: 'approved'));
     await openActions(tester, field_, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cannotChangeKey)).data, 'en expenses.entryApproved');
-    expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
+    expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.cannotChangeKey)).data, 'en expenses.entryApproved');
+    expect(isEnabled(tester, AddEntryKeys.removeKey), isFalse);
   });
 
   testWidgets('redix-api #119, #208 R1: approving entries is not removing them, so Finance without the removal finds حذف gray', (tester) async {
@@ -290,7 +290,7 @@ void main() {
 
     await openActions(tester, api, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.removeKey), isFalse);
+    expect(isEnabled(tester, AddEntryKeys.removeKey), isFalse);
   });
 
   testWidgets('the owner, 9 Nov 2026: there is no Refresh button, and pulling the list down reads the entries again', (tester) async {
@@ -311,15 +311,15 @@ void main() {
     await openActions(tester, api, 'entry-0');
     api.heldEntryChange = Completer<void>();
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
 
     await act(tester, api, () async {
-      await tester.tap(find.byKey(AddEntryScreen.removeKey.confirm));
+      await tester.tap(find.byKey(AddEntryKeys.removeKey.confirm));
       await tester.pump();
-      await tester.tap(find.byKey(AddEntryScreen.removeKey.confirm), warnIfMissed: false);
+      await tester.tap(find.byKey(AddEntryKeys.removeKey.confirm), warnIfMissed: false);
     });
 
-    expect(tester.widget<FilledButton>(find.byKey(AddEntryScreen.removeKey.confirm)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.byKey(AddEntryKeys.removeKey.confirm)).onPressed, isNull);
     await act(tester, api, () async => api.heldEntryChange.complete());
     expect(api.sentEntryChanges.length, 1);
   });
@@ -328,20 +328,20 @@ void main() {
     final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
 
     expect(find.byKey(ConfirmDialog.dialogKey), findsNothing);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.removeKey.question)).data, 'en entries.removeQuestion');
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.cancel)));
-    expect(find.byKey(AddEntryScreen.removeKey), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.removeKey.question)).data, 'en entries.removeQuestion');
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.cancel)));
+    expect(find.byKey(AddEntryKeys.removeKey), findsOneWidget);
     expect(api.sentEntryChanges, isEmpty);
   });
 
   testWidgets('redix-api #119: an approved entry removed on its page comes back from the bar, and the list shows it again', (tester) async {
     final api = await openEntries(tester, (api) => api.addEntry(status: 'approved'), permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
     expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsNothing);
 
     await act(tester, api, () => tester.tap(find.byKey(messageKeyOf('swipe.removed').icon)));
@@ -410,11 +410,11 @@ void main() {
     }, permissions: [...managerAndFinance, 'removeApprovedEntries', 'restoreEntries']);
     await openActions(tester, api, 'entry-0');
 
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
     expect(text(tester, messageKeyOf('entries.notYourEntry').label), 'en entries.notYourEntry');
-    expect(find.byKey(AddEntryScreen.removeKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.removeKey), findsOneWidget);
   });
 
   testWidgets('redix-api #102, redix-app #88: a swipe deletes a draft with no question, and the red bar shows it can', (tester) async {
@@ -480,10 +480,10 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsOneWidget);
     await openActions(tester, api, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.removeKey.label)).data, 'en entries.remove');
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.removeKey.label)).data, 'en entries.remove');
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
     expect((api.sentEntryChanges.single.$1, api.sentEntryChanges.single.$2), ('entry-0', 'delete'));
     expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsNothing);
@@ -495,7 +495,7 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0').bar), findsNothing);
     await openActions(tester, api, 'entry-0');
 
-    expect(find.byKey(AddEntryScreen.changeKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.changeKey), findsOneWidget);
   });
 
   testWidgets('UC-070: a change with no answer within the configured time ends as no connection, and the bill stays', (tester) async {
@@ -523,7 +523,7 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0').swipe), findsNothing);
     await openActions(tester, api, 'entry-0');
 
-    expect(isEnabled(tester, AddEntryScreen.changeKey), isFalse);
+    expect(isEnabled(tester, AddEntryKeys.changeKey), isFalse);
   });
 
   testWidgets("redix-app #122 R8: coming back from an entry opened on the home reads nothing when nothing was changed there, and the home's figures after a change, so it shows at once", (tester) async {
@@ -535,8 +535,8 @@ void main() {
     expect(api.sentReads, isEmpty);
 
     await openActions(tester, api, 'entry-0');
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
     expect(api.sentReads, contains('/projects/project-0/summary'));
     expect(api.sentReads, contains('/projects'));
@@ -577,7 +577,7 @@ void main() {
       });
       await openActions(tester, api, 'entry-0');
       if (change) {
-        await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
+        await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
       }
       return api;
     }
@@ -588,15 +588,15 @@ void main() {
       await openRejected(tester, change: false);
 
       expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'en entries.numberOf 1');
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.rejected');
-      expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
-      expect(find.byKey(AddEntryScreen.cameraKey), findsNothing);
-      expect(find.byKey(AddEntryScreen.filesKey), findsNothing);
-      await tester.tap(find.byKey(AddEntryScreen.amountKey), warnIfMissed: false);
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.statusKey)).data, 'en entries.rejected');
+      expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.cameraKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.filesKey), findsNothing);
+      await tester.tap(find.byKey(AddEntryKeys.amountKey), warnIfMissed: false);
       await tester.pump();
-      expect(holdsFocus(AddEntryScreen.amountKey), isFalse, reason: 'read only, a field takes no finger');
-      expect(typed(tester, AddEntryScreen.amountKey), '1150');
-      expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
+      expect(holdsFocus(AddEntryKeys.amountKey), isFalse, reason: 'read only, a field takes no finger');
+      expect(typed(tester, AddEntryKeys.amountKey), '1150');
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
     });
 
     /// Goes back from the entry opened read only and opens it again with no network, so it is read from what the phone kept.
@@ -615,7 +615,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'en entries.numberOf 1');
-      expect(find.byKey(AddEntryScreen.columnsSectionKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.columnsSectionKey), findsNothing);
     });
 
     testWidgets('redix-api #126: an entry kept on the phone in the shape this version reads opens filled when the network is gone', (tester) async {
@@ -623,17 +623,17 @@ void main() {
 
       await openAgainWithNoNetwork(tester, api);
 
-      expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
     });
 
     testWidgets('redix-api #119 D4, UC-013: a saved entry of money taken out opens with «سحب مبلغ» chosen and its amount typed above zero, and is sent again as one', (tester) async {
       final api = await openRejected(tester, amount: -320);
 
-      expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue, MovementType.minus);
-      expect(typed(tester, AddEntryScreen.amountKey), '320');
-      await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
+      expect(tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryKeys.movementKey)).groupValue, MovementType.minus);
+      expect(typed(tester, AddEntryKeys.amountKey), '320');
+      await tester.ensureVisible(find.byKey(AddEntryKeys.sendKey));
       await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
       final sent = api.sentEntries.single;
       expect((sent['movement'], sent['amount']), ('minus', 320));
     });
@@ -641,17 +641,17 @@ void main() {
     testWidgets('redix-api #129 D1: a saved entry opens with its description in «الوصف»', (tester) async {
       await openRejected(tester);
 
-      expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
     });
 
     testWidgets('redix-app #115 AC-49.10, R9: an entry read only lists every file it holds, the oldest first, each its role and its date, and a tap opens one as a file opens anywhere', (tester) async {
       final api = await openRejected(tester, change: false, moreFiles: [fileOf('attachment-shared', uploadedAt: '2026-11-15T10:00:00')]);
 
-      expect(text(tester, AddEntryScreen.fileKey('attachment-1').title), 'en entries.fileInvoice · ${formatDate(DateTime(2026, 11, 5))}');
-      expect(text(tester, AddEntryScreen.fileKey('attachment-shared').title), 'en entries.fileInvoice · ${formatDate(DateTime(2026, 11, 15))}');
-      expect(tester.getTopLeft(find.byKey(AddEntryScreen.fileKey('attachment-1'))).dy, lessThan(tester.getTopLeft(find.byKey(AddEntryScreen.fileKey('attachment-shared'))).dy));
+      expect(text(tester, AddEntryKeys.fileKey('attachment-1').title), 'en entries.fileInvoice · ${formatDate(DateTime(2026, 11, 5))}');
+      expect(text(tester, AddEntryKeys.fileKey('attachment-shared').title), 'en entries.fileInvoice · ${formatDate(DateTime(2026, 11, 15))}');
+      expect(tester.getTopLeft(find.byKey(AddEntryKeys.fileKey('attachment-1'))).dy, lessThan(tester.getTopLeft(find.byKey(AddEntryKeys.fileKey('attachment-shared'))).dy));
 
-      await scrollAndTap(tester, api, AddEntryScreen.fileKey('attachment-shared'));
+      await scrollAndTap(tester, api, AddEntryKeys.fileKey('attachment-shared'));
 
       expect(find.byKey(AttachmentScreen.pictureKey), findsOneWidget);
       expect(api.sentReads, contains('/projects/project-0/attachments/attachment-shared'));
@@ -661,52 +661,52 @@ void main() {
       await openRejected(tester, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-other', role: 'other')]);
 
       for (final file in ['attachment-1', 'attachment-receipt', 'attachment-other']) {
-        expect(find.byKey(AddEntryScreen.fileKey(file)), findsNothing);
+        expect(find.byKey(AddEntryKeys.fileKey(file)), findsNothing);
       }
     });
 
     testWidgets('redix-app #115 AC-49.10: each file read only is named by its own role', (tester) async {
       await openRejected(tester, change: false, moreFiles: [fileOf('attachment-receipt', role: 'receipt'), fileOf('attachment-other', role: 'other')]);
 
-      expect([for (final file in ['attachment-1', 'attachment-receipt', 'attachment-other']) text(tester, AddEntryScreen.fileKey(file).title).split(' · ').first],
+      expect([for (final file in ['attachment-1', 'attachment-receipt', 'attachment-other']) text(tester, AddEntryKeys.fileKey(file).title).split(' · ').first],
           ['en entries.fileInvoice', 'en entries.fileReceipt', 'en entries.fileOther']);
     });
 
     testWidgets('redix-api findings row 408: a kept PDF whose name says nothing of it is still a PDF, never drawn as a picture', (tester) async {
       await openRejected(tester, change: false, attachmentId: 'attachment-pdf-nameless');
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'invoice');
-      expect(find.byKey(AddEntryScreen.invoicePictureKey), findsNothing);
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.invoiceNameKey)).data, 'invoice');
+      expect(find.byKey(AddEntryKeys.invoicePictureKey), findsNothing);
     });
 
     testWidgets('findings row 185: a kept PDF shows under the name it was kept with, its Arabic name too', (tester) async {
       await openRejected(tester, change: false, attachmentId: 'attachment-pdf');
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'فاتورة.pdf');
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.invoiceNameKey)).data, 'فاتورة.pdf');
     });
 
     testWidgets("findings rows 416, 418: an opened entry says when it was entered, under its date, on its project's clock", (tester) async {
       await openRejected(tester, change: false);
 
-      expect(text(tester, AddEntryScreen.enteredAtKey), 'en entries.enteredAt: 06.11.2026 14:05');
+      expect(text(tester, AddEntryKeys.enteredAtKey), 'en entries.enteredAt: 06.11.2026 14:05');
     });
 
     testWidgets('the reason shows at the top, and the form holds what it held', (tester) async {
       await openRejected(tester);
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.rejectionKey)).data, 'en entries.reason: الصورة غير واضحة');
-      expect(typed(tester, AddEntryScreen.amountKey), '1150');
-      expect(typed(tester, AddEntryScreen.descriptionKey), 'دفعة أولى');
-      expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget, reason: 'redix-app #90: the photo it was filled with stays after Edit');
-      expect(find.byKey(AddEntryScreen.cameraKey), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.rejectionKey)).data, 'en entries.reason: الصورة غير واضحة');
+      expect(typed(tester, AddEntryKeys.amountKey), '1150');
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
+      expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget, reason: 'redix-app #90: the photo it was filled with stays after Edit');
+      expect(find.byKey(AddEntryKeys.cameraKey), findsOneWidget);
     });
 
     testWidgets('saving goes to that entry, with its own id, file and figures', (tester) async {
       final api = await openRejected(tester);
 
-      await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
+      await tester.ensureVisible(find.byKey(AddEntryKeys.sendKey));
       await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(api.sentEntryPaths.single, 'PUT /projects/project-0/entries/entry-0');
       final body = api.sentEntries.single;
@@ -732,14 +732,14 @@ void main() {
           };
       });
       await openActions(tester, api, 'entry-0');
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
 
       expect(tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, 'en entries.edit');
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.tableKey.field.label)).data, 'مقاول الحديد (بند الحديد)');
-      expect(find.byKey(AddEntryScreen.supplierKey), findsNothing);
-      await tester.ensureVisible(find.byKey(AddEntryScreen.sendKey));
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.tableKey.field.label)).data, 'مقاول الحديد (بند الحديد)');
+      expect(find.byKey(AddEntryKeys.supplierKey), findsNothing);
+      await tester.ensureVisible(find.byKey(AddEntryKeys.sendKey));
       await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.sendKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.sendKey)));
 
       expect(api.sentEntryPaths.single, 'PUT /projects/project-0/entries/entry-0');
       final body = api.sentEntries.single;
@@ -767,20 +767,20 @@ void main() {
       return api;
     }
 
-    String remaining(WidgetTester tester) => tester.widget<Text>(find.byKey(AddEntryScreen.remainingKey)).data!;
+    String remaining(WidgetTester tester) => tester.widget<Text>(find.byKey(AddEntryKeys.remainingKey)).data!;
 
     testWidgets('a waiting payment, already in what waits, is not added again', (tester) async {
       await openSaved(tester, status: 'pendingApproval', pending: 500);
 
       expect(remaining(tester), '500.00');
-      expect(find.byKey(AddEntryScreen.overrunKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
     });
 
     testWidgets('an approved payment, already in what was paid, is not added again and raises no false overrun', (tester) async {
       await openSaved(tester, status: 'approved', amount: 800, paid: 800);
 
       expect(remaining(tester), '200.00');
-      expect(find.byKey(AddEntryScreen.overrunKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
     });
 
     testWidgets('a deduction, already counted, is not added again', (tester) async {
@@ -809,12 +809,12 @@ void main() {
 
     testWidgets('changing a waiting amount counts only the change', (tester) async {
       final api = await openSaved(tester, status: 'pendingApproval', pending: 500);
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
-      expect(find.byKey(AddEntryScreen.sendKey), findsOneWidget);
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
+      expect(find.byKey(AddEntryKeys.sendKey), findsOneWidget);
 
-      await tester.ensureVisible(find.byKey(AddEntryScreen.amountKey));
+      await tester.ensureVisible(find.byKey(AddEntryKeys.amountKey));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(AddEntryScreen.amountKey), '700');
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), '700');
       await tester.pumpAndSettle();
 
       expect(remaining(tester), '300.00');
@@ -822,12 +822,12 @@ void main() {
 
     testWidgets('moving a waiting payment outside the contract takes it out of what remains', (tester) async {
       final api = await openSaved(tester, status: 'pendingApproval', pending: 500);
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.changeKey)));
-      expect(find.byKey(AddEntryScreen.sendKey), findsOneWidget);
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
+      expect(find.byKey(AddEntryKeys.sendKey), findsOneWidget);
 
-      await tester.ensureVisible(find.byKey(AddEntryScreen.outsideKey));
+      await tester.ensureVisible(find.byKey(AddEntryKeys.outsideKey));
       await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.outsideKey)));
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.outsideKey)));
 
       expect(remaining(tester), '1,000.00');
     });

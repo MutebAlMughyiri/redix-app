@@ -13,6 +13,9 @@ import 'supplier_search.dart';
 /// What a person fills in about a supplier: its [name], and its [vatNumber] and [mobile], each empty for none.
 typedef SupplierFields = ({String name, String vatNumber, String mobile});
 
+/// What adding a supplier came to: the word key of its refusal, empty once added, and the supplier it made, none when it made none (AC-44.1).
+typedef SupplierAnswer = ({String refusal, Supplier added});
+
 /// A project's supplier register (UC-017), and the one way to change it. Each change returns an empty string once made, otherwise the word key of the refusal.
 class Suppliers extends ApiList<Supplier> {
   /// The register of the project [projectId], seen through [session].
@@ -24,19 +27,20 @@ class Suppliers extends ApiList<Supplier> {
   /// What an entry may pick from this register.
   final SupplierSearch search;
 
-  /// The supplier the last add made; none when it made none.
-  Supplier get added => lastAnswer.containsKey('id') ? Supplier.fromJson(lastAnswer) : Supplier.none();
-
   Map<String, Object> _bodyOf(SupplierFields fields) => {
     'name': fields.name,
     'vatNumber': westernDigits(fields.vatNumber.trim()),
     if (fields.mobile.isNotEmpty) 'mobile': westernDigits(fields.mobile),
   };
 
-  /// Adds a supplier with [fields], what the API would refuse refused here first ([_refusalOf]).
-  Future<String> add(SupplierFields fields) async {
+  /// Adds a supplier with [fields], what the API would refuse refused here first ([_refusalOf]), and answers what it came to.
+  Future<SupplierAnswer> add(SupplierFields fields) async {
     final refusal = _refusalOf(fields);
-    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/suppliers', _bodyOf(fields));
+    if (refusal.isNotEmpty) {
+      return (refusal: refusal, added: Supplier.none());
+    }
+    final answer = await changeAnswered('/projects/$projectId/suppliers', _bodyOf(fields));
+    return (refusal: answer.refusal, added: answer.body.containsKey('id') ? Supplier.fromJson(answer.body) : Supplier.none());
   }
 
   /// Changes [supplier] to [fields], refused here first as [add] is.

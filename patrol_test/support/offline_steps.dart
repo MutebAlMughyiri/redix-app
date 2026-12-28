@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 
 import 'entry_steps.dart';
@@ -28,8 +28,8 @@ Future<void> keepOnPhone(PatrolIntegrationTester $, OfflineProject made, {String
   await $.fillAmount(amount);
   await $.choosePayment(made.manager, made.account, methodId: methods.first);
   if (withPhoto) {
-    await $.tapOn(AddEntryScreen.cameraKey);
-    await $.reach($(AddEntryScreen.invoicePictureKey));
+    await $.tapOn(AddEntryKeys.cameraKey);
+    await $.reach($(AddEntryKeys.invoicePictureKey));
   }
   await $.sendEntry();
   await $.messageShows('expenses.keptOnPhone');

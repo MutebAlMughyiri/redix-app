@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../auth/permission.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../reports/report_files.dart';
 import 'project_archive.dart';
 import 'project_file_loading.dart';
@@ -48,7 +48,7 @@ class ProjectInfoScreen extends StatefulWidget {
   final TimeZones timeZones;
 
   /// The phone's files, which a project file and an archive are picked from (UC-071, UC-073).
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   /// How the project's tables and archive reach the phone, as a report's file does (UC-071, UC-073).
   final ReportFiles files;

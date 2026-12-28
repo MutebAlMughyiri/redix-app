@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/words/language_switch.dart';
@@ -67,7 +67,7 @@ void main() {
       final made = await withDecision();
       await $.onTheList(made.author);
       HandedPush.tap(await rowOf(made.author, 'entryRejected'));
-      await $.says(AddEntryScreen.statusKey, $.words.entriesRejected);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesRejected);
     });
 
     pushCase('R4: the push that opens the app opens its screen', ($) async {
@@ -75,7 +75,7 @@ void main() {
       await $.onTheList(made.author);
       HandedPush.opens(await rowOf(made.author, 'entryRejected'));
       await $.restartApp();
-      await $.says(AddEntryScreen.statusKey, $.words.entriesRejected);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesRejected);
     });
 
     pushCase('R4: tapped while signed out, it opens its screen after sign-in', ($) async {

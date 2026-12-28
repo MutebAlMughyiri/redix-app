@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/change_dialog.dart';
@@ -21,7 +21,7 @@ PatrolFinder saveOnTop(PatrolIntegrationTester $) => $(find.byKey(ChangeDialog.s
 
 /// Opens the supplier sheet in Add entry, types [search] and opens the quick add.
 Future<void> openQuickAdd(PatrolIntegrationTester $, String search) async {
-  await $.tapOn(AddEntryScreen.supplierKey);
+  await $.tapOn(AddEntryKeys.supplierKey);
   await $.reach($(SupplierPicker.searchKey));
   await $(SupplierPicker.searchKey).enterText(search);
   await $.tapOn(SupplierPicker.quickAddKey);
@@ -50,16 +50,16 @@ void main() {
       await fieldOnAddEntry($);
       await openQuickAdd($, 'مورد الميدان');
       await saveOnTop($).tap();
-      await $.says(AddEntryScreen.supplierKey.label, 'مورد الميدان');
+      await $.says(AddEntryKeys.supplierKey.label, 'مورد الميدان');
     });
 
     phoneCase('AC-44.1: what Field adds shows pending approval', ($) async {
       await fieldOnAddEntry($);
       await openQuickAdd($, 'مورد الميدان');
       await saveOnTop($).tap();
-      await $.says(AddEntryScreen.supplierKey.label, 'مورد الميدان');
-      await $.goTo($(AddEntryScreen.supplierDetailsKey));
-      expect($.tester.widget<Text>(find.byKey(AddEntryScreen.supplierDetailsKey)).data, contains($.words.suppliersPendingApproval));
+      await $.says(AddEntryKeys.supplierKey.label, 'مورد الميدان');
+      await $.goTo($(AddEntryKeys.supplierDetailsKey));
+      expect($.tester.widget<Text>(find.byKey(AddEntryKeys.supplierDetailsKey)).data, contains($.words.suppliersPendingApproval));
     });
 
     phoneCase('a number in the search starts the VAT number, in Western digits', ($) async {
@@ -82,9 +82,9 @@ void main() {
       await openQuickAdd($, 'مورد الإدارة');
       expect($(SupplierPicker.pendingHintKey), findsNothing);
       await saveOnTop($).tap();
-      await $.says(AddEntryScreen.supplierKey.label, 'مورد الإدارة');
-      await $.goTo($(AddEntryScreen.supplierDetailsKey));
-      expect($.tester.widget<Text>(find.byKey(AddEntryScreen.supplierDetailsKey)).data, isNot(contains($.words.suppliersPendingApproval)));
+      await $.says(AddEntryKeys.supplierKey.label, 'مورد الإدارة');
+      await $.goTo($(AddEntryKeys.supplierDetailsKey));
+      expect($.tester.widget<Text>(find.byKey(AddEntryKeys.supplierDetailsKey)).data, isNot(contains($.words.suppliersPendingApproval)));
     });
 
     phoneCase('AC-06.1: an invalid number is blocked with the rule shown', ($) async {
@@ -103,7 +103,7 @@ void main() {
       await openQuickAdd($, 'النخيل الجديدة');
       await $(SuppliersScreen.vatNumberKey).enterText(vat);
       await saveOnTop($).tap();
-      await $.says(AddEntryScreen.supplierKey.label, 'النخيل الجديدة');
+      await $.says(AddEntryKeys.supplierKey.label, 'النخيل الجديدة');
     });
 
     phoneCase('closing goes back to the search', ($) async {
@@ -118,7 +118,7 @@ void main() {
     phoneCase('redix-api #208 R1: without addSupplier quick add stands gray', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.recordEntries]);
       await $.onAPurchase(member);
-      await $.tapOn(AddEntryScreen.supplierKey);
+      await $.tapOn(AddEntryKeys.supplierKey);
       await $.reach($(SupplierPicker.searchKey));
       await $(SupplierPicker.searchKey).enterText('لا يوجد ${Given.unique()}');
       await $.reach($(SupplierPicker.quickAddKey));

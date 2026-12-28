@@ -9,6 +9,10 @@ import 'api.dart';
 import 'auth/session.dart';
 import 'auth/server_clock.dart';
 
+/// What the API answered a change: the word key of its refusal, empty once made, and the JSON object it answered, empty for none or when the API could not be
+/// reached: for a change whose answer says more than a code (redix-api #230).
+typedef ChangeAnswer = ({String refusal, Map<String, dynamic> body});
+
 /// Something the API owns, as it last answered, and the way to change it. What it reads is kept on the phone by [Session.get], which answers with that copy while there
 /// is no network (FR-16), until sign-out.
 abstract class ApiObject<T> extends ChangeNotifier {
@@ -31,7 +35,6 @@ abstract class ApiObject<T> extends ChangeNotifier {
   var _message = '';
   var _isLoading = false;
   var _isNotFound = false;
-  var _lastAnswer = const <String, dynamic>{};
 
   /// What the API last answered.
   T get value => _value;
@@ -83,10 +86,6 @@ abstract class ApiObject<T> extends ChangeNotifier {
     _message = '';
     notifyListeners();
   }
-
-  /// What the API answered the last change, when that was a JSON object: for a change whose answer says more than a code.
-  @protected
-  Map<String, dynamic> get lastAnswer => _lastAnswer;
 
   /// What one user read never shows to the next on this phone, even for the moment the next one takes to load (BR-33), nor when it was read, so the next one reads it
   /// again (redix-app #122 G6).
@@ -168,30 +167,38 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// Sends a change to the API [path] and, once it has answered, reads this again, so what someone else changed shows as it is now.
   /// Returns an empty string once changed, otherwise the word key of the refusal, under [wordPrefix] when that is not empty, for a change other screens also make.
   @protected
-  Future<String> change(String path, Map<String, Object> body, {String wordPrefix = ''}) => _send(path, () => _session.post(path, body), wordPrefix);
+  Future<String> change(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.post(path, body), wordPrefix)).refusal;
+
+  /// Sends a change as [change] does, and answers with what the API answered beside its refusal.
+  @protected
+  Future<ChangeAnswer> changeAnswered(String path, Map<String, Object> body) => _send(path, () => _session.post(path, body), '');
 
   /// Sends a plain edit of what the API [path] names (redix-api #98), and answers as [change] does.
   @protected
-  Future<String> put(String path, Map<String, Object> body) => _send(path, () => _session.put(path, body), '');
+  Future<String> put(String path, Map<String, Object> body) async => (await _send(path, () => _session.put(path, body), '')).refusal;
 
   /// Deletes what the API [path] names (redix-api #98), and answers as [change] does.
   @protected
-  Future<String> deleteAt(String path, {String wordPrefix = ''}) => _send(path, () => _session.delete(path), wordPrefix);
+  Future<String> deleteAt(String path, {String wordPrefix = ''}) async => (await _send(path, () => _session.delete(path), wordPrefix)).refusal;
 
   /// Sends the file [bytes], named [name], with the form [fields] beside it, to the API [path], and answers as [change] does, its refusal under [wordPrefix] when that is not empty.
   @protected
-  Future<String> sendFile(String path, String name, List<int> bytes, {Map<String, String> fields = const {}, String wordPrefix = ''}) => _send(path, () => _session.postFile(path, name, bytes, fields: fields), wordPrefix);
+  Future<String> sendFile(String path, String name, List<int> bytes, {Map<String, String> fields = const {}, String wordPrefix = ''}) async => (await sendFileAnswered(path, name, bytes, fields: fields, wordPrefix: wordPrefix)).refusal;
 
-  Future<String> _send(String path, Future<http.Response> Function() send, String wordPrefix) async {
+  /// Sends a file as [sendFile] does, and answers with what the API answered beside its refusal.
+  @protected
+  Future<ChangeAnswer> sendFileAnswered(String path, String name, List<int> bytes, {Map<String, String> fields = const {}, String wordPrefix = ''}) => _send(path, () => _session.postFile(path, name, bytes, fields: fields), wordPrefix);
+
+  Future<ChangeAnswer> _send(String path, Future<http.Response> Function() send, String wordPrefix) async {
     final prefix = wordPrefix.isEmpty ? _wordPrefix : wordPrefix;
     try {
       final response = await send();
       await load();
-      _lastAnswer = answerOf(response);
-      return response.statusCode < 300 ? '' : refusalOf(_lastAnswer, prefix);
+      final body = answerOf(response);
+      return (refusal: response.statusCode < 300 ? '' : refusalOf(body, prefix), body: body);
     } on Exception catch (error) {
       debugPrint('$path not changed: $error');
-      return '$prefix.noConnection';
+      return (refusal: '$prefix.noConnection', body: const <String, dynamic>{});
     }
   }
 }
