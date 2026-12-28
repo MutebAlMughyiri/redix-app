@@ -11,6 +11,7 @@
 | An entry that waits | The inbox of its project |
 | A decision on your entry | The project's entries, with that entry's actions open |
 | A decision on your project | The project list, which says why |
+| A project registered, told to the admin (UC-066, the owner, 28 Dec 2026) | Registered projects |
 
 ## Pushed to the phone (redix-app #52)
 
@@ -30,6 +31,7 @@ Test builds get them from CI's secrets; `config/` holds none, so a build on the 
 | AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationOpening.open`, `EntryLinkScreen` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
 | Tapping what waits opens the inbox | `NotificationOpening.open` | `tapping what waits for a decision opens the inbox` |
 | Tapping a decided project goes to the project list | `NotificationOpening.open` | `tapping a decided project goes to the project list, which says why` |
+| UC-066: tapping a project registered opens Registered projects | `NotificationOpening.open` | `UC-066: tapping a project registered opens Registered projects, where the admin decides it` |
 | R2: what reaches the phone is kept on its session once signed in, through the service the phone has | `Pushes`, `PushService` | Patrol: `R2: the phone's token is kept on its session once signed in, through the service the phone has` |
 | R3: tapping a push opens what its row in the bell opens | `Pushes`, `NotificationOpening.open` | Patrol: `R3: tapping a push opens what its row in the bell opens` |
 | R4: with the app closed, tapping opens the app and then that screen, after sign-in when the session has ended | `Pushes` | Patrol: `R4: the push that opens the app opens its screen`, `R4: tapped while signed out, it opens its screen after sign-in` |

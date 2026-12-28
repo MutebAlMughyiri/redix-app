@@ -10,6 +10,7 @@ import '../entries/entry_link_screen.dart';
 import '../home/home_screen.dart';
 import '../projects/projects.dart';
 import '../projects/projects_screen.dart';
+import '../projects/registered_projects_screen.dart';
 import '../users/join_requests_screen.dart';
 import '../users/my_permissions_screen.dart';
 import '../users/permission_requests_screen.dart';
@@ -29,6 +30,10 @@ final _screens = <String, String Function(NotificationRow row)>{
   'addedToProject': (row) => HomeScreen.pathOf(row.projectId),
 };
 
+/// The screen a notification about its project itself opens, outside any project: Registered projects for one registered, told to the admin
+/// (UC-066, the owner, 28 Dec 2026); any other the project list.
+const _outside = <String, String>{'projectRegistered': RegisteredProjectsScreen.path};
+
 /// What a tap on a notification does, the same on its row in the bell and on its push (UC-036, redix-app #52 R3).
 extension NotificationOpening on NotificationRow {
   /// Marks it seen among [notifications], and opens through [router] what it is about among [projects].
@@ -36,7 +41,7 @@ extension NotificationOpening on NotificationRow {
     unawaited(notifications.markRead(this));
     final project = projects.byId(projectId);
     if (isAboutProject || project.isNone) {
-      router.go(ProjectsScreen.path);
+      router.go(_outside[kind] ?? ProjectsScreen.path);
       return;
     }
     unawaited(router.push(_screens[kind]?.call(this) ?? EntryLinkScreen.pathOf(projectId, entryId), extra: project));

@@ -8,6 +8,7 @@ import 'package:redix/entries/add_entry_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
+import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -80,5 +81,20 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
 
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
+    expect(find.byKey(RegisteredProjectsScreen.nameKey('registered-0')), findsNothing);
+  });
+
+  testWidgets('UC-066: tapping a project registered opens Registered projects, where the admin decides it', (tester) async {
+    final api = FakeApi()
+      ..permissions = admin
+      ..addRegistered('مشروع C')
+      ..addNotification(kind: 'projectRegistered', entryId: emptyGuid);
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsBell.buttonKey)));
+
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
+
+    expect(find.byKey(RegisteredProjectsScreen.nameKey('registered-0')), findsOneWidget);
+    expect(api.notificationRows.single['isRead'], isTrue);
   });
 }
