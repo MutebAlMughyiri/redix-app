@@ -353,6 +353,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (_asks(ColumnHolds.file) && _file.attachmentId.isNotEmpty) 'attachmentId': _file.attachmentId,
     'columnValues': {for (final column in _asked.where((column) => column.holds.isValue)) column.key: column.holds.toSend(_valueOf(column))},
     'submit': submit,
+    'lastChange': _saved.lastChange,
   };
 
   /// The value typed for [column]; empty for none.

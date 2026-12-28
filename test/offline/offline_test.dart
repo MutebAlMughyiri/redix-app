@@ -254,6 +254,40 @@ void main() {
     expect(await store.namesIn('outbox'), isEmpty);
   });
 
+  testWidgets('the owner, 28 Dec 2026: a change whose answer was lost goes again with the last change it was made on, and leaves once the API answers it as kept', (tester) async {
+    final change = PendingEntry(ownerId: 'user-signed-in', projectId: 'project-0', route: 'entries/entry-2', body: {'id': 'entry-2', 'amount': 6000, 'date': '2026-11-05', 'lastChange': 41});
+    final store = await storeHolding([change]);
+    final api = FakeApi()
+      ..addProject('مشروع A')
+      ..entryAnswer = (status: 200, body: const <String, dynamic>{})
+      ..unreachable.add('/projects/project-0/entries/entry-2');
+    await openProject(tester, api, store: store);
+    await act(tester, api, () => tester.pump(Outbox.tryEvery));
+    expect(await store.namesIn('outbox'), ['entry-2']);
+
+    api.unreachable.clear();
+    await act(tester, api, () => tester.pump(Outbox.tryEvery));
+
+    expect(api.sentEntries.single['lastChange'], 41);
+    expect(await store.namesIn('outbox'), isEmpty);
+    expect(find.byKey(HomeScreen.waitingKey('project-0')), findsNothing);
+  });
+
+  for (final code in ['entryChangedSince', 'appTooOld']) {
+    testWidgets('the owner, 28 Dec 2026: a kept change the API refuses as $code says why on its row, not that it was refused alone', (tester) async {
+      final change = PendingEntry(ownerId: 'user-signed-in', projectId: 'project-0', route: 'entries/entry-2', body: {'id': 'entry-2', 'amount': 6000, 'date': '2026-11-05', 'lastChange': 41});
+      final store = await storeHolding([change]);
+      final api = FakeApi()
+        ..addProject('مشروع A')
+        ..entryAnswer = (status: 409, body: {'code': code});
+      await openProject(tester, api, store: store);
+      await act(tester, api, () => tester.pump(Outbox.tryEvery));
+      await act(tester, api, () => tester.tap(find.byKey(HomeScreen.waitingKey('project-0'))));
+
+      expect(text(tester, WaitingScreen.stateKey('entry-2')), 'en expenses.$code');
+    });
+  }
+
   testWidgets("findings row 687: a second edit of an entry kept offline takes the first's place, and forgetting the first after its sending forgets nothing", (tester) async {
     final store = MemoryStore();
     final session = await pumpRedix(tester, FakeApi()..addProject('مشروع A'), stored: {'session': keptSession}, store: store);
