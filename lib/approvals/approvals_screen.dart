@@ -6,26 +6,20 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
 import '../config/app_config.dart';
-import '../entries/entry_status.dart';
-import '../attachments/attachment_screen.dart';
 import '../entries/entry_kind.dart';
-import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
-import '../ui/reasoned_button.dart';
 import '../ui/bottom_button.dart';
 import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/screen_title.dart';
 import '../ui/messages.dart';
-import '../ui/notice_box.dart';
 import '../words/words.dart';
+import 'approval_card.dart';
 import 'approvals.dart';
 import 'pending_approval.dart';
-import '../ui/app_color.dart';
 import '../format/parts_line.dart';
-import '../ui/act_once.dart';
 import '../words/word_fill.dart';
 import '../ui/filter_line.dart';
 import '../ui/list_search.dart';
@@ -157,15 +151,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _approve(Iterable<String> ids) async {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final refusal = await widget.approvals.approve(ids);
+    final approval = await widget.approvals.approve(ids);
     if (!mounted) {
       return;
     }
-    if (refusal.isNotEmpty) {
-      showMessage(messenger, words, refusal);
+    if (approval.refusal.isNotEmpty) {
+      showMessage(messenger, words, approval.refusal);
       return;
     }
-    final failed = widget.approvals.failed.values;
+    final failed = approval.failed.values;
     if (failed.isNotEmpty) {
       showMessage(messenger, words, failed.first);
     }
@@ -228,77 +222,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     );
   }
 
-  Widget _details(BuildContext context, PendingApproval entry) {
-    final words = Words.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(entry.title, key: ApprovalsScreen.itemKey(entry.id), style: theme.textTheme.titleSmall),
-        if (entry.supplierName.isNotEmpty) Text(entry.supplierName, key: ApprovalsScreen.supplierKey(entry.id)),
-        if (entry.kindWordKey.isNotEmpty) Text(words.text(entry.kindWordKey), key: ApprovalsScreen.kindKey(entry.id)),
-        Text(partsLine([entry.numberIn(words), formatDate(entry.date)]), key: ApprovalsScreen.detailsKey(entry.id), style: small),
-        Text(labelled(words.approvalsEnteredBy, partsLine([entry.authorName, entry.accountName])), key: ApprovalsScreen.enteredByKey(entry.id), style: small),
-        if (entry.accountShortBy > 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: NoticeBox(
-              key: ApprovalsScreen.shortKey(entry.id),
-              text: words.approvalsAccountShort.fill([entry.accountName, formatMoney(entry.accountBalance), formatMoney(entry.accountWaiting), formatMoney(entry.accountShortBy)]),
-              textKey: ApprovalsScreen.shortKey(entry.id).label,
-              style: small ?? const TextStyle(),
-            ),
-          ),
-        if (entry.description.isNotEmpty) Text(entry.description, key: ApprovalsScreen.descriptionKey(entry.id), style: small),
-        Text(formatMoney(entry.amount), key: ApprovalsScreen.amountKey(entry.id), style: theme.textTheme.titleMedium),
-      ],
-    );
-  }
-
-  Widget _card(PendingApproval entry, Words words) {
-    final rejecting = widget.project.refusal(Permission.rejectEntries, words);
-    final approving = widget.project.refusal(Permission.approveEntries, words);
-    return Card.outlined(
-      key: ApprovalsScreen.cardKey(entry.id),
-      margin: const EdgeInsets.only(bottom: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: EntryStatus.pendingApproval.sideIn(context)),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Checkbox(
-                  key: ApprovalsScreen.selectKey(entry.id),
-                  value: _selected.contains(entry.id),
-                  onChanged: widget.project.mayChange(Permission.approveEntries) ? (on) => setState(() => on == true ? _selected.add(entry.id) : _selected.remove(entry.id)) : null,
-                ),
-                Expanded(child: _details(context, entry)),
-              ],
-            ),
-            ActOnce(builder: (once) => Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              children: [
-                if (entry.hasFile)
-                  TextButton(
-                    key: ApprovalsScreen.fileKey(entry.id),
-                    onPressed: () => context.push(AttachmentScreen.pathOf(widget.project.id, entry.attachmentId, fileName: entry.fileName), extra: entry.contentType),
-                    child: Text(words.approvalsOpenFile, key: ApprovalsScreen.fileKey(entry.id).label),
-                  ),
-                reasonedButton(OutlinedButton.new, ApprovalsScreen.rejectKey(entry.id), words.approvalsReject, once(() => _askToReject(entry)), reason: rejecting, style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
-                reasonedButton(FilledButton.new, ApprovalsScreen.approveKey(entry.id), words.approvalsApprove, once(() => _approve([entry.id])), reason: approving),
-              ],
-            )),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _card(PendingApproval entry) => ApprovalCard(
+    entry: entry,
+    project: widget.project,
+    isSelected: _selected.contains(entry.id),
+    onSelected: (on) => setState(() => on ? _selected.add(entry.id) : _selected.remove(entry.id)),
+    onApprove: () => _approve([entry.id]),
+    onReject: () => _askToReject(entry),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +269,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   emptyText: words.approvalsEmpty,
                   keeps: _keeps,
                   search: _search(words),
-                  itemBuilder: (entry) => _card(entry, words),
+                  itemBuilder: _card,
                 ),
               ),
             ),

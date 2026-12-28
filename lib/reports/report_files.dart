@@ -4,7 +4,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../auth/session.dart';
 import '../auth/server_clock.dart';
 import '../ui/busy.dart';
@@ -13,17 +13,17 @@ import '../ui/messages.dart';
 import '../words/words.dart';
 import 'report_file_buttons.dart';
 
-Future<String> _save(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) async {
+Future<String> _save(PhoneFiles capture, Uint8List bytes, String name, String mimeType) async {
   await capture.saveFile(bytes, name, mimeType);
   return 'reports.downloaded';
 }
 
-Future<String> _share(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) async {
+Future<String> _share(PhoneFiles capture, Uint8List bytes, String name, String mimeType) async {
   await capture.shareFile(bytes, name, mimeType);
   return '';
 }
 
-Future<String> _print(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) async {
+Future<String> _print(PhoneFiles capture, Uint8List bytes, String name, String mimeType) async {
   await capture.printPdf(bytes, name);
   return '';
 }
@@ -45,7 +45,7 @@ enum FileHandling {
   final String wordKey;
 
   /// Does it with bytes of a mime type, named as given, through a capture. Returns the word key of what to tell the person; empty when there is nothing to say.
-  final Future<String> Function(InvoiceCapture capture, Uint8List bytes, String name, String mimeType) handTo;
+  final Future<String> Function(PhoneFiles capture, Uint8List bytes, String name, String mimeType) handTo;
 }
 
 /// A kind of file a report comes as, and what can be done with it.
@@ -95,7 +95,7 @@ class ReportFiles {
 
   /// The server's clock, as the session these are read through knows it (redix-app #107).
   ServerClock get clock => _session.clock;
-  final InvoiceCapture _capture;
+  final PhoneFiles _capture;
 
   /// Gets the file at [address] of [kind], named [name], and does [handing] with it. Returns the word key of what to tell the person: why it could not, or that it was saved; empty when there is nothing to say.
   Future<String> hand(String address, String name, ReportFileKind kind, FileHandling handing) =>

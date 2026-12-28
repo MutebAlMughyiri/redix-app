@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
@@ -20,13 +20,13 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager, name: 'حساب المؤسسة');
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('C');
       await $.tapOn(TablePicker.optionKey(table));
       await $.pumpAndSettle();
       await $.fillAmount('5000');
       await $.tapOn(AccountField.accountKey(account));
-      await $.goTo($(AddEntryScreen.sendKey));
+      await $.goTo($(AddEntryKeys.sendKey));
       await $.picture('add-entry-capital');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -50,7 +50,7 @@ void main() {
       final manager = await Given.manager();
       final table = await Given.capitalTable(manager, 'C');
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText($.words.itemsCapital.replaceAll('أ', 'ا'));
       await $.reach($(TablePicker.optionKey(table)));
     });
@@ -72,7 +72,7 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.recordRevenue]);
       await $.onAddEntry(member);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(table)), findsNothing);
     });

@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../auth/permission.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/file_kind.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
 import '../reports/report_files.dart';
@@ -74,7 +74,7 @@ class DocumentsScreen extends StatefulWidget {
   final Documents documents;
 
   /// The phone's files.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   /// The way a document's file reaches the phone's Downloads.
   final ReportFiles files;

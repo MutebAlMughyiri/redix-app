@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/api.dart';
 import 'package:redix/auth/sign_in_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entry_link_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/launcher/launcher_add_entry.dart';
@@ -33,7 +33,7 @@ void main() {
       await Given.defaultProject(manager);
       await onTheDefaultHome($, manager);
       await Pc.tapTheWidget(addEntryLink);
-      await $(AddEntryScreen.tableKey).waitUntilExists();
+      await $(AddEntryKeys.tableKey).waitUntilExists();
       expect($.canGoBack, isTrue);
     });
 
@@ -42,7 +42,7 @@ void main() {
       await $.onTheHome(manager);
       await Pc.tapTheWidget(addEntryLink);
       await $(ProjectsScreen.cardKey(manager.projectId)).waitUntilExists();
-      expect($(AddEntryScreen.tableKey), findsNothing);
+      expect($(AddEntryKeys.tableKey), findsNothing);
     });
 
     phoneCase('redix-app #86 AC-59.6: for whoever may not record in the default project, the widget opens its home, «إضافة قيد» gray', ($) async {
@@ -53,7 +53,7 @@ void main() {
       await Pc.tapTheWidget(addEntryLink);
       await $.reach($(HomeScreen.addEntryKey(member.projectId)));
       expect($.isEnabled(HomeScreen.addEntryKey(member.projectId)), isFalse);
-      expect($(AddEntryScreen.tableKey), findsNothing);
+      expect($(AddEntryKeys.tableKey), findsNothing);
     });
 
     phoneCase('redix-app #86 AC-59.5: signed out, the widget\'s «إضافة قيد» opens sign-in', ($) async {
@@ -61,7 +61,7 @@ void main() {
       await Pc.tapTheWidget(addEntryLink);
       await $.pumpAndSettle();
       await $.reach($(SignInScreen.loginKey));
-      expect($(AddEntryScreen.tableKey), findsNothing);
+      expect($(AddEntryKeys.tableKey), findsNothing);
     });
 
     phoneCase('redix-app #86 AC-59.7: a row of the widget opens its entry', ($) async {
@@ -70,7 +70,7 @@ void main() {
       final member = await Given.member(manager);
       await $.onTheList(member);
       await Pc.tapTheWidget('https://$linkHost${EntryLinkScreen.pathOf(member.projectId, entry)}');
-      await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesPendingApproval);
     });
   });
 }

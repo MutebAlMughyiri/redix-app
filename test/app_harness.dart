@@ -14,7 +14,7 @@ import 'package:http/testing.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/projects/project_settings_card.dart';
 import 'package:redix/offline/local_store.dart';
-import 'package:redix/attachments/invoice_capture.dart';
+import 'package:redix/attachments/phone_files.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/biometrics.dart';
 import 'package:redix/auth/sign_in_code_screen.dart';
@@ -34,7 +34,7 @@ import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/app_language.dart';
 import 'package:redix/ui/app_color.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
@@ -309,7 +309,7 @@ Map<String, Object> waiting({int expensesCount = 0, double expensesAmount = 0, i
 };
 
 /// The phone's camera and files, as the app's tests see them: each answers what the test chose, and nothing until it chooses.
-class FakeCapture extends InvoiceCapture {
+class FakeCapture extends PhoneFiles {
   final _sharedFiles = StreamController<PickedFile>.broadcast();
 
   /// Shares [file] to the app, as WhatsApp would.
@@ -2274,7 +2274,7 @@ Future<Session> pumpRedix(
   Map<String, String> stored = const {},
   Map<String, Object> preferences = const {},
   FakePrompt? prompt,
-  InvoiceCapture? capture,
+  PhoneFiles? capture,
   LocalStore? store,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
@@ -2311,7 +2311,7 @@ Future<void> _passThrough(WidgetTester tester, FakeApi api, List<AppLifecycleSta
 });
 
 /// Starts the app signed in, with [capture] as the phone's camera and files and [store] as its storage, and opens the first project from the list.
-Future<void> openProject(WidgetTester tester, FakeApi api, {InvoiceCapture? capture, LocalStore? store}) async {
+Future<void> openProject(WidgetTester tester, FakeApi api, {PhoneFiles? capture, LocalStore? store}) async {
   await pumpRedix(tester, api, stored: {'session': keptSession}, capture: capture, store: store);
   await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
 }
@@ -2460,14 +2460,14 @@ Future<void> tapVisible(WidgetTester tester, FakeApi api, Key key) async {
 
 /// Chooses the table [tableId] in Add entry, which asks its columns, the file among them where its column stands (findings row 518).
 Future<void> pickTable(WidgetTester tester, FakeApi api, String tableId) async {
-  await tapVisible(tester, api, AddEntryScreen.tableKey);
+  await tapVisible(tester, api, AddEntryKeys.tableKey);
   await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(tableId))));
 }
 
 Future<void> chooseMovement(WidgetTester tester, FakeApi api, MovementType movement) async {
-  await tester.ensureVisible(find.byKey(AddEntryScreen.movementChoiceKey(movement)));
+  await tester.ensureVisible(find.byKey(AddEntryKeys.movementChoiceKey(movement)));
   await tester.pumpAndSettle();
-  await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.movementChoiceKey(movement))));
+  await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.movementChoiceKey(movement))));
 }
 
 /// Runs [action] and lets the app settle, with the app's requests reaching [api].

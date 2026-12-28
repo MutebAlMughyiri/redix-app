@@ -3,6 +3,7 @@
 
 import '../api.dart';
 import '../api_list.dart';
+import '../api_object.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
@@ -13,6 +14,14 @@ import 'project_file_import.dart';
 import 'project_file_refusal.dart';
 import '../format/date_format.dart';
 import 'project_archive.dart';
+
+/// What loading a project file came to (UC-071): the word key of its refusal under `projects.loadFile`, empty once answered; what the file brings, or brought; and every
+/// refusal it listed, a row's or a part's, in the order the API found them (AC-57.5, D14).
+typedef ProjectFileAnswer = ({String refusal, ProjectFileImport brings, List<ProjectFileRefusal> refusals});
+
+/// What retrieving an archive, or its preview, came to (UC-073): the word key of its refusal under `projects.retrieve`, empty once answered, and what the API said
+/// of it (AC-58.2).
+typedef RetrievalAnswer = ({String refusal, ArchiveRetrieval retrieval});
 
 /// The projects (UC-006), and the one way to change them.
 class Projects extends ApiList<Project> {
@@ -72,28 +81,31 @@ class Projects extends ApiList<Project> {
   /// Closes [project], which is read-only from then on. Returns an empty string once closed, otherwise the word key of the refusal.
   Future<String> close(Project project) => change('/projects/${project.id}/close', {});
 
-  /// Asks what importing the project file [file] into [project] would bring, saving nothing (UC-071, redix-api #193 R13). Returns an empty string once answered, what it
-  /// says being [lastImport], otherwise the word key of the refusal under `projects.loadFile`, every row refused [lastRefusals].
-  Future<String> previewImport(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file?preview=true', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+  /// Asks what importing the project file [file] into [project] would bring, saving nothing (UC-071, redix-api #193 R13), and answers what it came to.
+  Future<ProjectFileAnswer> previewImport(Project project, PickedFile file) => _loaded(sendFileAnswered('/projects/${project.id}/project-file?preview=true', file.name, file.bytes, wordPrefix: 'projects.loadFile'));
 
   /// Imports the project file [file] into [project] (UC-071, FR-57), sent as every file is so it waits as long as a file may (UC-070); answers as [previewImport] does.
-  Future<String> importFile(Project project, PickedFile file) => sendFile('/projects/${project.id}/project-file', file.name, file.bytes, wordPrefix: 'projects.loadFile');
+  Future<ProjectFileAnswer> importFile(Project project, PickedFile file) => _loaded(sendFileAnswered('/projects/${project.id}/project-file', file.name, file.bytes, wordPrefix: 'projects.loadFile'));
 
-  /// What the last project file brings, or brought, as a person reads it.
-  ProjectFileImport get lastImport => ProjectFileImport.fromJson(lastAnswer);
+  Future<ProjectFileAnswer> _loaded(Future<ChangeAnswer> sending) async {
+    final answer = await sending;
+    return (
+      refusal: answer.refusal,
+      brings: ProjectFileImport.fromJson(answer.body),
+      refusals: [for (final row in answer.body.list('rows')) ProjectFileRefusal.fromJson(row as Map<String, dynamic>)],
+    );
+  }
 
-  /// Asks what retrieving the archive [file] over [project] would do, saving nothing (UC-073 AC-58.2). Returns an empty string once answered, what it says being
-  /// [lastRetrieval], otherwise the word key of the refusal under `projects.retrieve`.
-  Future<String> previewRetrieve(Project project, PickedFile file) => sendFile('/projects/${project.id}/retrieve?preview=true', file.name, file.bytes, wordPrefix: 'projects.retrieve');
+  /// Asks what retrieving the archive [file] over [project] would do, saving nothing (UC-073 AC-58.2), and answers what it came to.
+  Future<RetrievalAnswer> previewRetrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve?preview=true', file.name, file.bytes, wordPrefix: 'projects.retrieve'));
 
   /// Retrieves the archive [file] over [project] (UC-073 AC-58.3), sent as every file is, and reads the projects again; answers as [previewRetrieve] does.
-  Future<String> retrieve(Project project, PickedFile file) => sendFile('/projects/${project.id}/retrieve', file.name, file.bytes, wordPrefix: 'projects.retrieve');
+  Future<RetrievalAnswer> retrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve', file.name, file.bytes, wordPrefix: 'projects.retrieve'));
 
-  /// What the last retrieve or its preview answered.
-  ArchiveRetrieval get lastRetrieval => ArchiveRetrieval.fromJson(lastAnswer);
-
-  /// Every refusal the last project file's load listed, a row's or a part's, in the order the API found them (AC-57.5, D14).
-  List<ProjectFileRefusal> get lastRefusals => [for (final row in lastAnswer.list('rows')) ProjectFileRefusal.fromJson(row as Map<String, dynamic>)];
+  Future<RetrievalAnswer> _retrieved(Future<ChangeAnswer> sending) async {
+    final answer = await sending;
+    return (refusal: answer.refusal, retrieval: ArchiveRetrieval.fromJson(answer.body));
+  }
 
   /// The project [id] as last read; none when the list does not hold it (findings row 167).
   Project byId(String id) => all.where((project) => project.id == id).firstOrNull ?? Project.none();

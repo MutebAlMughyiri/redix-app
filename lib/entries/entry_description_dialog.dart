@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../ui/change_dialog.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
-import 'add_entry_screen.dart';
+import 'add_entry_keys.dart';
 import 'opened_entry.dart';
 
 /// «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2, redix-api findings row 525).
@@ -51,7 +51,7 @@ class _EntryDescriptionDialogState extends State<EntryDescriptionDialog> {
       saveLabel: words.usersSave,
       onSave: _save,
       children: [
-        TextField(key: AddEntryScreen.describeKey.field, controller: _typed, maxLines: 4, decoration: InputDecoration(labelText: words.expensesDescription)),
+        TextField(key: AddEntryKeys.describeKey.field, controller: _typed, maxLines: 4, decoration: InputDecoration(labelText: words.expensesDescription)),
       ],
     );
   }

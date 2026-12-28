@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
 
@@ -15,7 +15,7 @@ import '../support/steps.dart';
 
 /// Picks the VAT refund table in Add entry by searching for it, and answers its id.
 Future<String> pickRefund(PatrolIntegrationTester $, Person person) async {
-  await $.tapOn(AddEntryScreen.tableKey);
+  await $.tapOn(AddEntryKeys.tableKey);
   await $(TablePicker.searchKey).enterText('استرجاع');
   final id = await $.idOf('tablePicker.option.', () => Given.entryTableNamed(person, 'استرجاع الضرائب'));
   await $.tapOn(TablePicker.optionKey(id));
@@ -40,7 +40,7 @@ void main() {
     phoneCase('R5: Finance finds the revenue items, in either spelling', ($) async {
       final manager = await Given.manager();
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('استرجاع الضرائب');
       await $.idOf('tablePicker.option.', () => Given.entryTableNamed(manager, 'استرجاع الضرائب'));
       await $(TablePicker.searchKey).enterText('أسترجاع الضرائب');
@@ -66,13 +66,13 @@ void main() {
       await pickRefund($, manager);
       await $.fillAmount('abc');
       await $.sendEntry();
-      await $.says(AddEntryScreen.messageKey, $.words.expensesInvalidAmount);
+      await $.says(AddEntryKeys.messageKey, $.words.expensesInvalidAmount);
     });
 
     phoneCase('R9, redix-api #208 R3: without recording revenue no revenue item is offered', ($) async {
       final member = await Given.member(await Given.manager(), permissions: [Permission.recordEntries]);
       await $.onAddEntry(member);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('استرجاع');
       await $.reach($(TablePicker.noMatchKey));
     });

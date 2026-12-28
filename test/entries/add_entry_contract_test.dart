@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
@@ -43,7 +43,7 @@ void main() {
   String shown(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   Future<void> pickContract(WidgetTester tester, FakeApi api, String id) async {
-    await tapVisible(tester, api, AddEntryScreen.tableKey);
+    await tapVisible(tester, api, AddEntryKeys.tableKey);
     await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(id))));
     await chooseMovement(tester, api, MovementType.plus);
   }
@@ -52,12 +52,12 @@ void main() {
     final opened = await openPayment(tester);
 
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, '3000');
+    await type(tester, AddEntryKeys.amountKey, '3000');
 
-    expect(shown(tester, AddEntryScreen.valueKey), '34,000.00');
-    expect(shown(tester, AddEntryScreen.paidKey), '30,000.00');
-    expect(shown(tester, AddEntryScreen.remainingKey), '1,000.00');
-    expect(find.byKey(AddEntryScreen.overrunKey), findsNothing);
+    expect(shown(tester, AddEntryKeys.valueKey), '34,000.00');
+    expect(shown(tester, AddEntryKeys.paidKey), '30,000.00');
+    expect(shown(tester, AddEntryKeys.remainingKey), '1,000.00');
+    expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
   });
 
   testWidgets('AC-07.1: a payment of 5,000 on 4,000 remaining shows an overrun alert and (1,000), and is still saved', (tester) async {
@@ -65,12 +65,12 @@ void main() {
     await pickContract(tester, opened.api, opened.running);
     await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
 
-    await type(tester, AddEntryScreen.amountKey, '5000');
+    await type(tester, AddEntryKeys.amountKey, '5000');
 
-    expect(shown(tester, AddEntryScreen.remainingKey), '(1,000.00)');
-    expect(find.byKey(AddEntryScreen.overrunKey), findsOneWidget);
+    expect(shown(tester, AddEntryKeys.remainingKey), '(1,000.00)');
+    expect(find.byKey(AddEntryKeys.overrunKey), findsOneWidget);
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
 
     expect(opened.api.sentEntries.single['amount'], 5000);
     expect(shown(tester, messageKeyOf('contractorPayments.savedOverrun').label), 'en contractorPayments.savedOverrun');
@@ -80,35 +80,35 @@ void main() {
     final opened = await openPayment(tester, pending: 2000);
     await pickContract(tester, opened.api, opened.running);
 
-    await type(tester, AddEntryScreen.amountKey, '3000');
+    await type(tester, AddEntryKeys.amountKey, '3000');
 
-    expect(shown(tester, AddEntryScreen.paidKey), '30,000.00');
-    expect(shown(tester, AddEntryScreen.pendingKey), 'en contracts.pending 2,000.00');
-    expect(shown(tester, AddEntryScreen.remainingKey), '(1,000.00)');
-    expect(find.byKey(AddEntryScreen.overrunKey), findsOneWidget);
+    expect(shown(tester, AddEntryKeys.paidKey), '30,000.00');
+    expect(shown(tester, AddEntryKeys.pendingKey), 'en contracts.pending 2,000.00');
+    expect(shown(tester, AddEntryKeys.remainingKey), '(1,000.00)');
+    expect(find.byKey(AddEntryKeys.overrunKey), findsOneWidget);
   });
 
   testWidgets('AC-07.2: an open-value contract has no remaining, no bar and no alert', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.open);
 
-    await type(tester, AddEntryScreen.amountKey, '900000');
+    await type(tester, AddEntryKeys.amountKey, '900000');
 
-    expect(shown(tester, AddEntryScreen.remainingKey), '—');
-    expect(find.byKey(AddEntryScreen.progressKey), findsNothing);
-    expect(find.byKey(AddEntryScreen.overrunKey), findsNothing);
+    expect(shown(tester, AddEntryKeys.remainingKey), '—');
+    expect(find.byKey(AddEntryKeys.progressKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
   });
 
   testWidgets('AC-13.1: outside the contract the remaining does not change', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, '5000');
+    await type(tester, AddEntryKeys.amountKey, '5000');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.outsideKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.outsideKey);
 
-    expect(shown(tester, AddEntryScreen.remainingKey), '4,000.00');
-    expect(find.byKey(AddEntryScreen.overrunKey), findsNothing);
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    expect(shown(tester, AddEntryKeys.remainingKey), '4,000.00');
+    expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
     expect(opened.api.sentEntries.single['isOutsideContract'], isTrue);
   });
 
@@ -117,12 +117,12 @@ void main() {
     await pickContract(tester, opened.api, opened.running);
 
     await chooseMovement(tester, opened.api, MovementType.minus);
-    await type(tester, AddEntryScreen.amountKey, '136');
+    await type(tester, AddEntryKeys.amountKey, '136');
 
-    expect(shown(tester, AddEntryScreen.remainingKey), '4,136.00');
+    expect(shown(tester, AddEntryKeys.remainingKey), '4,136.00');
 
-    await type(tester, AddEntryScreen.descriptionKey, 'خصم من المبلط');
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
+    await type(tester, AddEntryKeys.descriptionKey, 'خصم من المبلط');
+    await tapVisible(tester, opened.api, AddEntryKeys.sendKey);
 
     final sent = opened.api.sentEntries.single;
     expect((sent['movement'], sent['amount']), ('minus', 136));
@@ -133,9 +133,9 @@ void main() {
   testWidgets('D16: a payment is sent with no receipt', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, '3000');
+    await type(tester, AddEntryKeys.amountKey, '3000');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.sendKey);
 
     final sent = opened.api.sentEntries.single;
     expect((sent.containsKey('attachmentId'), sent['submit']), (false, true));
@@ -145,11 +145,11 @@ void main() {
     final opened = await openPayment(tester);
     opened.capture.camera = PickedFile('receipt.png', '/phone/receipt.png', Uint8List.fromList(onePixelPng));
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, '3000');
+    await type(tester, AddEntryKeys.amountKey, '3000');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.cameraKey);
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.cameraKey);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
+    await tapVisible(tester, opened.api, AddEntryKeys.sendKey);
 
     expect(opened.api.sentEntries.single['attachmentId'], startsWith('attachment-'));
   });
@@ -157,11 +157,11 @@ void main() {
   testWidgets('a draft sends what is chosen, and the date as the payment date', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, '٣٠٠٠');
+    await type(tester, AddEntryKeys.amountKey, '٣٠٠٠');
     await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
-    await type(tester, AddEntryScreen.descriptionKey, 'دفعة الدور الأرضي');
+    await type(tester, AddEntryKeys.descriptionKey, 'دفعة الدور الأرضي');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
 
     final sent = opened.api.sentEntries.single;
     expect(sent['tableId'], opened.running);
@@ -177,7 +177,7 @@ void main() {
   testWidgets('a disabled contract is not on offer', (tester) async {
     final opened = await openPayment(tester);
 
-    await tapVisible(tester, opened.api, AddEntryScreen.tableKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.tableKey);
 
     expect(find.byKey(TablePicker.optionKey(opened.running)), findsOneWidget);
     expect(find.byKey(TablePicker.optionKey(opened.disabled)), findsNothing);
@@ -186,12 +186,12 @@ void main() {
   testWidgets('what is no number is refused here and never sent', (tester) async {
     final opened = await openPayment(tester);
     await pickContract(tester, opened.api, opened.running);
-    await type(tester, AddEntryScreen.amountKey, 'abc');
+    await type(tester, AddEntryKeys.amountKey, 'abc');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
 
     expect(opened.api.sentEntries, isEmpty);
-    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.invalidAmount');
+    expect(shown(tester, AddEntryKeys.messageKey), 'en expenses.invalidAmount');
   });
 
   testWidgets('FR-41: the contract\'s item asks its custom columns, and what is required is marked by the API\'s answer', (tester) async {
@@ -202,11 +202,11 @@ void main() {
     });
     final plumber = opened.api.contracts['project-0']!.last['id']! as String;
     await pickContract(tester, opened.api, plumber);
-    await type(tester, AddEntryScreen.amountKey, '100');
+    await type(tester, AddEntryKeys.amountKey, '100');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.sendKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.sendKey);
 
-    expect(shown(tester, AddEntryScreen.messageKey), 'en expenses.requiredColumnMissing');
+    expect(shown(tester, AddEntryKeys.messageKey), 'en expenses.requiredColumnMissing');
   });
 
   testWidgets('who holds no recordEntries has no way in', (tester) async {
@@ -235,9 +235,9 @@ void main() {
     );
     await pickContract(tester, opened.api, contractId);
     await tapVisible(tester, opened.api, PaymentMethodField.paymentMethodKey(opened.method));
-    await type(tester, AddEntryScreen.amountKey, '500');
+    await type(tester, AddEntryKeys.amountKey, '500');
 
-    await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
 
     final sent = opened.api.sentEntries.single;
     expect(sent['tableId'], contractId);

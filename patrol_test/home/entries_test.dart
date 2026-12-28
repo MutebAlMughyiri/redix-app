@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/summary_card.dart';
 import 'package:redix/home/home_screen.dart';
@@ -35,7 +35,7 @@ void main() {
       final entry = await Given.entry(manager, sent: false);
       await $.onTheHome(manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.reach($(AddEntryScreen.sendDraftKey));
+      await $.reach($(AddEntryKeys.sendDraftKey));
     });
 
     phoneCase('a rejected entry shows under القيود and opens to be fixed', ($) async {
@@ -44,7 +44,7 @@ void main() {
       await Given.entryRejected(manager, entry);
       await $.onTheHome(manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.reach($(AddEntryScreen.changeKey));
+      await $.reach($(AddEntryKeys.changeKey));
     });
 
     phoneCase('AC-22.1: the home lists the project\'s latest five, by anyone', ($) async {

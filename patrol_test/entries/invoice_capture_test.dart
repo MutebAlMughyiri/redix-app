@@ -3,7 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 
 import '../support/entry_steps.dart';
@@ -18,53 +18,53 @@ void main() {
     phoneCase('FR-10: the camera opens only when asked, and its picture stays on the screen', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
-      expect($(AddEntryScreen.invoicePictureKey), findsNothing);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      expect($(AddEntryKeys.invoicePictureKey), findsNothing);
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
     });
 
     phoneCase('a picture chosen from the files stays on the screen', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
-      await $.pickFromThePhone(AddEntryScreen.filesKey, madeUpPictureName, madeUpPicture());
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.pickFromThePhone(AddEntryKeys.filesKey, madeUpPictureName, madeUpPicture());
+      await $.reach($(AddEntryKeys.invoicePictureKey));
     });
 
     phoneCase('going back keeps what was there', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       CameraWithAPicture.backedOut = true;
-      await $.tapOn(AddEntryScreen.cameraKey);
+      await $.tapOn(AddEntryKeys.cameraKey);
       await $.pumpAndSettle();
-      expect($(AddEntryScreen.invoicePictureKey), findsOneWidget);
+      expect($(AddEntryKeys.invoicePictureKey), findsOneWidget);
     });
 
     phoneCase('backing out of the files keeps what was there, and says nothing', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
-      await $.picksNothingFromThePhone(AddEntryScreen.filesKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
-      expect($(AddEntryScreen.invoiceMessageKey), findsNothing);
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
+      await $.picksNothingFromThePhone(AddEntryKeys.filesKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
+      expect($(AddEntryKeys.invoiceMessageKey), findsNothing);
     });
 
     phoneCase('a PDF chosen from the files shows its name', ($) async {
       final manager = await Given.manager();
       await $.onAPurchase(manager);
-      await $.pickFromThePhone(AddEntryScreen.filesKey, madeUpPdfName, madeUpPdf);
-      await $.says(AddEntryScreen.invoiceNameKey, madeUpPdfName);
+      await $.pickFromThePhone(AddEntryKeys.filesKey, madeUpPdfName, madeUpPdf);
+      await $.says(AddEntryKeys.invoiceNameKey, madeUpPdfName);
     });
 
     phoneCase('with no camera permission the message says so, and the files stay offered', ($) async {
       final manager = await Given.manager();
       CameraWithAPicture.cameraRefused = true;
       await $.onAPurchase(manager);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.says(AddEntryScreen.invoiceMessageKey, $.words.attachmentsCameraFailed);
-      await $.goTo($(AddEntryScreen.filesKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.says(AddEntryKeys.invoiceMessageKey, $.words.attachmentsCameraFailed);
+      await $.goTo($(AddEntryKeys.filesKey));
     });
 
     phoneCase('BR-22: the same file is refused on a second entry', ($) async {
@@ -74,8 +74,8 @@ void main() {
       final table = await Given.firstPurchaseTable(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.sendEntry();
@@ -84,25 +84,25 @@ void main() {
       await $.reach($(HomeScreen.addEntryKey(manager.projectId)));
       await $(HomeScreen.addEntryKey(manager.projectId)).tap();
       await $.pickTable(table.tableId);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.sendEntry();
-      await $.reach($(AddEntryScreen.messageKey));
-      expect($(AddEntryScreen.sendKey), findsOneWidget);
+      await $.reach($(AddEntryKeys.messageKey));
+      expect($(AddEntryKeys.sendKey), findsOneWidget);
     });
 
     phoneCase('findings row 518: the invoice stands where its column stands in the project\'s order, below the amount, and above it once moved first', ($) async {
       final manager = await Given.manager();
       double top(Key key) => $.tester.getTopLeft(find.byKey(key)).dy;
       await $.onAPurchase(manager);
-      expect(top(AddEntryScreen.filesKey), greaterThan(top(AddEntryScreen.amountKey)));
+      expect(top(AddEntryKeys.filesKey), greaterThan(top(AddEntryKeys.amountKey)));
       final columns = await Given.columns(manager);
       final file = columns.firstWhere((column) => column['holds'] == 'file')['id'] as String;
       await Given.columnsOrdered(manager, [file, for (final column in columns) if (column['id'] != file) column['id'] as String]);
       await $.onAPurchase(manager);
-      expect(top(AddEntryScreen.filesKey), lessThan(top(AddEntryScreen.amountKey)));
+      expect(top(AddEntryKeys.filesKey), lessThan(top(AddEntryKeys.amountKey)));
     });
   });
 }

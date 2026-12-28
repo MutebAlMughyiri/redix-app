@@ -14,7 +14,7 @@ A deduction is the same, money taken out, and says why in its description, «ا�
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| نوع الحركة | `AddEntryScreen.movementKey`, `movementChoiceKey(movement)` | Its two choices |
+| نوع الحركة | `AddEntryKeys.movementKey`, `movementChoiceKey(movement)` | Its two choices |
 
 ## API calls
 
@@ -26,7 +26,7 @@ Tests are in `test/entries/add_entry_test.dart`. A table asks «نوع الحر�
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-14.1, AC-14.2, D4: money taken out sends a plain amount above zero, and names no bill (redix-api UC-013, findings row 517 R3) | `_body` | `add_entry_test.dart`: AC-14.1, AC-14.2, redix-api UC-013, findings row 517 R3 |
+| AC-14.1, AC-14.2, D4: money taken out sends a plain amount above zero, and names no bill (redix-api UC-013, findings row 517 R3) | `AddEntryForm.body` | `add_entry_test.dart`: AC-14.1, AC-14.2, redix-api UC-013, findings row 517 R3 |
 | A saved entry of money taken out opens with «سحب مبلغ» chosen and its amount above zero, and is sent again as one | `_openEntry`, `MovementType.of` | `entries_test.dart`: redix-api #119 D4, UC-013 |
 | D14: a deduction with no description is refused with the API's reason | The API's `deductionNeedsDescription` | D14: a deduction with no notes is refused |
 | Fits 360 points wide, in both languages | The screen | `test/settings/account_test.dart`: AC-N03 |

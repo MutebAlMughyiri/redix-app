@@ -8,7 +8,7 @@ import '../auth/permission.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/attachment.dart';
 import '../attachments/attachments.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../structure/item_picker.dart';
@@ -44,7 +44,7 @@ class ContractDialog extends StatefulWidget {
   final Attachments attachments;
 
   /// The phone's files.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   @override
   State<ContractDialog> createState() => _ContractDialogState();

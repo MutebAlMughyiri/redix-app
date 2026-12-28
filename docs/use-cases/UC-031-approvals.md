@@ -21,16 +21,16 @@
 | Rule | Code | Test |
 | --- | --- | --- |
 | Only whoever decides entries has a way in | `ProjectSettingsCard`, `project.may` | `approvals_test.dart`: only whoever decides |
-| AC-18.1: what waits shows what Finance needs, in the API's order | `ApprovalsScreen._details` | `approvals_test.dart`: AC-18.1: what waits |
-| AC-54.4 (redix-api #128): each row's details line starts with its entry's own «قيد 312», as the entry card's does, then an older bill's number and the date | `ApprovalsScreen._details`, `PendingApproval.numberIn`, `EntryRow.numberOf` | `approvals_test.dart`: redix-api #128, AC-54.4, two tests |
+| AC-18.1: what waits shows what Finance needs, in the API's order | `ApprovalDetails.build` | `approvals_test.dart`: AC-18.1: what waits |
+| AC-54.4 (redix-api #128): each row's details line starts with its entry's own «قيد 312», as the entry card's does, then an older bill's number and the date | `ApprovalDetails.build`, `PendingApproval.numberIn`, `EntryRow.numberOf` | `approvals_test.dart`: redix-api #128, AC-54.4, two tests |
 | AC-18.1: a picture opens to zoom into | `AttachmentScreen` | `approvals_test.dart`: AC-18.1: a picture |
 | A PDF goes to the phone by its own name, and an unreadable file says so | `AttachmentScreen`, `PendingApproval.fileName` | `approvals_test.dart`: a PDF is handed to the phone by its own name |
-| A file that is not a picture, a PDF included, goes to the phone through `InvoiceCapture.shareFile` by its own name; an entry's file, whose name the app is not given, goes as invoice.pdf | `AttachmentScreen`, the attachment route | `documents_test.dart`: UC-064: a PDF is handed to the phone by its own name too |
+| A file that is not a picture, a PDF included, goes to the phone through `PhoneFiles.shareFile` by its own name; an entry's file, whose name the app is not given, goes as invoice.pdf | `AttachmentScreen`, the attachment route | `documents_test.dart`: UC-064: a PDF is handed to the phone by its own name too |
 | A filter shows one kind | `_Filter.keeps`, `ApiListBody.keeps` | `approvals_test.dart`: a filter shows |
 | Each filter counts what it keeps, and one that keeps nothing says nothing waits rather than showing a blank page | `_Filter.keeps`, `ApiListBody.keeps` | `approvals_test.dart`: each filter counts what it keeps |
 | Approving one sends it, and it leaves | `Approvals.approve` | `approvals_test.dart`: approving one |
 | Approve selected sends what was ticked | `_ApprovalsScreenState._approve` | `approvals_test.dart`: Approve selected |
-| AC-19.2: what could not be approved says why, in the message bar (findings row 691) | `Approvals.failed`, `ApprovalsScreen._approve` | `approvals_test.dart`: AC-19.2 |
+| AC-19.2: what could not be approved says why, in the message bar (findings row 691) | `Approvals.approve`, `ApprovalsScreen._approve` | `approvals_test.dart`: AC-19.2 |
 | AC-19.1, redix-api #107 R2, R4: rejecting needs a reason, one empty (`approvals.reasonRequired`) or past the API's `approvalReasonMaxLength` (`approvals.invalidReason`) refused on the sheet before anything is sent, one word for each, as the API answers them | `Approvals.reject`, `refusalOfReason` | `approvals_test.dart`: AC-19.1 |
 | A quick reason fills the field, and rejecting closes | `RejectSheet` | `approvals_test.dart`: a quick reason |
 | A finished project offers no decision | `ApprovalsScreen` | `approvals_test.dart`: a finished project |

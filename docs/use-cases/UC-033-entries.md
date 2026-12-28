@@ -12,11 +12,11 @@
 | The search, and the filters: whose, kind, status, period, «رقم القيد», clearing them, how many show | `SearchLine.searchKey`, `EntriesScreen.mineKey`, `kindChoiceKey`, `kindKey(kind)`, `statusChoiceKey`, `statusFilterKey(wordKey)`, `periodKey`, `numberKey`, `clearKey`, `countKey`; the number's dialog `OneFieldDialog.fieldKey`, `ChangeDialog.saveKey` |
 | A row's details line, led by «قيد 312» (redix-api #128) | `EntriesScreen.detailsKey(id)` |
 | A row, where it stands by its frame's color alone: teal a draft, orange waiting, red rejected, plain once approved (redix-app #90; the owner, 9 Nov 2026) | `EntriesScreen.rowKey`, `rowKey(id).card` |
-| An entry read only (redix-app #90): where it stands, and what can be done to it | `AddEntryScreen.statusKey`, `changeKey`, `cannotChangeKey`, `sendDraftKey`, `removeKey`; a draft, waiting or rejected entry is deleted by swiping its row, `rowKey(id).swipe`, on القيود and on the home alike (redix-api #102) |
-| Every file an entry read only holds, each opening it (redix-app #115, AC-49.10) | `AddEntryScreen.fileKey(attachmentId)`, its `.icon` and `.title` |
-| The reason at the top of the form | `AddEntryScreen.rejectionKey` |
-| «وقت الإدخال» under an opened entry's date (redix-api findings row 416) | `AddEntryScreen.enteredAtKey` |
-| Share, in an entry's title bar read only and in the message once it is saved or sent (redix-app #83) | `AddEntryScreen.shareKey`; the message's action, `messageKeyOf(wordKey).icon` |
+| An entry read only (redix-app #90): where it stands, and what can be done to it | `AddEntryKeys.statusKey`, `changeKey`, `cannotChangeKey`, `sendDraftKey`, `removeKey`; a draft, waiting or rejected entry is deleted by swiping its row, `rowKey(id).swipe`, on القيود and on the home alike (redix-api #102) |
+| Every file an entry read only holds, each opening it (redix-app #115, AC-49.10) | `AddEntryKeys.fileKey(attachmentId)`, its `.icon` and `.title` |
+| The reason at the top of the form | `AddEntryKeys.rejectionKey` |
+| «وقت الإدخال» under an opened entry's date (redix-api findings row 416) | `AddEntryKeys.enteredAtKey` |
+| Share, in an entry's title bar read only and in the message once it is saved or sent (redix-app #83) | `AddEntryKeys.shareKey`; the message's action, `messageKeyOf(wordKey).icon` |
 | Where a shared link lands: looking for the entry, and saying it cannot be found | `EntryLinkScreen.loadingKey`, `notFoundKey` |
 
 | Rule | Code | Test |
@@ -50,12 +50,12 @@
 | R12, D10: a contractor payment opens in its contract's table under the title تعديل, and goes back to its own route | `AddEntryScreen._openEntry`, `EntryTables.tableOf` | `entries_test.dart`: R12, D10 |
 | Saving goes to that entry, with its id, file and figures | `EntryRecording.record` | `entries_test.dart`: saving goes to that entry |
 | AC-16.2: an offline change arriving after approval says it was not applied | `Outbox`, `WaitingScreen` | `entries_test.dart`: AC-16.2 |
-| redix-app #83 R2, R4, R5, R6, R10: an entry's sheet shares it as text alone, in the app's language, each on its own line: what it is · the project; its table and its sheet; the supplier, which a contract payment has none of (redix-api #197 D1); the amount; the date; the status; the account; the payment method; who entered it; the notes; and its link last | `EntryShare.textOf`, `linkOf`, `InvoiceCapture.shareText` | `entry_share_test.dart`: R2, R4, R5, R6, R10, in en and in ar |
+| redix-app #83 R2, R4, R5, R6, R10: an entry's sheet shares it as text alone, in the app's language, each on its own line: what it is · the project; its table and its sheet; the supplier, which a contract payment has none of (redix-api #197 D1); the amount; the date; the status; the account; the payment method; who entered it; the notes; and its link last | `EntryShare.textOf`, `linkOf`, `PhoneFiles.shareText` | `entry_share_test.dart`: R2, R4, R5, R6, R10, in en and in ar |
 | R3, R4: every kind shares the same way, a contractor named as the contractor, and a line it has nothing for is left out | `EntryShare.textOf` | `entry_share_test.dart`: R3, R4, for a contractor payment, revenue, a contribution and a withdrawal |
 | A row that a swipe would remove shows a red bar inside its frame, along the edge the swipe starts from; a row that would not move shows none, and every removable row has the same frame (redix-app #88) | `SwipeToRemove` | `swipe_to_remove_test`: the bar shows only where it may be removed, inside the card, on the side the language puts it; `entries_test`: a draft has the bar, a finished project none |
 | R1: once the API keeps an entry, its message offers Share, which shares the entry as the list now holds it; one kept on the phone offers nothing | `AddEntryScreen._offerShare`, `EntryShare.shareSaved`, `showMessage` | `add_entry_test.dart`: redix-app #83 R1, and without a network; `one_entry_test.dart`: redix-app #83 R1 |
 | R8: the link of an entry the reader cannot decide, or one no longer waiting, opens it read only, saying where it stands | `EntryLinkScreen` | `entry_share_test.dart`: the link, R8, two tests |
-| R8: the link grants nothing by itself: signed out, it asks to sign in first and then opens the entry | `RedixApp._redirect`, `EntryLinkScreen.isLink` | `entry_share_test.dart`: R8: the link grants nothing by itself |
+| R8: the link grants nothing by itself: signed out, it asks to sign in first and then opens the entry | `AppRoutes._redirect`, `EntryLinkScreen.isLink` | `entry_share_test.dart`: R8: the link grants nothing by itself |
 | R9: the link of an entry no longer listed, or of a project the reader is not in, says it cannot be found and opens nothing | `EntryLinkScreen` | `entry_share_test.dart`: R9, two tests |
 | R9: a link that cannot be read says why and offers to try again, never that the entry is gone | `EntryLinkScreen`, `LoadFailure` | `entry_share_test.dart`: R9: a link that cannot be read |
 | A finished project shows no entry's red bar, since nothing is deleted in it | `EntryRow.mayRemoveIn` | `entries_test.dart`: `redix-app #88: in a finished project no entry shows the red bar, since nothing is deleted in it` |

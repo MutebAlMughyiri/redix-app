@@ -46,6 +46,6 @@ More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-
 | AC-57.5, D14: every refusal is listed by where it is, each in its owner's word, and nothing changes | `ProjectFileRefusalsScreen`, `ProjectFileRefusal`, `ProjectFileOwner` | `project_file_loading_test.dart`: AC-57.5, D14; Patrol `project_file_test.dart`: AC-57.5 |
 | D9: a file that carries entries and no report is imported with a bar that names no report | `ProjectFileImport.lineIn` | `project_file_loading_test.dart`: D9 |
 | AC-29.3: a report the project issued already is listed with its number | `ProjectFileRefusal.reasonIn` | `project_file_loading_test.dart`: AC-29.3 |
-| redix-api #199 R6: the workbook تصدير الجداول hands is read back by استيراد ملف, which says it adds nothing | `ReportFileKind.tables`, `InvoiceCapture.fromProjectFiles` | Patrol `project_file_test.dart`: redix-api #199 R6 |
+| redix-api #199 R6: the workbook تصدير الجداول hands is read back by استيراد ملف, which says it adds nothing | `ReportFileKind.tables`, `PhoneFiles.fromProjectFiles` | Patrol `project_file_test.dart`: redix-api #199 R6 |
 | AC-57.9: a file that is not a project file says so in the bar | `importProjectFile` | `project_file_loading_test.dart`: AC-57.9; Patrol `project_file_test.dart`: AC-57.9 |
-| Picking nothing asks nothing and sends nothing | `importProjectFile`, `InvoiceCapture.fromProjectFiles` | `project_file_loading_test.dart`: a person who picks nothing |
+| Picking nothing asks nothing and sends nothing | `importProjectFile`, `PhoneFiles.fromProjectFiles` | `project_file_loading_test.dart`: a person who picks nothing |

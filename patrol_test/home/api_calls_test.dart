@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
@@ -93,8 +93,8 @@ void main() {
       await Given.ticked(manager, [Permission.removeApprovedEntries, Permission.restoreEntries], by: manager);
       await onAFoldedHome($, manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.tapOn(AddEntryScreen.removeKey);
-      await $.tapOn(AddEntryScreen.removeKey.confirm);
+      await $.tapOn(AddEntryKeys.removeKey);
+      await $.tapOn(AddEntryKeys.removeKey.confirm);
       await $.messageShows('swipe.removed');
       await $.gone($(EntriesScreen.rowKey(entry)));
       await Pc.markCalls();
@@ -111,7 +111,7 @@ void main() {
       await Pc.markCalls();
       await $.tapOn(HomeScreen.addEntryKey(manager.projectId));
       for (var opening = 0; opening < 2; opening++) {
-        await $.tapOn(AddEntryScreen.tableKey);
+        await $.tapOn(AddEntryKeys.tableKey);
         await $(TablePicker.optionKey(table.tableId)).waitUntilExists();
         await $.back();
       }

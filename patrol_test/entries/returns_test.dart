@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 
 import '../support/entry_steps.dart';
@@ -25,10 +25,10 @@ Future<({Person manager, String account, String key})> withReturns() async {
 }
 
 /// Whether the toggle [key] is ticked on Add entry.
-bool ticked(PatrolIntegrationTester $, String key) => $.tester.widget<CheckboxListTile>(find.byKey(AddEntryScreen.columnKey(key))).value ?? false;
+bool ticked(PatrolIntegrationTester $, String key) => $.tester.widget<CheckboxListTile>(find.byKey(AddEntryKeys.columnKey(key))).value ?? false;
 
 /// The movement type chosen on Add entry.
-MovementType? movementChosen(PatrolIntegrationTester $) => $.tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryScreen.movementKey)).groupValue;
+MovementType? movementChosen(PatrolIntegrationTester $) => $.tester.widget<RadioGroup<MovementType>>(find.byKey(AddEntryKeys.movementKey)).groupValue;
 
 void main() {
   phoneClass('A return: one column turns the amount below zero (findings row 517)', () {
@@ -38,11 +38,11 @@ void main() {
       await $.onAddEntry(made.manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(made.manager);
-      await $.goTo($(AddEntryScreen.columnKey(made.key)));
+      await $.goTo($(AddEntryKeys.columnKey(made.key)));
       expect(ticked($, made.key), isFalse);
-      expect(find.byKey(AddEntryScreen.movementKey), findsNothing);
-      await $.fill(AddEntryScreen.amountKey, '50');
-      await $.tapOn(AddEntryScreen.columnKey(made.key));
+      expect(find.byKey(AddEntryKeys.movementKey), findsNothing);
+      await $.fill(AddEntryKeys.amountKey, '50');
+      await $.tapOn(AddEntryKeys.columnKey(made.key));
       expect(ticked($, made.key), isTrue);
       await $.choosePayment(made.manager, made.account);
       await $.picture('add-entry-toggle');
@@ -60,9 +60,9 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.goTo($(AddEntryScreen.movementKey));
+      await $.goTo($(AddEntryKeys.movementKey));
       expect(movementChosen($), MovementType.none);
-      expect(find.byKey(AddEntryScreen.movementChoiceKey(MovementType.none)), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.movementChoiceKey(MovementType.none)), findsOneWidget);
       await $.fillAmount('50', movement: MovementType.minus);
       expect(movementChosen($), MovementType.minus);
       await $.choosePayment(manager, account);
@@ -77,9 +77,9 @@ void main() {
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
       await $.chooseANewSupplier(manager);
-      await $.goTo($(AddEntryScreen.movementKey));
-      expect(find.byKey(AddEntryScreen.movementChoiceKey(MovementType.none)), findsNothing);
-      expect(find.byKey(AddEntryScreen.movementChoiceKey(MovementType.plus)), findsOneWidget);
+      await $.goTo($(AddEntryKeys.movementKey));
+      expect(find.byKey(AddEntryKeys.movementChoiceKey(MovementType.none)), findsNothing);
+      expect(find.byKey(AddEntryKeys.movementChoiceKey(MovementType.plus)), findsOneWidget);
       expect(movementChosen($), MovementType.none);
     });
 
@@ -87,10 +87,10 @@ void main() {
       final made = await withReturns();
       final entry = await Given.entry(made.manager, sent: false, amount: 100, columnValues: {made.key: 'true'}, movement: MovementType.none);
       await $.onTheEntry(made.manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
-      expect($.typed(AddEntryScreen.amountKey), '100');
-      await $.goTo($(AddEntryScreen.columnKey(made.key)));
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
+      expect($.typed(AddEntryKeys.amountKey), '100');
+      await $.goTo($(AddEntryKeys.columnKey(made.key)));
       expect(ticked($, made.key), isTrue);
       await $.saveDraft();
       await $.messageShows('expenses.saved');

@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
@@ -22,7 +22,7 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('C');
       await $.tapOn(TablePicker.optionKey(table));
       await $.pumpAndSettle();
@@ -31,7 +31,7 @@ void main() {
       await $.saveDraft();
       final id = await $.idOf('entries.row.', () => Given.entryOf(manager, 700));
       await $.tapOn(EntriesScreen.rowKey(id));
-      await $.tapOn(AddEntryScreen.sendDraftKey);
+      await $.tapOn(AddEntryKeys.sendDraftKey);
       await $.says(SummaryCard.pendingKey.title, $.words.summaryPending.replaceFirst('{0}', '1'));
     });
 
@@ -40,7 +40,7 @@ void main() {
       final entry = await Given.entry(manager, sent: false);
       await $.onTheHome(manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.tapOn(AddEntryScreen.changeKey);
+      await $.tapOn(AddEntryKeys.changeKey);
       await $.fillAmount('150');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -53,8 +53,8 @@ void main() {
       final entry = await Given.contractorPayment(manager, await Given.contract(manager), sent: false);
       await $.onTheHome(manager);
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.tapOn(AddEntryScreen.sendDraftKey);
-      await $.until(() => find.byKey(AddEntryScreen.sendDraftKey).evaluate().isEmpty);
+      await $.tapOn(AddEntryKeys.sendDraftKey);
+      await $.until(() => find.byKey(AddEntryKeys.sendDraftKey).evaluate().isEmpty);
       expect(await Given.waitingIds(manager), [entry]);
     });
 

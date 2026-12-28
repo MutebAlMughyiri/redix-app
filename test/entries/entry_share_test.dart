@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/entry_link_screen.dart';
@@ -41,7 +41,7 @@ void main() {
   /// Shares the entry [entryId] from its sheet, and gives the text the share sheet was handed.
   Future<String> share(WidgetTester tester, ({FakeApi api, FakeCapture capture}) opened, String entryId) async {
     await act(tester, opened.api, () => tester.tap(find.byKey(EntriesScreen.rowKey(entryId))));
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.shareKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.shareKey)));
     return opened.capture.sharedTexts.single;
   }
 
@@ -129,7 +129,7 @@ void main() {
     testWidgets('R8: for someone who cannot decide it, the link opens the entry read only, saying it waits, and never Approvals', (tester) async {
       final api = await follow(tester, (api) => api.addEntry(isMine: false), permissions: reader);
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.pendingApproval');
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.statusKey)).data, 'en entries.pendingApproval');
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
       expect(api.entryReads, isNot(contains(0)), reason: 'redix-api findings row 401: the link reads the one entry, never every entry of the project (the home behind reads its newest few)');
       expect(api.entryRowReads, contains('entry-0'));
@@ -138,7 +138,7 @@ void main() {
     testWidgets('R8: an entry no longer waiting opens read only even for whoever decides entries, saying where it stands', (tester) async {
       await follow(tester, (api) => api.addEntry(status: 'rejected', rejectionReason: 'الصورة غير واضحة'));
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.rejected');
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.statusKey)).data, 'en entries.rejected');
       expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
     });
 
@@ -184,7 +184,7 @@ void main() {
 
         expect(tester.widget<Text>(find.byKey(EntryLinkScreen.notFoundKey)).data, 'en entries.notFound');
         expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
-        expect(find.byKey(AddEntryScreen.statusKey), findsNothing);
+        expect(find.byKey(AddEntryKeys.statusKey), findsNothing);
       });
     }
   });

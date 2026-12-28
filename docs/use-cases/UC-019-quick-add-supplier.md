@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | A name in the search starts the name | `QuickAddSupplierDialog` | `a name typed in the search starts the quick add's name` |
 | A number in the search starts the VAT number, in Western digits | `QuickAddSupplierDialog`, `westernDigits` | `a number typed in the search starts the quick add's VAT number` |
-| What Field adds is picked, and shows pending approval (AC-44.1) | `Suppliers.added`, `SupplierPicker` | `AC-44.1: what Field adds is picked, and shows to them pending approval` |
+| What Field adds is picked, and shows pending approval (AC-44.1) | `Suppliers.add`, `SupplierPicker` | `AC-44.1: what Field adds is picked, and shows to them pending approval` |
 | It says a new supplier waits, to whoever does not hold `approveSuppliers` | `QuickAddSupplierDialog` | `the quick add says a new supplier waits for approval to whoever does not approve suppliers` |
 | Whoever holds `approveSuppliers` adds it approved | The API | `whoever approves suppliers adds an approved supplier, and is told nothing of waiting` |
 | An invalid number is blocked with the rule shown (AC-06.1) | `ChangeDialog` | `AC-06.1: an invalid VAT number is blocked with the rule shown` |

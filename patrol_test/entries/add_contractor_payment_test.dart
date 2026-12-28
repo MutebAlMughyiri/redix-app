@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:redix/entries/table_picker.dart';
 
@@ -32,10 +32,10 @@ void main() {
     phoneCase('R10: a contract\'s table takes the payment, sent with its contract', ($) async {
       final made = await onPayment($);
       await $.fillAmount('35000');
-      await $.reach($(AddEntryScreen.overrunKey));
+      await $.reach($(AddEntryKeys.overrunKey));
       await $.picture('contractor-payment');
       await $.choosePayment(made.manager, made.account);
-      await $.goTo($(AddEntryScreen.sendKey));
+      await $.goTo($(AddEntryKeys.sendKey));
       await $.picture('contractor-payment-send');
       await $.sendEntry();
       await $.messageShows('contractorPayments.savedOverrun');
@@ -49,17 +49,17 @@ void main() {
       await $.pickTable(contract.id, search: contract.name);
       await $.fillAmount('100');
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.valueKey, '1,000.00');
-      await $.says(AddEntryScreen.paidKey, '400.00');
-      await $.says(AddEntryScreen.remainingKey, '500.00');
+      await $.says(AddEntryKeys.valueKey, '1,000.00');
+      await $.says(AddEntryKeys.paidKey, '400.00');
+      await $.says(AddEntryKeys.remainingKey, '500.00');
     });
 
     phoneCase('AC-07.1: an overrun alerts with its amount in brackets, and is still saved', ($) async {
       final made = await onPayment($, value: 1000);
       await $.fillAmount('1500');
       await $.pumpAndSettle();
-      await $.reach($(AddEntryScreen.overrunKey));
-      await $.says(AddEntryScreen.remainingKey, '(500.00)');
+      await $.reach($(AddEntryKeys.overrunKey));
+      await $.says(AddEntryKeys.remainingKey, '(500.00)');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('contractorPayments.savedOverrun');
@@ -71,33 +71,33 @@ void main() {
       await Given.contractorPayment(manager, contract, amount: 300);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.name);
-      await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 300.00');
-      await $.says(AddEntryScreen.remainingKey, '700.00');
+      await $.says(AddEntryKeys.pendingKey, '${$.words.contractsPending} 300.00');
+      await $.says(AddEntryKeys.remainingKey, '700.00');
     });
 
     phoneCase('AC-07.2, redix-api #197 R2: a contract with no value yet shows no remaining, bar or alert', ($) async {
       await onPayment($, value: 0);
       await $.fillAmount('100');
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '—');
-      expect($(AddEntryScreen.progressKey), findsNothing);
-      expect($(AddEntryScreen.overrunKey), findsNothing);
+      await $.says(AddEntryKeys.remainingKey, '—');
+      expect($(AddEntryKeys.progressKey), findsNothing);
+      expect($(AddEntryKeys.overrunKey), findsNothing);
     });
 
     phoneCase('AC-13.1: a payment outside the contract leaves what remains unchanged', ($) async {
       await onPayment($, value: 1000);
       await $.fillAmount('100');
-      await $.tapOn(AddEntryScreen.outsideKey);
+      await $.tapOn(AddEntryKeys.outsideKey);
       await $.pumpAndSettle();
-      await $.goTo($(AddEntryScreen.remainingKey));
-      await $.says(AddEntryScreen.remainingKey, '1,000.00');
+      await $.goTo($(AddEntryKeys.remainingKey));
+      await $.says(AddEntryKeys.remainingKey, '1,000.00');
     });
 
     phoneCase('AC-14.1, redix-api findings row 517 R3, #211 R14: a deduction is money taken out, raises what remains, and is sent with no description', ($) async {
       final made = await onPayment($, value: 1000);
       await $.fillAmount('100', movement: MovementType.minus);
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '1,100.00');
+      await $.says(AddEntryKeys.remainingKey, '1,100.00');
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -106,8 +106,8 @@ void main() {
     phoneCase('D16: a receipt taken is kept and sent', ($) async {
       final made = await onPayment($);
       await $.fillAmount('100');
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.choosePayment(made.manager, made.account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -128,7 +128,7 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.name);
-      await $.fill(AddEntryScreen.columnKey(column['key'] as String), '5');
+      await $.fill(AddEntryKeys.columnKey(column['key'] as String), '5');
       await $.fillAmount('100');
       await $.choosePayment(manager, account);
       await $.sendEntry();
@@ -140,7 +140,7 @@ void main() {
       final contract = await Given.contract(manager);
       await Given.contractDisabled(manager, contract.id);
       await $.onAddEntry(manager);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(contract.id)), findsNothing);
     });
@@ -159,8 +159,8 @@ void main() {
       final contract = await Given.contract(manager, columns: ['المورد']);
       await $.onAddEntry(manager);
       await $.pickTable(contract.id, search: contract.name);
-      await $.reach($(AddEntryScreen.amountKey));
-      expect($(AddEntryScreen.supplierKey), findsNothing);
+      await $.reach($(AddEntryKeys.amountKey));
+      expect($(AddEntryKeys.supplierKey), findsNothing);
     });
   });
 }

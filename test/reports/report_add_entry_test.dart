@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_report_screen.dart';
@@ -68,13 +69,13 @@ void main() {
   Future<String> addEntryFrom(WidgetTester tester, FakeApi api, Key key) async {
     await tapVisible(tester, api, key);
     expect(find.byType(AddEntryScreen), findsOneWidget);
-    return tester.widget<PickerField>(find.byKey(AddEntryScreen.tableKey.field)).value;
+    return tester.widget<PickerField>(find.byKey(AddEntryKeys.tableKey.field)).value;
   }
 
   /// Whether Add entry's table list, opened, offers the table [id].
   Future<bool> offers(WidgetTester tester, FakeApi api, String id) async {
     if (find.byKey(TablePicker.optionKey(id)).evaluate().isEmpty && find.byType(BottomSheet).evaluate().isEmpty) {
-      await tapVisible(tester, api, AddEntryScreen.tableKey);
+      await tapVisible(tester, api, AddEntryKeys.tableKey);
     }
     return find.byKey(TablePicker.optionKey(id)).evaluate().isNotEmpty;
   }
@@ -139,7 +140,7 @@ void main() {
     final api = await openHome(tester);
     await tapVisible(tester, api, HomeScreen.addEntryKey('project-0'));
 
-    expect(tester.widget<PickerField>(find.byKey(AddEntryScreen.tableKey.field)).value, '');
+    expect(tester.widget<PickerField>(find.byKey(AddEntryKeys.tableKey.field)).value, '');
     for (final id in [FakeApi.firstTableOf(itemNamed(api, 'Excavation')), FakeApi.firstTableOf(itemNamed(api, 'Sales')), ...partnersOf(api)]) {
       expect(await offers(tester, api, id), isTrue, reason: id);
     }

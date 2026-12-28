@@ -15,15 +15,15 @@ import '../ui/messages.dart';
 import '../ui/part_keys.dart';
 import '../ui/swipe_to_remove.dart';
 import '../words/words.dart';
-import 'add_entry_screen.dart';
+import 'add_entry_keys.dart';
 import 'entry_description_dialog.dart';
 import 'entry_row.dart';
 import 'opened_entry.dart';
 
 /// What an entry read only offers at the bottom of Add entry (redix-app #90, D3, D4): تعديل, grayed with the reason where it cannot work; اعتماد beside it on a waiting
 /// entry (the owner, 9 Nov 2026); a draft's إرسال للاعتماد; حذف, which deletes it, or removes an approved one softly (redix-api #119), asked in place; and under them
-/// تعديل الوصف (AC-50.2, redix-api findings row 525). Each is gray with its reason without its permission (redix-api #208 R1, R6). Its keys stay [AddEntryScreen]'s
-/// (redix-api #148).
+/// تعديل الوصف (AC-50.2, redix-api findings row 525). Each is gray with its reason without its permission (redix-api #208 R1, R6). Its keys stay Add entry's,
+/// [AddEntryKeys] (redix-api #148, #230).
 class OpenedEntryActions extends StatefulWidget {
   /// The actions on the entry [opened] holds, of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its
   /// form.
@@ -78,41 +78,47 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
             Expanded(
               flex: 2,
               child: FilledButton(
-                key: AddEntryScreen.changeKey,
+                key: AddEntryKeys.changeKey,
                 onPressed: once(row.mayChange ? widget.onEdit : null),
-                child: Text(row.isRejected ? words.entriesFix : words.entriesEdit, key: AddEntryScreen.changeKey.label),
+                child: Text(row.isRejected ? words.entriesFix : words.entriesEdit, key: AddEntryKeys.changeKey.label),
               ),
             ),
             if (row.isPending)
               Expanded(
-                child: reasonedButton(FilledButton.tonal, AddEntryScreen.approveKey, words.approvalsApprove, once(() => _approve(row)), reason: approving),
+                child: reasonedButton(FilledButton.tonal, AddEntryKeys.approveKey, words.approvalsApprove, once(() => _approve(row)), reason: approving),
               ),
             if (row.isDraft)
               Expanded(
-                child: reasonedButton(OutlinedButton.new, AddEntryScreen.sendDraftKey, words.entriesSend, once(_sendDraft), reason: sending),
+                child: reasonedButton(OutlinedButton.new, AddEntryKeys.sendDraftKey, words.entriesSend, once(_sendDraft), reason: sending),
               ),
             if (!_askingRemove)
               Expanded(
-                child: reasonedButton(OutlinedButton.new, AddEntryScreen.removeKey, words.entriesRemove, once(() => setState(() => _askingRemove = true)), reason: removing),
+                child: reasonedButton(OutlinedButton.new, AddEntryKeys.removeKey, words.entriesRemove, once(() => setState(() => _askingRemove = true)), reason: removing),
               ),
           ],
         )),
         if (_askingRemove) _removeQuestion(words),
-        reasonedButton(OutlinedButton.new, AddEntryScreen.describeKey, words.entriesEditDescription, () => showDialog<void>(context: context, builder: (_) => EntryDescriptionDialog(opened: widget.opened, description: widget.description)), reason: describing),
-        if (!row.mayChange) Text(changing, key: AddEntryScreen.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
+        reasonedButton(OutlinedButton.new, AddEntryKeys.describeKey, words.entriesEditDescription, () => showDialog<void>(context: context, builder: (_) => EntryDescriptionDialog(opened: widget.opened, description: widget.description)), reason: describing),
+        if (!row.mayChange) Text(changing, key: AddEntryKeys.cannotChangeKey, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
 
   /// Approves [row] as Approvals does, then goes back to the list, which reads itself again (findings row 207); what the API could not approve shows why, and the page stays.
   Future<void> _approve(EntryRow row) async {
-    final refusal = await showRefusalOf(context, widget.approvals.approve([row.id]));
-    if (refusal.isNotEmpty || !mounted) {
+    final words = Words.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final approval = await widget.approvals.approve([row.id]);
+    if (approval.refusal.isNotEmpty) {
+      showMessage(messenger, words, approval.refusal);
       return;
     }
-    final failed = widget.approvals.failed[row.id] ?? '';
+    if (!mounted) {
+      return;
+    }
+    final failed = approval.failed[row.id] ?? '';
     if (failed.isNotEmpty) {
-      showMessage(ScaffoldMessenger.of(context), Words.of(context), failed);
+      showMessage(messenger, words, failed);
       return;
     }
     context.pop(true);
@@ -123,19 +129,19 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 8,
     children: [
-      Text(words.entriesRemoveQuestion, key: AddEntryScreen.removeKey.question),
+      Text(words.entriesRemoveQuestion, key: AddEntryKeys.removeKey.question),
       ActOnce(builder: (once) => Row(
         spacing: 8,
         children: [
           Expanded(
             child: FilledButton(
-              key: AddEntryScreen.removeKey.confirm,
+              key: AddEntryKeys.removeKey.confirm,
               style: AppColor.removing(context),
               onPressed: once(_remove),
-              child: Text(words.swipeRemove, key: AddEntryScreen.removeKey.confirm.label),
+              child: Text(words.swipeRemove, key: AddEntryKeys.removeKey.confirm.label),
             ),
           ),
-          Expanded(child: OutlinedButton(key: AddEntryScreen.removeKey.cancel, onPressed: once(() => setState(() => _askingRemove = false)), child: Text(words.commonCancel, key: AddEntryScreen.removeKey.cancel.label))),
+          Expanded(child: OutlinedButton(key: AddEntryKeys.removeKey.cancel, onPressed: once(() => setState(() => _askingRemove = false)), child: Text(words.commonCancel, key: AddEntryKeys.removeKey.cancel.label))),
         ],
       )),
     ],

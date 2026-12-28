@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:redix/config/local_config.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/newest_entries.dart';
 import 'package:redix/format/date_format.dart';
@@ -58,24 +58,24 @@ void main() {
       final launcher = FakeLauncher();
       final api = apiWithDefault();
       await pumpRedix(tester, api, stored: {'session': keptWithDefault});
-      expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
 
       await act(tester, api, () => launcher.tapShortcut(launcher.shortcuts.single['type']! as String));
 
-      expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.tableKey), findsOneWidget);
     });
 
     testWidgets('redix-app #86 AC-59.1: started by «إضافة قيد» on the icon\'s menu, the app opens on Add entry in the default project', (tester) async {
       FakeLauncher(startedFrom: 'addEntry');
       await pumpRedix(tester, apiWithDefault(), stored: {'session': keptWithDefault});
-      expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
+      expect(find.byKey(AddEntryKeys.tableKey), findsOneWidget);
     });
 
     testWidgets('redix-app #86 AC-59.1: started from the icon itself, the app opens on the home, not on Add entry', (tester) async {
       FakeLauncher();
       await pumpRedix(tester, apiWithDefault(), stored: {'session': keptWithDefault});
       expect(find.byKey(HomeScreen.titleKey), findsOneWidget);
-      expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+      expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
     });
   });
 
@@ -179,7 +179,7 @@ void main() {
 
       await act(tester, api, () async => GoRouter.of(tester.element(find.byKey(HomeScreen.titleKey))).go(link.path));
 
-      expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.pendingApproval');
+      expect(tester.widget<Text>(find.byKey(AddEntryKeys.statusKey)).data, 'en entries.pendingApproval');
     });
 
     testWidgets('redix-app #86 R10, AC-59.8: the rows read before signing out are gone once signed out', (tester) async {

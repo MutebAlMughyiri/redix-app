@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../entries/add_entry_screen.dart';
+import '../entries/add_entry_keys.dart';
 import '../format/date_format.dart';
 import '../structure/project_column.dart';
 import '../ui/part_keys.dart';
@@ -35,7 +35,7 @@ class ColumnValueField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fieldKey = AddEntryScreen.columnKey(column.key);
+    final fieldKey = AddEntryKeys.columnKey(column.key);
     final decoration = InputDecoration(labelText: label, errorText: error.isEmpty ? null : error);
     return switch (column.holds) {
       ColumnHolds.list => DropdownButtonFormField<String>(
@@ -45,7 +45,7 @@ class ColumnValueField extends StatelessWidget {
         decoration: decoration,
         items: [
           for (final choice in column.offeredTo(value))
-            DropdownMenuItem(key: AddEntryScreen.columnOptionKey(column.key, choice.id), value: choice.id, child: Text(choice.name, key: AddEntryScreen.columnOptionKey(column.key, choice.id).label, overflow: TextOverflow.ellipsis)),
+            DropdownMenuItem(key: AddEntryKeys.columnOptionKey(column.key, choice.id), value: choice.id, child: Text(choice.name, key: AddEntryKeys.columnOptionKey(column.key, choice.id).label, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: (chosen) => onChanged(chosen ?? ''),
       ),

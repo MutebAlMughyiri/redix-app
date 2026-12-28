@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/auth/sign_in_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -93,7 +93,7 @@ void main() {
       await shareInto($, manager);
       await $.tapOn(ShareScreen.newEntryKey);
       await $.pickTable(table.tableId);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.reach($(AddEntryKeys.invoicePictureKey));
     });
 
     phoneCase('R12: a shared file offers New entry, and goes with a table of رأس المال picked in Add entry', ($) async {
@@ -101,11 +101,11 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       await shareInto($, manager);
       await $.tapOn(ShareScreen.newEntryKey);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $(TablePicker.searchKey).enterText('C');
       await $.reach($(TablePicker.optionKey(table)));
       await $.tapOn(TablePicker.optionKey(table));
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.reach($(AddEntryKeys.invoicePictureKey));
     });
 
     phoneCase('without a project to enter in, the screen says so', ($) async {
