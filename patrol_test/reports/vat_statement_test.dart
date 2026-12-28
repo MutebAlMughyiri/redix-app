@@ -59,7 +59,7 @@ void main() {
       await $.says(VatStatementScreen.toKey.label, formatDate(DateTime(year, 3, 31)));
     });
 
-    phoneCase('D20: the page hands on its workbook for the period shown', ($) async {
+    phoneCase('AC-32.2: the page hands on its workbook for the period shown', ($) async {
       final manager = await Given.manager();
       await approvedToday(manager);
       await onStatement($, manager);
