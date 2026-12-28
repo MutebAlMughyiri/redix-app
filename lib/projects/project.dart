@@ -164,10 +164,6 @@ class Project {
   /// project finished, then [permission] ([refusal]), as the web's `wholeRefusal` says it.
   String wholeRefusal(Permission permission, WordGetters words) => seesEveryTable ? refusal(permission, words) : words.permissionsNeedsEveryTable;
 
-  /// Why the signed-in user may not use what [permission] allows on the table [tableId], empty while they may: the table hidden from them first, then
-  /// [permission], as the web's `contractReportRefusal` says it (redix-api #208 R7, R13).
-  String tableLacking(String tableId, Permission permission, WordGetters words) => seesTable(tableId) ? lacking(permission, words) : words.permissionsTableHidden;
-
   /// Whether the signed-in user may record an expense, revenue or the partners' equity here now, which opens Add entry (redix-api #208 D16, #226 D9).
   bool get mayEnterEntries => mayChange(Permission.recordEntries) || mayChange(Permission.recordRevenue) || mayChange(Permission.recordPartnersEquity);
 }

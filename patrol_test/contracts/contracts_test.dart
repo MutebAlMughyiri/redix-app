@@ -338,14 +338,14 @@ void main() {
       await $.says(ContractsScreen.nameKey(contract.id).subtitle, Permission.seeContractReports.lackedIn($.words));
     });
 
-    phoneCase('redix-api #208 R7, R13: a contract whose table is hidden from the person opens no table, saying the table is hidden, though they hold seeContractReports', ($) async {
+    phoneCase('redix-api findings row 650: a contract whose table is hidden from the person is not on Contracts, though they hold seeContractReports', ($) async {
       final manager = await Given.manager();
-      final contract = await Given.contract(manager);
-      final member = await Given.member(manager, permissions: [Permission.seeContractReports], unseenTables: [contract.id]);
+      final hidden = await Given.contract(manager);
+      final seen = await Given.contract(manager);
+      final member = await Given.member(manager, permissions: [Permission.seeContractReports], unseenTables: [hidden.id]);
       await onContracts($, member);
-      await $.reach($(ContractsScreen.nameKey(contract.id)));
-      expect($.isEnabled(ContractsScreen.nameKey(contract.id).body), isFalse);
-      await $.says(ContractsScreen.nameKey(contract.id).subtitle, $.words.permissionsTableHidden);
+      await $.reach($(ContractsScreen.nameKey(seen.id)));
+      expect($(ContractsScreen.nameKey(hidden.id)), findsNothing);
     });
 
     phoneCase('a list that cannot be read says so', ($) async {

@@ -62,7 +62,7 @@ class ContractCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final theme = Theme.of(context);
-    final reportRefusal = project.tableLacking(contract.id, Permission.seeContractReports, words);
+    final reportRefusal = project.lacking(Permission.seeContractReports, words);
     return Card.outlined(
       key: ContractsScreen.nameKey(contract.id).card,
       margin: const EdgeInsets.only(bottom: 8),
