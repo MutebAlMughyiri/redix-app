@@ -27,6 +27,7 @@ class SavedEntry {
       isOutsideContract: json['isOutsideContract'] as bool,
       attachments: [for (final file in files) EntryAttachment.fromJson(file)],
       columnValues: (jsonDecode(entry['columnValues'] as String) as Map<String, dynamic>).map((key, value) => MapEntry(key, '$value')),
+      lastChange: json.count('lastChange'),
     );
   }
 
@@ -43,7 +44,8 @@ class SavedEntry {
       supplierId = '',
       isOutsideContract = false,
       attachments = const [],
-      columnValues = const {};
+      columnValues = const {},
+      lastChange = 0;
 
   SavedEntry._({
     required this.tableId,
@@ -58,6 +60,7 @@ class SavedEntry {
     required this.isOutsideContract,
     required this.attachments,
     required this.columnValues,
+    required this.lastChange,
   });
 
   /// The table it went into, as the API names it (redix-api #110).
@@ -98,6 +101,10 @@ class SavedEntry {
 
   /// The values it keeps under its columns' keys (redix-api #129, R5).
   final Map<String, String> columnValues;
+
+  /// Its last change as it was read, which a change of it sends back, so the API refuses the change when someone changed the entry since, or answers
+  /// it as kept when it was sent again after its answer was lost (the owner, 28 Dec 2026); 0 from an API older than it.
+  final int lastChange;
 
   /// True when nothing could be read.
   bool get isNone => tableId.isEmpty;
