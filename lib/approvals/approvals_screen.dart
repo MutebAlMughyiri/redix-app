@@ -151,15 +151,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _approve(Iterable<String> ids) async {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final refusal = await widget.approvals.approve(ids);
+    final approval = await widget.approvals.approve(ids);
     if (!mounted) {
       return;
     }
-    if (refusal.isNotEmpty) {
-      showMessage(messenger, words, refusal);
+    if (approval.refusal.isNotEmpty) {
+      showMessage(messenger, words, approval.refusal);
       return;
     }
-    final failed = widget.approvals.failed.values;
+    final failed = approval.failed.values;
     if (failed.isNotEmpty) {
       showMessage(messenger, words, failed.first);
     }

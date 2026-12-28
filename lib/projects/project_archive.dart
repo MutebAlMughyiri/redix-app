@@ -98,14 +98,14 @@ Future<void> retrieveProject(BuildContext context, Project project, Projects pro
   if (file.isNone || !context.mounted) {
     return;
   }
-  final refusal = await whileBusy(context, projects.previewRetrieve(project, file));
-  if (refusal.isNotEmpty) {
-    showMessage(messenger, words, refusal, values: [projects.lastRetrieval.project]);
+  final answer = await whileBusy(context, projects.previewRetrieve(project, file));
+  if (answer.refusal.isNotEmpty) {
+    showMessage(messenger, words, answer.refusal, values: [answer.retrieval.project]);
   }
-  if (refusal.isNotEmpty || !context.mounted) {
+  if (answer.refusal.isNotEmpty || !context.mounted) {
     return;
   }
-  final preview = projects.lastRetrieval;
+  final preview = answer.retrieval;
   await showDialog<void>(
     context: context,
     builder: (_) => ConfirmDialog(
@@ -125,11 +125,11 @@ Future<void> retrieveProject(BuildContext context, Project project, Projects pro
 Future<void> _retrieve(BuildContext context, Project project, Projects projects, PickedFile file) async {
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final refusal = await whileBusy(context, projects.retrieve(project, file));
-  final retrieved = projects.lastRetrieval;
-  if (refusal.isEmpty) {
+  final answer = await whileBusy(context, projects.retrieve(project, file));
+  final retrieved = answer.retrieval;
+  if (answer.refusal.isEmpty) {
     showMessage(messenger, words, 'projects.retrieveDone', values: [retrieved.whenIn(project), '${retrieved.after[ArchivePart.entries]}']);
   } else {
-    showMessage(messenger, words, refusal, values: [retrieved.project]);
+    showMessage(messenger, words, answer.refusal, values: [retrieved.project]);
   }
 }

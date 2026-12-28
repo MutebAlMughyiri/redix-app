@@ -399,14 +399,14 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     return (refusal: empty.isEmpty ? '' : 'expenses.requiredColumnMissing', columnKey: empty);
   }
 
-  Future<String> _record(bool submit) async {
+  Future<Recorded> _record(bool submit) async {
     final title = _table.label;
     final refusal = _asks(ColumnHolds.file) ? await whileBusy(context, _file.keep(widget.attachments)) : '';
     if (refusal == 'attachments.noConnection') {
       return widget.recording.keep(_body(submit), _file.picked, editing: widget.editingId, title: title, details: _supplier.name);
     }
     if (refusal.isNotEmpty) {
-      return refusal;
+      return Recorded(refusal: refusal);
     }
     return widget.recording.record(_body(submit), editing: widget.editingId, title: title, details: _supplier.name);
   }
@@ -421,13 +421,13 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final wrong = _whatIsWrong(submit);
-    final refusal = wrong.refusal.isNotEmpty ? wrong.refusal : await _record(submit);
+    final recorded = wrong.refusal.isNotEmpty ? Recorded(refusal: wrong.refusal, refusedColumnKey: wrong.columnKey) : await _record(submit);
     if (!mounted) {
       return;
     }
-    if (refusal.isEmpty) {
-      final sent = widget.recording.wasOverrun ? 'contractorPayments.savedOverrun' : (submit ? 'expenses.sent' : 'expenses.saved');
-      if (widget.recording.wasKept) {
+    if (recorded.refusal.isEmpty) {
+      final sent = recorded.wasOverrun ? 'contractorPayments.savedOverrun' : (submit ? 'expenses.sent' : 'expenses.saved');
+      if (recorded.wasKept) {
         showMessage(messenger, words, 'expenses.keptOnPhone');
       } else {
         _offerShare(messenger, words, sent, _entryId);
@@ -436,8 +436,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       return;
     }
     setState(() {
-      _message = refusal;
-      _refusedColumn = wrong.refusal.isNotEmpty ? wrong.columnKey : widget.recording.refusedColumnKey;
+      _message = recorded.refusal;
+      _refusedColumn = recorded.refusedColumnKey;
     });
   }
 

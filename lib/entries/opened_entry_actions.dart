@@ -106,13 +106,19 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
 
   /// Approves [row] as Approvals does, then goes back to the list, which reads itself again (findings row 207); what the API could not approve shows why, and the page stays.
   Future<void> _approve(EntryRow row) async {
-    final refusal = await showRefusalOf(context, widget.approvals.approve([row.id]));
-    if (refusal.isNotEmpty || !mounted) {
+    final words = Words.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final approval = await widget.approvals.approve([row.id]);
+    if (approval.refusal.isNotEmpty) {
+      showMessage(messenger, words, approval.refusal);
       return;
     }
-    final failed = widget.approvals.failed[row.id] ?? '';
+    if (!mounted) {
+      return;
+    }
+    final failed = approval.failed[row.id] ?? '';
     if (failed.isNotEmpty) {
-      showMessage(ScaffoldMessenger.of(context), Words.of(context), failed);
+      showMessage(messenger, words, failed);
       return;
     }
     context.pop(true);
