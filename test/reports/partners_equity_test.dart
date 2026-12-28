@@ -16,6 +16,7 @@ import '../app_harness.dart';
 /// The partners' equity built into every project (redix-api #226): رأس المال and توزيعات الأرباح on the home, in their reports and in a periodic report.
 void main() {
   String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
+  String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
 
   Future<FakeApi> openHome(WidgetTester tester, void Function(FakeApi api) arrange, {List<String> permissions = managerAndFinance}) async {
     tester.view.physicalSize = const Size(900, 2600);
@@ -90,13 +91,14 @@ void main() {
       expect(tester.widget<ScreenTitle>(find.byType(ScreenTitle)).title, 'en items.distributions');
     });
 
-    testWidgets('redix-api #226 D9, #208 R1: without seePartnersEquity both are gray, never hidden', (tester) async {
+    testWidgets('redix-api #226 A2, D9, #208 R1: without seePartnersEquity both are gray, never hidden, naming the permission', (tester) async {
       await openHome(tester, (api) {}, permissions: [...managerAndFinance]..remove('seePartnersEquity'));
 
       for (final builtIn in ['capital', 'distributions']) {
         final key = HomeScreen.builtInKey('project-0', 'project-0-$builtIn');
         await showProjectSetting(tester, key);
         expect(tester.widget<TextButton>(find.byKey(key)).onPressed, isNull, reason: builtIn);
+        expect(reasonOf(tester, key), 'en permissions.needs «en permissions.seePartnersEquity»', reason: builtIn);
       }
     });
   });
