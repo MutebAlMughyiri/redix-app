@@ -17,9 +17,10 @@ import '../users/permission_requests_screen.dart';
 import 'notification_row.dart';
 import 'notifications.dart';
 
-/// The screen a notification of each kind opens in its project, a welcome the project's Home
-/// (redix-api #124 R3); any other kind opens its entry (UC-036, redix-api #112 R6). A rejected join request names no project, so it opens the project list, where
-/// the request says why (redix-api #202 D4, G6).
+/// The screen a notification of each kind opens in its project, a welcome or an approved entry removed, which is read no more, the project's
+/// Home (redix-api #124 R3, the owner, 28 Dec 2026), and permissions a manager changed My permissions; any other kind opens its entry (UC-036,
+/// redix-api #112 R6). A rejected join request names no project, so it opens the project list, where the request says why (redix-api #202 D4,
+/// G6).
 final _screens = <String, String Function(NotificationRow row)>{
   'entrySubmitted': (row) => ApprovalsScreen.pathOf(row.projectId),
   'permissionRequested': (row) => PermissionRequestsScreen.pathOf(row.projectId),
@@ -28,6 +29,8 @@ final _screens = <String, String Function(NotificationRow row)>{
   'joinRequested': (row) => JoinRequestsScreen.pathOf(row.projectId),
   'joinRequestApproved': (row) => HomeScreen.pathOf(row.projectId),
   'addedToProject': (row) => HomeScreen.pathOf(row.projectId),
+  'entryRemoved': (row) => HomeScreen.pathOf(row.projectId),
+  'permissionsChanged': (row) => MyPermissionsScreen.pathOf(row.projectId),
 };
 
 /// The screen a notification about its project itself opens, outside any project: Registered projects for one registered, told to the admin

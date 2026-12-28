@@ -41,6 +41,7 @@ class NotificationRow {
   /// True once seen.
   final bool isRead;
 
-  /// True when it is about the project itself, not one of its entries.
-  bool get isAboutProject => kind.startsWith('project');
+  /// True when it opens no screen of its project: one about the project itself, not one of its entries, or a removal from it, the project
+  /// the person's no more (UC-036, the owner, 28 Dec 2026).
+  bool get isAboutProject => kind.startsWith('project') || kind == 'removedFromProject';
 }

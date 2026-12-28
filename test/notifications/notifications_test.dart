@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/entries/add_entry_keys.dart';
+import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/users/my_permissions_screen.dart';
 
 import '../app_harness.dart';
 
@@ -130,6 +132,33 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
 
     expect(find.byKey(RegisteredProjectsScreen.nameKey('registered-0')), findsOneWidget);
+    expect(api.notificationRows.single['isRead'], isTrue);
+  });
+
+  testWidgets('UC-036: tapping an approved entry removed opens the project\'s Home, the entry read no more (the owner, 28 Dec 2026)', (tester) async {
+    final api = await openList(tester, (api) => api.addNotification(kind: 'entryRemoved', entryNumber: 7));
+    expect(tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').title)).data, 'en notifications.entryRemovedNumbered 7');
+
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
+
+    expect(find.byKey(HomeScreen.titleKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.changeKey), findsNothing);
+  });
+
+  testWidgets('UC-036: tapping permissions a manager changed opens My permissions (the owner, 28 Dec 2026)', (tester) async {
+    final api = await openList(tester, (api) => api.addNotification(kind: 'permissionsChanged', entryId: emptyGuid));
+
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
+
+    expect(find.byKey(MyPermissionsScreen.hintKey), findsOneWidget);
+  });
+
+  testWidgets('UC-036: tapping a removal from a project goes to the project list, though the phone still holds the project (the owner, 28 Dec 2026)', (tester) async {
+    final api = await openList(tester, (api) => api.addNotification(kind: 'removedFromProject', entryId: emptyGuid));
+
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsScreen.rowKey('notification-0'))));
+
+    expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
     expect(api.notificationRows.single['isRead'], isTrue);
   });
 }

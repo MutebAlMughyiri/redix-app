@@ -12,6 +12,9 @@
 | A decision on your entry | The project's entries, with that entry's actions open |
 | A decision on your project | The project list, which says why |
 | A project registered, told to the admin (UC-066, the owner, 28 Dec 2026) | Registered projects |
+| An approved entry of yours removed (the owner, 28 Dec 2026) | The project's home, the entry read no more |
+| Your permissions changed by a manager (the owner, 28 Dec 2026) | My permissions |
+| Your removal from a project (the owner, 28 Dec 2026) | The project list, even while the phone still holds the project |
 
 ## Pushed to the phone (redix-app #52)
 
@@ -34,6 +37,7 @@ Test builds get them from CI's secrets; `config/` holds none, so a build on the 
 | Tapping what waits opens the inbox | `NotificationOpening.open` | `tapping what waits for a decision opens the inbox` |
 | Tapping a decided project goes to the project list | `NotificationOpening.open` | `tapping a decided project goes to the project list, which says why` |
 | UC-066: tapping a project registered opens Registered projects | `NotificationOpening.open` | `UC-066: tapping a project registered opens Registered projects, where the admin decides it` |
+| Tapping an approved entry removed opens the project's home; permissions changed My permissions; a removal the project list (the owner, 28 Dec 2026) | `NotificationOpening.open`, `NotificationRow.isAboutProject` | `UC-036: tapping an approved entry removed opens the project's Home, the entry read no more`, `UC-036: tapping permissions a manager changed opens My permissions`, `UC-036: tapping a removal from a project goes to the project list, though the phone still holds the project` |
 | R2: what reaches the phone is kept on its session once signed in, through the service the phone has | `Pushes`, `PushService` | Patrol: `R2: the phone's token is kept on its session once signed in, through the service the phone has` |
 | R3: tapping a push opens what its row in the bell opens | `Pushes`, `NotificationOpening.open` | Patrol: `R3: tapping a push opens what its row in the bell opens` |
 | R4: with the app closed, tapping opens the app and then that screen, after sign-in when the session has ended | `Pushes` | Patrol: `R4: the push that opens the app opens its screen`, `R4: tapped while signed out, it opens its screen after sign-in` |

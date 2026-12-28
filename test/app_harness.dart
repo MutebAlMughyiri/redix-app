@@ -182,6 +182,7 @@ Map<String, String> wordsIn(String language) => {
   'notifications.entrySubmittedNumbered': '$language notifications.entrySubmittedNumbered {0}',
   'notifications.entryApprovedNumbered': '$language notifications.entryApprovedNumbered {0}',
   'notifications.entryRejectedNumbered': '$language notifications.entryRejectedNumbered {0}',
+  'notifications.entryRemovedNumbered': '$language notifications.entryRemovedNumbered {0}',
   'entries.countOf': '$language entries.countOf {0} {1}',
   'accounts.riyal': 'ر.س',
   'reports.itemsCount': '$language reports.itemsCount {0}',
