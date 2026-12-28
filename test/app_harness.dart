@@ -1589,7 +1589,6 @@ class FakeApi {
       'id': id,
       'name': builtIn == 'none' ? name : 'en items.$builtIn',
       'side': side,
-      'builtIn': builtIn,
       'tables': [
         if (records(side))
           for (final table in tablesOf(projectId, id).where((table) => table['kind'] == 'table' || active.any((contract) => contract['id'] == table['id'])))
