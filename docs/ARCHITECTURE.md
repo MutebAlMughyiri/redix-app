@@ -357,6 +357,6 @@ A platform widget or package is used only through its owner here; a screen never
 
 | Kind | Where | Runs |
 | --- | --- | --- |
-| Widget tests | `test/` | With the API and secure storage replaced by fakes from `app_harness.dart`, on every `flutter test`; none added since 7 Dec 2026, a new rule gets a Patrol test |
+| Widget tests | `test/` | With the API and secure storage replaced by fakes from `app_harness.dart`, on every `flutter test`; a shared part (a widget, list, card or owner more than one screen uses) has widget tests of its own, beside the Patrol case each rule has (the owner, 26 Dec 2026) |
 | End-to-end | `patrol_test/` | The real app on an emulator against the real API; each test also takes the user guide's screenshots |
 | Coverage | `tool/coverage.ps1` | Nightly, once every Patrol group has passed: the share of `lib`'s hand-written lines Patrol and the widget tests run together, failing below the floor in `.github/workflows/patrol.yml`, which only rises; the rule is redix-api's [Tests](https://github.com/MutebAlMughyiri/redix-api/blob/main/docs/ARCHITECTURE.md#tests) (redix-app #117) |
