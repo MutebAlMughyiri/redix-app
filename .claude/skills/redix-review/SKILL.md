@@ -15,13 +15,13 @@ Ask each of every file in the diff, in this order.
 
 | # | Question | What a "no" looks like | Read |
 | --- | --- | --- | --- |
-| 1 | **Is it simple?** The direct form, fewest parts, fewest lines for the same behavior, the platform's widget before one of ours | A helper, flag or parameter that carries what the caller already knows; a widget drawn where Flutter has one | `deliver-smallest-change`, `use-what-the-platform-has` |
-| 2 | **Is it clean?** No null where an empty value stands in, a `Key` on every element a user sees or acts on, every word through `Words.of(context)`, no dead code, `flutter analyze` at zero | A `?` meaning "not set", a typed string in a widget, an element a test finds by text or position | `redix-code-standard` |
-| 3 | **Is it well structured?** Each class and file one job its name says, in its feature folder | A file named for one job holding another, a screen's state doing a model's work | `a-class-does-one-job`, `logic-lives-with-its-owner` |
-| 4 | **Does every shared fact have one owner?** A word, a color, a key, a message, a removal | The same lookup, color or decision in two places | `centralize-shared-design` |
-| 5 | **No customization?** One surface holding every member, each graying or hiding itself as REDIX decided | A per-screen variant of a bar or a sheet; a subclassed widget | `one-surface-many-states` |
-| 6 | **Is everything named for the business?** The glossary's words, in full | `data`, `item`, a shortened word, a near-twin name | `names-say-the-business` |
-| 7 | **Does everything a user can reach cite its rule, and do the documents say what the code does?** | A behavior with no `BR-`, `FR-`, `AC-` or `UC-` in its doc comment; a use case page or guide page left behind | `code-cites-its-rule` |
+| 1 | **Is it simple?** The direct form, fewest parts, fewest lines for the same behavior, the platform's widget before one of ours | A helper, flag or parameter that carries what the caller already knows; a widget drawn where Flutter has one | CLAUDE.md: Simplicity; Owners |
+| 2 | **Is it clean?** No null where an empty value stands in, a `Key` on every element a user sees or acts on, every word through `Words.of(context)`, no dead code, `flutter analyze` at zero | A `?` meaning "not set", a typed string in a widget, an element a test finds by text or position | CLAUDE.md: Words; Keys; Absent values |
+| 3 | **Is it well structured?** Each class and file one job its name says, in its feature folder | A file named for one job holding another, a screen's state doing a model's work | CLAUDE.md: Structure |
+| 4 | **Does every shared fact have one owner?** A word, a color, a key, a message, a removal | The same lookup, color or decision in two places | CLAUDE.md: Duplication; Owners |
+| 5 | **No customization?** One surface holding every member, each shown, and gray with its reason without its permission | A per-screen variant of a bar or a sheet; a subclassed widget; a hidden control | CLAUDE.md: One surface holds every member; Permissions |
+| 6 | **Is everything named for the business?** The glossary's words, in full | `data`, `item`, a shortened word, a near-twin name | The glossary; CLAUDE.md: Business |
+| 7 | **Does everything a user can reach cite its rule, and do the documents say what the code does?** | A behavior with no `BR-`, `FR-`, `AC-` or `UC-` in its doc comment; a use case page or guide page left behind | CLAUDE.md: Documented; Guide |
 
 **No redundancy, unless it makes the code simpler.** Keep a repetition only when removing it needs more code or a less readable shape, and say so.
 
@@ -37,7 +37,7 @@ Ask each of every file in the diff, in this order.
 In this order.
 
 1. `flutter analyze`: zero issues. Never `dart format` on the repo's files.
-2. `flutter test`: the widget tests already in `test/`. A change adds none; its rules are proved by Patrol (the owner, 7 Dec 2026).
+2. `flutter test`: the widget tests in `test/`. A shared part the change touches has widget tests of its own, and every rule a positive and a negative case (CLAUDE.md, Tests on the phone; the owner, 26 Dec 2026). The whole widget suite before every push.
 3. On the phone: build and install with `adb install -r`; the owner tests by hand, and the change is fixed and reinstalled until he says ok. Never `adb shell monkey`, never touch the phone's rotation.
 4. Patrol, the classes the change touches: `patrol test` on the phone (on the owner's PC, `C:\Users\mtb\REDIX\.night\patrol.ps1 -Package @('entries')`). The full run (`run-all.ps1`) comes before a push.
 

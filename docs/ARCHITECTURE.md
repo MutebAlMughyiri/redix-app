@@ -334,6 +334,25 @@ A screen reads what it shows when it shows it, and again only after a change the
 | Every public class and member has a doc comment | The lint `public_member_api_docs` |
 | The environment's config file (`--dart-define-from-file=config/dev.json`, `config/qa.json` or `config/prod.json`, named as the API's environments `Dev`, `QA` and `Prod`) decides the API's address and, through `build.gradle.kts`, the app's id, its name and its link host; the iPhone app takes the same id and name from the Xcode settings `APP_ID_SUFFIX` and `APP_NAME`, which the test builds pass from the same file (findings row 425); none is built in, and without the file the app is `com.techdetails.redix`, REDIX, `redix.test`, the production names (redix-app #95, #118 D2) | `apiBaseUrl`, `config/`, `build.gradle.kts`, `ios/Runner.xcodeproj`, `tool/test_build_config.sh` |
 
+## Platform owners
+
+A platform widget or package is used only through its owner here; a screen never reaches it beside the owner, so an improvement to the owner reaches every screen.
+
+| Need | Platform | REDIX's owner |
+| --- | --- | --- |
+| A word on screen | `LocalizationsDelegate` | `Words.of(context)` (`lib/words/words.dart`) |
+| A message in the bar, with an action | `SnackBar` | `showMessage`, `showRefusalOf` (`lib/ui/messages.dart`) |
+| Remove a row, asking in place | `Dismissible` | `SwipeToRemove` (`lib/ui/swipe_to_remove.dart`) |
+| A button pressed once while its work runs | `FilledButton` and the rest | `ActOnce` (`lib/ui/act_once.dart`) |
+| A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |
+| Go to a screen, come back | `go_router` | the routes in `lib/main.dart` |
+| A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
+| The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`) |
+| Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
+| Work done while offline | `http` | `Outbox` (`lib/offline/outbox.dart`) |
+| Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `lib/attachments/invoice_capture.dart` |
+| The icon's menu, the home-screen widget | `quick_actions`, `home_widget` | `LauncherAddEntry` (`lib/launcher/launcher_add_entry.dart`) |
+
 ## Tests
 
 | Kind | Where | Runs |
