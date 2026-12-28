@@ -40,6 +40,23 @@ jobs:
       - uses: actions/checkout@v7
       - name: The build's server, which a tester's phone reaches, never a PC's (R7, R13), its links' host, and its app without the PC's ".local"
         run: bash tool/test_build_config.sh "$BUILD" "$RUNNER_TEMP/build.json"
+      # The owner, 28 Dec 2026: never publish the app without raising its version first. Compared with the last release of this build's own app,
+      # so the same version can still go from dev to qa.
+      - name: The version is above the one the build's testers have, or nothing is built
+        if: env.SIGNED == 'true' && env.DISTRIBUTED == 'true'
+        env:
+          ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          APP: ${{ secrets[format('FIREBASE_ANDROID_APP_ID_{0}', inputs.build)] }}
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          echo "$ACCOUNT" > "$RUNNER_TEMP/firebase.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/firebase.json" --quiet
+          has=$(curl -fsS -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+            "https://firebaseappdistribution.googleapis.com/v1/projects/$(cut -d: -f2 <<< "$APP")/apps/$APP/releases?pageSize=1" | jq -r '.releases[0].displayVersion // ""')
+          if [ -n "$has" ] && { [ "$has" = "$version" ] || [ "$(printf '%s\n%s\n' "$has" "$version" | sort -V | tail -n 1)" != "$version" ]; }; then
+            echo "::error::$BUILD's testers have $has and this build is $version: raise version in pubspec.yaml first, its right number for a fix (1.1.0 to 1.1.1), its middle one for a feature (1.1.1 to 1.2.0)"
+            exit 1
+          fi
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
