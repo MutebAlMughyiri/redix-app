@@ -118,7 +118,7 @@ void main() {
     phoneCase('UC-063: the completion the API computed shows, with no cost line beside it', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
-      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 0%');
+      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 0.00%');
     });
 
     phoneCase('the surplus comes first, then the completion, then the difference', ($) async {

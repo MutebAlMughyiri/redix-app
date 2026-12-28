@@ -331,10 +331,10 @@ void main() {
     expect(find.byKey(ItemReportScreen.totalKey), findsOneWidget);
   });
 
-  testWidgets('UC-063: everyone sees the completion the API computed, and no cost line beside it', (tester) async {
+  testWidgets('UC-063: everyone sees the completion the API computed, at two decimals, and no cost line beside it', (tester) async {
     await openHome(tester, (api) => api.summaryAnswer = figures(completion: 40), permissions: field);
 
-    expect(tester.widget<Text>(find.byKey(SummaryCard.completionKey)).data, 'en summary.completion: 40%');
+    expect(tester.widget<Text>(find.byKey(SummaryCard.completionKey)).data, 'en summary.completion: 40.00%');
     expect(find.textContaining('summary.cost'), findsNothing, reason: 'the cost line left the summary on 7 Nov');
   });
 

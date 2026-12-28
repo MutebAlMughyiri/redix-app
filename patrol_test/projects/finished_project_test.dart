@@ -49,7 +49,7 @@ void main() {
       await $.onMoreInfo(manager);
       await $.reach($(ProjectInfoScreen.addUnitKey));
       expect($.isEnabled(ProjectInfoScreen.addUnitKey), isFalse);
-      await $.reach($(ProjectInfoScreen.closeKey));
+      await $.goTo($(ProjectInfoScreen.closeKey));
       expect($.isEnabled(ProjectInfoScreen.closeKey), isFalse);
     });
 

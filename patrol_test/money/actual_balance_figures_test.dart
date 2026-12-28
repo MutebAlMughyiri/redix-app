@@ -69,14 +69,14 @@ void main() {
       await cardShows($, surplus: '200.00', actual: '200.00', difference: '0.00');
     });
 
-    phoneCase('BR-08: an entry approved after the check moves the surplus and the difference, and not what was counted', ($) async {
+    phoneCase('BR-08, redix-api #227: an entry approved after the check moves the surplus, and neither what was counted nor the difference it found', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       await aSurplusOf200(manager, account);
       await Given.reconciled(manager, {account: 200});
       await Given.entriesApproved(manager, [await Given.entry(manager, amount: 50, accountId: account)]);
       await onBalances($, manager);
-      await cardShows($, surplus: '150.00', actual: '200.00', difference: '50.00');
+      await cardShows($, surplus: '150.00', actual: '200.00', difference: '0.00');
     });
 
     phoneCase('BR-08: a waiting entry after the check moves nothing', ($) async {

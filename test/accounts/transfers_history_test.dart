@@ -87,7 +87,7 @@ void main() {
       expect(tester.widget<DropdownButton<String>>(find.byKey(TransferDialog.toKey)).value, opened.bank);
     });
 
-    testWidgets('AC-23.1: a transfer sends both accounts, the amount, the day and the notes, closes, and both balances follow at once', (tester) async {
+    testWidgets('AC-23.1, findings row 685: a transfer sends its own id, both accounts, the amount, the day and the notes, closes, and both balances follow at once', (tester) async {
       final opened = await openAccounts(tester);
       await openTransfer(tester, opened.api);
 
@@ -97,7 +97,8 @@ void main() {
 
       final (project, body) = opened.api.sentTransfers.single;
       expect(project, 'project-0');
-      expect(body, {'fromAccountId': opened.bank, 'toAccountId': opened.custody, 'amount': 400.0, 'date': body['date'], 'notes': 'تغذية العهدة'});
+      expect(body, {'id': body['id'], 'fromAccountId': opened.bank, 'toAccountId': opened.custody, 'amount': 400.0, 'date': body['date'], 'notes': 'تغذية العهدة'});
+      expect(body['id'], isNotEmpty);
       expect(find.byKey(TransferDialog.amountKey), findsNothing);
       expect(text(tester, AccountsScreen.balanceKey(opened.bank)), '600.00');
       expect(text(tester, AccountsScreen.balanceKey(opened.custody)), '600.00');

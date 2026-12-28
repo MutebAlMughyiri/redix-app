@@ -87,7 +87,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         explanation: '${words.reportsIssueExplain.fill(['${next.waiting.count}'])}\n${_balancesLine(next, words)}',
         confirmLabel: words.reportsIssue.fill(['${next.number}']),
         onConfirm: () async {
-          final refusal = await widget.periodicReports.issue();
+          final refusal = await widget.periodicReports.issue(next.number);
           await widget.nextReport.load();
           showMessage(messenger, words, refusal.isEmpty ? 'reports.issued' : refusal);
         },

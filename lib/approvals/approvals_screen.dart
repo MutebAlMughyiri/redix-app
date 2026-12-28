@@ -25,7 +25,6 @@ import 'approvals.dart';
 import 'pending_approval.dart';
 import '../ui/app_color.dart';
 import '../format/parts_line.dart';
-import '../ui/refusal_text.dart';
 import '../ui/act_once.dart';
 import '../words/word_fill.dart';
 import '../ui/filter_line.dart';
@@ -93,9 +92,6 @@ class ApprovalsScreen extends StatefulWidget {
   /// The button opening the file of the entry [id].
   static Key fileKey(String id) => Key('approvals.file.$id');
 
-  /// The line saying why the entry [id] could not be approved.
-  static Key failedKey(String id) => Key('approvals.failed.$id');
-
   /// The item of the entry [id].
   static Key itemKey(String id) => Key('approvals.item.$id');
 
@@ -149,7 +145,6 @@ enum _Filter {
 
 class _ApprovalsScreenState extends State<ApprovalsScreen> {
   final _selected = <String>{};
-  var _failed = <String, String>{};
   var _filter = _Filter.all;
   late var _focus = widget.focusEntryId;
 
@@ -170,10 +165,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       showMessage(messenger, words, refusal);
       return;
     }
-    setState(() {
-      _failed = widget.approvals.failed;
-      _selected.removeAll(ids);
-    });
+    final failed = widget.approvals.failed.values;
+    if (failed.isNotEmpty) {
+      showMessage(messenger, words, failed.first);
+    }
+    setState(() => _selected.removeAll(ids));
   }
 
   /// Whether the focus and the filter keep [entry].
@@ -283,10 +279,6 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 ),
                 Expanded(child: _details(context, entry)),
               ],
-            ),
-            if (_failed.containsKey(entry.id)) Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12, top: 4),
-              child: refusalText(context, words.text(_failed[entry.id]!), ApprovalsScreen.failedKey(entry.id)),
             ),
             ActOnce(builder: (once) => Wrap(
               alignment: WrapAlignment.end,

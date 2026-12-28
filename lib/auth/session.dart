@@ -267,14 +267,11 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Signs out of this phone (UC-062). The phone forgets its tokens whatever the server answers, so leaving always works; the server closes
-  /// the session now, or after 12 hours unused when it cannot be reached.
+  /// Signs out of this phone (UC-062). The phone forgets its tokens first and tells the server after, with the token it held, so leaving never waits on the network
+  /// (findings row 700); the server closes the session when told, or after 12 hours unused when it cannot be reached.
   Future<void> signOut() async {
-    try {
-      await post('/auth/sign-out', {});
-    } on Exception catch (error) {
-      debugPrint('Sign-out not sent: $error');
-    }
+    final told = _answerTo(() => timed(apiClient.post(apiUri('/auth/sign-out'), headers: _jsonIn(''), body: jsonEncode({}))));
+    unawaited(told.then<void>((_) {}, onError: (Object error) => debugPrint('Sign-out not sent: $error')));
     await _end('');
   }
 
@@ -363,7 +360,8 @@ class Session extends ChangeNotifier {
     return response;
   }
 
-  /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, so its answer already holds those changes.
+  /// Reads the API [path] and keeps nothing, waiting for a [file] as long as a file may take (UC-070). It waits for what was sent before it, a file aside, so its answer already
+  /// holds those changes.
   Future<http.Response> read(String path, {bool file = false}) async {
     await _sending;
     return _send(() => timed(apiClient.get(apiUri(path), headers: _authorized), file: file));
@@ -384,7 +382,7 @@ class Session extends ChangeNotifier {
   Future<http.Response> delete(String path) => _remember(_send(() => timed(apiClient.delete(apiUri(path), headers: _authorized))));
 
   /// Sends the file [bytes], named [fileName], with the form [fields] beside it, to the API [path] as the signed-in user, renewing an expired access token like [post].
-  Future<http.Response> postFile(String path, String fileName, List<int> bytes, {Map<String, String> fields = const {}}) => _remember(_send(() async {
+  Future<http.Response> postFile(String path, String fileName, List<int> bytes, {Map<String, String> fields = const {}}) => _counted(_send(() async {
     final request = http.MultipartRequest('POST', apiUri(path))
       ..headers.addAll(_authorized)
       ..fields.addAll(fields)
@@ -392,18 +390,20 @@ class Session extends ChangeNotifier {
     return timed(apiClient.send(request).then(http.Response.fromStream), file: true);
   }));
 
-  /// Keeps [sent] until it is answered, whatever the answer, for [get] to wait on, and counts it once the API accepted it (redix-app #122 R8).
+  /// Keeps [sent] until it is answered, whatever the answer, for [get] to wait on, and counts it as [_counted] does.
   Future<http.Response> _remember(Future<http.Response> sent) {
-    _sending = Future.wait<void>([
-      _sending,
-      sent.then<void>((response) {
-        if (response.statusCode < 300) {
-          _changesMade++;
-        }
-      }, onError: (Object _) {}),
-    ]);
+    _sending = Future.wait<void>([_sending, _counted(sent).then<void>((_) {}, onError: (Object _) {})]);
     return sent;
   }
+
+  /// Counts [sent] once the API accepted it (redix-app #122 R8). A file is only counted: no read waits for it, since a large one may take minutes in the background (findings
+  /// row 692).
+  Future<http.Response> _counted(Future<http.Response> sent) => sent.then((response) {
+    if (response.statusCode < 300) {
+      _changesMade++;
+    }
+    return response;
+  });
 
   /// Whether the API accepted a change while [away] ran: a screen coming back reads again only then (redix-app #122 R8, D2). A change still being sent as it comes back
   /// is waited for, so the read after it never shows what was there before.

@@ -10,9 +10,6 @@ import 'contract.dart';
 /// used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does (redix-api #197).
 typedef ContractTerms = ({String name, double value, double unitPrice, double quantity, String notes, List<String> attachmentIds});
 
-/// The id the API reads as nothing chosen. A choice left empty is sent as it, because the API refuses a request that misses a field before it can say which choice is missing.
-const _nothingChosen = '00000000-0000-0000-0000-000000000000';
-
 /// A project's contracts (UC-020), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
 class Contracts extends ApiList<Contract> {
   /// The contracts of the project [projectId], seen through [session].
@@ -30,11 +27,11 @@ class Contracts extends ApiList<Contract> {
     if (terms.attachmentIds.isNotEmpty) 'attachmentIds': terms.attachmentIds,
   };
 
-  /// Adds a contract for [itemId] on [terms]; an item still empty goes as nothing chosen, for the API to refuse by name.
+  /// Adds a contract for [itemId] on [terms]; an item still empty is left out, for the API to refuse by name (findings row 701).
   /// A name or notes longer than a contract keeps are refused here first (redix-api #107 R2).
   Future<String> add(String itemId, ContractTerms terms) async {
     final refusal = _refusalOf(terms);
-    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/contracts', {'itemId': itemId.isEmpty ? _nothingChosen : itemId, ..._bodyOf(terms)});
+    return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/contracts', {if (itemId.isNotEmpty) 'itemId': itemId, ..._bodyOf(terms)});
   }
 
   /// Amends [contract] to [terms], for [itemId], its payments going with it (redix-api #200 D1).

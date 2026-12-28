@@ -59,11 +59,11 @@ void main() {
       await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 33.33%');
     });
 
-    phoneCase('UC-063: a whole percent shows with no decimals', ($) async {
+    phoneCase('UC-063, the owner 28 Dec 2026: a whole percent shows with two decimals', ($) async {
       final manager = await Given.manager();
       await approved(manager, revenue: 200, expense: 100);
       await $.onTheHome(manager);
-      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 50%');
+      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 50.00%');
     });
 
     phoneCase('UC-063: expenses past the revenue take the completion over 100, and the bar stops full', ($) async {
@@ -79,7 +79,7 @@ void main() {
       await approved(manager, expense: 100);
       await $.onTheHome(manager);
       await $.homeFigures(surplus: '(100.00)', revenue: '0.00', expenses: '100.00');
-      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 0%');
+      await $.says(SummaryCard.completionKey, '${$.words.summaryCompletion}: 0.00%');
     });
 
     phoneCase('BR-26: an issued report keeps its figures when a later entry moves the home', ($) async {

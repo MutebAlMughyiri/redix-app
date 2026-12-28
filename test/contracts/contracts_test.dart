@@ -174,7 +174,7 @@ void main() {
     expect(text(tester, ContractsScreen.standingKey(opened.noValue).label), 'en contracts.noValue');
   });
 
-  testWidgets('a contract with nothing paid has not started', (tester) async {
+  testWidgets('a contract with nothing paid has not started, its unit price and quantity at two decimals', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     final contract = api.addContract('project-0', 'الدرابزين', value: 19000, unitPrice: 380, quantity: 50)['id'] as String;
     await openProject(tester, api);
@@ -184,7 +184,7 @@ void main() {
     await scrollAndTap(tester, api, HomeScreen.contractsKey('project-0'));
 
     expect(text(tester, ContractsScreen.standingKey(contract).label), 'en contracts.notStarted');
-    expect(text(tester, ContractsScreen.termsKey(contract)), 'البلاط · 380 × 50');
+    expect(text(tester, ContractsScreen.termsKey(contract)), 'البلاط · 380.00 × 50.00');
   });
 
   testWidgets('the filters count their contracts and keep only those', (tester) async {
@@ -302,7 +302,7 @@ void main() {
     expect(find.byKey(ItemPicker.optionKey(disabled)), findsNothing, reason: 'disabled');
   });
 
-  testWidgets('an item not chosen is sent as nothing chosen, which the API refuses by name, and the dialog stays', (tester) async {
+  testWidgets('findings row 701: an item not chosen is left out of the request, which the API refuses by name, and the dialog stays', (tester) async {
     final opened = await openContracts(tester);
     opened.api.settingsAnswer = (status: 400, code: 'itemNotOffered');
 
@@ -310,7 +310,7 @@ void main() {
     await tester.enterText(find.byKey(ContractsScreen.valueKey), '1000');
     await save(tester, opened.api);
 
-    expect(opened.api.sentSettingsChanges.single.$2['itemId'], '00000000-0000-0000-0000-000000000000');
+    expect(opened.api.sentSettingsChanges.single.$2.containsKey('itemId'), isFalse);
     expect(text(tester, ChangeDialog.messageKey), 'en contracts.itemNotOffered');
   });
 

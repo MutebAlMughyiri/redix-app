@@ -57,14 +57,17 @@ class Outbox extends ChangeNotifier {
     return route == 'entries' ? _session.post(path, body) : _session.put(path, body);
   }
 
-  /// Keeps an entry of the project [projectId] for the API [route], with [file] if it has one still to send.
+  /// Keeps an entry of the project [projectId] for the API [route], with [file] if it has one still to send. A second edit of the same entry takes the first's place,
+  /// so it is the one sent and the first's sending never deletes it (findings row 687).
   Future<void> keep({required String projectId, required String route, required Map<String, Object> body, required PickedFile file, String title = '', String details = ''}) async {
     final entry = PendingEntry(ownerId: _session.userId, projectId: projectId, route: route, body: body, fileName: file.name, title: title, details: details);
     if (!file.isNone) {
       await _store.writeBytes(_files, entry.id, file.bytes);
     }
+    _all
+      ..removeWhere((waiting) => waiting.id == entry.id)
+      ..add(entry);
     await _save(entry);
-    _all.add(entry);
     notifyListeners();
   }
 
@@ -76,15 +79,17 @@ class Outbox extends ChangeNotifier {
     await send();
   }
 
-  /// Forgets [entry] and its file.
+  /// Forgets [entry] and its file, unless an edit since took its place (findings row 687).
   Future<void> discard(PendingEntry entry) async {
-    _all.remove(entry);
+    if (!_all.remove(entry)) {
+      return;
+    }
     await _store.delete(_folder, entry.id);
     await _store.delete(_files, entry.id);
     notifyListeners();
   }
 
-  /// Tries what waits, one at a time, until the network fails.
+  /// Tries what waits, one at a time, until the network fails; an entry discarded, or replaced by a later edit, while another was sending is not sent (findings row 687).
   Future<void> send() async {
     if (_isSending || !_session.isOpen) {
       return;
@@ -95,7 +100,9 @@ class Outbox extends ChangeNotifier {
         if (!_session.isOpen) {
           break;
         }
-        await _sendOne(entry);
+        if (_all.contains(entry)) {
+          await _sendOne(entry);
+        }
       }
     } on Exception catch (error) {
       debugPrint('Entries not sent yet: $error');
@@ -140,5 +147,10 @@ class Outbox extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _save(PendingEntry entry) => _store.write(_folder, entry.id, jsonEncode(entry));
+  /// Writes [entry] down while it still waits, so an edit sending when a later one took its place never writes over it (findings row 687).
+  Future<void> _save(PendingEntry entry) async {
+    if (_all.contains(entry)) {
+      await _store.write(_folder, entry.id, jsonEncode(entry));
+    }
+  }
 }

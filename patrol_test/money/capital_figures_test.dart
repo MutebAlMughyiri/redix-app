@@ -159,7 +159,7 @@ void main() {
       await Given.sells(manager);
       await $.onTheHome(manager);
       await $.capitalFigure('4,000.00');
-      await $.salesAndProfit(distributions: '(400.00)');
+      await $.salesAndProfit(distributions: '400.00');
       await openCapital($, manager, name: 'توزيعات الأرباح');
       await $.says(ItemReportScreen.partnerKey(distribution, 'capital'), '1,000.00');
       await $.says(ItemReportScreen.partnerKey(distribution, 'share'), '25.0000000000%');

@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -251,6 +252,35 @@ void main() {
 
     expect(api.sentEntryPaths, unorderedEquals(['/projects/project-0/entries', 'PUT /projects/project-0/entries/entry-2']));
     expect(await store.namesIn('outbox'), isEmpty);
+  });
+
+  testWidgets("findings row 687: a second edit of an entry kept offline takes the first's place, and forgetting the first after its sending forgets nothing", (tester) async {
+    final store = MemoryStore();
+    final session = await pumpRedix(tester, FakeApi()..addProject('مشروع A'), stored: {'session': keptSession}, store: store);
+    final outbox = Outbox(session, store);
+    Future<void> edit(int amount) => outbox.keep(projectId: 'project-0', route: 'entries/entry-2', body: {'id': 'entry-2', 'amount': amount, 'date': '2026-11-05'}, file: PickedFile.none());
+    await edit(100);
+    final first = outbox.of('project-0').single;
+    await edit(200);
+
+    await outbox.discard(first);
+
+    expect(outbox.of('project-0').map((entry) => entry.body['amount']), [200]);
+    expect(jsonDecode(await store.read('outbox', 'entry-2'))['body']['amount'], 200);
+    outbox.dispose();
+  });
+
+  testWidgets('findings row 687: forgetting the one edit kept forgets it and its copy', (tester) async {
+    final store = MemoryStore();
+    final session = await pumpRedix(tester, FakeApi()..addProject('مشروع A'), stored: {'session': keptSession}, store: store);
+    final outbox = Outbox(session, store);
+    await outbox.keep(projectId: 'project-0', route: 'entries/entry-2', body: {'id': 'entry-2', 'amount': 100, 'date': '2026-11-05'}, file: PickedFile.none());
+
+    await outbox.discard(outbox.of('project-0').single);
+
+    expect(outbox.of('project-0'), isEmpty);
+    expect(await store.namesIn('outbox'), isEmpty);
+    outbox.dispose();
   });
 
   testWidgets('redix-api #102: a swipe forgets one with no question, and a short one forgets nothing', (tester) async {

@@ -30,7 +30,7 @@ import 'project_info_screen.dart';
 import 'screen_needs.dart';
 import '../format/parts_line.dart';
 
-/// The open project's 18 buttons, every one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
+/// Every button of the open project, each one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
 /// sideways page by page with dots under them (the owner, 11 Nov 2026), going round: on from the last page comes the first, and back from the first the
 /// last. The first page holds the four used most: Contracts, Reports and the expense and revenue item reports; then the two built-in items, رأس المال and
 /// توزيعات الأرباح (redix-api #226 A2), Suppliers and Accounts; then the VAT statement, Approvals, Documents and More info; then the project's history, the

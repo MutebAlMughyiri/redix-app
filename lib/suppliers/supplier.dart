@@ -28,6 +28,10 @@ class Supplier {
   /// No supplier, for the dialog that adds one and for a choice not made yet.
   Supplier.none() : id = '', name = '', vatNumber = '', mobile = '', status = SupplierStatus.approved, isActive = true, timesUsed = 0;
 
+  /// The supplier [id] an entry being changed holds, known by the [name] its row shows while the register does not answer it, offline among others, so the change
+  /// keeps it (findings row 686); no supplier for an empty [id].
+  Supplier.kept(this.id, this.name) : vatNumber = '', mobile = '', status = SupplierStatus.approved, isActive = true, timesUsed = 0;
+
   /// The supplier's id; empty for no supplier.
   final String id;
 

@@ -11,7 +11,8 @@ import 'opened_entry.dart';
 
 /// «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2, redix-api findings row 525).
 class EntryDescriptionDialog extends StatefulWidget {
-  /// The dialog changing the description of the entry [opened] holds, starting from what [description] shows and setting it once kept.
+  /// The dialog changing the description of the entry [opened] holds, starting from the description it holds, read before the screen's lists are, so a
+  /// description is never cleared by a dialog opened early (findings row 699), and setting what [description] shows once kept.
   const EntryDescriptionDialog({super.key, required this.opened, required this.description});
 
   /// The entry whose description changes.
@@ -25,7 +26,7 @@ class EntryDescriptionDialog extends StatefulWidget {
 }
 
 class _EntryDescriptionDialogState extends State<EntryDescriptionDialog> {
-  late final _typed = TextEditingController(text: widget.description.text);
+  late final _typed = TextEditingController(text: widget.opened.value.description);
 
   @override
   void dispose() {

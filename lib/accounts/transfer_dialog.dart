@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
 import '../config/app_config.dart';
 import '../expenses/entry_date.dart';
@@ -54,6 +55,7 @@ class TransferDialog extends StatefulWidget {
 }
 
 class _TransferDialogState extends State<TransferDialog> {
+  final _transferId = const Uuid().v7();
   late final _active = widget.accounts.bankAndCash;
   late var _from = _active.first;
   late var _to = _active.firstWhere((account) => account.id != _from.id);
@@ -85,7 +87,7 @@ class _TransferDialogState extends State<TransferDialog> {
     if (config.isTooLong(_notes.text, Limit.transferNotes)) {
       return 'transfers.invalidNotes';
     }
-    return widget.accounts.transfer(_from, _to, amount, _date, _notes.text.trim());
+    return widget.accounts.transfer(_transferId, _from, _to, amount, _date, _notes.text.trim());
   }
 
   Widget _picker(Key key, String label, Account chosen, Iterable<Account> offered, ValueChanged<Account> onChanged) => InputDecorator(

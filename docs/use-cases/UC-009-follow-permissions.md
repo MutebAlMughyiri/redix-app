@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Projects | Only the projects with access, each with the person's roles | Always |
 | Projects | Register new project | Always |
-| A project's card | Its sixteen buttons, four to a page, each working; gray, its reason in its tooltip, never hidden, without its permission | The project says the button's permission, Reports `seeReports`, المصروفات `seeExpenses`, الإيرادات `seeRevenue`, Users `seeUsers` and so on (redix-api #208 R1, D14) |
+| A project's card | Every button, four to a page, each working; gray, its reason in its tooltip, never hidden, without its permission | The project says the button's permission, Reports `seeReports`, المصروفات `seeExpenses`, الإيرادات `seeRevenue`, Users `seeUsers` and so on (redix-api #208 R1, D14) |
 | Reports | Issue, working; gray without it | The project says `generateReports` and is active (redix-api #131) |
 | Every report, and a contract's menu | PDF, Excel and Print, working; gray without it | The project says `generateReports` (redix-api #131) |
 | Contracts | A contract's card opens its own table | The project says `seeContractReports` (redix-api #131, #208 R3) |

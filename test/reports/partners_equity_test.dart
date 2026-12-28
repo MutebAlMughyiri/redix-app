@@ -75,7 +75,7 @@ void main() {
       expect(text(tester, SummaryCard.surplusKey), '1,200.00 ر.س');
     });
 
-    testWidgets("redix-api #229 D3, D4: «البيع والربح» shows the sales, the net cost, the profit, its percent and the distributions as the API works them out, while the project sells", (tester) async {
+    testWidgets("redix-api #229 D3, D4: «البيع والربح» shows the sales, the net cost, the profit, its percent to ten decimals and the distributions as the API works them out, while the project sells", (tester) async {
       await openHome(tester, (api) {
         api.summaryAnswer = {...api.summaryAnswer, ...sold};
         api.projects.single['sells'] = true;
@@ -86,7 +86,7 @@ void main() {
         ('sales', 'en items.sales', '600.00'),
         ('netCost', 'en summary.netCost', '300.00'),
         ('netProfit', 'en summary.netProfit', '300.00'),
-        ('profitPercent', 'en summary.profitPercent', '100%'),
+        ('profitPercent', 'en summary.profitPercent', '100.0000000000%'),
         ('distributions', 'en items.distributions', '100.00'),
       ]) {
         expect(text(tester, SummaryCard.salesLineKey(name).label), word);
@@ -224,7 +224,7 @@ void main() {
       await tester.ensureVisible(find.byKey(capital));
       expect(text(tester, capital), '1,000.00');
       expect(text(tester, PeriodicReportScreen.lineKey('partners', 'distributions')), '0.00');
-      for (final (name, figure) in [('netCost', '140.00'), ('sales', '0.00'), ('netProfit', '(140.00)'), ('profitPercent', '-100%')]) {
+      for (final (name, figure) in [('netCost', '140.00'), ('sales', '0.00'), ('netProfit', '(140.00)'), ('profitPercent', '-100.0000000000%')]) {
         expect(text(tester, PeriodicReportScreen.lineKey('revenue', name)), figure);
       }
       expect(find.byKey(PeriodicReportScreen.sectionKey('partners')), findsNothing);

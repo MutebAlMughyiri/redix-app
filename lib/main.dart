@@ -227,9 +227,7 @@ class _RedixAppState extends State<RedixApp> {
   late final _nextReportOf = _kept((projectId) => NextReport(widget.session, projectId));
   late final _documentsOf = _kept((projectId) => Documents(widget.session, projectId));
   late final _entryTablesOf = _kept((projectId) => EntryTables(widget.session, projectId));
-  late final _itemReportAt = _kept((path) => ItemReport(widget.session, path));
   late final _expenseItemsOf = _kept((projectId) => OfferedItems(widget.session, projectId, Side.expenses));
-  final _periodicReports = <String, PeriodicReport>{};
   late final _reportFiles = ReportFiles(widget.session, widget.capture);
 
   late final _router = GoRouter(
@@ -418,7 +416,7 @@ class _RedixAppState extends State<RedixApp> {
         path: PeriodicReportScreen.path,
         builder: (context, state) => PeriodicReportScreen(
           project: _projectOf(state),
-          report: _periodicReports.putIfAbsent(state.uri.path, () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.part('number')) ?? 0)),
+          openReport: () => PeriodicReport(widget.session, state.projectId, int.tryParse(state.part('number')) ?? 0),
           files: _reportFiles,
         ),
       ),
@@ -497,7 +495,8 @@ class _RedixAppState extends State<RedixApp> {
     columns: _columnsOf(projectId),
     attachments: _attachmentsOf(projectId),
     capture: widget.capture,
-    opened: _openedEntryOf(projectId),
+    openEntry: () => OpenedEntry(widget.session, projectId),
+    restore: _newestEntriesOf(projectId).restore,
     approvals: _approvalsOf(projectId),
     revenueAccounts: _revenueAccountsOf(projectId),
   );
@@ -506,7 +505,7 @@ class _RedixAppState extends State<RedixApp> {
   ItemReportScreen _itemReportScreen(BuildContext context, GoRouterState state) => ItemReportScreen(
     project: _projectOf(state),
     address: state.uri.path,
-    report: _itemReportAt(state.uri.path),
+    openReport: () => ItemReport(widget.session, state.uri.path),
     files: _reportFiles,
     tables: _entryTablesOf(state.projectId),
     contractId: state.part('contractId'),

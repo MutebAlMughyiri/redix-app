@@ -35,10 +35,11 @@ class Accounts extends ApiList<Account> {
   /// Deletes [account], which nothing names yet (BR-15).
   Future<String> delete(Account account) => deleteAt('/projects/$projectId/accounts/${account.id}');
 
-  /// Moves [amount] from [from] to [to] on [date], with [notes]: it counts in both balances at once (FR-23), and its refusals are the transfer's words.
-  Future<String> transfer(Account from, Account to, double amount, DateTime date, String notes) => change(
+  /// Moves [amount] from [from] to [to] on [date], with [notes]: it counts in both balances at once (FR-23), and its refusals are the transfer's words. [id] is the
+  /// transfer's, made when its dialog opens, so a second press after a lost answer moves the money once (findings row 685).
+  Future<String> transfer(String id, Account from, Account to, double amount, DateTime date, String notes) => change(
     '/projects/$projectId/transfers',
-    {'fromAccountId': from.id, 'toAccountId': to.id, 'amount': amount, 'date': apiDate(date), 'notes': notes},
+    {'id': id, 'fromAccountId': from.id, 'toAccountId': to.id, 'amount': amount, 'date': apiDate(date), 'notes': notes},
     wordPrefix: 'transfers',
   );
 }

@@ -27,7 +27,7 @@ import 'opened_entry.dart';
 class OpenedEntryActions extends StatefulWidget {
   /// The actions on the entry [opened] holds, of [project], approved through [approvals], sent or removed through [opened]; [onEdit] turns the screen to its
   /// form.
-  const OpenedEntryActions({super.key, required this.project, required this.approvals, required this.opened, required this.readAgain, required this.description, required this.onEdit});
+  const OpenedEntryActions({super.key, required this.project, required this.approvals, required this.opened, required this.restore, required this.readAgain, required this.description, required this.onEdit});
 
   /// The project the entry is in.
   final Project project;
@@ -35,8 +35,11 @@ class OpenedEntryActions extends StatefulWidget {
   /// What waits for approval, which approving changes.
   final Approvals approvals;
 
-  /// The entry as opened, which sends a draft, removes an entry and restores it.
+  /// The entry as opened, which sends a draft and removes an entry.
   final OpenedEntry opened;
+
+  /// Brings back an entry removed here, from the bar after its page has closed, so through an owner that outlives the page (findings row 684).
+  final Future<String> Function(EntryRow entry) restore;
 
   /// Reads the list again once a removal is undone.
   final Future<void> Function() readAgain;
@@ -144,8 +147,10 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final opened = widget.opened;
+    final entry = opened.value;
+    final restore = widget.restore;
     final readAgain = widget.readAgain;
-    final mayRestore = opened.value.mayRestoreIn(widget.project);
+    final mayRestore = entry.mayRestoreIn(widget.project);
     final refusal = await showRefusalOf(context, opened.remove());
     if (!mounted) {
       return;
@@ -160,7 +165,7 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
       return;
     }
     showMessage(messenger, words, 'swipe.removed', actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
-      final undone = await opened.restore();
+      final undone = await restore(entry);
       if (undone.isNotEmpty) {
         showMessage(messenger, words, undone);
         return;

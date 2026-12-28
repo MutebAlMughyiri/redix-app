@@ -212,7 +212,7 @@ class _SummaryCardState extends State<SummaryCard> {
       for (final (name, label, figure) in [
         ('netCost', words.summaryNetCost, formatMoney(figures.netCost)),
         ('netProfit', words.summaryNetProfit, formatMoney(figures.netProfit)),
-        ('profitPercent', words.summaryProfitPercent, '${formatPlain(figures.profitPercent)}%'),
+        ('profitPercent', words.summaryProfitPercent, formatShare(figures.profitPercent)),
       ])
         amountLine(SummaryCard.salesLineKey(name), label, figure),
       _opening(SummaryCard.salesLineKey('distributions'), words.itemsDistributions, formatMoney(figures.distributions), widget.project.distributionsItemId, BuiltIn.distributions),
@@ -228,7 +228,7 @@ class _SummaryCardState extends State<SummaryCard> {
       children: [
         Text(words.summarySurplus, key: SummaryCard.surplusKey.label, style: theme.textTheme.bodySmall),
         Text(formatHeadlineMoney(figures.surplus, words), key: SummaryCard.surplusKey, style: theme.textTheme.headlineMedium),
-        Text(labelled(words.summaryCompletion, '${formatPlain(figures.completionPercent)}%'), key: SummaryCard.completionKey),
+        Text(labelled(words.summaryCompletion, '${formatNumber(figures.completionPercent)}%'), key: SummaryCard.completionKey),
         LinearProgressIndicator(key: SummaryCard.completionBarKey, value: (figures.completionPercent / 100).clamp(0, 1)),
         if (figures.wasReconciled) DifferenceBand(label: words.summaryDifference, difference: figures.reconciliationDifference, figureKey: SummaryCard.differenceKey),
         _box(SummaryCard.capitalKey, [_opening(SummaryCard.capitalKey, words.itemsCapital, formatMoney(figures.capital), widget.project.capitalItemId, BuiltIn.capital)]),

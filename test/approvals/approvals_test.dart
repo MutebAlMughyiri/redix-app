@@ -9,6 +9,7 @@ import 'package:redix/attachments/attachment_screen.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
+import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
@@ -180,7 +181,7 @@ void main() {
     expect(find.byKey(ApprovalsScreen.approveSelectedKey), findsNothing);
   });
 
-  testWidgets('AC-19.2: what could not be approved stays, saying why', (tester) async {
+  testWidgets('AC-19.2, findings row 691: what could not be approved says why in the message bar', (tester) async {
     final api = await openInbox(tester, (api) {
       api
         ..addPending()
@@ -193,7 +194,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.approveSelectedKey)));
 
     expect(find.byKey(ApprovalsScreen.cardKey('entry-0')), findsNothing);
-    expect(tester.widget<Text>(find.byKey(ApprovalsScreen.failedKey('entry-1'))).data, 'en approvals.entryNotPending');
+    expect(find.byKey(messageKeyOf('approvals.entryNotPending')), findsOneWidget);
   });
 
   testWidgets('AC-19.1, redix-api #107 R2: rejecting needs a reason, refused on the sheet before anything is sent', (tester) async {

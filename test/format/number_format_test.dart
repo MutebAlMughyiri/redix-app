@@ -17,4 +17,16 @@ void main() {
       expect(isMoney(typed), isFalse, reason: typed);
     }
   });
+
+  test('the owner, 28 Dec 2026: a number that is not a percent shows two decimals, grouped, and a negative one with its sign', () {
+    expect([formatNumber(1234.5), formatNumber(50), formatNumber(0.005), formatNumber(-12.345)], ['1,234.50', '50.00', '0.01', '-12.35']);
+  });
+
+  test('the owner, 28 Dec 2026: money shows two decimals and never more, a negative in brackets', () {
+    expect([formatMoney(380), formatMoney(-120.4), formatMoney(19000.126)], ['380.00', '(120.40)', '19,000.13']);
+  });
+
+  test("the owner, 28 Dec 2026: a partner's share or the profit rate keeps ten decimals, a whole one too", () {
+    expect([formatShare(100), formatShare(33.33333333333), formatShare(-100)], ['100.0000000000%', '33.3333333333%', '-100.0000000000%']);
+  });
 }

@@ -55,7 +55,7 @@ class ContractCard extends StatelessWidget {
 
   String _terms() => partsLine([
     contract.itemName,
-    if (contract.unitPrice > 0 && contract.quantity > 0) '${formatPlain(contract.unitPrice)} × ${formatPlain(contract.quantity)}' else if (contract.unitPrice > 0) formatPlain(contract.unitPrice),
+    if (contract.unitPrice > 0 && contract.quantity > 0) '${formatMoney(contract.unitPrice)} × ${formatNumber(contract.quantity)}' else if (contract.unitPrice > 0) formatMoney(contract.unitPrice),
   ]);
 
   @override

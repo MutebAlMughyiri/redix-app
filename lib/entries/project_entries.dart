@@ -7,7 +7,7 @@ import 'entry_row.dart';
 import 'opened_entry.dart';
 
 /// A project's entries, newest first (UC-037): everyone who reads the project sees them all, and only their own drafts. A row's swipe deletes one here (UC-033); what is done to an
-/// entry opened on its own page is [OpenedEntry]'s (findings row 201).
+/// entry opened on its own page is [OpenedEntry]'s (findings row 201), but the undo of its removal, which outlives that page (findings row 684).
 class ProjectEntries extends ApiList<EntryRow> {
   /// The entries of the project [projectId], seen through [session].
   ProjectEntries(Session session, this.projectId) : super(session, '/projects/$projectId/entries', 'entries', EntryRow.fromJson);

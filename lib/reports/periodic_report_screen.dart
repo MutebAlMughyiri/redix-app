@@ -20,7 +20,7 @@ import '../format/parts_line.dart';
 /// One periodic report as it was issued (UC-053): what everyone may read, and its files for whoever may export them (BR-31).
 class PeriodicReportScreen extends StatefulWidget {
   /// The report read through [report], of [project], whose files come through [files].
-  const PeriodicReportScreen({super.key, required this.project, required this.report, required this.files});
+  const PeriodicReportScreen({super.key, required this.project, required this.openReport, required this.files});
 
   /// The address of the screen.
   static const path = '/projects/:projectId/reports/periodic/:number';
@@ -47,8 +47,8 @@ class PeriodicReportScreen extends StatefulWidget {
   /// The project.
   final Project project;
 
-  /// The report.
-  final PeriodicReport report;
+  /// Opens the report this screen reads and disposes as it closes, so a report opened never stays in memory after its screen (findings row 702).
+  final PeriodicReport Function() openReport;
 
   /// The way to its files.
   final ReportFiles files;
@@ -58,10 +58,18 @@ class PeriodicReportScreen extends StatefulWidget {
 }
 
 class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
+  late final _report = widget.openReport();
+
   @override
   void initState() {
     super.initState();
-    widget.report.loadOnOpen();
+    _report.loadOnOpen();
+  }
+
+  @override
+  void dispose() {
+    _report.dispose();
+    super.dispose();
   }
 
   Widget _line(Key key, String label, double amount, {bool isStrong = false}) => _figure(key, label, formatMoney(amount), isStrong: isStrong);
@@ -121,7 +129,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
           _line(PeriodicReportScreen.lineKey('revenue', 'netCost'), words.summaryNetCost, report.netCost),
           _line(PeriodicReportScreen.lineKey('revenue', 'sales'), words.itemsSales, report.sales),
           _line(PeriodicReportScreen.lineKey('revenue', 'netProfit'), words.summaryNetProfit, report.netProfit),
-          _figure(PeriodicReportScreen.lineKey('revenue', 'profitPercent'), words.summaryProfitPercent, '${formatPlain(report.profitPercent)}%'),
+          _figure(PeriodicReportScreen.lineKey('revenue', 'profitPercent'), words.summaryProfitPercent, formatShare(report.profitPercent)),
           if (report.holdsPartners) ...[
             _line(PeriodicReportScreen.lineKey('partners', 'capital'), words.itemsCapital, report.capital),
             _line(PeriodicReportScreen.lineKey('partners', 'distributions'), words.itemsDistributions, report.distributions),
@@ -150,7 +158,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
     final words = Words.of(context);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.reportsPeriodic, subject: widget.project.name)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [ApiObjectBody(object: widget.report, builder: _body)]),
+      body: ListView(padding: const EdgeInsets.all(16), children: [ApiObjectBody(object: _report, builder: _body)]),
     );
   }
 }

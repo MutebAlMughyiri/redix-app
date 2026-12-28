@@ -34,7 +34,7 @@ import '../ui/row_stripe.dart';
 /// the totals stay the item's.
 class ItemReportScreen extends StatefulWidget {
   /// The report at [address], an item's or the contract [contractId]'s, of [project], read through [report], its «إضافة قيد» opening on one of [tables].
-  const ItemReportScreen({super.key, required this.project, required this.address, required this.report, required this.files, required this.tables, this.contractId = ''});
+  const ItemReportScreen({super.key, required this.project, required this.address, required this.openReport, required this.files, required this.tables, this.contractId = ''});
 
   /// The report's address on the API, which its files are named after.
   final String address;
@@ -96,20 +96,27 @@ class ItemReportScreen extends StatefulWidget {
   /// The project.
   final Project project;
 
-  /// The report.
-  final ItemReport report;
+  /// Opens the report this screen reads and disposes as it closes, so a report opened never stays in memory after its screen (findings row 702).
+  final ItemReport Function() openReport;
 
   @override
   State<ItemReportScreen> createState() => _ItemReportScreenState();
 }
 
 class _ItemReportScreenState extends State<ItemReportScreen> {
+  late final _itemReport = widget.openReport();
   var _typed = '';
 
   @override
   void initState() {
     super.initState();
-    widget.report.loadOnOpen();
+    _itemReport.loadOnOpen();
+  }
+
+  @override
+  void dispose() {
+    _itemReport.dispose();
+    super.dispose();
   }
 
   /// What a row is searched by: what it shows under its columns, and its amount.
@@ -208,9 +215,9 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: widget.report,
+      listenable: _itemReport,
       builder: (context, _) {
-        final report = widget.report.value;
+        final report = _itemReport.value;
         return SearchScope(
           onTyped: (typed) => setState(() => _typed = typed),
           child: Scaffold(
@@ -222,7 +229,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(16),
-                    children: [ApiObjectBody(object: widget.report, builder: (report) => _report(report, words))],
+                    children: [ApiObjectBody(object: _itemReport, builder: (report) => _report(report, words))],
                   ),
                 ),
               ],

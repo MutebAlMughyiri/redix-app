@@ -30,7 +30,7 @@ Finder _saveChoice(PatrolIntegrationTester $, String project) {
 /// Picks [archive] from the phone's Downloads through «استرجاع المشروع» on [manager]'s project's More info.
 Future<void> pickArchive(PatrolIntegrationTester $, Person manager, List<int> archive) async {
   await $.onMoreInfo(manager);
-  await $.reach($(ProjectInfoScreen.retrieveKey));
+  await $.goTo($(ProjectInfoScreen.retrieveKey));
   await $.pickFromThePhone(ProjectInfoScreen.retrieveKey, _fileName, archive);
 }
 
@@ -39,7 +39,7 @@ void main() {
     phoneCase('AC-58.1: the manager archives the project, saved in Downloads', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
-      await $.reach($(ProjectInfoScreen.archiveKey));
+      await $.goTo($(ProjectInfoScreen.archiveKey));
 
       await $.tapOn(ProjectInfoScreen.archiveKey);
       await $(_saveChoice($, manager.projectName)).waitUntilVisible();

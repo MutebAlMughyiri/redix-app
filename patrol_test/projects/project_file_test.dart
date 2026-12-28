@@ -72,7 +72,7 @@ List<int> _projectFile(String account, {String rowAccount = ''}) {
 /// Picks [bytes] as a file to import into [manager]'s project, through «استيراد ملف» on More info.
 Future<void> pickToImport(PatrolIntegrationTester $, Person manager, List<int> bytes) async {
   await $.onMoreInfo(manager);
-  await $.reach($(ProjectInfoScreen.importFileKey));
+  await $.goTo($(ProjectInfoScreen.importFileKey));
   await $.pickFromThePhone(ProjectInfoScreen.importFileKey, _fileName, bytes);
 }
 
@@ -96,7 +96,7 @@ void main() {
       await $.reach($(importedKey.label));
       await $.picture('project-file-loaded');
       expect(await Given.entries(manager), hasLength(1));
-      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.goTo($(ProjectInfoScreen.importFileKey));
       expect($.isEnabled(ProjectInfoScreen.importFileKey), isTrue);
     });
 
@@ -121,7 +121,7 @@ void main() {
       await $.saysContaining(ProjectFileRefusalsScreen.refusalKey(0).subtitle, 'حساب غير موجود');
       await $.picture('project-file-refused');
       await $.back();
-      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.goTo($(ProjectInfoScreen.importFileKey));
       expect($.isEnabled(ProjectInfoScreen.importFileKey), isTrue);
       expect(await Given.entries(manager), isEmpty);
     });
@@ -129,7 +129,7 @@ void main() {
     phoneCase('redix-api #199 R6: the workbook تصدير الجداول hands is read back by استيراد ملف, which says it adds nothing', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
-      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.goTo($(ProjectInfoScreen.importFileKey));
 
       await $.pickFromThePhone(ProjectInfoScreen.importFileKey, 'project-file-test.xlsx', await Given.workbookOf(manager));
 
@@ -149,9 +149,9 @@ void main() {
     phoneCase('backing out of the files asks nothing and imports nothing', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
-      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.goTo($(ProjectInfoScreen.importFileKey));
       await $.picksNothingFromThePhone(ProjectInfoScreen.importFileKey);
-      await $.reach($(ProjectInfoScreen.importFileKey));
+      await $.goTo($(ProjectInfoScreen.importFileKey));
       expect($(ConfirmDialog.dialogKey), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
     });
@@ -166,7 +166,7 @@ void main() {
       final member = await Given.member(await Given.manager());
       await $.onMoreInfo(member);
       for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey]) {
-        await $.reach($(button));
+        await $.goTo($(button));
         expect($.isEnabled(button), isFalse, reason: '$button');
       }
     });
@@ -174,7 +174,7 @@ void main() {
     phoneCase('AC-57.1, redix-app #126 R4: تصدير الجداول saves the project\'s tables as its file in the phone\'s Download folder', ($) async {
       final manager = await Given.manager();
       await $.onMoreInfo(manager);
-      await $.reach($(ProjectInfoScreen.exportTablesKey));
+      await $.goTo($(ProjectInfoScreen.exportTablesKey));
       await $.tapOn(ProjectInfoScreen.exportTablesKey);
       final name = $.words.projectsTablesFileName.fill([manager.projectName]);
       await $.tapOn(ReportFileButtons.handingKey(name, ReportFileKind.tables, FileHandling.save));

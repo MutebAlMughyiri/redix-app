@@ -13,7 +13,7 @@ enum ColumnHolds {
   text(isValue: true, accepts: _fitsColumn),
 
   /// A number, such as an area.
-  number(isValue: true, accepts: _isMoneyNotNegative, toSend: _plainNumber),
+  number(isValue: true, accepts: _isMoneyNotNegative, toSend: _plainNumber, shown: _asNumber),
 
   /// An amount of money.
   money(isValue: true, accepts: _isMoneyNotNegative, toSend: _plainNumber, shown: _asMoney),
@@ -137,7 +137,10 @@ bool _fitsColumn(String typed) => !config.isTooLong(typed, Limit.columnValue);
 
 bool _isMoneyNotNegative(String typed) => isMoney(typed) && parseNumber(typed) >= 0;
 
-String _plainNumber(String typed) => parseNumber(typed).isNaN ? typed : parseNumber(typed).toString();
+/// A number or money column's value as it is sent and typed again: two decimals, as 1500.00 (the owner, 28 Dec 2026).
+String _plainNumber(String typed) => parseNumber(typed).isNaN ? typed : parseNumber(typed).toStringAsFixed(2);
+
+String _asNumber(String kept) => formatNumber(parseNumber(kept));
 
 String _asDay(String kept) => formatDate(DateTime.parse(kept));
 

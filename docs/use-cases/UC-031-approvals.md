@@ -12,7 +12,7 @@
 | The filters | `ApprovalsScreen.allKey`, `purchasesKey`, `contractorPaymentsKey` |
 | An entry's card, and its details line led by «قيد 312» (redix-api #128) | `ApprovalsScreen.cardKey`, `detailsKey` |
 | Its selection, Approve, Reject and file | `ApprovalsScreen.selectKey`, `approveKey`, `rejectKey`, `fileKey` |
-| Why it could not be approved | `ApprovalsScreen.failedKey` |
+| Why it could not be approved, in the message bar, since the entry may have left the list (findings row 691) | `messageKeyOf(<the refusal's word key>)` |
 | Show everything waiting, when a shared link opened one entry (redix-app #83) | `ApprovalsScreen.showAllKey` |
 | Approve selected | `ApprovalsScreen.approveSelectedKey` |
 | The rejection's quick reasons, reason, send and refusal | `ApprovalsScreen.quickReasonKey`, `ReasonSheet.reasonKey`, `sendKey`, `messageKey` |
@@ -30,7 +30,7 @@
 | Each filter counts what it keeps, and one that keeps nothing says nothing waits rather than showing a blank page | `_Filter.keeps`, `ApiListBody.keeps` | `approvals_test.dart`: each filter counts what it keeps |
 | Approving one sends it, and it leaves | `Approvals.approve` | `approvals_test.dart`: approving one |
 | Approve selected sends what was ticked | `_ApprovalsScreenState._approve` | `approvals_test.dart`: Approve selected |
-| AC-19.2: what could not be approved stays, saying why | `Approvals.failed` | `approvals_test.dart`: AC-19.2 |
+| AC-19.2: what could not be approved says why, in the message bar (findings row 691) | `Approvals.failed`, `ApprovalsScreen._approve` | `approvals_test.dart`: AC-19.2 |
 | AC-19.1, redix-api #107 R2, R4: rejecting needs a reason, one empty (`approvals.reasonRequired`) or past the API's `approvalReasonMaxLength` (`approvals.invalidReason`) refused on the sheet before anything is sent, one word for each, as the API answers them | `Approvals.reject`, `refusalOfReason` | `approvals_test.dart`: AC-19.1 |
 | A quick reason fills the field, and rejecting closes | `RejectSheet` | `approvals_test.dart`: a quick reason |
 | A finished project offers no decision | `ApprovalsScreen` | `approvals_test.dart`: a finished project |

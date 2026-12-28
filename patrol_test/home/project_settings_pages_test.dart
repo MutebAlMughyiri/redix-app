@@ -26,12 +26,13 @@ void main() {
       expect($(HomeScreen.settingsDotKey(id, 3)), findsOneWidget);
 
       await $.swipeProjectSettings();
-      for (final item in [await Given.itemNamed(manager, 'رأس المال'), await Given.itemNamed(manager, 'توزيعات الأرباح')]) {
-        expect($(HomeScreen.builtInKey(id, item)), findsOneWidget, reason: 'redix-api #226 A2: the two built-in items open the second page');
+      for (final item in [await Given.itemNamed(manager, 'رأس المال'), await Given.itemNamed(manager, 'توزيعات الأرباح'), await Given.itemNamed(manager, 'المبيعات')]) {
+        expect($(HomeScreen.builtInKey(id, item)), findsOneWidget, reason: 'redix-api #226 A2, #229 D5: the three built-in items open the second page');
       }
       expect($(HomeScreen.suppliersKey(id)), findsOneWidget);
-      expect($(HomeScreen.accountsKey(id)), findsOneWidget);
+      expect($(HomeScreen.accountsKey(id)), findsNothing);
       await $.swipeProjectSettings();
+      expect($(HomeScreen.accountsKey(id)), findsOneWidget);
       expect($.tester.widget<TextButton>(find.byKey(HomeScreen.vatKey(id))).onPressed, isNull, reason: 'the owner, 12 Nov 2026: grayed until the next release');
       expect($.tester.widget<Tooltip>(find.ancestor(of: find.byKey(HomeScreen.vatKey(id)), matching: find.byType(Tooltip)).first).message, $.words.commonNextRelease, reason: 'findings row 536: a parked button says why it is gray');
       expect($(HomeScreen.contractsKey(id)), findsNothing);

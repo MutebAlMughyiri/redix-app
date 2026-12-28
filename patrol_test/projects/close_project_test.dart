@@ -35,6 +35,7 @@ void main() {
       await $.onMoreInfo(manager);
       await askToClose($);
       await $(ConfirmDialog.confirmKey).tap();
+      await $.goUpTo($(ProjectInfoScreen.statusKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsFinished);
       expect($.isEnabled(ProjectInfoScreen.closeKey), isFalse);
     });
@@ -45,6 +46,7 @@ void main() {
       await $.onMoreInfo(manager);
       await askToClose($);
       await $(ConfirmDialog.confirmKey).tap();
+      await $.goUpTo($(ProjectInfoScreen.statusKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsFinished);
     });
 
@@ -54,6 +56,7 @@ void main() {
       await askToClose($);
       await $(ConfirmDialog.cancelKey).tap();
       await $.gone($(ConfirmDialog.confirmKey));
+      await $.goUpTo($(ProjectInfoScreen.statusKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsActive);
     });
 
@@ -64,6 +67,7 @@ void main() {
       await askToClose($);
       await $(ConfirmDialog.confirmKey).tap();
       await $.says(messageKeyOf('projects.pendingEntries').label, $.words.projectsPendingEntries);
+      await $.goUpTo($(ProjectInfoScreen.statusKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsActive);
     });
 
@@ -74,6 +78,7 @@ void main() {
       await Pc.cutNetwork();
       await $(ConfirmDialog.confirmKey).tap();
       await $.says(messageKeyOf('projects.noConnection').label, $.words.projectsNoConnection);
+      await $.goUpTo($(ProjectInfoScreen.statusKey));
       await $.says(ProjectInfoScreen.statusKey.label, $.words.projectsActive);
     });
   });

@@ -397,7 +397,7 @@ void main() {
     expect(opened.api.sentEntries, isEmpty);
   });
 
-  testWidgets('FR-41: each custom column is drawn from what it holds, and its value is sent under its key', (tester) async {
+  testWidgets('FR-41: each custom column is drawn from what it holds, and its value is sent under its key, a number at two decimals', (tester) async {
     final opened = await openExpense(
       tester,
       arrange: (api, itemColumns) => api
@@ -417,7 +417,7 @@ void main() {
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
     final values = opened.api.sentEntries.single['columnValues'] as Map<String, dynamic>;
-    expect(values['custom.area'], '125.5');
+    expect(values['custom.area'], '125.50');
     expect(values['custom.note'], 'نص');
     expect(values['custom.colour'], 'choice-blue');
     expect(values['custom.day'], DateTime.now().toIso8601String().substring(0, 10));
@@ -575,8 +575,8 @@ void main() {
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
     final sent = opened.api.sentEntries.single;
-    expect((sent['columnValues'] as Map<String, dynamic>)['unitPrice'], '230.0');
-    expect((sent['columnValues'] as Map<String, dynamic>)['quantity'], '5.0');
+    expect((sent['columnValues'] as Map<String, dynamic>)['unitPrice'], '230.00');
+    expect((sent['columnValues'] as Map<String, dynamic>)['quantity'], '5.00');
     expect(sent.containsKey('unitPrice'), isFalse);
   });
 
@@ -638,7 +638,7 @@ void main() {
     await act(tester, opened.api, () => tester.tap(find.byKey(TablePicker.optionKey(tableIdsOf(opened.api, opened.item).last))));
     await tapVisible(tester, opened.api, AddEntryScreen.draftKey);
 
-    expect((opened.api.sentEntries.single['columnValues'] as Map<String, dynamic>)['custom.area'], '12.0');
+    expect((opened.api.sentEntries.single['columnValues'] as Map<String, dynamic>)['custom.area'], '12.00');
   });
 
   testWidgets('redix-api #193 R19: an item standing alone is offered with no heading over it', (tester) async {

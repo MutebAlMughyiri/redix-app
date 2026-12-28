@@ -84,8 +84,9 @@ class AddEntryScreen extends StatefulWidget {
     required this.columns,
     required this.attachments,
     required this.capture,
-    required this.opened,
+    required this.openEntry,
     required this.approvals,
+    required this.restore,
     required this.readAgain,
     required this.revenueAccounts,
   });
@@ -136,12 +137,15 @@ class AddEntryScreen extends StatefulWidget {
   /// The phone's camera and files.
   final InvoiceCapture capture;
 
-  /// The entry read by its id: an entry read only says where it stands and offers what can be done to it from it, whichever list opened it (findings row 201), and a
-  /// recorded one is shared from it.
-  final OpenedEntry opened;
+  /// Makes the entry read by its id: an entry read only says where it stands and offers what can be done to it from it, whichever list opened it (findings row 201), and
+  /// a recorded one is shared from it. Each page makes its own, so a page opened over it, from a notification, never shows or acts on another entry (findings row 684).
+  final OpenedEntry Function() openEntry;
 
   /// The entries waiting for a decision, through which an entry read only is approved (the owner, 9 Nov 2026).
   final Approvals approvals;
+
+  /// Brings back an approved entry removed here, from the bar after this page has closed (redix-api #119, findings row 684).
+  final Future<String> Function(EntryRow entry) restore;
 
   /// Reads again what the project's lists and figures show, after an approved entry removed here is brought back from the bar (redix-api #119).
   final Future<void> Function() readAgain;
@@ -303,6 +307,7 @@ class AddEntryScreen extends StatefulWidget {
 
 class _AddEntryScreenState extends State<AddEntryScreen> {
   late final _entryId = widget.editingId.isEmpty ? const Uuid().v7() : widget.editingId;
+  late final _opened = widget.openEntry();
   final _amount = TextEditingController();
   final _description = TextEditingController();
   final _columnValues = <String, String>{};
@@ -341,6 +346,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     for (final controller in [_amount, _description]) {
       controller.dispose();
     }
+    _opened.dispose();
     super.dispose();
   }
 
@@ -356,7 +362,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
     final chosen = widget.suppliers.search.chosen(saved.supplierId);
-    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), chosen, widget.opened.open(widget.editingId)]);
+    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), chosen, _opened.open(widget.editingId)]);
     final supplier = await chosen;
     if (!mounted || saved.isNone) {
       return;
@@ -364,7 +370,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     final table = widget.tables.tableOf(saved.tableId);
     setState(() {
       _saved = saved;
-      _supplier = supplier;
+      _supplier = supplier.id.isEmpty ? Supplier.kept(saved.supplierId, _row.supplierName) : supplier;
       _isOutside = saved.isOutsideContract;
       _description.text = saved.description;
       _payment
@@ -541,8 +547,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   /// Says [wordKey] once the entry [entryId] is kept by the API, offering to share it (redix-app #83, R1). Everything the action needs is taken now, since the screen closes.
   void _offerShare(ScaffoldMessengerState messenger, Words words, String wordKey, String entryId) {
-    final (capture, project, opened) = (widget.capture, widget.project, widget.opened);
-    showMessage(messenger, words, wordKey, actionLabel: words.entriesShare, onAction: () => EntryShare.shareSaved(capture, project, opened, entryId, words));
+    final (capture, project, openEntry) = (widget.capture, widget.project, widget.openEntry);
+    showMessage(messenger, words, wordKey, actionLabel: words.entriesShare, onAction: () => EntryShare.shareSaved(capture, project, openEntry(), entryId, words));
   }
 
   Future<void> _save(bool submit) async {
@@ -718,7 +724,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   ];
 
   /// The entry read only, as the lists show it, read by its id (findings row 201); none until it answers.
-  EntryRow get _row => widget.opened.value;
+  EntryRow get _row => _opened.value;
 
   /// The page's title: «قيد 312» for an entry read, by its number (redix-api #128, AC-54.4), «قيد» until it answers; Add entry or its change otherwise.
   String get _title {
@@ -733,7 +739,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.opened, widget.accounts, widget.revenueAccounts, widget.paymentMethods, widget.columns]),
+      listenable: Listenable.merge([_opened, widget.accounts, widget.revenueAccounts, widget.paymentMethods, widget.columns]),
       builder: (context, _) => Scaffold(
       appBar: AppBar(
         title: ScreenTitle(_title, subject: widget.project.name),
@@ -753,7 +759,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             if (_reading) ..._files(words),
             const SizedBox(height: 16),
             if (!_reading) _formActions(words) else if (!_row.isNone)
-              OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: widget.opened, readAgain: widget.readAgain, description: _description, onEdit: () => setState(() => _reading = false)),
+              OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: _opened, restore: widget.restore, readAgain: widget.readAgain, description: _description, onEdit: () => setState(() => _reading = false)),
           ],
         ),
       ),

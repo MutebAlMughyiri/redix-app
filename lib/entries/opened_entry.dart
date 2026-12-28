@@ -34,8 +34,5 @@ class OpenedEntry extends ApiObject<EntryRow> {
       ? 'expenses.invalidDescription'
       : await put('/projects/$projectId/entries/${value.id}/description', {'description': description});
 
-  /// Brings it back once removed, the undo of [remove] (redix-api #119). Returns an empty string once back, otherwise the word key of the refusal.
-  Future<String> restore() => change('/projects/$projectId/entries/${value.id}/restore', {});
-
   static EntryRow _rowOf(Object? json) => EntryRow.fromJson(json! as Map<String, dynamic>);
 }

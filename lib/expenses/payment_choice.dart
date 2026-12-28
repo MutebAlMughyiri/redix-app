@@ -20,11 +20,12 @@ class PaymentChoice {
     return accounts.where((account) => account.isActive && (method.id.isEmpty || method.paysFrom(account.id))).toList();
   }
 
-  /// The account it is paid from: the one chosen while [accounts] offer it, or the only one there is; empty for none.
+  /// The account it is paid from: the one chosen while [accounts] offer it, or the only one there is while none was chosen, so an entry changed by someone who cannot
+  /// see its account is never moved into theirs (findings row 686); empty for none.
   String chosenAccountIn(List<Account> accounts) {
     if (accounts.any((account) => account.id == accountId)) {
       return accountId;
     }
-    return accounts.length == 1 ? accounts.single.id : '';
+    return accountId.isEmpty && accounts.length == 1 ? accounts.single.id : '';
   }
 }

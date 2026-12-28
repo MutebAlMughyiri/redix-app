@@ -28,8 +28,9 @@ class PeriodicReports extends ApiList<PeriodicReportRow> {
   /// The project.
   final String projectId;
 
-  /// Issues the next report. Returns an empty string once issued, otherwise the word key of the refusal.
-  Future<String> issue() => change('/projects/$projectId/periodic-reports', {});
+  /// Issues the next report, numbered [number] as Issue showed it, so a second press after a lost answer issues it once (findings row 685). Returns an empty
+  /// string once issued, otherwise the word key of the refusal.
+  Future<String> issue(int number) => change('/projects/$projectId/periodic-reports?number=$number', {});
 }
 
 /// What the next report takes: its number, and what waits for approval, which it shows as two lines.

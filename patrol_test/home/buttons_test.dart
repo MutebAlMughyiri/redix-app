@@ -175,7 +175,7 @@ void main() {
       final member = await Given.member(await Given.manager());
       await $.onMoreInfo(member);
       for (final button in [ProjectInfoScreen.exportTablesKey, ProjectInfoScreen.importFileKey, ProjectInfoScreen.archiveKey, ProjectInfoScreen.retrieveKey]) {
-        await $.reach($(button));
+        await $.goTo($(button));
         expect($.isEnabled(button), isFalse, reason: '$button');
       }
     });
