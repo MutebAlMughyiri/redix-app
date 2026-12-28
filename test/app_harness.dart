@@ -157,7 +157,7 @@ Map<String, String> wordsIn(String language) => {
     'expenses.total',
     'expenses.paymentMethod', 'expenses.account', 'expenses.noAccount', 'expenses.description',
     'expenses.send', 'expenses.saveDraft', 'expenses.sent', 'expenses.saved', 'expenses.noConnection', 'expenses.refused', 'expenses.unknownTable', 'expenses.invalidEntryId',
-    'expenses.entryExists', 'expenses.unknownSupplier', 'expenses.unknownPaymentMethod', 'expenses.accountNotOffered', 'expenses.unknownAttachment',
+    'expenses.entryExists', 'expenses.entryChangedSince', 'expenses.appTooOld', 'expenses.unknownSupplier', 'expenses.unknownPaymentMethod', 'expenses.accountNotOffered', 'expenses.unknownAttachment',
     'expenses.invalidDescription', 'expenses.invalidAmount',
     'expenses.unknownColumn', 'expenses.invalidColumnValue', 'expenses.requiredColumnMissing', 'suppliers.mostUsed',
     'expenses.invoiceAlreadyAttached',
