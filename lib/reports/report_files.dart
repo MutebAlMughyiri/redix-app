@@ -63,7 +63,10 @@ enum ReportFileKind {
   tables('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'projects.exportTables', Icons.table_rows_outlined, [FileHandling.save, FileHandling.share]),
 
   /// A project's archive (UC-073).
-  archive('json', 'application/json', 'projects.archive', Icons.archive_outlined, [FileHandling.save, FileHandling.share]);
+  archive('json', 'application/json', 'projects.archive', Icons.archive_outlined, [FileHandling.save, FileHandling.share]),
+
+  /// Every file of the VAT statement's expenses, as one ZIP (the owner, 28 Dec 2026, redix-app #113).
+  vatFiles('zip', 'application/zip', 'vat.files', Icons.folder_zip_outlined, [FileHandling.save, FileHandling.share]);
 
   const ReportFileKind(this.extension, this.mimeType, this.wordKey, this.icon, this.handings);
 

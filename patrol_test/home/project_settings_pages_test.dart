@@ -33,8 +33,7 @@ void main() {
       expect($(HomeScreen.accountsKey(id)), findsNothing);
       await $.swipeProjectSettings();
       expect($(HomeScreen.accountsKey(id)), findsOneWidget);
-      expect($.tester.widget<TextButton>(find.byKey(HomeScreen.vatKey(id))).onPressed, isNull, reason: 'the owner, 12 Nov 2026: grayed until the next release');
-      expect($.tester.widget<Tooltip>(find.ancestor(of: find.byKey(HomeScreen.vatKey(id)), matching: find.byType(Tooltip)).first).message, $.words.commonNextRelease, reason: 'findings row 536: a parked button says why it is gray');
+      expect($.tester.widget<TextButton>(find.byKey(HomeScreen.vatKey(id))).onPressed, isNotNull, reason: 'redix-app #113: whoever holds seeVat opens the VAT refund page');
       expect($(HomeScreen.contractsKey(id)), findsNothing);
 
       for (var page = 3; page <= $.projectSettingPageCount; page++) {

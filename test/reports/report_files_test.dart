@@ -155,7 +155,7 @@ void main() {
   });
 
   testWidgets('UC-057, D20: the VAT statement hands on its workbook for the period shown', (tester) async {
-    final (:api, :capture) = await openReports(tester, (api) {});
+    final (:api, :capture) = await openReports(tester, (api) => api.vatAnswer = vatStatementOf([1]));
     await act(tester, api, () => tester.pageBack());
     await openFromTheHome(tester, api, VatStatementScreen.pathOf('project-0'));
     final quarter = quarterOf(riyadhToday());

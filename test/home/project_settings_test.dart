@@ -43,6 +43,15 @@ void main() {
   int pageShown(WidgetTester tester, int pages) =>
       [for (var index = 0; index < pages; index++) tester.getSize(find.byKey(HomeScreen.settingsDotKey(project, index))).width].indexed.reduce((wide, dot) => dot.$2 > wide.$2 ? dot : wide).$1;
 
+  testWidgets('redix-app #113: without seeVat the VAT refund page\'s button shows gray, saying why, never hidden', (tester) async {
+    await openHome(tester, permissions: [for (final permission in managerAndFinance) if (permission != 'seeVat') permission]);
+
+    await swipeProjectSettings(tester);
+    await swipeProjectSettings(tester);
+    expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse);
+    expect(reasonOf(tester, HomeScreen.vatKey(project)), 'en permissions.needs «en permissions.seeVat»');
+  });
+
   testWidgets('redix-api #131, #208 R1: without seeing the reports, the expenses and the revenue, Reports, المصروفات and الإيرادات show gray, never hidden, and Contracts still opens', (tester) async {
     await openHome(tester, permissions: [for (final permission in managerAndFinance) if (!['seeReports', 'seeExpenses', 'seeRevenue'].contains(permission)) permission]);
 
@@ -91,7 +100,7 @@ void main() {
 
       await swipeProjectSettings(tester);
       expectPage(third, [first, second, fourth, fifth]);
-      expect(isEnabled(tester, HomeScreen.vatKey(project)), isFalse, reason: 'the owner, 12 Nov 2026: grayed until the next release');
+      expect(isEnabled(tester, HomeScreen.vatKey(project)), isTrue, reason: 'redix-app #113: whoever holds seeVat opens the VAT refund page');
       await swipeProjectSettings(tester);
       expectPage(fourth, [first, second, third, fifth]);
       await swipeProjectSettings(tester);
