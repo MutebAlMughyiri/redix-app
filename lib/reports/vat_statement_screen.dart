@@ -5,26 +5,35 @@ import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
 import '../format/date_format.dart';
+import '../format/number_format.dart';
+import '../format/parts_line.dart';
 import '../projects/project.dart';
+import '../ui/amount_line.dart';
+import '../ui/api_object_body.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
+import '../ui/refusal_text.dart';
+import '../ui/row_stripe.dart';
 import '../ui/screen_title.dart';
+import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'quarter_picker.dart';
 import 'report_files.dart';
 import 'report_file_buttons.dart';
-import 'year_chips.dart';
+import 'vat_statement.dart';
 
-/// How a period is chosen.
-enum _Mode { quarter, halfYear, custom }
-
-/// The كشف الضريبة for a quarter, a half-year or a custom period (UC-056): choosing the period and taking its Excel, whose VAT is a formula on each total (redix-api #96, D19, D20).
+/// The VAT refund page (UC-056, the owner, 28 Dec 2026, redix-app #113): a row of years, the quarters of the year chosen, which fill the days, the days themselves,
+/// then the period's approved purchases and contract payments, oldest first, with how many they are, their total and how many have no file, and the statement's
+/// workbook and its files' ZIP, both gray for an empty period. Read only, as the web's VAT refund page.
 class VatStatementScreen extends StatefulWidget {
-  /// The statement of [project], handed out through [files].
-  const VatStatementScreen({super.key, required this.project, required this.files});
+  /// The statement of [project], read through what [openStatement] opens and handed out through [files].
+  const VatStatementScreen({super.key, required this.project, required this.openStatement, required this.files});
 
   /// The project.
   final Project project;
+
+  /// Opens the statement this screen reads and disposes as it closes.
+  final VatStatement Function() openStatement;
 
   /// The way to its files.
   final ReportFiles files;
@@ -35,122 +44,156 @@ class VatStatementScreen extends StatefulWidget {
   /// The address of the screen for the project [projectId].
   static String pathOf(String projectId) => '/projects/$projectId/reports/vat';
 
-  /// The name the statement gives its files for [period], from its first to its last day (AC-32.2, D20).
+  /// The name the statement gives its files for [period], from its first to its last day (AC-32.2).
   static String fileNameOf((DateTime, DateTime) period) => 'vat-${apiDate(period.$1)}-${apiDate(period.$2)}';
 
-  /// The choice of a half-year.
-  static const halfYearKey = Key('vat.halfYear');
-
-  /// The choice of a custom period.
-  static const customKey = Key('vat.custom');
-
-  /// The first day of a custom period.
+  /// The first day of the period.
   static const fromKey = Key('vat.from');
 
-  /// The last day of a custom period.
+  /// The last day of the period.
   static const toKey = Key('vat.to');
 
-  /// The choice of the second half of the year.
-  static const secondHalfKey = Key('vat.h2');
+  /// The expense of the entry [number].
+  static Key rowKey(int number) => Key('vat.row.$number');
 
-  /// The choice of a quarter.
-  static const quarterKey = Key('vat.quarter');
+  /// How many expenses the period holds.
+  static const countKey = Key('vat.count');
 
-  /// The choice of the first half.
-  static const firstHalfKey = Key('vat.h1');
+  /// Their total.
+  static const totalKey = Key('vat.total');
 
-  /// The choice of the period: a quarter, a half year or custom dates.
-  static const modeKey = Key('vat.mode');
+  /// How many of them have no file.
+  static const withoutFilesKey = Key('vat.withoutFiles');
+
+  /// What it says of a period with no approved expense.
+  static const emptyKey = Key('vat.empty');
+
+  /// Why the statement cannot be shown: it needs every table seen (redix-api #106 R12).
+  static const refusalKey = Key('vat.refusal');
 
   @override
   State<VatStatementScreen> createState() => _VatStatementScreenState();
 }
 
 class _VatStatementScreenState extends State<VatStatementScreen> {
-  var _mode = _Mode.quarter;
+  late final _statement = widget.openStatement();
   late final _today = widget.project.todayBy(widget.files.clock);
-  late var _quarter = quarterStartOf(_today);
-  late var _secondHalf = _today.month > 6;
-  late var _from = quarterStartOf(_today);
-  late var _to = _today;
+  late var _year = _today.year;
+  late var _period = quarterOf(_today);
 
-  (DateTime, DateTime) get _period => switch (_mode) {
-    _Mode.quarter => quarterOf(_quarter),
-    _Mode.halfYear => (DateTime(_quarter.year, _secondHalf ? 7 : 1), DateTime(_quarter.year, _secondHalf ? 12 : 6, _secondHalf ? 31 : 30)),
-    _Mode.custom => (_from, _to),
-  };
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
 
-  /// Asks for a day from [first] on, starting at [current], and hands it to [onChosen].
-  Future<void> _pick(DateTime current, DateTime first, ValueChanged<DateTime> onChosen) async {
+  @override
+  void dispose() {
+    _statement.dispose();
+    super.dispose();
+  }
+
+  /// Reads the statement of the period, which only whoever sees every table may see (redix-api #106 R12), as the web's page asks it.
+  void _read() {
+    if (widget.project.seesEveryTable) {
+      _statement.readPeriod(_period.$1, _period.$2);
+    }
+  }
+
+  /// Shows the period [period] and reads its statement.
+  void _show((DateTime, DateTime) period) {
+    setState(() => _period = period);
+    _read();
+  }
+
+  /// Asks for a day from [first] on, starting at [current], and shows the period [periodOf] makes of it.
+  Future<void> _pick(DateTime current, DateTime first, (DateTime, DateTime) Function(DateTime day) periodOf) async {
     final chosen = await showDatePicker(context: context, initialDate: current, firstDate: first, lastDate: DateTime(DateTime.now().year + 1, 12, 31));
     if (chosen != null && mounted) {
-      setState(() => onChosen(chosen));
+      _show(periodOf(chosen));
     }
+  }
+
+  Widget _row(VatExpense expense, int index, Words words) => RowStripe(
+    index: index,
+    child: ListTile(
+      key: VatStatementScreen.rowKey(expense.number),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text(expense.description, key: VatStatementScreen.rowKey(expense.number).title),
+      subtitle: Text(
+        partsLine([words.entriesNumberOf.fill(['${expense.number}']), formatDate(expense.date), expense.party, expense.vatNumber]),
+        key: VatStatementScreen.rowKey(expense.number).subtitle,
+      ),
+      trailing: Text(formatMoney(expense.total), key: VatStatementScreen.rowKey(expense.number).trailing),
+    ),
+  );
+
+  /// The workbook and the ZIP of [statement], then its expenses with how many they are, their total and how many have no file. The workbook is gray without
+  /// DownloadVatStatement, then for an empty period, and the ZIP also while a file is missing, naming its entry, as the ZIP itself refuses (the owner, 28 Dec 2026).
+  Widget _statementOf(VatStatementFigures statement, Words words) {
+    final lacking = widget.project.wholeLacking(Permission.downloadVatStatement, words);
+    final fileReason = lacking.isEmpty && statement.expenses.isEmpty ? words.vatEmpty : lacking;
+    final filesReason = fileReason.isEmpty && statement.entryMissingAFile != 0 ? words.vatAttachmentMissing.fill(['${statement.entryMissingAFile}']) : fileReason;
+    final address = '/projects/${widget.project.id}/vat-statement?from=${apiDate(_period.$1)}&to=${apiDate(_period.$2)}';
+    final name = VatStatementScreen.fileNameOf(_period);
+    final theme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ReportFileButtons(files: widget.files, address: address, name: name, reason: fileReason, kinds: const [ReportFileKind.excel]),
+            ReportFileButtons(files: widget.files, address: address, name: name, reason: filesReason, kinds: const [ReportFileKind.vatFiles]),
+          ],
+        ),
+        if (statement.expenses.isEmpty)
+          Text(words.vatEmpty, key: VatStatementScreen.emptyKey, textAlign: TextAlign.center)
+        else ...[
+          for (final (index, expense) in statement.expenses.indexed) _row(expense, index, words),
+          const Divider(),
+          Text(words.reportsEntriesCount.fill(['${statement.count}']), key: VatStatementScreen.countKey, style: theme.bodySmall),
+          amountLine(VatStatementScreen.totalKey, words.reportsTotal, formatHeadlineMoney(statement.total, words), labelStyle: theme.titleSmall, amountStyle: theme.titleSmall),
+          Text(words.vatWithoutFiles.fill(['${statement.withoutFiles}']), key: VatStatementScreen.withoutFilesKey, style: theme.bodySmall),
+        ],
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final period = _period;
-    final from = apiDate(period.$1);
-    final to = apiDate(period.$2);
+    final refusal = widget.project.wholeLacking(Permission.seeVat, words);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.vatTitle, subject: widget.project.name)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SegmentedButton<_Mode>(
-            key: VatStatementScreen.modeKey,
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: _Mode.quarter, label: Text(words.vatQuarter, key: VatStatementScreen.quarterKey)),
-              ButtonSegment(value: _Mode.halfYear, label: Text(words.vatHalfYear, key: VatStatementScreen.halfYearKey)),
-              ButtonSegment(value: _Mode.custom, label: Text(words.vatCustom, key: VatStatementScreen.customKey)),
-            ],
-            selected: {_mode},
-            onSelectionChanged: (selected) => setState(() => _mode = selected.single),
-          ),
-          const SizedBox(height: 12),
-          switch (_mode) {
-            _Mode.quarter => QuarterPicker(start: _quarter, firstYear: widget.project.startDate.year, onChanged: (start) => setState(() => _quarter = start)),
-            _Mode.halfYear => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                YearChips(year: _quarter.year, firstYear: widget.project.startDate.year, onChanged: (year) => setState(() => _quarter = DateTime(year, _quarter.month))),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(key: VatStatementScreen.firstHalfKey, label: Text(words.vatH1, key: VatStatementScreen.firstHalfKey.label), selected: !_secondHalf, onSelected: (_) => setState(() => _secondHalf = false)),
-                    ChoiceChip(key: VatStatementScreen.secondHalfKey, label: Text(words.vatH2, key: VatStatementScreen.secondHalfKey.label), selected: _secondHalf, onSelected: (_) => setState(() => _secondHalf = true)),
-                  ],
-                ),
-              ],
+          if (refusal.isNotEmpty)
+            refusalText(context, refusal, VatStatementScreen.refusalKey)
+          else ...[
+            QuarterPicker(
+              year: _year,
+              period: _period,
+              firstYear: widget.project.startDate.year,
+              onYear: (year) => setState(() => _year = year),
+              onQuarter: _show,
             ),
-            _Mode.custom => Column(
-              spacing: 8,
-              children: [
-                PickerField(
-                  key: VatStatementScreen.fromKey,
-                  label: words.vatFrom,
-                  value: formatDate(_from),
-                  onTap: () => _pick(_from, DateTime(widget.project.startDate.year), (date) {
-                    _from = date;
-                    _to = _to.isBefore(date) ? date : _to;
-                  }),
-                ),
-                PickerField(key: VatStatementScreen.toKey, label: words.vatTo, value: formatDate(_to), onTap: () => _pick(_to, _from, (date) => _to = date)),
-              ],
+            const SizedBox(height: 12),
+            PickerField(
+              key: VatStatementScreen.fromKey,
+              label: words.vatFrom,
+              value: formatDate(_period.$1),
+              onTap: () => _pick(_period.$1, DateTime(widget.project.startDate.year), (day) => (day, _period.$2.isBefore(day) ? day : _period.$2)),
             ),
-          },
-          const SizedBox(height: 12),
-          ReportFileButtons(
-            files: widget.files,
-            address: '/projects/${widget.project.id}/vat-statement?from=$from&to=$to',
-            name: VatStatementScreen.fileNameOf(period),
-            reason: widget.project.wholeLacking(Permission.downloadVatStatement, Words.of(context)),
-            kinds: const [ReportFileKind.excel],
-          ),
+            const SizedBox(height: 8),
+            PickerField(key: VatStatementScreen.toKey, label: words.vatTo, value: formatDate(_period.$2), onTap: () => _pick(_period.$2, _period.$1, (day) => (_period.$1, day))),
+            const SizedBox(height: 12),
+            ApiObjectBody(object: _statement, builder: (statement) => _statementOf(statement, words)),
+          ],
         ],
       ),
     );

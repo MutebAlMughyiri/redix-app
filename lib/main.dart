@@ -60,6 +60,7 @@ import 'reports/periodic_report_screen.dart';
 import 'reports/periodic_reports.dart';
 import 'reports/report_files.dart';
 import 'reports/reports_screen.dart';
+import 'reports/vat_statement.dart';
 import 'reports/vat_statement_screen.dart';
 import 'projects/join_project_screen.dart';
 import 'projects/join_requests.dart';
@@ -432,6 +433,7 @@ class _RedixAppState extends State<RedixApp> {
         path: VatStatementScreen.path,
         builder: (context, state) => VatStatementScreen(
           project: _projectOf(state),
+          openStatement: () => VatStatement(widget.session, state.projectId),
           files: _reportFiles,
         ),
       ),

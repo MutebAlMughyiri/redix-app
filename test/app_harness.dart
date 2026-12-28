@@ -55,6 +55,19 @@ DateTime riyadhToday({Duration behind = Duration.zero}) {
   return DateTime(riyadh.year, riyadh.month, riyadh.day);
 }
 
+/// A VAT statement as the API answers it: the approved expenses numbered [numbers], each of 115, [withoutFiles] of them with no file, and [entryMissingAFile]
+/// naming the entry whose file is missing, 0 for none (redix-app #113).
+Map<String, Object> vatStatementOf(List<int> numbers, {int withoutFiles = 0, int entryMissingAFile = 0}) => {
+  'expenses': [
+    for (final number in numbers)
+      {'number': number, 'date': '2026-07-0$number', 'party': 'Supplier A', 'vatNumber': '300000000000003', 'description': 'Tiles $number', 'total': 115, 'files': 1},
+  ],
+  'count': numbers.length,
+  'total': 115 * numbers.length,
+  'withoutFiles': withoutFiles,
+  'entryMissingAFile': entryMissingAFile,
+};
+
 Map<String, String> wordsIn(String language) => {
   for (final key in [
     'app.title', 'app.version',
@@ -116,7 +129,7 @@ Map<String, String> wordsIn(String language) => {
     'projects.exportTables', 'projects.importFile', 'projects.importNothing',
     'columns.nameFile', 'columns.namePaymentMethod', 'columns.nameSupplier', 'columns.typeMovement', 'movement.minus', 'movement.plus',
     'home.hideDetails', 'home.showDetails',
-    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.accountsTotal', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.valueNotSet', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.quarter', 'vat.halfYear', 'vat.custom', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.h1', 'vat.h2', 'vat.from', 'vat.to', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
+    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.accountsTotal', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.valueNotSet', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.from', 'vat.to', 'vat.empty', 'vat.files', 'reports.total', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'notifications.addedToProject', 'emails.title', 'emails.explain', 'emails.line', 'emails.notProven', 'emails.save', 'emails.unknownKind', 'emails.loadFailed', 'emails.noConnection', 'emails.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
     'categories.title', 'categories.hint', 'categories.empty', 'categories.loadFailed', 'categories.noConnection', 'categories.refused',
@@ -172,6 +185,8 @@ Map<String, String> wordsIn(String language) => {
   'reports.tablesCount': '$language reports.tablesCount {0}',
   'tables.numbered': '$language tables.numbered {0}',
   'reports.entriesCount': '$language reports.entriesCount {0}',
+  'vat.withoutFiles': '$language vat.withoutFiles {0}',
+  'vat.attachmentMissing': '$language vat.attachmentMissing {0}',
   'share.attached': '$language share.attached {0}',
   'entries.numberFilterSet': '$language entries.numberFilterSet {0}',
   'settings.emailConfirm': '$language settings.emailConfirm {0}',
@@ -787,6 +802,12 @@ class FakeApi {
   /// What an item's report answers.
   /// The addresses item reports were read at: an item's, or one contract's (the owner, 12 Nov 2026).
   final itemReportReads = <String>[];
+
+  /// What the VAT statement of a period answers (redix-app #113).
+  var vatAnswer = <String, Object>{'expenses': <Map<String, Object>>[], 'count': 0, 'total': 0, 'withoutFiles': 0, 'entryMissingAFile': 0};
+
+  /// The addresses the VAT statement was read at, with their period.
+  final vatReads = <String>[];
 
   var itemReportAnswer = <String, Object>{'itemName': 'البلاط', 'categoryName': 'التشطيب', 'categoryHoldsOthers': true, 'total': 0, 'showsTablePercentages': false, 'builtIn': 'none', 'tables': <Map<String, Object>>[]};
 
@@ -2058,7 +2079,7 @@ class FakeApi {
       final row = entryRows.where((row) => row['id'] == segments[3]).firstOrNull;
       return _json(row == null ? const {'code': 'notFound'} : _answeredRow(row, segments[1]), row == null ? 404 : 200);
     }
-    if (const ['pdf', 'xlsx', 'json'].contains(segments.last)) {
+    if (const ['pdf', 'xlsx', 'json', 'zip'].contains(segments.last)) {
       sentFileReads.add(request.url.toString().replaceFirst('${request.url.scheme}://${request.url.authority}', ''));
       return http.Response.bytes(const [37, 80, 68, 70], 200);
     }
@@ -2073,6 +2094,10 @@ class FakeApi {
         periodicRows.insert(0, {'number': periodicRows.length + 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 100});
       }
       return _json(request.method == 'POST' ? periodicRows.first : periodicRows, 200);
+    }
+    if (segments.length == 3 && segments[2] == 'vat-statement') {
+      vatReads.add(request.url.toString().replaceFirst('${request.url.scheme}://${request.url.authority}', ''));
+      return _json(vatAnswer, 200);
     }
     if (segments.length == 3 && segments[2] == 'summary') {
       return heldSummary.future.then((_) => _json({...unwrittenFigures, ...summaryAnswer}, 200));

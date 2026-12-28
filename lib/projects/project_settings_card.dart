@@ -120,8 +120,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
         _button(HomeScreen.builtInKey(id, itemId), word, ItemReportScreen.pathOf(id, itemId), ItemReportScreen.path, builtIn: builtIn),
       _button(HomeScreen.suppliersKey(id), words.suppliersTitle, SuppliersScreen.pathOf(id), SuppliersScreen.path),
       _button(HomeScreen.accountsKey(id), words.accountsTitle, AccountsScreen.pathOf(id), AccountsScreen.path),
-      // Grayed until the next release works on it (the owner, 12 Nov 2026); VatStatementScreen and its route stay as they are.
-      _button(HomeScreen.vatKey(id), words.vatTitle, '', VatStatementScreen.path),
+      _button(HomeScreen.vatKey(id), words.vatTitle, VatStatementScreen.pathOf(id), VatStatementScreen.path),
       _button(HomeScreen.approvalsKey(id), words.approvalsTitle, ApprovalsScreen.pathOf(id), ApprovalsScreen.path),
       _button(HomeScreen.documentsKey(id), words.documentsTitle, DocumentsScreen.pathOf(id), DocumentsScreen.path),
       _button(HomeScreen.projectInfoKey(id), words.projectInfoTitle, ProjectInfoScreen.pathOf(id), ProjectInfoScreen.path),

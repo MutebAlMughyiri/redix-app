@@ -156,6 +156,7 @@ final List<Gate> _gates = [
   _tile('رأس المال on the home (redix-api #226 D9)', Permission.seePartnersEquity, (id) => HomeScreen.builtInKey(id, '$id-capital')),
   _tile('Suppliers on the home', Permission.seeSuppliers, HomeScreen.suppliersKey),
   _tile('Accounts on the home', Permission.seeAccounts, HomeScreen.accountsKey),
+  _tile('VAT refund on the home (redix-app #113)', Permission.seeVat, HomeScreen.vatKey),
   _tile('Approvals on the home', Permission.seeApprovals, HomeScreen.approvalsKey),
   _tile('Documents on the home', Permission.seeDocuments, HomeScreen.documentsKey),
   _tile('«سجل المشروع» on the home (redix-api #86)', Permission.seeProjectHistory, HomeScreen.projectHistoryKey),
@@ -310,7 +311,7 @@ final List<Gate> _gates = [
   (
     name: 'The VAT statement\'s working files',
     permission: Permission.downloadVatStatement,
-    arrange: _nothing,
+    arrange: (api) => api.vatAnswer = vatStatementOf([1]),
     steps: [_openProject, (tester, api, capture) => openFromTheHome(tester, api, VatStatementScreen.pathOf(_project))],
     control: _key(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(riyadhToday())), ReportFileKind.excel)),
   ),
@@ -456,11 +457,11 @@ void main() {
   List<String> without(Permission permission) => [for (final name in _every) if (name != permission.name) name];
 
   test('findings row 134, redix-api #208: every permission the app reads has a gate here; readProject is membership itself, chargeAnyAccount only widens the accounts '
-      'offered, seeOthersEntries only narrows the entries listed, seeVat waits on the parked VAT statement, approveSuppliers only says whether a quick-added supplier '
+      'offered, seeOthersEntries only narrows the entries listed, approveSuppliers only says whether a quick-added supplier '
       'waits, and the structure\'s, a contract\'s Delete\'s and describeEntries\' controls are the web\'s alone', () {
     final web = {for (final permission in Permission.values) if (permission.group == PermissionGroup.structure) permission, Permission.deleteContracts, Permission.describeEntries};
     expect({for (final gate in [..._gates, ..._appearances]) gate.permission},
-        Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.seeVat, Permission.approveSuppliers, ...web}));
+        Permission.values.toSet().difference({Permission.readProject, Permission.chargeAnyAccount, Permission.seeOthersEntries, Permission.approveSuppliers, ...web}));
   });
 
   for (final gate in _gates) {

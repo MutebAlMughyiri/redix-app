@@ -3218,8 +3218,14 @@ mixin WordGetters {
   /// The word `signIn.codeWrong`.
   String get signInCodeWrong => text('signIn.codeWrong');
 
+  /// The word `signIn.emailInvalid`.
+  String get signInEmailInvalid => text('signIn.emailInvalid');
+
   /// The word `signIn.emailOrMobile`.
   String get signInEmailOrMobile => text('signIn.emailOrMobile');
+
+  /// The word `signIn.emailTaken`.
+  String get signInEmailTaken => text('signIn.emailTaken');
 
   /// The word `signIn.fingerprint`.
   String get signInFingerprint => text('signIn.fingerprint');
@@ -3572,6 +3578,9 @@ mixin WordGetters {
   /// The word `transfers.to`.
   String get transfersTo => text('transfers.to');
 
+  /// The word `transfers.transferExists`.
+  String get transfersTransferExists => text('transfers.transferExists');
+
   /// The word `transfers.unknownAccount`.
   String get transfersUnknownAccount => text('transfers.unknownAccount');
 
@@ -3695,20 +3704,26 @@ mixin WordGetters {
   /// The word `users.unknownTable`.
   String get usersUnknownTable => text('users.unknownTable');
 
-  /// The word `vat.custom`.
-  String get vatCustom => text('vat.custom');
+  /// The word `vat.attachmentMissing`.
+  String get vatAttachmentMissing => text('vat.attachmentMissing');
+
+  /// The word `vat.date`.
+  String get vatDate => text('vat.date');
+
+  /// The word `vat.description`.
+  String get vatDescription => text('vat.description');
+
+  /// The word `vat.empty`.
+  String get vatEmpty => text('vat.empty');
+
+  /// The word `vat.files`.
+  String get vatFiles => text('vat.files');
 
   /// The word `vat.from`.
   String get vatFrom => text('vat.from');
 
-  /// The word `vat.h1`.
-  String get vatH1 => text('vat.h1');
-
-  /// The word `vat.h2`.
-  String get vatH2 => text('vat.h2');
-
-  /// The word `vat.halfYear`.
-  String get vatHalfYear => text('vat.halfYear');
+  /// The word `vat.party`.
+  String get vatParty => text('vat.party');
 
   /// The word `vat.q1`.
   String get vatQ1 => text('vat.q1');
@@ -3722,14 +3737,20 @@ mixin WordGetters {
   /// The word `vat.q4`.
   String get vatQ4 => text('vat.q4');
 
-  /// The word `vat.quarter`.
-  String get vatQuarter => text('vat.quarter');
-
   /// The word `vat.title`.
   String get vatTitle => text('vat.title');
 
   /// The word `vat.to`.
   String get vatTo => text('vat.to');
+
+  /// The word `vat.total`.
+  String get vatTotal => text('vat.total');
+
+  /// The word `vat.vatNumber`.
+  String get vatVatNumber => text('vat.vatNumber');
+
+  /// The word `vat.withoutFiles`.
+  String get vatWithoutFiles => text('vat.withoutFiles');
 
   /// The word `vatRate.changes`.
   String get vatRateChanges => text('vatRate.changes');
@@ -3767,11 +3788,20 @@ mixin WordGetters {
   /// The word `web.columns`.
   String get webColumns => text('web.columns');
 
+  /// The word `web.failed`.
+  String get webFailed => text('web.failed');
+
+  /// The word `web.forbidden`.
+  String get webForbidden => text('web.forbidden');
+
   /// The word `web.home`.
   String get webHome => text('web.home');
 
   /// The word `web.myAccount`.
   String get webMyAccount => text('web.myAccount');
+
+  /// The word `web.notFound`.
+  String get webNotFound => text('web.notFound');
 
   /// The word `web.pickFromMenu`.
   String get webPickFromMenu => text('web.pickFromMenu');
