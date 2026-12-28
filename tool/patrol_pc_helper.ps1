@@ -88,8 +88,9 @@ while ($true) {
       if ($body) { $mails | Remove-Item } else { $answer = '404 Not Found' }
     }
     # Keeps a setting, key=value, in the API's database through the program's own settings import, as setup.sh keeps an instance's (redix-app #129); /config answers it
-    # at once.
+    # at once. The program is named the Dev instance every Patrol run is on, since it refuses to start without one (redix-api 1.2.1).
     '/setting' {
+      $env:REDIX_Environment = 'Dev'
       $env:REDIX_Database__Path = $Database
       "REDIX_$([uri]::UnescapeDataString($query))" | & $Server settings import 2>&1 | Out-Null
       if ($LASTEXITCODE -ne 0) { $answer = '500 Internal Server Error' }
