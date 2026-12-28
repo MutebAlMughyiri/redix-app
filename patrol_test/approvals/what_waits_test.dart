@@ -116,7 +116,7 @@ void main() {
       final money = await Given.capitalMoney(manager, table);
       await Given.revenue(manager);
       await onApprovals($, manager);
-      await $.says(ApprovalsScreen.itemKey(money), 'C (رأس المال)');
+      await $.says(ApprovalsScreen.itemKey(money), 'C (${$.words.itemsCapital})');
       await $.says(ApprovalsScreen.kindKey(money), $.words.categoriesSidePartnersEquity);
     });
 

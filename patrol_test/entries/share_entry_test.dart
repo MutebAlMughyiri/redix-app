@@ -46,7 +46,7 @@ void main() {
       final table = await Given.capitalTable(manager, 'C');
       final entry = await Given.capitalMoney(manager, table, amount: 700);
       final text = await sharedTextOf($, manager, entry);
-      expect(text, allOf(contains('C (رأس المال)'), contains('700.00')));
+      expect(text, allOf(contains('C (${$.words.itemsCapital})'), contains('700.00')));
       expect(text, isNot(contains($.words.entrySharePaymentMethod)));
     });
 

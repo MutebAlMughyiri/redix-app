@@ -75,7 +75,7 @@ void main() {
       await $.goTo($(EntriesScreen.detailsKey(money)));
       expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(revenue))).data, contains($.words.categoriesSideRevenue));
       expect($.tester.widget<Text>(find.byKey(EntriesScreen.detailsKey(money))).data, contains($.words.categoriesSidePartnersEquity));
-      await $.says(EntriesScreen.rowKey(money).title, 'C (رأس المال)');
+      await $.says(EntriesScreen.rowKey(money).title, 'C (${$.words.itemsCapital})');
     });
 
     phoneCase('R8, R16, redix-app #104: the API searches the supplier and amount, Arabic spelling read as one, digits in either script', ($) async {
