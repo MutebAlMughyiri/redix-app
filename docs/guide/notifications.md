@@ -10,7 +10,7 @@
 
 Tap one to open what it is about: an entry that waits opens **Waiting for approval**; a decision on your entry opens that entry, to fix it if it was rejected. A decision on your project opens the project list, which says why. For the admin, a new project that waits for approval opens **Registered projects**.
 
-The list updates when you open these screens. The phone does not ring yet when the app is closed.
+The list updates when you open these screens, and the number when you come back to the app. The phone does not ring yet when the app is closed.
 
 ## العربية
 
@@ -20,4 +20,4 @@ The list updates when you open these screens. The phone does not ring yet when t
 
 اضغط إشعاراً لفتح ما يخصه: القيد المنتظر يفتح **بانتظار الاعتماد**، والقرار على قيدك يفتح ذلك القيد لتعدّله إن رُفض. والقرار على مشروعك يفتح قائمة المشاريع، وفيها السبب. وللمدير، المشروع الجديد الذي ينتظر موافقته يفتح **المشاريع المسجّلة**.
 
-تتحدث القائمة عند فتح هذه الشاشات. ولا يصل تنبيه إلى الهاتف بعد والتطبيق مغلق.
+تتحدث القائمة عند فتح هذه الشاشات، ويتحدث الرقم عند عودتك إلى التطبيق. ولا يصل تنبيه إلى الهاتف بعد والتطبيق مغلق.

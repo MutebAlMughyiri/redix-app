@@ -34,6 +34,29 @@ void main() {
     expect((badge.isLabelVisible, (badge.label! as Text).data), (true, '1'));
   });
 
+  testWidgets('UC-036: coming back to the screen, the bell counts what was told meanwhile (the owner, 28 Dec 2026)', (tester) async {
+    final api = FakeApi()..addProject('مشروع A');
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    await sendToBackground(tester, api);
+    api.addNotification();
+
+    await bringBack(tester, api);
+
+    final badge = tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label));
+    expect((badge.isLabelVisible, (badge.label! as Text).data), (true, '1'));
+  });
+
+  testWidgets('UC-036: going behind another app leaves the count as it was, until the app comes back', (tester) async {
+    final api = FakeApi()..addProject('مشروع A');
+    await pumpRedix(tester, api, stored: {'session': keptSession});
+    api.addNotification();
+
+    await sendToBackground(tester, api);
+
+    expect(tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label)).isLabelVisible, isFalse);
+    await bringBack(tester, api);
+  });
+
   testWidgets('the list says what happened, in which project, in the words of the phone', (tester) async {
     await openList(tester, (api) => api.addNotification(kind: 'entryRejected'));
 
