@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/summary_card.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
@@ -99,8 +99,8 @@ void main() {
       final money = await aProjectWithMoney();
       final entry = await Given.entry(money.manager, amount: 100, accountId: money.account);
       await $.onTheEntry(money.manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
       await $.fillAmount('175.25');
       await $.sendEntry();
       await $.messageShows('expenses.sent');

@@ -40,7 +40,7 @@ lib/
     attachments.dart        Keeps a project's files on the API, for an entry or a contract to name
     entry_file.dart         The file picked for an entry, why it could not be, and its id once the API keeps it, so it is kept once however often the entry is sent
     file_kind.dart          What a kept file is, by its content type, and the icon that shows it: the one owner of "is it a picture or a PDF" for whatever opens or lists a file
-    invoice_capture.dart    The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have
+    phone_files.dart        The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have
     picked_file.dart        What the camera or the files gave: a file, nothing when the person went back, or why neither
     picture_compression.dart A picture must be smaller than this many bytes to be kept: 1 MB, as the API counts it
   auth/
@@ -74,6 +74,7 @@ lib/
   entries/
     entry_description_dialog.dart  «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2)
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
+    add_entry_keys.dart     The keys of Add entry and of the parts it is built of, apart from the screen so each part reads them without importing it
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
     entries_count.dart      How many entries a search keeps of those the person sees, «عدد القيود: 12 من 48», read apart so the list never waits for it
@@ -352,7 +353,7 @@ A platform widget or package is used only through its owner here; a screen never
 | The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
 | Work done while offline | `http` | `Outbox` (`lib/offline/outbox.dart`) |
-| Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `lib/attachments/invoice_capture.dart` |
+| Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `PhoneFiles` (`lib/attachments/phone_files.dart`) |
 | The icon's menu, the home-screen widget | `quick_actions`, `home_widget` | `LauncherAddEntry` (`lib/launcher/launcher_add_entry.dart`) |
 
 ## Tests

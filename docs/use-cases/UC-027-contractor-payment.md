@@ -12,8 +12,8 @@
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| The contract | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | Its row sits under its item in the table sheet, the disabled ones left out |
-| Value, Paid, Remaining after this payment | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey` | A contract with no value yet shows no remaining |
+| The contract | `AddEntryKeys.tableKey`, `TablePicker.optionKey(id)` | Its row sits under its item in the table sheet, the disabled ones left out |
+| Value, Paid, Remaining after this payment | `AddEntryKeys.valueKey`, `paidKey`, `remainingKey` | A contract with no value yet shows no remaining |
 | Waiting for approval | `pendingKey` | Shows when anything waits, and counts in what remains |
 | The bar | `progressKey` | Gone for a contract with no value yet |
 | The alert | `overrunKey` | Shows when this payment goes beyond the value; saving still works |

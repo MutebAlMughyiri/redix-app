@@ -7,7 +7,7 @@ import '../auth/permission.dart';
 import '../attachments/picked_file.dart';
 import '../projects/project.dart';
 import '../words/words.dart';
-import '../entries/add_entry_screen.dart';
+import '../entries/add_entry_keys.dart';
 import '../ui/part_keys.dart';
 import '../ui/reasoned_button.dart';
 import '../ui/app_color.dart';
@@ -42,17 +42,17 @@ class InvoiceSection extends StatelessWidget {
   Widget _preview(BuildContext context, Words words) {
     final theme = Theme.of(context);
     if (!file.isNone && !file.isPdf) {
-      return Image.memory(file.bytes, key: AddEntryScreen.invoicePictureKey, fit: BoxFit.cover);
+      return Image.memory(file.bytes, key: AddEntryKeys.invoicePictureKey, fit: BoxFit.cover);
     }
     return ColoredBox(
       color: AppColor.mutedSurface.of(context),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (!file.isNone) ...[Icon(Icons.picture_as_pdf_outlined, key: AddEntryScreen.invoiceNameKey.icon), const SizedBox(height: 4)],
+          if (!file.isNone) ...[Icon(Icons.picture_as_pdf_outlined, key: AddEntryKeys.invoiceNameKey.icon), const SizedBox(height: 4)],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(file.isNone ? emptyLabel : file.name, key: AddEntryScreen.invoiceNameKey, style: theme.textTheme.bodySmall, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
+            child: Text(file.isNone ? emptyLabel : file.name, key: AddEntryKeys.invoiceNameKey, style: theme.textTheme.bodySmall, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -87,9 +87,9 @@ class InvoiceSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    reasonedButton(OutlinedButton.new, AddEntryScreen.cameraKey, file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, onCamera, reason: attaching),
+                    reasonedButton(OutlinedButton.new, AddEntryKeys.cameraKey, file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, onCamera, reason: attaching),
                     const SizedBox(height: 8),
-                    reasonedButton(OutlinedButton.new, AddEntryScreen.filesKey, words.attachmentsPickFile, onFiles, reason: attaching),
+                    reasonedButton(OutlinedButton.new, AddEntryKeys.filesKey, words.attachmentsPickFile, onFiles, reason: attaching),
                   ],
                 ),
               ),
@@ -97,7 +97,7 @@ class InvoiceSection extends StatelessWidget {
         ),
         if (message.isNotEmpty) ...[
           const SizedBox(height: 8),
-          refusalText(context, words.text(message), AddEntryScreen.invoiceMessageKey),
+          refusalText(context, words.text(message), AddEntryKeys.invoiceMessageKey),
         ],
       ],
     );

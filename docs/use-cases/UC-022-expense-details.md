@@ -15,23 +15,23 @@ An entry is asked its table's columns, in the order of its item's set, each unde
 | Element | `Key` | Does |
 | --- | --- | --- |
 | The title, and the project's name under it | `ScreenTitle` | إضافة قيد, or تعديل when an entry opens to change |
-| The file | `AddEntryScreen.cameraKey`, `filesKey`, `invoiceNameKey` | UC-021: under its column's name |
-| The description | `AddEntryScreen.descriptionKey` | Where the set has it; a deduction says why here |
-| Table | `AddEntryScreen.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's tables and contracts under it. The field shows the table and then its item in brackets, Contractor A (دفعات العظم) (the owner, 7 Nov 2026), or one name when the two are the same. Its set's columns are read when the set changes; another table of the same set keeps what was typed |
+| The file | `AddEntryKeys.cameraKey`, `filesKey`, `invoiceNameKey` | UC-021: under its column's name |
+| The description | `AddEntryKeys.descriptionKey` | Where the set has it; a deduction says why here |
+| Table | `AddEntryKeys.tableKey`, `TablePicker.optionKey(id)` | A sheet of every table on offer, by category: each item's tables and contracts under it. The field shows the table and then its item in brackets, Contractor A (دفعات العظم) (the owner, 7 Nov 2026), or one name when the two are the same. Its set's columns are read when the set changes; another table of the same set keeps what was typed |
 | Searching the tables, and nothing matching | `TablePicker.searchKey`, `noMatchKey` | Keeps every table of an item whose name holds what was typed, and any table whose own name does, in one spelling |
-| Date | `AddEntryScreen.dateKey` | Starts at today and picks within the project's period; sent as `date` |
-| Supplier, and what is known of it | `AddEntryScreen.supplierKey`, `supplierDetailsKey` | Where the set has it: opens `SupplierPicker`, with its quick add (UC-018, UC-019) |
-| A list's column | `AddEntryScreen.columnKey(key)`, `columnOptionKey(key, choiceId)` | A dropdown of the list's choices still offered |
-| The movement type | `AddEntryScreen.movementKey`, `movementChoiceKey(movement)`, why refused `movementErrorKey` | Radio buttons «إضافة مبلغ» and «سحب مبلغ», with «بدون» first and chosen where the table does not require it; none chosen on a new entry; labelled by its column (redix-api #211 D2, findings row 517) |
-| The contract's figures, inside or outside | `AddEntryScreen.valueKey`, `paidKey`, `remainingKey`, `insideKey`, `outsideKey` | A payment's (UC-027) |
-| Amount | `AddEntryScreen.amountKey` | Labelled by its column; typed above zero (redix-api UC-013) |
-| Any other value's column | `AddEntryScreen.columnKey(key)` | `ColumnValueField`, by what it holds; marked `*` when required, and in red when refused |
-| A column list not read | `AddEntryScreen.messageKey` | |
+| Date | `AddEntryKeys.dateKey` | Starts at today and picks within the project's period; sent as `date` |
+| Supplier, and what is known of it | `AddEntryKeys.supplierKey`, `supplierDetailsKey` | Where the set has it: opens `SupplierPicker`, with its quick add (UC-018, UC-019) |
+| A list's column | `AddEntryKeys.columnKey(key)`, `columnOptionKey(key, choiceId)` | A dropdown of the list's choices still offered |
+| The movement type | `AddEntryKeys.movementKey`, `movementChoiceKey(movement)`, why refused `movementErrorKey` | Radio buttons «إضافة مبلغ» and «سحب مبلغ», with «بدون» first and chosen where the table does not require it; none chosen on a new entry; labelled by its column (redix-api #211 D2, findings row 517) |
+| The contract's figures, inside or outside | `AddEntryKeys.valueKey`, `paidKey`, `remainingKey`, `insideKey`, `outsideKey` | A payment's (UC-027) |
+| Amount | `AddEntryKeys.amountKey` | Labelled by its column; typed above zero (redix-api UC-013) |
+| Any other value's column | `AddEntryKeys.columnKey(key)` | `ColumnValueField`, by what it holds; marked `*` when required, and in red when refused |
+| A column list not read | `AddEntryKeys.messageKey` | |
 | An account | `AccountField.accountKey(id)`, its heading `headingKey`, why refused `errorKey` | The offered accounts, in every table (redix-api #193 R60); the only one is already chosen |
 | Holds nothing, or none the method pays from | `AccountField.noAccountKey`, `noAccountForMethodKey` | |
 | A payment method | `PaymentMethodField.paymentMethodKey(id)` | The active ones; where it is optional «بدون» takes it back |
-| Send for approval, Save draft | `AddEntryScreen.sendKey`, `draftKey` | |
-| Why refused, and what was saved | `AddEntryScreen.messageKey`, a message | |
+| Send for approval, Save draft | `AddEntryKeys.sendKey`, `draftKey` | |
+| Why refused, and what was saved | `AddEntryKeys.messageKey`, a message | |
 | A list not read, and try again | `PaymentChoices.listMessageKey`, `retryKey` | |
 
 `SupplierPicker` gains its title, `SupplierPicker.mostUsedKey`, while nothing is typed and once something was used.

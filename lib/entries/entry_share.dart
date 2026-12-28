@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../api.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
@@ -35,11 +35,11 @@ abstract final class EntryShare {
   ].join('\n');
 
   /// Hands [entry]'s text, and nothing else, to the phone's share sheet through [capture] (R2, R5).
-  static Future<void> share(InvoiceCapture capture, Project project, EntryRow entry, Words words) => capture.shareText(textOf(project, entry, words));
+  static Future<void> share(PhoneFiles capture, Project project, EntryRow entry, Words words) => capture.shareText(textOf(project, entry, words));
 
   /// Reads the entry [entryId] through [opened], made for this share alone since the page that saved it has closed, shares it and disposes [opened]: what the message
   /// after saving offers (R1), whichever list the entry would show in (findings row 207). An entry that cannot be read shares nothing.
-  static Future<void> shareSaved(InvoiceCapture capture, Project project, OpenedEntry opened, String entryId, Words words) async {
+  static Future<void> shareSaved(PhoneFiles capture, Project project, OpenedEntry opened, String entryId, Words words) async {
     await opened.open(entryId);
     if (!opened.value.isNone) {
       await share(capture, project, opened.value, words);

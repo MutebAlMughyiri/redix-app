@@ -9,7 +9,7 @@ import 'package:redix/reports/summary.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/home/summary_card.dart';
 import 'package:redix/projects/project_info_screen.dart';
@@ -59,7 +59,7 @@ void main() {
     phoneCase('with recordEntries, Add entry opens', ($) async {
       final member = await onTheHomeHolding($, [Permission.recordEntries]);
       await $.tapOn(HomeScreen.addEntryKey(member.projectId));
-      await $.reach($(AddEntryScreen.tableKey));
+      await $.reach($(AddEntryKeys.tableKey));
     });
 
     phoneCase('redix-api #131, #208 R3: with seeReports, seeExpenses and seeRevenue, Reports, المصروفات and الإيرادات open', ($) async {

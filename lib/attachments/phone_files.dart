@@ -16,9 +16,9 @@ import '../config/app_config.dart';
 import 'picture_compression.dart';
 
 /// The phone's camera, files, printer and share sheet, as the app reaches them: the one place that touches them, so a test can stand in for hardware it does not have.
-class InvoiceCapture {
+class PhoneFiles {
   /// The phone's own camera and files.
-  const InvoiceCapture();
+  const PhoneFiles();
 
   /// Opens the camera, whose scanner finds and crops the invoice (FR-10), and answers the picture under 1 MB (NFR-06). A phone that cannot, or a person who refused the camera, gets why, and picks from their files instead.
   Future<PickedFile> fromCamera() async {

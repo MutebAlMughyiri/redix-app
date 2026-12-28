@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/screen_title.dart';
@@ -26,9 +26,9 @@ void main() {
       final entry = await Given.revenue(manager, amount: 300);
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
-      expect($.typed(AddEntryScreen.amountKey), '300');
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
+      expect($.typed(AddEntryKeys.amountKey), '300');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       expect(await Given.waitingIds(manager), [entry]);
@@ -39,19 +39,19 @@ void main() {
       final entry = await Given.entry(manager);
       await Given.entryRejected(manager, entry, reason: 'الصورة غير واضحة');
       await $.onTheEntry(manager, entry);
-      await $.says(AddEntryScreen.rejectionKey, '${$.words.entriesReason}: الصورة غير واضحة');
+      await $.says(AddEntryKeys.rejectionKey, '${$.words.entriesReason}: الصورة غير واضحة');
     });
 
     phoneCase('redix-app #90: tapping an entry opens it read only, with its photo and every value', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager, amount: 150, notes: 'دفعة أولى');
       await $.onTheEntry(manager, entry);
-      await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
-      await $.goTo($(AddEntryScreen.amountKey));
-      expect($.typed(AddEntryScreen.amountKey), '150');
-      await $.tester.tap(find.byKey(AddEntryScreen.amountKey), warnIfMissed: false);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesPendingApproval);
+      await $.goTo($(AddEntryKeys.amountKey));
+      expect($.typed(AddEntryKeys.amountKey), '150');
+      await $.tester.tap(find.byKey(AddEntryKeys.amountKey), warnIfMissed: false);
       await $.pumpAndSettle();
-      expect(holdsFocus(AddEntryScreen.amountKey), isFalse);
+      expect(holdsFocus(AddEntryKeys.amountKey), isFalse);
     });
 
     phoneCase('redix-app #90: تعديل turns it into the form, keeping the photo, and saving does not send the file twice', ($) async {
@@ -61,16 +61,16 @@ void main() {
       final account = await Given.account(manager);
       await $.onAddEntry(manager);
       await $.pickTable(table.tableId);
-      await $.tapOn(AddEntryScreen.cameraKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.cameraKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.fillAmount('1075');
       await $.choosePayment(manager, account);
       await $.saveDraft();
       await $.messageShows('expenses.saved');
       final entry = (await Given.entries(manager)).single['id'] as String;
       await $.tapOn(EntriesScreen.rowKey(entry));
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.invoicePictureKey));
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.invoicePictureKey));
       await $.sendEntry();
       await $.messageShows('expenses.sent');
     });
@@ -81,9 +81,9 @@ void main() {
       final entry = await Given.contractorPayment(manager, contract);
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
+      await $.tapOn(AddEntryKeys.changeKey);
       await $.says(ScreenTitle.titleKey, $.words.entriesEdit);
-      await $.saysContaining(AddEntryScreen.tableKey.field.label, contract.name);
+      await $.saysContaining(AddEntryKeys.tableKey.field.label, contract.name);
     });
 
     phoneCase('saving goes to that entry, with its id, file and figures', ($) async {
@@ -91,7 +91,7 @@ void main() {
       final entry = await Given.entry(manager);
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
+      await $.tapOn(AddEntryKeys.changeKey);
       await $.fillAmount('175');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
@@ -106,8 +106,8 @@ void main() {
       final account = await Given.account(manager);
       final entry = await Given.entry(member, accountId: account);
       await $.onTheEntry(manager, entry);
-      await $.reach($(AddEntryScreen.changeKey));
-      expect($.isEnabled(AddEntryScreen.changeKey), isTrue);
+      await $.reach($(AddEntryKeys.changeKey));
+      expect($.isEnabled(AddEntryKeys.changeKey), isTrue);
     });
 
     phoneCase('redix-api #110: every kind of entry opens in Add entry to change or fix', ($) async {
@@ -116,18 +116,18 @@ void main() {
       final entry = await Given.capitalMoney(manager, table, amount: 700);
       await Given.entryRejected(manager, entry);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
-      expect($.typed(AddEntryScreen.amountKey), '700');
-      await $.saysContaining(AddEntryScreen.tableKey.field.label, 'C');
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
+      expect($.typed(AddEntryKeys.amountKey), '700');
+      await $.saysContaining(AddEntryKeys.tableKey.field.label, 'C');
     });
 
     phoneCase('redix-app #90: whoever approves finds اعتماد on a waiting entry, and it approves it', ($) async {
       final manager = await Given.manager();
       final entry = await Given.entry(manager);
       await $.onTheEntry(manager, entry);
-      await $.tapOn(AddEntryScreen.approveKey);
-      await $.until(() => find.byKey(AddEntryScreen.statusKey).evaluate().isEmpty);
+      await $.tapOn(AddEntryKeys.approveKey);
+      await $.until(() => find.byKey(AddEntryKeys.statusKey).evaluate().isEmpty);
       expect(await Given.waitingIds(manager), isEmpty);
     });
 
@@ -137,9 +137,9 @@ void main() {
       final account = await Given.account(manager);
       final entry = await Given.entry(member, accountId: account);
       await $.onTheEntry(member, entry);
-      await $.reach($(AddEntryScreen.changeKey));
-      expect($.isEnabled(AddEntryScreen.changeKey), isFalse);
-      await $.reach($(AddEntryScreen.cannotChangeKey));
+      await $.reach($(AddEntryKeys.changeKey));
+      expect($.isEnabled(AddEntryKeys.changeKey), isFalse);
+      await $.reach($(AddEntryKeys.cannotChangeKey));
     });
 
     phoneCase('redix-app #90 D4: someone else\'s entry offers تعديل grayed', ($) async {
@@ -147,9 +147,9 @@ void main() {
       final entry = await Given.entry(manager);
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       await $.onTheEntry(member, entry);
-      await $.reach($(AddEntryScreen.changeKey));
-      expect($.isEnabled(AddEntryScreen.changeKey), isFalse);
-      await $.says(AddEntryScreen.cannotChangeKey, $.words.expensesNotYourEntry);
+      await $.reach($(AddEntryKeys.changeKey));
+      expect($.isEnabled(AddEntryKeys.changeKey), isFalse);
+      await $.says(AddEntryKeys.cannotChangeKey, $.words.expensesNotYourEntry);
     });
 
     phoneCase('an approved entry\'s تعديل is grayed, saying it does not change', ($) async {
@@ -157,9 +157,9 @@ void main() {
       final entry = await Given.entry(manager);
       await Given.entriesApproved(manager, [entry]);
       await $.onTheEntry(manager, entry);
-      await $.reach($(AddEntryScreen.changeKey));
-      expect($.isEnabled(AddEntryScreen.changeKey), isFalse);
-      await $.says(AddEntryScreen.cannotChangeKey, $.words.expensesEntryApproved);
+      await $.reach($(AddEntryKeys.changeKey));
+      expect($.isEnabled(AddEntryKeys.changeKey), isFalse);
+      await $.says(AddEntryKeys.cannotChangeKey, $.words.expensesEntryApproved);
     });
 
     phoneCase('redix-app #90: اعتماد is gray for whoever may not approve', ($) async {
@@ -167,8 +167,8 @@ void main() {
       final entry = await Given.entry(manager);
       final member = await Given.member(manager, permissions: [Permission.recordEntries]);
       await $.onTheEntry(member, entry);
-      await $.reach($(AddEntryScreen.approveKey));
-      expect($.isEnabled(AddEntryScreen.approveKey), isFalse);
+      await $.reach($(AddEntryKeys.approveKey));
+      expect($.isEnabled(AddEntryKeys.approveKey), isFalse);
     });
 
     phoneCase('redix-app #90: a refused approval from here says why and keeps the entry open', ($) async {
@@ -176,10 +176,10 @@ void main() {
       final entry = await Given.entry(manager);
       await $.onTheEntry(manager, entry);
       await Given.entriesApproved(manager, [entry]);
-      await $.tapOn(AddEntryScreen.approveKey);
+      await $.tapOn(AddEntryKeys.approveKey);
       await $.messageShows('approvals.entryNotPending');
-      expect($(AddEntryScreen.statusKey), findsOneWidget);
-      expect(enabled($, AddEntryScreen.approveKey), isTrue);
+      expect($(AddEntryKeys.statusKey), findsOneWidget);
+      expect(enabled($, AddEntryKeys.approveKey), isTrue);
     });
 
     phoneCase('redix-api #208 R1, R6: the author of a draft without sendEntries and deleteEntries finds إرسال and حذف gray', ($) async {
@@ -188,7 +188,7 @@ void main() {
       final member = await Given.member(manager, permissions: [Permission.recordEntries, Permission.chargeAnyAccount]);
       final draft = await Given.entry(member, sent: false, accountId: account);
       await $.onTheEntry(member, draft);
-      for (final key in [AddEntryScreen.sendDraftKey, AddEntryScreen.removeKey]) {
+      for (final key in [AddEntryKeys.sendDraftKey, AddEntryKeys.removeKey]) {
         await $.reach($(key));
         expect($.isEnabled(key), isFalse, reason: '$key');
       }

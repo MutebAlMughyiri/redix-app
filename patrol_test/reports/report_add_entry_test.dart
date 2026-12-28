@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_report_screen.dart';
@@ -25,8 +25,8 @@ void main() {
       final purchase = await Given.firstPurchaseTable(manager);
       await $.fromTheHome(manager, HomeScreen.builtInKey(manager.projectId, await Given.itemNamed(manager, 'رأس المال')));
       await $.tapOn(ItemReportScreen.addEntryKey);
-      await $.says(AddEntryScreen.tableKey.field.label, 'Partner A (${$.words.itemsCapital})');
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.says(AddEntryKeys.tableKey.field.label, 'Partner A (${$.words.itemsCapital})');
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.optionKey(partnerB)));
       expect($(TablePicker.optionKey(purchase.tableId)), findsNothing);
     });
@@ -37,8 +37,8 @@ void main() {
       final capital = await Given.capitalTable(manager, 'Partner A');
       await $.fromTheHome(manager, HomeScreen.itemReportsKey(manager.projectId, SummarySide.expenses));
       await $.tapOn(ItemReportsScreen.addEntryKey);
-      await $.saysContaining(AddEntryScreen.tableKey.field.label, table.itemName);
-      await $.tapOn(AddEntryScreen.tableKey);
+      await $.saysContaining(AddEntryKeys.tableKey.field.label, table.itemName);
+      await $.tapOn(AddEntryKeys.tableKey);
       await $.reach($(TablePicker.searchKey));
       expect($(TablePicker.optionKey(capital)), findsNothing);
     });

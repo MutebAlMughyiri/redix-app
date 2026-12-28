@@ -13,7 +13,7 @@ import '../accounts/offered_accounts.dart';
 import '../attachments/attachment_screen.dart';
 import '../attachments/attachments.dart';
 import '../attachments/file_kind.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../config/app_config.dart';
 import '../contractor_payments/contract_figures.dart';
@@ -41,6 +41,7 @@ import '../ui/form_section.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
 import '../words/words.dart';
+import 'add_entry_keys.dart';
 import 'entry_tables.dart';
 import 'movement_type.dart';
 import 'table_picker.dart';
@@ -135,7 +136,7 @@ class AddEntryScreen extends StatefulWidget {
   final Attachments attachments;
 
   /// The phone's camera and files.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   /// Makes the entry read by its id: an entry read only says where it stands and offers what can be done to it from it, whichever list opened it (findings row 201), and
   /// a recorded one is shared from it. Each page makes its own, so a page opened over it, from a notification, never shows or acts on another entry (findings row 684).
@@ -164,142 +165,6 @@ class AddEntryScreen extends StatefulWidget {
 
   /// The route of a new entry in the project [projectId] with the shared file.
   static String sharedPathOf(String projectId) => '/projects/$projectId/entries/new?shared=1';
-
-  /// The button that opens the camera.
-  static const cameraKey = Key('addEntry.camera');
-
-  /// The button that opens the phone's files.
-  static const filesKey = Key('addEntry.files');
-
-  /// The picture of the file taken.
-  static const invoicePictureKey = Key('addEntry.invoicePicture');
-
-  /// The name of the file taken, or what to take.
-  static const invoiceNameKey = Key('addEntry.invoiceName');
-
-  /// The line that says why the file was not taken.
-  static const invoiceMessageKey = Key('addEntry.invoiceMessage');
-
-  /// The line of the file [attachmentId] on an entry read only, which opens it (redix-app #115, AC-49.10).
-  static Key fileKey(String attachmentId) => Key('addEntry.file.$attachmentId');
-
-  /// Why the entry being changed was rejected.
-  static const rejectionKey = Key('addEntry.rejection');
-
-  /// The table.
-  static const tableKey = Key('addEntry.table');
-
-  /// The supplier.
-  static const supplierKey = Key('addEntry.supplier');
-
-  /// What is wrong with it.
-  static const supplierErrorKey = Key('addEntry.supplierError');
-
-  /// What is known of that supplier.
-  static const supplierDetailsKey = Key('addEntry.supplierDetails');
-
-  /// The date.
-  static const dateKey = Key('addEntry.date');
-
-  /// «وقت الإدخال», when an opened entry was entered (findings row 416).
-  static const enteredAtKey = Key('addEntry.enteredAt');
-
-  /// «نوع الحركة».
-  static const movementKey = Key('addEntry.movement');
-
-  /// The choice of [movement] in it.
-  static Key movementChoiceKey(MovementType movement) => Key('addEntry.movement.${movement.name}');
-
-  /// What is wrong with it.
-  static const movementErrorKey = Key('addEntry.movementError');
-
-  /// The amount.
-  static const amountKey = Key('addEntry.amount');
-
-  /// The contract's value.
-  static const valueKey = Key('addEntry.value');
-
-  /// What was paid on the contract.
-  static const paidKey = Key('addEntry.paid');
-
-  /// What waits for approval on the contract, when anything does.
-  static const pendingKey = Key('addEntry.pending');
-
-  /// What remains of the contract after this payment.
-  static const remainingKey = Key('addEntry.remaining');
-
-  /// The bar of how much of the contract is reached.
-  static const progressKey = Key('addEntry.progress');
-
-  /// The warning that this payment goes beyond the contract's value.
-  static const overrunKey = Key('addEntry.overrun');
-
-  /// Inside the contract, on the switch of what a payment is.
-  static const insideKey = Key('addEntry.inside');
-
-  /// Outside the contract, on the same switch.
-  static const outsideKey = Key('addEntry.outside');
-
-  /// The line that says what outside the contract means.
-  static const outsideExplainKey = Key('addEntry.outsideExplain');
-
-  /// «الوصف», the entry's one description (redix-api #129 D1).
-  static const descriptionKey = Key('addEntry.description');
-
-  /// The button that sends it for approval.
-  static const sendKey = Key('addEntry.send');
-
-  /// The button that saves it as a draft.
-  static const draftKey = Key('addEntry.draft');
-
-  /// The line that says why it was refused.
-  static const messageKey = Key('addEntry.message');
-
-  /// The line that says a list the form needs, or the table's columns, could not be read.
-  static const listMessageKey = Key('addEntry.listMessage');
-
-  /// The button that reads them again.
-  static const retryKey = Key('addEntry.retry');
-
-  /// The field of the column [key] that keeps a value of its own (redix-api #129).
-  static Key columnKey(String key) => Key('addEntry.column.$key');
-
-  /// The section asking which table the entry goes into.
-  static const forSectionKey = Key('addEntry.forSection');
-
-  /// The section asking the table's columns.
-  static const columnsSectionKey = Key('addEntry.columnsSection');
-
-  /// The choice [choiceId] of the list column [key].
-  static Key columnOptionKey(String key, String choiceId) => Key('addEntry.columnOption.$key.$choiceId');
-
-  /// The choice of inside the contract or outside it.
-  static const kindKey = Key('addEntry.kind');
-
-  /// Where an entry read only stands, in its status's color (redix-app #90).
-  static const statusKey = Key('addEntry.status');
-
-  /// The button turning an entry read only into the form: تعديل, or تصحيح once rejected.
-  static const changeKey = Key('addEntry.change');
-
-  /// The line saying why an entry read only cannot be changed.
-  static const cannotChangeKey = Key('addEntry.cannotChange');
-
-  /// The button sending a draft read only for approval.
-  static const sendDraftKey = Key('addEntry.sendDraft');
-
-  /// The button removing an approved entry softly, which reads حذف (the owner, 9 Nov 2026; redix-api #119).
-  static const removeKey = Key('addEntry.remove');
-
-  /// «تعديل الوصف», changing the description alone, an approved entry's too, gray without «وصف القيود» (AC-50.2, redix-api findings row 525); its field is
-  /// [PartKeys.field].
-  static const describeKey = Key('addEntry.describe');
-
-  /// The button approving an entry read only that waits, beside تعديل; grayed for whoever may not approve (the owner, 9 Nov 2026).
-  static const approveKey = Key('addEntry.approve');
-
-  /// The title bar's button sharing an entry read only (redix-app #83).
-  static const shareKey = Key('addEntry.share');
 
   @override
   State<AddEntryScreen> createState() => _AddEntryScreenState();
@@ -585,19 +450,19 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   /// Which table it goes into, and why it was rejected or when it was entered.
   List<Widget> _whatItIsFor(Words words) => [
-    if (widget.rejectionReason.isNotEmpty) refusalText(context, labelled(words.entriesReason, widget.rejectionReason), AddEntryScreen.rejectionKey),
-    TablePicker(key: AddEntryScreen.tableKey, tables: widget.tables, chosen: _table, onChanged: _chooseTable, keeps: widget.scope.holds),
-    if (!_row.isNone) Text(labelled(words.entriesEnteredAt, formatMoment(widget.project.clockOf(_row.enteredAt))), key: AddEntryScreen.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
+    if (widget.rejectionReason.isNotEmpty) refusalText(context, labelled(words.entriesReason, widget.rejectionReason), AddEntryKeys.rejectionKey),
+    TablePicker(key: AddEntryKeys.tableKey, tables: widget.tables, chosen: _table, onChanged: _chooseTable, keeps: widget.scope.holds),
+    if (!_row.isNone) Text(labelled(words.entriesEnteredAt, formatMoment(widget.project.clockOf(_row.enteredAt))), key: AddEntryKeys.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
   ];
 
   /// The field of [column], by what it holds (redix-api #193, R15).
   Widget _field(ProjectColumn column, Words words) {
     void draw() => setState(() {});
     return switch (column.holds) {
-      ColumnHolds.entryDate => PickerField(key: AddEntryScreen.dateKey, label: _table.labelOf(column), value: formatDate(_date), onTap: () => _chooseDate(_date, (date) => _date = date)),
+      ColumnHolds.entryDate => PickerField(key: AddEntryKeys.dateKey, label: _table.labelOf(column), value: formatDate(_date), onTap: () => _chooseDate(_date, (date) => _date = date)),
       ColumnHolds.movement => _movementField(column, words),
       ColumnHolds.entryAmount => _amountField(column),
-      ColumnHolds.description => _textField(AddEntryScreen.descriptionKey, _description, column, maxLines: 2),
+      ColumnHolds.description => _textField(AddEntryKeys.descriptionKey, _description, column, maxLines: 2),
       ColumnHolds.supplier => _supplierField(column, words),
       ColumnHolds.paymentMethod => PaymentMethodField(
         choice: _payment,
@@ -642,33 +507,33 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
-      Text(_table.labelOf(column), key: AddEntryScreen.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
+      Text(_table.labelOf(column), key: AddEntryKeys.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
       RadioGroup<MovementType>(
-        key: AddEntryScreen.movementKey,
+        key: AddEntryKeys.movementKey,
         groupValue: _movement,
         onChanged: (movement) => setState(() => _movement = movement ?? _movement),
         child: Column(
           children: [
             for (final movement in [if (!_table.requires(column)) MovementType.none, ...MovementType.choices])
               RadioListTile<MovementType>(
-                key: AddEntryScreen.movementChoiceKey(movement),
+                key: AddEntryKeys.movementChoiceKey(movement),
                 contentPadding: EdgeInsets.zero,
                 value: movement,
-                title: Text(words.text(movement.wordKey), key: AddEntryScreen.movementChoiceKey(movement).title),
+                title: Text(words.text(movement.wordKey), key: AddEntryKeys.movementChoiceKey(movement).title),
               ),
           ],
         ),
       ),
-      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryScreen.movementErrorKey),
+      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryKeys.movementErrorKey),
     ],
   );
 
   /// A toggle, «نعم أو لا»: off on a new entry, never required (redix-api #211 R16); ticking it redraws a contract's figures.
   Widget _toggleField(ProjectColumn column) => CheckboxListTile(
-    key: AddEntryScreen.columnKey(column.key),
+    key: AddEntryKeys.columnKey(column.key),
     contentPadding: EdgeInsets.zero,
     controlAffinity: ListTileControlAffinity.leading,
-    title: Text(_table.labelOf(column), key: AddEntryScreen.columnKey(column.key).title),
+    title: Text(_table.labelOf(column), key: AddEntryKeys.columnKey(column.key).title),
     value: _valueOf(column) == ProjectColumn.on,
     onChanged: (ticked) => setState(() => _columnValues[column.key] = ticked ?? false ? ProjectColumn.on : ''),
   );
@@ -678,7 +543,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      _textField(AddEntryScreen.amountKey, _amount, column, isNumber: true),
+      _textField(AddEntryKeys.amountKey, _amount, column, isNumber: true),
       if (_table.asksContract)
         // Only the contract's figures follow the amount as it is typed; a keystroke draws them again, never the whole form (redix-api findings row 404).
         ListenableBuilder(listenable: Listenable.merge([widget.contracts, _amount]), builder: (_, _) => _contract.isNone ? const SizedBox.shrink() : ContractFigures(contract: _contract, counted: (_isOutside ? 0 : _counted) - _saved.heldBy(_table.id))),
@@ -689,9 +554,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Widget _supplierField(ProjectColumn column, Words words) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      PickerField(key: AddEntryScreen.supplierKey, label: _table.labelOf(column), value: _supplier.name, onTap: _pickSupplier),
-      if (_supplier.id.isNotEmpty) Text(_supplier.detailsIn(words), key: AddEntryScreen.supplierDetailsKey, style: Theme.of(context).textTheme.bodySmall),
-      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryScreen.supplierErrorKey),
+      PickerField(key: AddEntryKeys.supplierKey, label: _table.labelOf(column), value: _supplier.name, onTap: _pickSupplier),
+      if (_supplier.id.isNotEmpty) Text(_supplier.detailsIn(words), key: AddEntryKeys.supplierDetailsKey, style: Theme.of(context).textTheme.bodySmall),
+      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryKeys.supplierErrorKey),
     ],
   );
 
@@ -700,26 +565,26 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
-      Text(_table.labelOf(column), key: AddEntryScreen.kindKey.label, style: Theme.of(context).textTheme.titleSmall),
+      Text(_table.labelOf(column), key: AddEntryKeys.kindKey.label, style: Theme.of(context).textTheme.titleSmall),
       SegmentedButton<bool>(
-        key: AddEntryScreen.kindKey,
+        key: AddEntryKeys.kindKey,
         showSelectedIcon: false,
         segments: [
-          ButtonSegment(value: false, label: Text(words.contractorPaymentsInside, key: AddEntryScreen.insideKey)),
-          ButtonSegment(value: true, label: Text(words.contractorPaymentsOutside, key: AddEntryScreen.outsideKey)),
+          ButtonSegment(value: false, label: Text(words.contractorPaymentsInside, key: AddEntryKeys.insideKey)),
+          ButtonSegment(value: true, label: Text(words.contractorPaymentsOutside, key: AddEntryKeys.outsideKey)),
         ],
         selected: {_isOutside},
         onSelectionChanged: (selected) => setState(() => _isOutside = selected.single),
       ),
-      Text(words.contractorPaymentsOutsideExplain, key: AddEntryScreen.outsideExplainKey, style: Theme.of(context).textTheme.bodySmall),
+      Text(words.contractorPaymentsOutsideExplain, key: AddEntryKeys.outsideExplainKey, style: Theme.of(context).textTheme.bodySmall),
     ],
   );
 
   /// Why the table's columns, or a list its form offers, could not be read, with a way to read them again; nothing when all were.
   List<Widget> _listFailure(Words words) => [
     for (final message in [widget.columns.message, _accounts.message, widget.paymentMethods.message].where((message) => message.isNotEmpty).take(1)) ...[
-      Text(words.text(message), key: AddEntryScreen.listMessageKey),
-      OutlinedButton(key: AddEntryScreen.retryKey, onPressed: _readListsAgain, child: Text(words.commonRetry, key: AddEntryScreen.retryKey.label)),
+      Text(words.text(message), key: AddEntryKeys.listMessageKey),
+      OutlinedButton(key: AddEntryKeys.retryKey, onPressed: _readListsAgain, child: Text(words.commonRetry, key: AddEntryKeys.retryKey.label)),
     ],
   ];
 
@@ -745,7 +610,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         title: ScreenTitle(_title, subject: widget.project.name),
         actions: [
           if (_reading && !_row.isNone)
-            IconButton(key: AddEntryScreen.shareKey, tooltip: words.entriesShare, icon: Icon(Icons.share_outlined, key: AddEntryScreen.shareKey.icon), onPressed: () => EntryShare.share(widget.capture, widget.project, _row, words)),
+            IconButton(key: AddEntryKeys.shareKey, tooltip: words.entriesShare, icon: Icon(Icons.share_outlined, key: AddEntryKeys.shareKey.icon), onPressed: () => EntryShare.share(widget.capture, widget.project, _row, words)),
         ],
       ),
       body: SingleChildScrollView(
@@ -753,7 +618,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: AddEntryScreen.messageKey),
+            if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: AddEntryKeys.messageKey),
             if (_reading && !_row.isNone) _standing(words),
             IgnorePointer(ignoring: _reading, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _entryFields(words))),
             if (_reading) ..._files(words),
@@ -771,9 +636,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   List<Widget> _files(Words words) => [
     for (final file in _saved.attachments)
       ListTile(
-        key: AddEntryScreen.fileKey(file.attachmentId),
-        leading: Icon(FileKind.of(file.contentType).icon, key: AddEntryScreen.fileKey(file.attachmentId).icon),
-        title: Text(partsLine([words.text(file.role.wordKey), formatDate(widget.project.clockOf(file.uploadedAt))]), key: AddEntryScreen.fileKey(file.attachmentId).title),
+        key: AddEntryKeys.fileKey(file.attachmentId),
+        leading: Icon(FileKind.of(file.contentType).icon, key: AddEntryKeys.fileKey(file.attachmentId).icon),
+        title: Text(partsLine([words.text(file.role.wordKey), formatDate(widget.project.clockOf(file.uploadedAt))]), key: AddEntryKeys.fileKey(file.attachmentId).title),
         onTap: () => context.push(AttachmentScreen.pathOf(widget.project.id, file.attachmentId, fileName: file.fileName), extra: file.contentType),
       ),
   ];
@@ -783,7 +648,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     final status = _row.status;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(words.text(_row.status.wordKey), key: AddEntryScreen.statusKey, style: TextStyle(color: status.isMarked ? status.color.of(context) : null, fontWeight: FontWeight.w600)),
+      child: Text(words.text(_row.status.wordKey), key: AddEntryKeys.statusKey, style: TextStyle(color: status.isMarked ? status.color.of(context) : null, fontWeight: FontWeight.w600)),
     );
   }
 
@@ -793,10 +658,10 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     children: [
       Expanded(
         flex: 2,
-        child: FilledButton(key: AddEntryScreen.sendKey, onPressed: _noAccountForMethod ? null : once(() => _save(true)), child: Text(words.expensesSend, key: AddEntryScreen.sendKey.label)),
+        child: FilledButton(key: AddEntryKeys.sendKey, onPressed: _noAccountForMethod ? null : once(() => _save(true)), child: Text(words.expensesSend, key: AddEntryKeys.sendKey.label)),
       ),
       Expanded(
-        child: OutlinedButton(key: AddEntryScreen.draftKey, onPressed: once(() => _save(false)), child: Text(words.expensesSaveDraft, key: AddEntryScreen.draftKey.label)),
+        child: OutlinedButton(key: AddEntryKeys.draftKey, onPressed: once(() => _save(false)), child: Text(words.expensesSaveDraft, key: AddEntryKeys.draftKey.label)),
       ),
     ],
   ));
@@ -805,8 +670,8 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   List<Widget> _entryFields(Words words) {
     final fields = [..._listFailure(words), for (final column in _asked) _field(column, words)];
     return [
-      FormSection(key: AddEntryScreen.forSectionKey, _whatItIsFor(words)),
-      if (fields.isNotEmpty) FormSection(key: AddEntryScreen.columnsSectionKey, fields),
+      FormSection(key: AddEntryKeys.forSectionKey, _whatItIsFor(words)),
+      if (fields.isNotEmpty) FormSection(key: AddEntryKeys.columnsSectionKey, fields),
     ];
   }
 }

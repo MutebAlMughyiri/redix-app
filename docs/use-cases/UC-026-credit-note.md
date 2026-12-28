@@ -14,7 +14,7 @@ A deduction is the same, money taken out, and says why in its description, «ا�
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| نوع الحركة | `AddEntryScreen.movementKey`, `movementChoiceKey(movement)` | Its two choices |
+| نوع الحركة | `AddEntryKeys.movementKey`, `movementChoiceKey(movement)` | Its two choices |
 
 ## API calls
 

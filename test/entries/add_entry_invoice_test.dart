@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 
@@ -24,7 +24,7 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
     await pickTable(tester, api, FakeApi.firstTableOf(item));
     if (camera != null) {
-      await tapVisible(tester, api, AddEntryScreen.cameraKey);
+      await tapVisible(tester, api, AddEntryKeys.cameraKey);
     }
     return (api: api, capture: capture);
   }
@@ -34,51 +34,51 @@ void main() {
     expect(opened.capture.cameraOpened, 0);
 
     opened.capture.camera = picture;
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.cameraKey)));
 
     expect(opened.capture.cameraOpened, 1);
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
   });
 
   testWidgets('going back from the camera leaves the way to take it again', (tester) async {
     final opened = await openExpense(tester);
 
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsNothing);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cameraKey.label)).data, 'en attachments.takePhoto');
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsNothing);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.cameraKey.label)).data, 'en attachments.takePhoto');
 
     opened.capture.camera = picture;
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.cameraKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.cameraKey)));
 
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.cameraKey.label)).data, 'en attachments.retake');
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.cameraKey.label)).data, 'en attachments.retake');
   });
 
   testWidgets('no camera permission: the message says so and the files stay offered', (tester) async {
     final opened = await openExpense(tester, camera: PickedFile.failed('attachments.cameraFailed'));
 
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceMessageKey)).data, 'en attachments.cameraFailed');
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.invoiceMessageKey)).data, 'en attachments.cameraFailed');
 
     opened.capture.files = picture;
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
 
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.invoiceMessageKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.invoiceMessageKey), findsNothing);
   });
 
   testWidgets('a PDF picked from the files shows its name', (tester) async {
     final opened = await openExpense(tester);
 
     opened.capture.files = PickedFile('فاتورة.pdf', '/phone/فاتورة.pdf', Uint8List.fromList([1, 2, 3]));
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
 
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.invoiceNameKey)).data, 'فاتورة.pdf');
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.invoiceNameKey)).data, 'فاتورة.pdf');
   });
 
   testWidgets('going back from the files keeps the picture already taken', (tester) async {
     final opened = await openExpense(tester, camera: picture);
 
-    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryScreen.filesKey)));
+    await act(tester, opened.api, () => tester.tap(find.byKey(AddEntryKeys.filesKey)));
 
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
   });
 }

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
@@ -191,7 +191,7 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(found)));
       expect($.tester.widget<Text>(find.byKey(EntriesScreen.numberKey.label)).data, $.words.entriesNumberFilterSet.fill(['$number']));
       await $.tapOn(EntriesScreen.rowKey(found));
-      await $.reach($(AddEntryScreen.statusKey));
+      await $.reach($(AddEntryKeys.statusKey));
       expect($.tester.widget<Text>(find.byKey(ScreenTitle.titleKey)).data, $.words.entriesNumberOf.fill(['$number']));
     });
 

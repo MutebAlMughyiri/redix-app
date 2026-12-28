@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/expenses/account_field.dart';
 
@@ -14,7 +14,7 @@ import '../support/steps.dart';
 
 /// Picks the VAT refund table in Add entry by searching for it.
 Future<void> pickRefund(PatrolIntegrationTester $, Person person) async {
-  await $.tapOn(AddEntryScreen.tableKey);
+  await $.tapOn(AddEntryKeys.tableKey);
   await $(TablePicker.searchKey).enterText('استرجاع');
   final id = await $.idOf('tablePicker.option.', () => Given.entryTableNamed(person, 'استرجاع الضرائب'));
   await $.tapOn(TablePicker.optionKey(id));

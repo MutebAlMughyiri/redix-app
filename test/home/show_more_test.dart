@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/ui/messages.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -115,7 +115,7 @@ void main() {
 
     await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
 
-    expect(tester.widget<Text>(find.byKey(AddEntryScreen.statusKey)).data, 'en entries.approved');
+    expect(tester.widget<Text>(find.byKey(AddEntryKeys.statusKey)).data, 'en entries.approved');
   });
 
   testWidgets('R4, redix-app #104, #122 R8: back on the Entries screen from an entry, it reads its page again only when something was changed there', (tester) async {
@@ -131,8 +131,8 @@ void main() {
     expect(api.entryReads.sublist(readsBefore), isEmpty);
 
     await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey('entry-0'))));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey)));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.removeKey.confirm)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
     expect(api.entryReads.sublist(readsBefore), [5]);
   });

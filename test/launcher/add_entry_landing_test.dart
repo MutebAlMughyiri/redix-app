@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/launcher/launcher_add_entry.dart';
 import 'package:redix/projects/projects_screen.dart';
@@ -33,7 +33,7 @@ void main() {
 
     await follow(tester, api, HomeScreen.titleKey);
 
-    expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.tableKey), findsOneWidget);
     await pressBack(tester, api);
     expect(tester.widget<Text>(find.byKey(HomeScreen.titleKey)).data, 'مشروع A');
   });
@@ -44,7 +44,7 @@ void main() {
 
     await pumpRedix(tester, apiWith(), stored: {'session': keptWithDefault});
 
-    expect(find.byKey(AddEntryScreen.tableKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.tableKey), findsOneWidget);
   });
 
   testWidgets('redix-app #86 AC-59.3: without a default project, the link opens the project list', (tester) async {
@@ -55,7 +55,7 @@ void main() {
     await follow(tester, api, HomeScreen.titleKey);
 
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
   });
 
   testWidgets('redix-app #86 AC-59.3: with a default project the person is no longer active in, the link opens the project list', (tester) async {
@@ -66,7 +66,7 @@ void main() {
     await follow(tester, api, HomeScreen.titleKey);
 
     expect(find.byKey(ProjectsScreen.titleKey), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
   });
 
   testWidgets('redix-app #86 AC-59.6: for whoever may not record in the default project, the link opens its home, «إضافة قيد» gray', (tester) async {
@@ -75,7 +75,7 @@ void main() {
 
     await follow(tester, api, HomeScreen.titleKey);
 
-    expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
     expect(find.byKey(HomeScreen.addEntryKey('project-0')), findsOneWidget);
     expect(isEnabled(tester, HomeScreen.addEntryKey('project-0')), isFalse);
   });
@@ -86,10 +86,10 @@ void main() {
 
     await follow(tester, api, SignInScreen.loginKey);
     expect(find.byKey(SignInScreen.loginKey), findsOneWidget);
-    expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
 
     await signIn(tester, api);
     expect(tester.widget<Text>(find.byKey(HomeScreen.titleKey)).data, 'مشروع A');
-    expect(find.byKey(AddEntryScreen.tableKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.tableKey), findsNothing);
   });
 }

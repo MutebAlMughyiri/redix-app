@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -15,7 +15,7 @@ import '../support/steps.dart';
 
 /// Opens the supplier sheet in Add entry.
 Future<void> openSheet(PatrolIntegrationTester $) async {
-  await $.tapOn(AddEntryScreen.supplierKey);
+  await $.tapOn(AddEntryKeys.supplierKey);
   await $.reach($(SupplierPicker.searchKey));
 }
 
@@ -41,7 +41,7 @@ void main() {
       await openSheet($);
       await $.tapOn(SupplierPicker.rowKey(found));
       await $.gone($(SupplierPicker.searchKey));
-      await $.says(AddEntryScreen.supplierKey.label, 'شركة النخيل');
+      await $.says(AddEntryKeys.supplierKey.label, 'شركة النخيل');
     });
 
     phoneCase('opening shows what is on offer, each with its VAT number', ($) async {
@@ -90,7 +90,7 @@ void main() {
       await openSheet($);
       await $.tapOn(SupplierPicker.closeKey);
       await $.gone($(SupplierPicker.searchKey));
-      await $.says(AddEntryScreen.supplierKey.label, '');
+      await $.says(AddEntryKeys.supplierKey.label, '');
     });
   });
 }

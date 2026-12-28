@@ -6,7 +6,7 @@
 
 **Who uses it:** whoever may enter expenses.
 
-Android receives the share through an intent filter on the app's activity. **iPhone needs a Share Extension target, which is not added yet**, findings row 115 "UC-038, a share on an iPhone and on a real phone" says what is missing. No real WhatsApp share has run: the phone's share reaches the app through `InvoiceCapture.shared`, and the tests stand in for it there.
+Android receives the share through an intent filter on the app's activity. **iPhone needs a Share Extension target, which is not added yet**, findings row 115 "UC-038, a share on an iPhone and on a real phone" says what is missing. No real WhatsApp share has run: the phone's share reaches the app through `PhoneFiles.shared`, and the tests stand in for it there.
 
 The first screen after signing in continues with the file.
 

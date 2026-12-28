@@ -4,7 +4,7 @@
 import '../api.dart';
 import 'package:flutter/material.dart';
 
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../format/date_format.dart';
 import '../reports/report_files.dart';
@@ -88,7 +88,7 @@ Future<void> archiveProject(BuildContext context, Project project, ReportFiles f
 /// Retrieves an archive over [project] (UC-073): its holder picks the `.json` through [capture], and [projects] asks the API what retrieving it would do, which the
 /// question shows with what stays (AC-58.2, D8); once they say yes it is sent again and retrieved, and the bar says when the archive was taken and how many entries
 /// the project holds now, from the API's own answer. A refusal is the bar's, naming another project's archive; picking nothing changes nothing.
-Future<void> retrieveProject(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
+Future<void> retrieveProject(BuildContext context, Project project, Projects projects, PhoneFiles capture) async {
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final file = await whileBusy(context, capture.fromJsonFiles());

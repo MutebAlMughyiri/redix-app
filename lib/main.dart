@@ -18,7 +18,7 @@ import 'accounts/reconcile_screen.dart';
 import 'accounts/reconciliation.dart';
 import 'api.dart';
 import 'attachments/attachments.dart';
-import 'attachments/invoice_capture.dart';
+import 'attachments/phone_files.dart';
 import 'attachments/picked_file.dart';
 import 'auth/google_signed_in_screen.dart';
 import 'auth/session.dart';
@@ -150,7 +150,7 @@ Future<void> _start() async {
 class RedixApp extends StatefulWidget {
   /// The app, signed in through [session], shown in [language], keeping this phone's choices in [localConfig], reaching the phone's camera and files through [capture], and reached by
   /// [pushServices] while closed.
-  const RedixApp({super.key, required this.session, required this.language, required this.localConfig, this.capture = const InvoiceCapture(), this.pushServices = Pushes.phoneServices});
+  const RedixApp({super.key, required this.session, required this.language, required this.localConfig, this.capture = const PhoneFiles(), this.pushServices = Pushes.phoneServices});
 
   /// The signed-in session the screens depend on.
   final Session session;
@@ -162,7 +162,7 @@ class RedixApp extends StatefulWidget {
   final LocalConfig localConfig;
 
   /// The phone's camera and files.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   /// The services that push the bell's notifications to the phone.
   final List<PushService> pushServices;

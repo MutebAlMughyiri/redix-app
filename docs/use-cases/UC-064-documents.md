@@ -33,7 +33,7 @@
 | Rule | Code | Test |
 | --- | --- | --- |
 | Everyone opens the documents, those in no group first with no heading, then each group under its name | `DocumentsScreen` | `documents_test.dart`: UC-064: everyone opens the documents |
-| A file that is not a picture is handed to the phone by its own name, a PDF included (findings row 158) | `AttachmentScreen`, `FileKind`, `InvoiceCapture.shareFile` | `documents_test.dart`: UC-064: a file that is neither a picture nor a PDF; UC-064: a PDF is handed to the phone by its own name too |
+| A file that is not a picture is handed to the phone by its own name, a PDF included (findings row 158) | `AttachmentScreen`, `FileKind`, `PhoneFiles.shareFile` | `documents_test.dart`: UC-064: a file that is neither a picture nor a PDF; UC-064: a PDF is handed to the phone by its own name too |
 | Any file is kept under a name and a group, sent together; no group is sent empty | `Documents.add` | `documents_test.dart`: UC-064: the manager keeps any file; UC-064: a document with no group |
 | redix-api #107 R2, R8: what the API's Add would refuse is refused before anything is sent, with its word and in its order: a name empty or past `documentNameMaxLength`, a group past `documentGroupMaxLength`, a file past `fileLimitBytes` | `Documents.add`, `AppConfig.isTooLargeAFile` | `documents_test.dart`: UC-064, redix-api #107 R2 |
 | A document needs its file | `DocumentsScreen` | `documents_test.dart`: a document with no file is not kept |

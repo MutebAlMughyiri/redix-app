@@ -6,7 +6,7 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/api.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/entry_link_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -26,8 +26,8 @@ String linkOf(Person person, String entry) => 'https://$linkHost${EntryLinkScree
 Future<String> sharedTextOf(PatrolIntegrationTester $, Person person, String entry) async {
   await $.onTheHome(person);
   await $.tapOn(EntriesScreen.rowKey(entry));
-  await $.reach($(AddEntryScreen.statusKey));
-  await $.tapToThePhone(AddEntryScreen.shareKey);
+  await $.reach($(AddEntryKeys.statusKey));
+  await $.tapToThePhone(AddEntryKeys.shareKey);
   return $.sharedText(linkOf(person, entry));
 }
 
@@ -81,7 +81,7 @@ void main() {
       final member = await Given.member(manager);
       await $.onTheList(member);
       await Pc.openLink(linkOf(member, entry));
-      await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesPendingApproval);
     });
 
     phoneCase('redix-app #83 R8: signed out, the link asks to sign in and then opens the entry', ($) async {
@@ -93,7 +93,7 @@ void main() {
       await Pc.openLink(linkOf(member, entry));
       await $.pumpAndSettle();
       await $.signIn(member.email);
-      await $.says(AddEntryScreen.statusKey, $.words.entriesPendingApproval);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesPendingApproval);
     });
 
     phoneCase('redix-app #83 R1: an entry kept only on the phone offers no Share', ($) async {

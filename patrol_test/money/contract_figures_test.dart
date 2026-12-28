@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/contracts/contracts_screen.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
@@ -49,18 +49,18 @@ void main() {
       await $.pickTable(contract.id, search: contract.name);
       await $.fillAmount('300');
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '700.00');
+      await $.says(AddEntryKeys.remainingKey, '700.00');
       await $.choosePayment(manager, account);
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       await $.tapOn(HomeScreen.addEntryKey(manager.projectId));
-      await $.reach($(AddEntryScreen.tableKey));
+      await $.reach($(AddEntryKeys.tableKey));
       await $.pickTable(contract.id, search: contract.name);
-      await $.says(AddEntryScreen.paidKey, '0.00');
-      await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 300.00');
+      await $.says(AddEntryKeys.paidKey, '0.00');
+      await $.says(AddEntryKeys.pendingKey, '${$.words.contractsPending} 300.00');
       await $.fillAmount('100');
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '600.00');
+      await $.says(AddEntryKeys.remainingKey, '600.00');
     });
 
     phoneCase('AC-07.1: approval moves a payment from waiting to paid, lowers what remains, is an expense, and leaves its account', ($) async {
@@ -171,10 +171,10 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       final payment = await Given.contractorPayment(manager, contract, amount: 500);
       await $.onTheEntry(manager, payment);
-      await $.says(AddEntryScreen.paidKey, '0.00');
-      await $.says(AddEntryScreen.pendingKey, '${$.words.contractsPending} 500.00');
-      await $.says(AddEntryScreen.remainingKey, '500.00');
-      expect($(AddEntryScreen.overrunKey), findsNothing);
+      await $.says(AddEntryKeys.paidKey, '0.00');
+      await $.says(AddEntryKeys.pendingKey, '${$.words.contractsPending} 500.00');
+      await $.says(AddEntryKeys.remainingKey, '500.00');
+      expect($(AddEntryKeys.overrunKey), findsNothing);
     });
 
     phoneCase('AC-12.1: opening an approved payment counts it once, and raises no false overrun', ($) async {
@@ -182,9 +182,9 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       final payment = await approvedPayment(manager, contract, 800);
       await $.onTheEntry(manager, payment);
-      await $.says(AddEntryScreen.paidKey, '800.00');
-      await $.says(AddEntryScreen.remainingKey, '200.00');
-      expect($(AddEntryScreen.overrunKey), findsNothing);
+      await $.says(AddEntryKeys.paidKey, '800.00');
+      await $.says(AddEntryKeys.remainingKey, '200.00');
+      expect($(AddEntryKeys.overrunKey), findsNothing);
     });
 
     phoneCase('AC-12.1: opening a draft counts it, since neither figure holds it yet', ($) async {
@@ -192,7 +192,7 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       final payment = await Given.contractorPayment(manager, contract, amount: 300, sent: false);
       await $.onTheEntry(manager, payment);
-      await $.says(AddEntryScreen.remainingKey, '700.00');
+      await $.says(AddEntryKeys.remainingKey, '700.00');
     });
 
     phoneCase('AC-12.1: opening a rejected payment counts it, since neither figure holds it', ($) async {
@@ -201,7 +201,7 @@ void main() {
       final payment = await Given.contractorPayment(manager, contract, amount: 300);
       await Given.entryRejected(manager, payment);
       await $.onTheEntry(manager, payment);
-      await $.says(AddEntryScreen.remainingKey, '700.00');
+      await $.says(AddEntryKeys.remainingKey, '700.00');
     });
 
     phoneCase('AC-12.1: changing what a waiting payment comes to counts only the change', ($) async {
@@ -209,11 +209,11 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       final payment = await Given.contractorPayment(manager, contract, amount: 500);
       await $.onTheEntry(manager, payment);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.reach($(AddEntryScreen.amountKey));
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.reach($(AddEntryKeys.amountKey));
       await $.fillAmount('700');
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '300.00');
+      await $.says(AddEntryKeys.remainingKey, '300.00');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       await $.tapOn(HomeScreen.contractsKey(manager.projectId));
@@ -226,10 +226,10 @@ void main() {
       final contract = await Given.contract(manager, value: 1000);
       final payment = await Given.contractorPayment(manager, contract, amount: 500);
       await $.onTheEntry(manager, payment);
-      await $.tapOn(AddEntryScreen.changeKey);
-      await $.tapOn(AddEntryScreen.outsideKey);
+      await $.tapOn(AddEntryKeys.changeKey);
+      await $.tapOn(AddEntryKeys.outsideKey);
       await $.pumpAndSettle();
-      await $.says(AddEntryScreen.remainingKey, '1,000.00');
+      await $.says(AddEntryKeys.remainingKey, '1,000.00');
       await $.sendEntry();
       await $.messageShows('expenses.sent');
       await $.tapOn(HomeScreen.contractsKey(manager.projectId));

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
 import '../attachments/attachments.dart';
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../projects/project.dart';
 import '../structure/offered_items.dart';
 import '../ui/api_list_body.dart';
@@ -43,7 +43,7 @@ class ContractsScreen extends StatefulWidget {
   final Attachments attachments;
 
   /// The phone's files.
-  final InvoiceCapture capture;
+  final PhoneFiles capture;
 
   /// The way to the contracts report's PDF and Excel, for whoever takes the reports' files (moved from Reports, the owner, 9 Nov 2026).
   final ReportFiles files;

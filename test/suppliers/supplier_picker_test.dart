@@ -6,7 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project.dart';
@@ -29,11 +29,11 @@ void main() {
     await openProject(tester, api);
     await tester.ensureVisible(find.byKey(HomeScreen.addEntryKey('project-0')));
     await act(tester, api, () => tester.tap(find.byKey(HomeScreen.addEntryKey('project-0'))));
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.tableKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.tableKey)));
     await act(tester, api, () => tester.tap(find.byKey(TablePicker.optionKey(FakeApi.firstTableOf(tiles)))));
-    await tester.ensureVisible(find.byKey(AddEntryScreen.supplierKey));
+    await tester.ensureVisible(find.byKey(AddEntryKeys.supplierKey));
     await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(find.byKey(AddEntryScreen.supplierKey)));
+    await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.supplierKey)));
 
     expect(tester.widget<Text>(find.byKey(SupplierPicker.mostUsedKey)).data, 'en suppliers.mostUsed');
 

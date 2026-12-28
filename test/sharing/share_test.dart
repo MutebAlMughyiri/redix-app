@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
@@ -174,10 +174,10 @@ void main() {
     final (:api, :capture) = await share(tester, (api) {});
 
     await act(tester, api, () => tester.tap(find.byKey(ShareScreen.newEntryKey)));
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsNothing);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsNothing);
     await pickTable(tester, api, FakeApi.firstTableOf(api.categories['project-0']!.expand((category) => category['items']! as List<Map<String, Object>>).single));
 
     expect(capture.cameraOpened, 0);
-    expect(find.byKey(AddEntryScreen.invoicePictureKey), findsOneWidget);
+    expect(find.byKey(AddEntryKeys.invoicePictureKey), findsOneWidget);
   });
 }

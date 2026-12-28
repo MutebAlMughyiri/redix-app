@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
-import 'package:redix/entries/add_entry_screen.dart';
+import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
@@ -65,7 +65,7 @@ void main() {
       final made = await withDecision();
       await $.onTheList(made.author);
       await openTold($, made.author, 'entryRejected');
-      await $.says(AddEntryScreen.statusKey, $.words.entriesRejected);
+      await $.says(AddEntryKeys.statusKey, $.words.entriesRejected);
     });
 
     phoneCase('tapping what waits opens the inbox', ($) async {
@@ -113,7 +113,7 @@ void main() {
       final made = await withDecision();
       await $.onTheList(made.author);
       await openTold($, made.author, 'entryRejected');
-      await $.reach($(AddEntryScreen.statusKey));
+      await $.reach($(AddEntryKeys.statusKey));
       for (var step = 0; step < 4 && find.byKey(ProjectsScreen.titleKey).evaluate().isEmpty; step++) {
         await $.back();
       }

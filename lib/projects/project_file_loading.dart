@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../attachments/invoice_capture.dart';
+import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../reports/report_files.dart';
 import '../ui/busy.dart';
@@ -25,7 +25,7 @@ Future<void> exportProjectTables(BuildContext context, Project project, ReportFi
 
 /// Imports a project file or workbook into [project] (UC-071, FR-57, redix-api #199): the file picked from the phone through [capture]; what it would bring, asked first; then what it brought, in a message,
 /// or the rows it refused, on a screen of their own (redix-api #132, #193 R13).
-Future<void> importProjectFile(BuildContext context, Project project, Projects projects, InvoiceCapture capture) async {
+Future<void> importProjectFile(BuildContext context, Project project, Projects projects, PhoneFiles capture) async {
   final words = Words.of(context);
   final file = await whileBusy(context, capture.fromProjectFiles());
   if (!context.mounted) {
