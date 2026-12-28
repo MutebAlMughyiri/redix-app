@@ -25,7 +25,7 @@ void main() {
       final purchase = await Given.firstPurchaseTable(manager);
       await $.fromTheHome(manager, HomeScreen.builtInKey(manager.projectId, await Given.itemNamed(manager, 'رأس المال')));
       await $.tapOn(ItemReportScreen.addEntryKey);
-      await $.says(AddEntryScreen.tableKey.field.label, 'Partner A (رأس المال)');
+      await $.says(AddEntryScreen.tableKey.field.label, 'Partner A (${$.words.itemsCapital})');
       await $.tapOn(AddEntryScreen.tableKey);
       await $.reach($(TablePicker.optionKey(partnerB)));
       expect($(TablePicker.optionKey(purchase.tableId)), findsNothing);
