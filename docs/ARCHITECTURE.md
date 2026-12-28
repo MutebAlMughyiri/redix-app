@@ -27,6 +27,8 @@ lib/
     reconciliation.dart     One account against the books
     reconciliation_card.dart What the accounts should hold, what they really held, and the difference, red while it is not zero
   approvals/
+    approval_card.dart      An entry waiting in the inbox: its box to tick it among those approved together, its details, its file, Reject and Approve
+    approval_details.dart   What an entry waiting shows Finance: item, supplier, kind, its number and date, who entered it, a short account, description, amount
     approvals.dart          What waits for a decision in a project, and the way to decide it
     approvals_screen.dart   Finance's inbox: what waits, oldest first, to approve one at a time or many at once, or to reject saying why
     approval_history.dart   What was approved and rejected, by whom and when, a page at a time, as the HistoryList the other histories are
