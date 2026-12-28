@@ -19,7 +19,7 @@
 
 | Rule | Test |
 | --- | --- |
-| R2: the choices set in Shared settings are kept, the welcome on until turned off | `patrol_test/settings/emails_test.dart`: UC-077 R2 |
+| R2: the choices set in Shared settings are kept, the welcome and an entry waiting on until turned off (the owner, 28 Dec 2026) | `patrol_test/settings/emails_test.dart`: UC-077 R2 |
 | R3: the bell welcomes a person added to a project, and tapping it opens the project's Home | `patrol_test/settings/emails_test.dart`: UC-077 R3 |
 
 The choices are `EmailChoices`, an `ApiObject` at `/me/emails`, read as Shared settings opens; the dialog lists the kinds in the order the API answers them, so a kind the API adds needs no app change beyond its words.

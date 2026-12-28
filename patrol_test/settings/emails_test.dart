@@ -17,24 +17,24 @@ import '../support/steps.dart';
 
 void main() {
   phoneClass('The notices by email (UC-077, redix-api #124)', () {
-    phoneCase('UC-077 R2: the email choices set in Shared settings are kept, the welcome on until turned off', ($) async {
+    phoneCase('UC-077 R2: the email choices set in Shared settings are kept, the welcome and an entry waiting on until turned off', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await $.tapOn(HomeScreen.sharedSettingsKey(manager.projectId));
       await $.goTo($(SharedSettingsScreen.emailsKey));
-      await $.says(SharedSettingsScreen.emailsKey.subtitle, $.words.emailsLine.fill(['1']));
+      await $.says(SharedSettingsScreen.emailsKey.subtitle, $.words.emailsLine.fill(['2']));
 
       await $.tapOn(SharedSettingsScreen.emailsKey);
       await $.says(SharedSettingsScreen.emailsExplainKey, $.words.emailsExplain);
       await $.says(SharedSettingsScreen.emailKindKey('entrySubmitted').title, $.words.notificationsEntrySubmitted);
       expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey('addedToProject'))).value, isTrue);
-      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey('entrySubmitted'))).value, isFalse);
+      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey('entrySubmitted'))).value, isTrue);
       await $.tapOn(SharedSettingsScreen.emailKindKey('entrySubmitted'));
       await $.tapOn(ChangeDialog.saveKey);
 
-      await $.says(SharedSettingsScreen.emailsKey.subtitle, $.words.emailsLine.fill(['2']));
+      await $.says(SharedSettingsScreen.emailsKey.subtitle, $.words.emailsLine.fill(['1']));
       final mailed = [for (final choice in (await Given.emailChoices(manager))['kinds'] as List<dynamic>) if (choice['byEmail'] as bool) choice['kind']];
-      expect(mailed, ['entrySubmitted', 'addedToProject']);
+      expect(mailed, ['addedToProject']);
     });
 
     phoneCase('UC-077 R3: the bell welcomes a person added to a project, and tapping it opens the project\'s Home', ($) async {
