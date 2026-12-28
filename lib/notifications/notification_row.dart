@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../api.dart';
 import '../format/date_format.dart';
 
 /// Something a person was told (UC-036): its words come from [kind], in their language.
@@ -12,6 +13,7 @@ class NotificationRow {
       projectId = json['projectId'] as String,
       projectName = json['projectName'] as String,
       entryId = json['entryId'] as String,
+      entryNumber = json.count('entryNumber'),
       at = momentOf(json['at'] as String),
       isRead = json['isRead'] as bool;
 
@@ -29,6 +31,9 @@ class NotificationRow {
 
   /// The entry tapping it opens.
   final String entryId;
+
+  /// The number of that entry, which its words name (the owner, 28 Dec 2026); 0 for a notification about no entry.
+  final int entryNumber;
 
   /// When it happened.
   final DateTime at;

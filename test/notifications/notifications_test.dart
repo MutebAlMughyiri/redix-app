@@ -64,6 +64,18 @@ void main() {
     expect(tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').subtitle)).data, contains('مشروع A'));
   });
 
+  testWidgets('UC-036: a notification about an entry names the entry by its number (the owner, 28 Dec 2026)', (tester) async {
+    await openList(tester, (api) => api.addNotification(kind: 'entryRejected', entryNumber: 12));
+
+    expect(tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').title)).data, 'en notifications.entryRejectedNumbered 12');
+  });
+
+  testWidgets('UC-036: a notification about no entry names no number', (tester) async {
+    await openList(tester, (api) => api.addNotification(kind: 'projectApproved', entryId: emptyGuid));
+
+    expect(tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').title)).data, 'en notifications.projectApproved');
+  });
+
   testWidgets('with nothing told the list says so', (tester) async {
     await openList(tester, (api) {});
 

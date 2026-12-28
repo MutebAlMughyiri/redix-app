@@ -29,6 +29,7 @@ Test builds get them from CI's secrets; `config/` holds none, so a build on the 
 | The bell counts what was not seen | `Notifications.unread`, `NotificationsBell` | `the bell counts what was not seen` |
 | Coming back to the screen, the bell counts what was told meanwhile, read again after the session's renewal (the owner, 28 Dec 2026) | `Notifications`, `ApiObject.readAgainOnRenewal` | `UC-036: coming back to the screen, the bell counts what was told meanwhile (the owner, 28 Dec 2026)`, `UC-036: going behind another app leaves the count as it was, until the app comes back` |
 | The list says what happened and where, in the phone's language | `NotificationsScreen` | `the list says what happened, in which project, in the words of the phone` |
+| A notification about an entry names the entry by its number, never its amount (the owner, 28 Dec 2026) | `NotificationsScreen._textOf`, `NotificationRow.entryNumber` | `UC-036: a notification about an entry names the entry by its number (the owner, 28 Dec 2026)`, `UC-036: a notification about no entry names no number` |
 | AC-20.1: tapping a decision opens the entry, and marks it seen | `NotificationOpening.open`, `EntryLinkScreen` | `AC-20.1: tapping a decision opens the entry, and marks it seen` |
 | Tapping what waits opens the inbox | `NotificationOpening.open` | `tapping what waits for a decision opens the inbox` |
 | Tapping a decided project goes to the project list | `NotificationOpening.open` | `tapping a decided project goes to the project list, which says why` |

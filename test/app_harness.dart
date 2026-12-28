@@ -166,6 +166,9 @@ Map<String, String> wordsIn(String language) => {
   'users.lastSeen': '$language users.lastSeen {0}',
   'users.neverSignedIn': '$language users.neverSignedIn',
   'entries.numberOf': '$language entries.numberOf {0}',
+  'notifications.entrySubmittedNumbered': '$language notifications.entrySubmittedNumbered {0}',
+  'notifications.entryApprovedNumbered': '$language notifications.entryApprovedNumbered {0}',
+  'notifications.entryRejectedNumbered': '$language notifications.entryRejectedNumbered {0}',
   'entries.countOf': '$language entries.countOf {0} {1}',
   'accounts.riyal': 'ر.س',
   'reports.itemsCount': '$language reports.itemsCount {0}',
@@ -877,13 +880,14 @@ class FakeApi {
   final notificationRows = <Map<String, Object>>[];
 
   /// Adds something the user was told.
-  void addNotification({String kind = 'entrySubmitted', String entryId = 'entry-0', bool isRead = false}) {
+  void addNotification({String kind = 'entrySubmitted', String entryId = 'entry-0', int entryNumber = 0, bool isRead = false}) {
     notificationRows.insert(0, {
       'id': 'notification-${notificationRows.length}',
       'kind': kind,
       'projectId': 'project-0',
       'projectName': 'مشروع A',
       'entryId': entryId,
+      'entryNumber': entryNumber,
       'at': '2026-11-05T10:00:00Z',
       'isRead': isRead,
     });
