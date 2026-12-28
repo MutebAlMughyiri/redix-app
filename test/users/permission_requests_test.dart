@@ -24,8 +24,6 @@ void main() {
   const project = 'project-0';
   const sara = reader;
 
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// صلاحياتي of a project seen with [permissions].
   Future<FakeApi> onMyPermissions(WidgetTester tester, {List<String> permissions = sara, void Function(FakeApi api)? arrange}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions);

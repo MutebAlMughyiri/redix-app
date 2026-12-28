@@ -35,8 +35,6 @@ void main() {
     return api;
   }
 
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// The archive's name the button gives it at [at].
   String nameAt(DateTime at) {
     String two(int value) => value.toString().padLeft(2, '0');

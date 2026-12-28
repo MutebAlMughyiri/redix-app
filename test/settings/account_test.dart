@@ -48,7 +48,6 @@ import 'package:redix/ui/reason_sheet.dart';
 void main() {
   setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
   tearDown(() => config.apply({}));
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   TextDirection direction(WidgetTester tester, Key key) => Directionality.of(tester.element(find.byKey(key)));
 

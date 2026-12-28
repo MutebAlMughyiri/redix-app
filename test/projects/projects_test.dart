@@ -13,8 +13,6 @@ import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/app_color.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   String status(WidgetTester tester, String id) => text(tester, ProjectsScreen.statusKey(id).label);
 
   Future<void> openProjects(WidgetTester tester, FakeApi api) async {

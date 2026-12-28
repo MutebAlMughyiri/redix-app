@@ -15,8 +15,6 @@ import '../app_harness.dart';
 import 'package:redix/ui/reason_sheet.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<FakeApi> openInbox(WidgetTester tester, void Function(FakeApi api) arrange, {List<String> permissions = managerAndFinance, String status = 'active', FakeCapture? capture}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, status: status);
     arrange(api);

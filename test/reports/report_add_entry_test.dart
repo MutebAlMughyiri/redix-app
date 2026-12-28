@@ -81,8 +81,6 @@ void main() {
 
   bool isGray(WidgetTester tester, Key key) => tester.widget<FilledButton>(find.byKey(key)).onPressed == null;
 
-  String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
-
   testWidgets("R7, R10: رأس المال shows one «إضافة قيد» at its top and none on its tables, opening Add entry on Partner A's table, its list رأس المال's tables alone", (tester) async {
     final api = await openHome(tester);
     await openCapital(tester, api);

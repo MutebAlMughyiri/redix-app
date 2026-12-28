@@ -44,8 +44,6 @@ void main() {
   /// The item named [name] in the project.
   Map<String, Object> itemNamed(FakeApi api, String name) => api.categories['project-0']!.expand((line) => line['items']! as List<Map<String, Object>>).singleWhere((item) => item['name'] == name);
 
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   group('the table list', () {
     testWidgets('R3, R5, R13, redix-api #193 R33: Finance finds the revenue items, and رأس المال as one of them, its partner\'s table under it', (tester) async {
       final (:api, capture: _, :refund, :capital, account: _) = await openAddEntry(tester);

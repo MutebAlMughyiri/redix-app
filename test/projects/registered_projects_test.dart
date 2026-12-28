@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
@@ -14,8 +13,6 @@ import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/reason_sheet.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<FakeApi> openList(WidgetTester tester) async {
     final api = FakeApi()
       ..permissions = admin

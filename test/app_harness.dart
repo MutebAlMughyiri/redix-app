@@ -2326,6 +2326,12 @@ Future<void> bringIntoView(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+/// What the [Text] keyed [key] says.
+String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
+
+/// What the control [key] says when touched and held: why it stands gray, empty while it works (redix-api #208 R7).
+String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
+
 /// redix-app #98, D1: the form's error [errorKey] stands above the form's first field [fieldKey], shown on the screen.
 void expectErrorAbove(WidgetTester tester, Key errorKey, Key fieldKey) {
   expect(find.byKey(errorKey).hitTestable(), findsOneWidget, reason: 'redix-app #98 R4: the error is brought into view');

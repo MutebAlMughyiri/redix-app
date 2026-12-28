@@ -50,8 +50,6 @@ void main() {
 
   const vatNumber = '300000000000003';
 
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// A register with two suppliers, the picker open on it for someone with [permissions] in a project of [status]; what it answers lands in the record's list.
   Future<({FakeApi api, Project project, Suppliers suppliers, String palm, String oasis, List<Supplier> picked})> openPicker(WidgetTester tester, {List<String> permissions = managerAndFinance, String status = 'active'}) async {
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, status: status);

@@ -39,9 +39,6 @@ void main() {
 
   String details(WidgetTester tester, String id) => tester.widget<Text>(find.byKey(AccountsScreen.detailsKey(id))).data!;
 
-  /// What the control [key] says when touched and held: why it stands gray, empty while it works (redix-api #208 R7).
-  String reasonOf(WidgetTester tester, Key key) => tester.widget<Tooltip>(find.ancestor(of: find.byKey(key), matching: find.byType(Tooltip)).first).message!;
-
   Map<String, Object> reconciled(double surplus, double total, {List<Map<String, Object>> balances = const [], double unlistedBooks = 0}) => {
     'at': '2026-11-05T10:00:00Z',
     'surplus': surplus,

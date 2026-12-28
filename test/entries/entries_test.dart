@@ -33,8 +33,6 @@ import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/offline/outbox.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// What the row of the entry [id] says: its title, then its details.
   String rowText(WidgetTester tester, String id) => '${text(tester, EntriesScreen.rowKey(id).title)} · ${text(tester, EntriesScreen.detailsKey(id))}';
 

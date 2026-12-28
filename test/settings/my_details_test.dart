@@ -12,8 +12,6 @@ import '../app_harness.dart';
 
 /// redix-api #190 R2, D12: Settings › «اسمي وجوالي», where one types the name others see and the mobile that signs in too.
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<FakeApi> openDetails(WidgetTester tester) async {
     final api = FakeApi()..mobile = '0500000000';
     await pumpRedix(tester, api, stored: {'session': keptSession});

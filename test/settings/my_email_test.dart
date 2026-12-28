@@ -14,7 +14,6 @@ import '../app_harness.dart';
 void main() {
   setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
   tearDown(() => config.apply({}));
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   Future<FakeApi> openSettings(WidgetTester tester, {String email = 'owner@example.com', Locale locale = const Locale('en')}) async {
     final api = FakeApi()..email = email;

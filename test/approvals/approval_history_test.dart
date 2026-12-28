@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approval_history_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
@@ -23,8 +22,6 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(ApprovalsScreen.historyKey)));
     return api;
   }
-
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   testWidgets('each decision is a line, newest first, saying what was decided; an approval says who approved it', (tester) async {
     final api = await openHistory(tester, (api) {

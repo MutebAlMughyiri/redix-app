@@ -4,7 +4,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/projects/project_info_screen.dart';
@@ -34,8 +33,6 @@ void main() {
     await bringIntoView(tester, find.byKey(importFile));
     return (api, capture);
   }
-
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
 
   testWidgets('AC-57.2, UC-073 D2, D10, redix-api #208 R1: without importing a project file «استيراد ملف» stands gray, whatever else one holds', (tester) async {
     final api = FakeApi()..addProject('مشروع A', permissions: [for (final permission in managerAndFinance) if (permission != 'importProjectFile') permission]);

@@ -12,8 +12,6 @@ import '../app_harness.dart';
 
 /// A periodic report's accounts and the difference the latest count found (the owner, 27 Dec 2026, redix-api #227).
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<void> openReport(WidgetTester tester, Map<String, Object> report) async {
     tester.view.physicalSize = const Size(900, 2600);
     tester.view.devicePixelRatio = 1;

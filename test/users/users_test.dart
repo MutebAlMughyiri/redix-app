@@ -15,8 +15,6 @@ import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/screen_title.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<FakeApi> openProjectUsers(WidgetTester tester, {String personBLastSeenAt = '1900-01-01T00:00:00Z', int utcOffsetMinutes = 180}) async {
     final api = FakeApi();
     api.addProject('مشروع A')['utcOffsetMinutes'] = utcOffsetMinutes;

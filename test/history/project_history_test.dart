@@ -13,8 +13,6 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// Starts the app signed in as [api]'s user, on a screen tall enough for every filter's list, and opens the first project.
   Future<void> openAsTheUser(WidgetTester tester, FakeApi api) async {
     tester.view.physicalSize = const Size(900, 2400);

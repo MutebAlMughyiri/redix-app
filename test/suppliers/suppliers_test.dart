@@ -17,8 +17,6 @@ import 'package:redix/ui/change_dialog.dart';
 void main() {
   const vatNumber = '300000000000003';
 
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// A project with one approved supplier and one pending, opened as far as its register.
   Future<({FakeApi api, String approved, String pending})> openSuppliers(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);

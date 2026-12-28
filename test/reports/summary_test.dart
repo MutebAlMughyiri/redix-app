@@ -21,8 +21,6 @@ import 'package:redix/ui/screen_title.dart';
 import '../app_harness.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Map<String, Object> figures({int pendingCount = 0, double surplus = 1000, bool wasReconciled = false, double difference = 0, double completion = 0}) => {
     'revenue': 5000,
     'expenses': 4000,

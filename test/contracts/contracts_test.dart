@@ -22,8 +22,6 @@ import 'package:redix/ui/part_keys.dart';
 import '../app_harness.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   late FakeApi apiOfDocuments;
 
   /// A project with a contract running, one overrun and one with no value yet, opened as far as its contracts; [arrange] adds to its category first.

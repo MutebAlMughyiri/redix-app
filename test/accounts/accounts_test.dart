@@ -16,8 +16,6 @@ import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/api_list_body.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// A project with a bank account and B's custody, opened as far as its accounts.
   Future<({FakeApi api, String bank, String custody})> openAccounts(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);

@@ -22,8 +22,6 @@ import 'package:redix/ui/confirm_dialog.dart';
 import '../app_harness.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   PendingEntry pending(String id, {String ownerId = 'user-signed-in', String refusal = ''}) => PendingEntry(
     ownerId: ownerId,
     projectId: 'project-0',

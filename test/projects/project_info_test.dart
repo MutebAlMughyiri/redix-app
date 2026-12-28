@@ -17,8 +17,6 @@ import 'package:redix/ui/confirm_dialog.dart';
 
 /// More info (redix-api 93): the project's own record on one page in Settings, read by everyone in it, changed only by whoever manages it while it is open.
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   String typed(WidgetTester tester, Key key) => tester.widget<TextField>(find.byKey(key)).controller!.text;
 
   Future<void> tap(WidgetTester tester, FakeApi api, Key key) async {

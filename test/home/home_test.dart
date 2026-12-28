@@ -18,8 +18,6 @@ import '../app_harness.dart';
 import 'package:redix/ui/api_list_body.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   Future<void> openHome(WidgetTester tester, FakeApi api) async {
     await openProject(tester, api);
   }

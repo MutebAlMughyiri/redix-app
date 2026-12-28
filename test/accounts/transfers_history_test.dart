@@ -21,8 +21,6 @@ import '../app_harness.dart';
 
 /// redix-app #89: moving money between accounts, deleting one nothing names, and the account history, on Accounts.
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// A project with a bank account and a custody, arranged further by [arrange], opened as far as its accounts, on a phone keeping what it reads in [store].
   Future<({FakeApi api, String bank, String custody})> openAccounts(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store}) async {
     tester.view.physicalSize = const Size(900, 2400);

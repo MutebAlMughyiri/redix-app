@@ -16,8 +16,6 @@ import 'package:redix/ui/confirm_dialog.dart';
 import 'package:redix/ui/messages.dart';
 
 void main() {
-  String text(WidgetTester tester, Key key) => tester.widget<Text>(find.byKey(key)).data!;
-
   /// A project with شبكة and the disabled سداد, opened as far as its payment methods.
   Future<({FakeApi api, String card, String sadad})> openMethods(WidgetTester tester, {String status = 'active', List<String> permissions = managerAndFinance}) async {
     final api = FakeApi()..addProject('مشروع A', status: status, permissions: permissions);
