@@ -499,6 +499,9 @@ class FakeApi {
   /// The status `POST /auth/refresh` answers; 200 renews the session.
   var refreshStatus = 200;
 
+  /// What a renewal waits on before the API reads its refresh token, to hold one on its way.
+  var holdRefresh = Future<void>.value();
+
   /// How long an access token lasts, which every session answer says as `accessTokenExpiresAt` (redix-api #126). Zero leaves it out, so a case that is not about
   /// renewing on time leaves no renewal waiting when it ends, which flutter_test refuses.
   var accessTokenLifetime = Duration.zero;
@@ -644,6 +647,9 @@ class FakeApi {
 
   /// How many sessions the API has issued, so that each gets a refresh token of its own.
   var _issued = 0;
+
+  /// The refresh token the API issued last, the kept session's until it issues one.
+  var _newestRefreshToken = 'kept-refresh';
 
   /// The entries the project holds, newest first.
   final entryRows = <Map<String, Object>>[];
@@ -1019,6 +1025,7 @@ class FakeApi {
     }
     if (path == '/auth/refresh') {
       refreshes++;
+      await holdRefresh;
       final refreshToken = (jsonDecode(request.body) as Map<String, dynamic>)['refreshToken'] as String;
       if (_replacedRefreshTokens.contains(refreshToken)) {
         return http.Response('{"code": "sessionExpired"}', 401);
@@ -1031,6 +1038,9 @@ class FakeApi {
       final on = (jsonDecode(request.body) as Map<String, dynamic>)['on'] as bool;
       sentBiometrics.add(on);
       usesBiometrics = biometricsStatus == 200 ? on : usesBiometrics;
+      if (biometricsStatus == 200) {
+        _replacedRefreshTokens.add(_newestRefreshToken);
+      }
     }
     final (status, code) = switch (path) {
       '/auth/sign-in-code/finish' => (signInAnswer.status, signInAnswer.code),
@@ -1039,6 +1049,9 @@ class FakeApi {
       _ => (refreshStatus, 'sessionExpired'),
     };
     final expiresAt = accessTokenLifetime == Duration.zero ? '' : ', "accessTokenExpiresAt": "${serverNow.add(accessTokenLifetime).toIso8601String()}"';
+    if (status == 200) {
+      _newestRefreshToken = 'new-refresh-$_issued';
+    }
     final body = status == 200
         ? '{"accessToken": "new-access", "refreshToken": "new-refresh-${_issued++}"$expiresAt, "permissions": ${jsonEncode(permissions)}, "defaultProjectId": "$defaultProjectId", "usesBiometrics": $usesBiometrics, "userId": "$userId", "displayName": "$displayName", "email": "$email", "mobile": "$mobile"}'
         : code.isEmpty

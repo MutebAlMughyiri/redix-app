@@ -153,12 +153,22 @@ class Session extends ChangeNotifier {
   }
 
   /// Turns fingerprint or face on or off for this phone. Turning on asks for it first. Returns an empty string once changed, otherwise the word key of why not.
+  /// The change takes its turn among the renewals, as one of them: the API answers it with a new session and replaces the refresh token, so a renewal
+  /// on its way at the same moment would send a replaced token and end the session (redix-api #232 R4).
   Future<String> setBiometrics({required bool on, required Words words}) async {
     if (on && !await _biometrics.turnOn(words)) {
       return 'biometrics.notAvailable';
     }
+    final changed = _renewal.then((_) => _changeBiometrics(on));
+    _renewal = changed;
+    return changed;
+  }
+
+  /// Sends [on] in its turn among the renewals and keeps the session the API answers before the next renewal takes its turn. An expired access token is
+  /// renewed inside the same turn, since a renewal queued behind it would wait for it.
+  Future<String> _changeBiometrics(bool on) async {
     try {
-      final response = await post('/auth/biometrics', {'on': on});
+      final response = await _remember(_sendRenewingBy(() => timed(apiClient.post(apiUri('/auth/biometrics'), headers: _jsonIn(''), body: jsonEncode({'on': on}))), _renewOnce));
       if (response.statusCode != 200) {
         return 'biometrics.notChanged';
       }
@@ -419,13 +429,16 @@ class Session extends ChangeNotifier {
 
   Map<String, String> get _authorized => {'Authorization': 'Bearer $_accessToken', if (_language.isNotEmpty) 'Accept-Language': _language};
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(Future<http.Response> Function() request) => _sendRenewingBy(request, _renewAfterRefusal);
+
+  /// What the API answers [request], sent once more after [renewing] when its access token had expired.
+  Future<http.Response> _sendRenewingBy(Future<http.Response> Function() request, Future<Object?> Function() renewing) async {
     final response = await _answerTo(request);
     await clock.learn(response);
     if (response.statusCode != 401) {
       return response;
     }
-    await _renewAfterRefusal();
+    await renewing();
     return isOpen ? _answerTo(request) : response;
   }
 

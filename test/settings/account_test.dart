@@ -79,6 +79,23 @@ void main() {
     expect(find.byKey(SharedSettingsScreen.biometricsMessageKey), findsNothing);
   });
 
+  testWidgets('redix-api #232 R4: turning on fingerprint or face while a renewal is on its way waits for it, so the session stays open', (tester) async {
+    final api = FakeApi();
+    final session = await pumpRedix(tester, api, stored: {'session': keptSession}, prompt: FakePrompt());
+    await openSettingsFromList(tester, api);
+    final renewal = Completer<void>();
+    api.holdRefresh = renewal.future;
+    await act(tester, api, () async => unawaited(session.renew()));
+
+    await scrollAndTap(tester, api, SharedSettingsScreen.biometricsKey);
+    renewal.complete();
+    await act(tester, api, () async {});
+
+    expect(session.isOpen, isTrue);
+    expect(api.sentBiometrics, [true]);
+    expect(biometricsSwitch(tester).value, isTrue);
+  });
+
   testWidgets('a phone with no fingerprint or face stays off, tells the server nothing, and says what to do', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api, stored: {'session': keptSession}, prompt: FakePrompt()..fails = true);
