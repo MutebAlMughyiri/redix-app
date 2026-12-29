@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/auth/session.dart';
 
@@ -135,6 +137,26 @@ void main() {
 
     await act(tester, api, () => tester.pump(const Duration(minutes: 10)));
     expect(api.refreshes, 1, reason: 'the renewal at 10:00 set the next for 24:30');
+  });
+
+  testWidgets('redix-api #232 R7: two renewals asked at the same moment go one after the other, so the session stays open', (tester) async {
+    final api = FakeApi();
+    final session = await pumpRedix(tester, api, stored: {'session': keptSession});
+    final firstOnItsWay = Completer<void>();
+    api
+      ..refreshes = 0
+      ..holdRefresh = firstOnItsWay.future;
+
+    await act(tester, api, () async {
+      unawaited(session.renew());
+      unawaited(session.renew());
+    });
+    expect(api.refreshes, 1, reason: 'the second waits for the first, which would replace the token it sends');
+
+    firstOnItsWay.complete();
+    await act(tester, api, () async {});
+    expect(api.refreshes, 2);
+    expect(session.isOpen, isTrue);
   });
 
   testWidgets('redix-api #126 R6: signing out leaves no renewal waiting', (tester) async {

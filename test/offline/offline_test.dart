@@ -241,6 +241,18 @@ void main() {
     expect(await store.namesIn('outbox'), ['entry-of-another']);
   });
 
+  testWidgets('redix-api #232 R7: a renewal the API refuses ends the session and keeps what waits to be sent', (tester) async {
+    final store = await storeHolding([pending('entry-1', refusal: 'expenses.unknownSupplier')]);
+    final api = FakeApi()..addProject('مشروع A');
+    final session = await pumpRedix(tester, api, stored: {'session': keptSession}, store: store);
+    api.refreshStatus = 401;
+
+    await act(tester, api, session.renew);
+
+    expect(session.isOpen, isFalse);
+    expect(await store.namesIn('outbox'), ['entry-1']);
+  });
+
   testWidgets('what waits survives a sign-out, and goes when its author signs in again', (tester) async {
     final store = await storeHolding([pending('entry-1', refusal: 'expenses.unknownSupplier')]);
     final api = FakeApi()..addProject('مشروع A');
