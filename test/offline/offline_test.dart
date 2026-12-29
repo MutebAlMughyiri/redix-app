@@ -1,11 +1,14 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
@@ -302,6 +305,61 @@ void main() {
     expect(outbox.of('project-0').map((entry) => entry.body['amount']), [200]);
     expect(jsonDecode(await store.read('outbox', 'entry-2'))['body']['amount'], 200);
     outbox.dispose();
+  });
+
+  group('redix-api #232 R2, R9: an entry is checked again after its file uploads, before it is sent', () {
+    Future<(FakeApi, Outbox, Completer<void>)> uploading(WidgetTester tester) async {
+      final api = FakeApi()..addProject('مشروع A');
+      final store = MemoryStore();
+      final session = await pumpRedix(tester, api, stored: {'session': keptSession}, store: store);
+      final outbox = Outbox(session, store);
+      await outbox.keep(projectId: 'project-0', route: 'entries', body: {'id': 'entry-2', 'amount': 100, 'date': '2026-11-05'}, file: PickedFile('invoice.png', '/phone/invoice.png', Uint8List.fromList(onePixelPng)));
+      final upload = Completer<void>();
+      api.holdWrites = upload.future;
+      return (api, outbox, upload);
+    }
+
+    testWidgets('an entry forgotten while its file uploads is not sent', (tester) async {
+      final (api, outbox, upload) = await uploading(tester);
+      final sending = http.runWithClient(outbox.send, () => api.client);
+      await tester.pump();
+
+      await outbox.discard(outbox.of('project-0').single);
+      upload.complete();
+      await sending;
+
+      expect(api.sentAttachments, hasLength(1));
+      expect(api.sentEntries, isEmpty);
+      outbox.dispose();
+    });
+
+    testWidgets('an entry edited again while its file uploads sends only the edit, never the one it replaced', (tester) async {
+      final (api, outbox, upload) = await uploading(tester);
+      final sending = http.runWithClient(outbox.send, () => api.client);
+      await tester.pump();
+
+      await outbox.keep(projectId: 'project-0', route: 'entries', body: {'id': 'entry-2', 'amount': 200, 'date': '2026-11-05'}, file: PickedFile.none());
+      upload.complete();
+      await sending;
+      await http.runWithClient(outbox.send, () => api.client);
+
+      expect(api.sentEntries.map((entry) => entry['amount']), [200]);
+      expect(outbox.of('project-0'), isEmpty);
+      outbox.dispose();
+    });
+
+    testWidgets('an entry still waiting when its file lands is sent with the file', (tester) async {
+      final (api, outbox, upload) = await uploading(tester);
+      final sending = http.runWithClient(outbox.send, () => api.client);
+      await tester.pump();
+
+      upload.complete();
+      await sending;
+
+      expect(api.sentEntries.single['attachmentId'], api.keptAttachmentIds.single);
+      expect(outbox.of('project-0'), isEmpty);
+      outbox.dispose();
+    });
   });
 
   testWidgets('findings row 687: forgetting the one edit kept forgets it and its copy', (tester) async {

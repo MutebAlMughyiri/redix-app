@@ -111,6 +111,7 @@ class Outbox extends ChangeNotifier {
     }
   }
 
+  /// Sends [entry], its file first; an entry forgotten, or replaced by a later edit, while its file was uploading is not sent (findings row 687, redix-api #232 R2).
   Future<void> _sendOne(PendingEntry entry) async {
     if (entry.fileName.isNotEmpty) {
       final bytes = await _store.readBytes(_files, entry.id);
@@ -126,6 +127,9 @@ class Outbox extends ChangeNotifier {
         ..body['attachmentId'] = answer['id'] as String
         ..fileName = '';
       await _save(entry);
+      if (!_all.contains(entry)) {
+        return;
+      }
     }
     final sent = await deliver(entry.projectId, entry.route, entry.body);
     if (_undecided(sent.statusCode)) {
