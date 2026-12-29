@@ -104,11 +104,6 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             child: ApiListBody(
               list: paymentMethods,
               emptyText: words.paymentMethodsEmpty,
-              listOf: (rows) => ListView(
-                padding: ApiListBody.padding,
-                physics: ApiListBody.physics,
-                children: rows,
-              ),
               itemBuilder: (method) => PaymentMethodRow(project: project, method: method, paymentMethods: paymentMethods, accounts: widget.accounts),
             ),
           ),

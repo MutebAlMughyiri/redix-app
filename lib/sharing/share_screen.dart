@@ -215,11 +215,11 @@ class _ShareScreenState extends State<ShareScreen> {
                     list: entries,
                     emptyText: words.entriesEmpty,
                     itemBuilder: _card,
-                    listOf: (items) => CustomScrollView(
+                    listOf: (rows) => CustomScrollView(
                       physics: ApiListBody.physics,
                       slivers: [
                         SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
-                        SliverPadding(padding: ApiListBody.padding, sliver: SliverList.list(children: items)),
+                        SliverPadding(padding: ApiListBody.padding, sliver: SliverList.builder(itemCount: rows.count, itemBuilder: rows.row)),
                       ],
                     ),
                   ),

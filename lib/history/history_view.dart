@@ -141,14 +141,7 @@ class HistoryView extends StatelessWidget {
             emptyText: words.historyEmpty,
             search: ListSearch.onApi(hint: words.commonSearchIn.fill([title]), filters: _filters(words)),
             itemBuilder: (line) => _line(line, words),
-            listOf: (items) => ListView(
-              padding: ApiListBody.padding,
-              physics: ApiListBody.physics,
-              children: [
-                ...items,
-                if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more),
-              ],
-            ),
+            listOf: (rows) => rows.inList(after: [if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more)]),
           ),
         ),
       ),

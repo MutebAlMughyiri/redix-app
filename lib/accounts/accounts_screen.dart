@@ -189,11 +189,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
               counted: counted[account.id] ?? '',
               menu: AccountMenu(project: project, account: account, accounts: accounts, members: widget.members),
             ),
-            listOf: (rows) => ListView(
-              padding: ApiListBody.padding,
-              physics: ApiListBody.physics,
-              children: [ReconciliationCard(reconciliations: widget.reconciliations, project: widget.project), ...rows],
-            ),
+            listOf: (rows) => rows.inList(before: [ReconciliationCard(reconciliations: widget.reconciliations, project: widget.project)]),
             groupOf: (account) => account.type.name,
             headingOf: (type) => _heading(words, AccountType.values.byName(type)),
           );

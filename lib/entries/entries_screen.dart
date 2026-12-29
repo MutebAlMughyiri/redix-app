@@ -207,14 +207,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
             filters: _filters(words),
             count: ListenableBuilder(listenable: entries.count, builder: (context, _) => _countLine(entries.count, words)),
           ),
-          listOf: (rows) => ListView(
-            padding: ApiListBody.padding,
-            physics: ApiListBody.physics,
-            children: [
-              ...rows,
-              if (entries.mayHaveMore) ShowMore(buttonKey: EntriesScreen.moreKey, label: words.entriesShowMore, more: entries.showMore),
-            ],
-          ),
+          listOf: (rows) => rows.inList(after: [if (entries.mayHaveMore) ShowMore(buttonKey: EntriesScreen.moreKey, label: words.entriesShowMore, more: entries.showMore)]),
           itemBuilder: (entry) => SwipeableEntryCard(project: widget.project, entries: entries, entry: entry, onOpen: _open),
         ),
       ),

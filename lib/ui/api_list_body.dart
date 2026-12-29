@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../api_list.dart';
 import '../words/words.dart';
+import 'list_rows.dart';
 import 'list_search.dart';
 import 'load_failure.dart';
 import 'row_stripe.dart';
@@ -41,8 +42,8 @@ class ApiListBody<T> extends StatefulWidget {
   /// Draws one item.
   final Widget Function(T item) itemBuilder;
 
-  /// What scrolls the drawn items, with [physics].
-  final Widget Function(List<Widget> items) listOf;
+  /// What scrolls the rows, with [physics].
+  final Widget Function(ListRows rows) listOf;
 
   /// What else the screen reads again when the list is pulled down.
   final Future<void> Function() alsoRefresh;
@@ -66,7 +67,7 @@ class ApiListBody<T> extends StatefulWidget {
   static bool keepsAll(Object? item) => true;
 
   /// A list that only scrolls.
-  static Widget plainList(List<Widget> items) => ListView(padding: padding, physics: physics, children: items);
+  static Widget plainList(ListRows rows) => rows.inList();
 
   /// Nothing besides the list.
   static Future<void> nothingMore() async {}
@@ -130,9 +131,9 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
     return _rows(kept);
   }
 
-  /// The [kept] items' rows, read again when pulled down.
+  /// The [kept] items' rows, each built as it comes into view, read again when pulled down.
   Widget _rows(List<T> kept) =>
-      RefreshIndicator(key: ApiListBody.rowsKey, onRefresh: _refresh, child: widget.listOf([for (var index = 0; index < kept.length; index++) _row(kept, index)]));
+      RefreshIndicator(key: ApiListBody.rowsKey, onRefresh: _refresh, child: widget.listOf(ListRows(kept.length, (context, index) => _row(kept, index))));
 
   /// The row of the [index]th item [kept], under its group's heading when it is the first of its group that shows.
   Widget _row(List<T> kept, int index) {
