@@ -114,7 +114,7 @@ class Session extends ChangeNotifier {
       return '';
     } on Exception catch (error) {
       debugPrint('Not changed: $error');
-      return '$wordPrefix.noConnection';
+      return connection.whyFailed('$wordPrefix.noConnection');
     }
   }
 
@@ -188,12 +188,12 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login)});
-      final response = await timed(apiClient.post(apiUri('/auth/sign-in-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      final response = await _answerTo(() => timed(apiClient.post(apiUri('/auth/sign-in-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
       await config.holdCodeLifetime();
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
       debugPrint('Code not asked: $error');
-      return 'signIn.noConnection';
+      return connection.whyFailed('signIn.noConnection');
     }
   }
 
@@ -207,11 +207,11 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
-      final response = await timed(apiClient.post(apiUri('/auth/sign-in-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body));
+      final response = await _answerTo(() => timed(apiClient.post(apiUri('/auth/sign-in-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
       return await _opened(response);
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
-      return 'signIn.noConnection';
+      return connection.whyFailed('signIn.noConnection');
     }
   }
 
@@ -260,10 +260,10 @@ class Session extends ChangeNotifier {
     }
     try {
       final body = jsonEncode({'code': code, 'verifier': verifier, 'install': install});
-      return await _opened(await timed(apiClient.post(apiUri('/auth/google/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
+      return await _opened(await _answerTo(() => timed(apiClient.post(apiUri('/auth/google/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body))));
     } on Exception catch (error) {
       debugPrint('Google sign-in not finished: $error');
-      return 'signIn.noConnection';
+      return connection.whyFailed('signIn.noConnection');
     }
   }
 
@@ -300,7 +300,7 @@ class Session extends ChangeNotifier {
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'users');
     } on Exception catch (error) {
       debugPrint('Email code not asked: $error');
-      return 'users.noConnection';
+      return connection.whyFailed('users.noConnection');
     }
   }
 
@@ -321,7 +321,7 @@ class Session extends ChangeNotifier {
       return '';
     } on Exception catch (error) {
       debugPrint('Email not confirmed: $error');
-      return 'users.noConnection';
+      return connection.whyFailed('users.noConnection');
     }
   }
 

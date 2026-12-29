@@ -7,6 +7,7 @@ import '../api.dart';
 import '../attachments/picked_file.dart';
 import 'saved_entry.dart';
 import '../auth/session.dart';
+import '../offline/connection.dart';
 import '../offline/outbox.dart';
 
 /// What recording an entry came to (redix-api #110): why it was refused and over which column, whether it waits on the phone, and whether a contractor payment went
@@ -70,8 +71,8 @@ class EntryRecording {
   /// when the network let it arrive (findings row 417); a change as it is, since a change never moves when its entry was entered.
   Map<String, Object> _keptBody(String route, Map<String, Object> body) => route == _routeOf('') ? {...body, 'enteredAt': _session.clock.now().toUtc().toIso8601String()} : body;
 
-  /// Sends [body] to the API, as a new entry or a change of the entry [editing]; kept on the phone with no network, its row saying [title] and [details]. Answers what it
-  /// came to.
+  /// Sends [body] to the API, as a new entry or a change of the entry [editing]; kept on the phone with no network, its row saying [title] and [details], and never once the
+  /// API answered, even with an answer that could not be read, since it may hold the entry already (Connection.whyFailed). Answers what it came to.
   Future<Recorded> record(Map<String, Object> body, {String editing = '', String title = '', String details = ''}) async {
     final route = _routeOf(editing);
     try {
@@ -82,8 +83,8 @@ class EntryRecording {
       }
       return Recorded(refusal: refusalOf(answer, 'expenses'), refusedColumnKey: answer.text('columnKey'));
     } on Exception catch (error) {
-      debugPrint('Entry kept for later: $error');
-      return _keep(route, body, PickedFile.none(), title, details);
+      debugPrint('Entry not recorded: $error');
+      return _session.connection.isCut ? _keep(route, body, PickedFile.none(), title, details) : const Recorded(refusal: Connection.answerNotReadKey);
     }
   }
 }

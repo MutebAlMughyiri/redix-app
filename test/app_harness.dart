@@ -137,7 +137,7 @@ Map<String, String> wordsIn(String language) => {
     'categories.itemName', 'categories.rename',
     'categories.disable', 'categories.enable', 'categories.disabled', 'categories.save',
    
-    'history.thing.tableSight', 'history.thing.table', 'history.thing.columnChoice', 'history.thing.joinRequest',
+    'history.thing.tableSight', 'history.thing.table', 'history.thing.columnChoice', 'history.thing.joinRequest', 'common.answerNotRead',
     'paymentMethods.title', 'paymentMethods.empty', 'paymentMethods.loadFailed', 'paymentMethods.noConnection', 'paymentMethods.refused',
     'paymentMethods.invalidName', 'paymentMethods.new', 'paymentMethods.name', 'paymentMethods.rename', 'paymentMethods.save', 'paymentMethods.disable', 'paymentMethods.enable', 'paymentMethods.disabled', 'paymentMethods.paymentMethodUsed',
     'accounts.title', 'accounts.empty', 'accounts.loadFailed', 'accounts.noConnection', 'accounts.refused', 'accounts.invalidName', 'accounts.custodianRequired', 'accounts.unknownCustodian', 'accounts.new', 'accounts.edit', 'accounts.save', 'accounts.type', 'accounts.typeBank', 'accounts.typeCashCustody', 'accounts.name',
@@ -480,6 +480,9 @@ class FakeApi {
 
   /// The paths whose every request fails as the network does, like a read that takes longer than the app waits.
   final unreachable = <String>{};
+
+  /// The paths the API answers with a body that is not JSON, 200 and all: an answer this version cannot read (the owner, 29 Dec 2026).
+  final unreadable = <String>{};
 
   /// The status and problem code `POST /auth/sign-in-code/finish` answers; 200 opens a session, and an empty code an empty body.
   var signInAnswer = (status: 200, code: '');
@@ -947,6 +950,9 @@ class FakeApi {
     final path = request.url.path;
     if (!online || unreachable.contains(path)) {
       throw http.ClientException('offline');
+    }
+    if (unreadable.contains(path)) {
+      return http.Response('<html>not JSON</html>', 200);
     }
     sentLanguages.add((path, request.headers['Accept-Language'] ?? ''));
     if (request.method == 'GET') {

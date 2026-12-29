@@ -60,7 +60,7 @@ class Attachments {
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'share');
     } on Exception catch (error) {
       debugPrint('File not attached: $error');
-      return 'share.noConnection';
+      return _session.connection.whyFailed('share.noConnection');
     }
   }
 
@@ -76,7 +76,7 @@ class Attachments {
       return '';
     } on Exception catch (error) {
       debugPrint('File not kept: $error');
-      return 'attachments.noConnection';
+      return _session.connection.whyFailed('attachments.noConnection');
     }
   }
 }

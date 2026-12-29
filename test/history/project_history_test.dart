@@ -8,6 +8,7 @@ import 'package:redix/history/project_history_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
+import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
@@ -83,6 +84,16 @@ void main() {
       );
       expect(text(tester, ProjectHistoryScreen.lineKey(4000).title), 'en history.action.sent en history.thing.joinRequest سارة');
       expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), startsWith('en history.action.changed en history.thing.account بنك A'));
+    });
+
+    testWidgets('the owner, 29 Dec 2026: a history the server answered with a line this version does not read says its answer could not be read, not to check the network', (tester) async {
+      await openProjectHistory(tester, arrange: (api) => api.addProjectHistoryLine('project-0', 'changed', 'thingOfANewerVersion', area: 'entries'));
+      expect(text(tester, ApiListBody.messageKey), 'en common.answerNotRead');
+    });
+
+    testWidgets('the owner, 29 Dec 2026: a history that could not reach the server asks to check the network', (tester) async {
+      await openProjectHistory(tester, arrange: (api) => api.unreachable.add('/projects/project-0/history'));
+      expect(text(tester, ApiListBody.messageKey), 'en history.loadFailed');
     });
 
     testWidgets('redix-api #196: a column, a choice of it and a table are lines naming them', (tester) async {

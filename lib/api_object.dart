@@ -42,9 +42,10 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// When it was last answered, by the API's clock: the moment a copy kept on the phone was read when it answered without a network (FR-16).
   DateTime get answeredAt => _answeredAt;
 
-  /// The word key saying it could not be read.
+  /// The word key saying it could not be read: its own, asking to check the network, when the API could not be reached, otherwise that its answer could not be
+  /// read (Connection.whyFailed).
   @protected
-  String get loadFailedKey => '$_wordPrefix.loadFailed';
+  String get loadFailedKey => _session.connection.whyFailed('$_wordPrefix.loadFailed');
 
   /// The word key of why it could not be read; empty when it could.
   String get message => _message;
@@ -198,7 +199,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return (refusal: response.statusCode < 300 ? '' : refusalOf(body, prefix), body: body);
     } on Exception catch (error) {
       debugPrint('$path not changed: $error');
-      return (refusal: '$prefix.noConnection', body: const <String, dynamic>{});
+      return (refusal: _session.connection.whyFailed('$prefix.noConnection'), body: const <String, dynamic>{});
     }
   }
 }

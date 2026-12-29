@@ -251,6 +251,18 @@ void main() {
     expect(find.byKey(HomeScreen.waitingKey('project-0')), findsOneWidget);
   });
 
+  testWidgets('the owner, 29 Dec 2026: an expense the server answered with an answer that cannot be read says so, and is not kept on the phone to be sent again', (tester) async {
+    final opened = await openExpense(tester);
+    await fill(tester, opened);
+    opened.api.unreadable.add('/projects/project-0/entries');
+
+    await tapVisible(tester, opened.api, AddEntryKeys.draftKey);
+
+    expect(shown(tester, AddEntryKeys.messageKey), 'en common.answerNotRead');
+    expect(find.byKey(messageKeyOf('expenses.keptOnPhone').label), findsNothing);
+    expect(find.byKey(HomeScreen.waitingKey('project-0')), findsNothing);
+  });
+
   testWidgets("findings row 417: an expense kept with no network goes with the moment it was typed, by the server's clock, for the API to enter it at", (tester) async {
     final opened = await openExpense(tester, arrange: (api, _) => api.serverClockBehind = const Duration(hours: 5));
     await fill(tester, opened);

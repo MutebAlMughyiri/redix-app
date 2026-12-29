@@ -548,6 +548,9 @@ mixin WordGetters {
   /// The word `columns.usedBy`.
   String get columnsUsedBy => text('columns.usedBy');
 
+  /// The word `common.answerNotRead`.
+  String get commonAnswerNotRead => text('common.answerNotRead');
+
   /// The word `common.back`.
   String get commonBack => text('common.back');
 

@@ -134,7 +134,7 @@ lib/
     notifications_bell.dart The way to what the person was told, counting what they have not seen
     notifications_screen.dart What the person was told, newest first
   offline/
-    connection.dart         Whether the API answers, as the last request found, and the oldest copy shown since it stopped (redix-app #93)
+    connection.dart         Whether the API answers, as the last request found, the word a failure says from it, and the oldest copy shown since it stopped (redix-app #93)
     folder_store.dart       Keeps files in the app's private folder on the phone
     kept_copies.dart        What the phone keeps of the API's answers for when the network is gone: which reads are kept, each with its moment, read back, all forgotten at sign-out (redix-api #148)
     local_store.dart        What this phone keeps outside the app's memory, in named files inside folders
