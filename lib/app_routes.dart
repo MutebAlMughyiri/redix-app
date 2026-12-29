@@ -367,7 +367,7 @@ class AppRoutes {
   );
 
   AddEntryScreen _addEntryScreen(String projectId, Project project, GoRouterState state) => AddEntryScreen(
-    readAgain: () => Future.wait([_cache.newestEntriesOf(projectId).load(), _cache.searchedEntriesOf(projectId).load(), _cache.summaryOf(projectId).load(), _cache.waitingOf(projectId).load(), _cache.offeredAccountsOf(projectId).load()]),
+    readAgain: () => Future.wait([_cache.searchedEntriesOf(projectId).load(), _cache.summaryOf(projectId).load(), _cache.waitingOf(projectId).load(), _cache.offeredAccountsOf(projectId).load()]),
     sharedFile: state.uri.queryParameters.containsKey('shared') ? _shared : PickedFile.none(),
     editingId: state.query('entry'),
     isReading: state.uri.queryParameters.containsKey('read'),

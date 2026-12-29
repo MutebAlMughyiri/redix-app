@@ -143,7 +143,8 @@ class AddEntryScreen extends StatefulWidget {
   /// Brings back an approved entry removed here, from the bar after this page has closed (redix-api #119, findings row 684).
   final Future<String> Function(EntryRow entry) restore;
 
-  /// Reads again what the project's lists and figures show, after an approved entry removed here is brought back from the bar (redix-api #119).
+  /// Reads again what the project's other lists and figures show, after an approved entry removed here is brought back from the bar: the newest entries are read by [restore]
+  /// itself, so they are read once (redix-api #119, redix-app #122 R7).
   final Future<void> Function() readAgain;
 
   /// The accounts revenue may come into, which a recorder reads without See accounts (redix-api findings row 637).
