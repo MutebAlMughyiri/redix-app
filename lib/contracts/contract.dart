@@ -85,8 +85,9 @@ class Contract {
   /// when it is saved.
   double remainingAfter(double payment) => hasNoValue ? 0 : remainingAfterApproval - payment;
 
-  /// Whether the [payment] being typed, with what waits for approval, goes beyond the value.
-  bool isOverrunBy(double payment) => remainingAfter(payment) < 0;
+  /// Whether the [payment] being typed, with what waits for approval, goes beyond the value, compared at the two decimals money keeps: a payment
+  /// that brings what remains to exactly zero is no overrun, though the doubles it is worked out from differ in their last digit (redix-api #232 R3).
+  bool isOverrunBy(double payment) => (remainingAfter(payment) * 100).round() < 0;
 
   /// Whether it is no contract: one not read yet, whose figures say nothing (redix-api findings row 637).
   bool get isNone => id.isEmpty;

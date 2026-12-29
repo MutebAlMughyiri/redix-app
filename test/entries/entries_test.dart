@@ -820,6 +820,32 @@ void main() {
       expect(remaining(tester), '300.00');
     });
 
+    /// Changes the saved payment's amount to [typed] in the form [api]'s entry opened.
+    Future<void> changeAmount(WidgetTester tester, FakeApi api, String typed) async {
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));
+      await tester.ensureVisible(find.byKey(AddEntryKeys.amountKey));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(AddEntryKeys.amountKey), typed);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('redix-api #232 R3: a change that brings what remains to exactly zero is no overrun, though its doubles differ in the last digit', (tester) async {
+      final api = await openSaved(tester, status: 'pendingApproval', paid: 64.18, pending: 500);
+
+      await changeAmount(tester, api, '935.82');
+
+      expect(find.byKey(AddEntryKeys.overrunKey), findsNothing);
+    });
+
+    testWidgets('redix-api #232 R3: a change of one halala beyond what remains is an overrun', (tester) async {
+      final api = await openSaved(tester, status: 'pendingApproval', paid: 64.18, pending: 500);
+
+      await changeAmount(tester, api, '935.83');
+
+      expect(remaining(tester), '(0.01)');
+      expect(find.byKey(AddEntryKeys.overrunKey), findsOneWidget);
+    });
+
     testWidgets('moving a waiting payment outside the contract takes it out of what remains', (tester) async {
       final api = await openSaved(tester, status: 'pendingApproval', pending: 500);
       await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.changeKey)));

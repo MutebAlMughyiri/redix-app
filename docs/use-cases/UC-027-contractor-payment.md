@@ -36,6 +36,7 @@ Tests are in `test/entries/add_entry_contract_test.dart`.
 | R10, R11: a contract's table takes the payment, sent with its contract's table | `AddEntryForm.body` | R10, R11 |
 | AC-12.1: value, paid and what remains show before saving | `ContractFigures` | AC-12.1: choosing a contract |
 | AC-07.1: an overrun alerts with (1,000), and is still saved | `Contract.remainingAfter`, `isOverrunBy` | AC-07.1 |
+| redix-api #232 R3: the overrun is compared at two decimals, so a payment that brings what remains to exactly zero raises no alert | `Contract.isOverrunBy` | `entries_test.dart`: redix-api #232 R3 (both) |
 | What waits shows beside what was paid, and counts | `Contract.pending` | what waits for approval; `contracts_test`: BR-10 |
 | AC-07.2, redix-api #197 R2: a contract with no value yet has no remaining, bar or alert | `ContractFigures` | AC-07.2 |
 | AC-13.1: outside, the remaining does not change | `_isOutside` | AC-13.1 |
