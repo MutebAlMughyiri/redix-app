@@ -29,10 +29,11 @@ class OpenedEntry extends ApiObject<EntryRow> {
   Future<String> remove() => deleteAt('/projects/$projectId/entries/${value.id}');
 
   /// Keeps [description] as its description, whatever it stands at, an approved one too (AC-50.2, redix-api findings row 525). Returns an empty string once
-  /// kept, otherwise the word key of the refusal, one longer than an entry keeps refused here first.
+  /// kept, otherwise the word key of the refusal under expenses, as the entry's form words it, one longer than an entry keeps refused here first
+  /// (redix-api findings row 725).
   Future<String> describe(String description) async => config.isTooLong(description, Limit.entryDescription)
       ? 'expenses.invalidDescription'
-      : await put('/projects/$projectId/entries/${value.id}/description', {'description': description});
+      : await put('/projects/$projectId/entries/${value.id}/description', {'description': description}, wordPrefix: 'expenses');
 
   static EntryRow _rowOf(Object? json) => EntryRow.fromJson(json! as Map<String, dynamic>);
 }

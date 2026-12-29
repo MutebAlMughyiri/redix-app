@@ -792,6 +792,17 @@ void main() {
       expect(api.sentDescriptions, isEmpty);
       expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
     });
+
+    testWidgets("AC-50.2, redix-api findings row 725: a description the API refuses is told in the dialog with the entry form's word, never a bare key, and the screen keeps the old one", (tester) async {
+      final api = await openApproved(tester);
+      api.descriptionFailures['entry-0'] = 'invalidDescription';
+
+      await tester.enterText(find.byKey(AddEntryKeys.describeKey.field), 'سقف الدور الأول');
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+      expect(text(tester, ChangeDialog.messageKey), 'en expenses.invalidDescription');
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
+    });
   });
 
   group('a saved payment is counted once in its contract\'s figures', () {

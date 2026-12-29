@@ -760,6 +760,9 @@ class FakeApi {
   /// The descriptions the app sent through «تعديل الوصف», by entry (AC-50.2).
   final sentDescriptions = <(String, String)>[];
 
+  /// What the API refuses a description with, by entry, with the code (redix-api findings row 725).
+  final descriptionFailures = <String, String>{};
+
   /// Adds an entry waiting for a decision.
   Map<String, Object> addPending({
     int number = 1,
@@ -2170,6 +2173,7 @@ class FakeApi {
     }
     if (request.method == 'PUT' && segments.length == 5 && segments[2] == 'entries' && segments[4] == 'description') {
       sentDescriptions.add((segments[3], (jsonDecode(request.body) as Map<String, dynamic>)['description'] as String));
+      if (descriptionFailures.containsKey(segments[3])) return _json({'code': descriptionFailures[segments[3]]!}, 400);
       return _json(const <String, Object>{}, 200);
     }
     if (request.method == 'PUT' && segments.length == 4 && segments[2] == 'entries') {

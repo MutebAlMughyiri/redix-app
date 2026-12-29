@@ -174,9 +174,9 @@ abstract class ApiObject<T> extends ChangeNotifier {
   @protected
   Future<ChangeAnswer> changeAnswered(String path, Map<String, Object> body) => _send(path, () => _session.post(path, body), '');
 
-  /// Sends a plain edit of what the API [path] names (redix-api #98), and answers as [change] does.
+  /// Sends a plain edit of what the API [path] names (redix-api #98), and answers as [change] does, its refusal under [wordPrefix] when that is not empty.
   @protected
-  Future<String> put(String path, Map<String, Object> body) async => (await _send(path, () => _session.put(path, body), '')).refusal;
+  Future<String> put(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.put(path, body), wordPrefix)).refusal;
 
   /// Deletes what the API [path] names (redix-api #98), and answers as [change] does.
   @protected
