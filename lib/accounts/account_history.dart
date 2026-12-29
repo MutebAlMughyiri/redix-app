@@ -65,7 +65,7 @@ enum AccountHistoryKind {
 
   static List<String> _transfer(AccountHistoryLine line, Words words) => [formatMoney(line.amount), line.account, line.otherAccount];
 
-  static List<String> _entry(AccountHistoryLine line, Words words) => [words.text(line.entryKind.wordKey), formatMoney(line.amount), line.account];
+  static List<String> _entry(AccountHistoryLine line, Words words) => [words.text(EntryKind.values.byName(line.entryKind).wordKey), formatMoney(line.amount), line.account];
 
   static List<String> _check(AccountHistoryLine line, Words words) => [formatMoney(line.amount)];
 }
@@ -81,7 +81,7 @@ class AccountHistoryLine implements HistoryLine {
       account = json['account'] as String,
       otherAccount = json['otherAccount'] as String,
       amount = (json['amount'] as num).toDouble(),
-      entryKind = EntryKind.values.byName(json['entryKind'] as String),
+      entryKind = json['entryKind'] as String? ?? '',
       nameWas = json['nameWas'] as String,
       custodian = json['custodian'] as String;
 
@@ -108,8 +108,8 @@ class AccountHistoryLine implements HistoryLine {
   /// How much moved, or a check's counted total.
   final double amount;
 
-  /// An entry's kind, for an entry's line.
-  final EntryKind entryKind;
+  /// An entry's kind by its name, for an entry's line; empty otherwise, as the API sends it on an entry's line alone (redix-api findings row 727).
+  final String entryKind;
 
   /// An account's name before it changed; empty otherwise.
   final String nameWas;

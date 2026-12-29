@@ -1277,7 +1277,8 @@ class FakeApi {
   /// The history addresses the app read, with their filters and page.
   final historyReads = <Uri>[];
 
-  /// Adds a line of [kind] to the history of [projectId], newest first, naming the account [accountId] for the account filter.
+  /// Adds a line of [kind] to the history of [projectId], newest first, naming the account [accountId] for the account filter; as the API
+  /// answers it, only an entry's line carries [entryKind] (redix-api findings row 727).
   Map<String, Object> addHistoryLine(String projectId, String kind, {String accountId = '', String by = 'A', String account = 'حساب المؤسسة', String otherAccount = '', double amount = 0, String entryKind = 'purchase', String nameWas = '', String custodian = ''}) {
     final list = accountHistory.putIfAbsent(projectId, () => []);
     final line = <String, Object>{
@@ -1288,7 +1289,7 @@ class FakeApi {
       'account': account,
       'otherAccount': otherAccount,
       'amount': amount,
-      'entryKind': entryKind,
+      if (kind == 'entryIn' || kind == 'entryOut') 'entryKind': entryKind,
       'nameWas': nameWas,
       'custodian': custodian,
       'accountId': accountId,
