@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../api.dart';
 import '../auth/session.dart';
 import '../entries/entry_kind.dart';
 import '../format/date_format.dart';
@@ -81,7 +82,7 @@ class AccountHistoryLine implements HistoryLine {
       account = json['account'] as String,
       otherAccount = json['otherAccount'] as String,
       amount = (json['amount'] as num).toDouble(),
-      entryKind = json['entryKind'] as String? ?? '',
+      entryKind = json.text('entryKind'),
       nameWas = json['nameWas'] as String,
       custodian = json['custodian'] as String;
 
