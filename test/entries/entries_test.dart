@@ -747,6 +747,53 @@ void main() {
     });
   });
 
+  group('AC-50.2: «تعديل الوصف» changes an approved entry\'s description alone', () {
+    Future<FakeApi> openApproved(WidgetTester tester) async {
+      final api = await openEntries(tester, (api) {
+        final item = api.addItem(api.addCategory('project-0', 'التشطيب'), 'بند اللياسة', tables: ['مواد']);
+        final account = api.addAccount('project-0', 'عهدتي', type: 'cashCustody', isMine: true);
+        api
+          ..addEntry(status: 'approved', description: 'دفعة أولى')
+          ..entryDetails['entry-0'] = {
+            'tableId': FakeApi.firstTableOf(item),
+            'entry': {'id': 'entry-0', 'kind': 'purchase', 'status': 'approved', 'entryDate': '2026-11-05', 'amount': 1150, 'movement': 'plus', 'accountId': account['id']!, 'description': 'دفعة أولى', 'columnValues': '{}'},
+            'isOutsideContract': false,
+            'attachments': <Object>[],
+          };
+      });
+      await openActions(tester, api, 'entry-0');
+      await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.describeKey)));
+      return api;
+    }
+
+    String typed(WidgetTester tester, Key key) => tester.widget<TextField>(find.byKey(key)).controller!.text;
+
+    testWidgets('AC-50.2, findings row 699: the dialog starts from the description the entry holds, sends what was typed, and the screen shows it trimmed once kept', (tester) async {
+      final api = await openApproved(tester);
+      expect(typed(tester, AddEntryKeys.describeKey.field), 'دفعة أولى');
+
+      await tester.enterText(find.byKey(AddEntryKeys.describeKey.field), '  سقف الدور الأول  ');
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+      expect(api.sentDescriptions, [('entry-0', '  سقف الدور الأول  ')]);
+      expect(find.byKey(ChangeDialog.dialogKey), findsNothing);
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'سقف الدور الأول');
+    });
+
+    testWidgets("AC-50.2, redix-api #107 R2: a description longer than the API's entryDescriptionMaxLength is refused in the dialog with its word, nothing is sent, and the screen keeps the old one", (tester) async {
+      config.apply({'entryDescriptionMaxLength': '5'});
+      addTearDown(() => config.apply({}));
+      final api = await openApproved(tester);
+
+      await tester.enterText(find.byKey(AddEntryKeys.describeKey.field), 'سقف الدور الأول');
+      await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
+
+      expect(text(tester, ChangeDialog.messageKey), 'en expenses.invalidDescription');
+      expect(api.sentDescriptions, isEmpty);
+      expect(typed(tester, AddEntryKeys.descriptionKey), 'دفعة أولى');
+    });
+  });
+
   group('a saved payment is counted once in its contract\'s figures', () {
     /// The entries of a contract of 1,000 holding [paid] and [pending], with one saved payment of [amount], opened to read.
     Future<FakeApi> openSaved(WidgetTester tester, {required String status, double amount = 500, double paid = 0, double pending = 0, bool isOutside = false}) async {

@@ -757,6 +757,9 @@ class FakeApi {
   /// The rejections the app sent.
   final sentRejections = <(String, String)>[];
 
+  /// The descriptions the app sent through «تعديل الوصف», by entry (AC-50.2).
+  final sentDescriptions = <(String, String)>[];
+
   /// Adds an entry waiting for a decision.
   Map<String, Object> addPending({
     int number = 1,
@@ -2163,6 +2166,10 @@ class FakeApi {
         return _json({'code': 'reasonRequired'}, 400);
       }
       pendingEntries.removeWhere((entry) => entry['id'] == segments[3]);
+      return _json(const <String, Object>{}, 200);
+    }
+    if (request.method == 'PUT' && segments.length == 5 && segments[2] == 'entries' && segments[4] == 'description') {
+      sentDescriptions.add((segments[3], (jsonDecode(request.body) as Map<String, dynamic>)['description'] as String));
       return _json(const <String, Object>{}, 200);
     }
     if (request.method == 'PUT' && segments.length == 4 && segments[2] == 'entries') {
