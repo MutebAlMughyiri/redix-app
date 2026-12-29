@@ -22,4 +22,10 @@ void main() {
     });
     expect(formatMoment(riyadh.clockOf(moment)), '16.11.2026 01:30');
   });
+
+  test("the owner, 29 Dec 2026: with no project open, as from the project list, a moment reads on the phone's own clock", () {
+    final moment = momentOf('2026-11-15T22:30:00Z');
+
+    expect(formatMoment(Project.none().clockOf(moment)), formatMoment(moment.toLocal()));
+  });
 }

@@ -18,7 +18,8 @@ class MyHistoryScreen extends StatefulWidget {
   /// The signed-in user's history.
   final MyHistory history;
 
-  /// The project Settings was opened from, the one the person works in, whose clock the times are shown on (findings row 418); none, Riyadh's, from the project list.
+  /// The project Settings was opened from, the one the person works in, whose clock the times are shown on (findings row 418); none, the phone's own, from the project list
+  /// (the owner, 29 Dec 2026).
   final Project project;
 
   /// The signed-in user's name.

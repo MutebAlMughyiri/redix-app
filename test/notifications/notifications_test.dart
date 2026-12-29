@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/entries/add_entry_keys.dart';
+import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
@@ -57,6 +58,27 @@ void main() {
 
     expect(tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label)).isLabelVisible, isFalse);
     await bringBack(tester, api);
+  });
+
+  testWidgets("the owner, 29 Dec 2026: a notification about a project no longer in the list says its day on the phone's own clock", (tester) async {
+    await openList(tester, (api) {
+      api.addNotification(kind: 'removedFromProject');
+      api.notificationRows.first
+        ..['projectId'] = 'project-gone'
+        ..['at'] = '2026-11-05T22:30:00Z';
+    });
+
+    expect(text(tester, NotificationsScreen.rowKey('notification-0').subtitle), 'مشروع A · ${formatDate(DateTime.utc(2026, 11, 5, 22, 30).toLocal())}');
+  });
+
+  testWidgets("findings row 418: a notification about a project in the list says its day on that project's clock, whatever the phone's", (tester) async {
+    await openList(tester, (api) {
+      api.projects.first['utcOffsetMinutes'] = 480;
+      api.addNotification();
+      api.notificationRows.first['at'] = '2026-11-05T17:30:00Z';
+    });
+
+    expect(text(tester, NotificationsScreen.rowKey('notification-0').subtitle), 'مشروع A · 06.11.2026');
   });
 
   testWidgets('the list says what happened, in which project, in the words of the phone', (tester) async {

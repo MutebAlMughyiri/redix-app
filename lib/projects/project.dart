@@ -60,8 +60,9 @@ class Project {
       _permissions = {...(json['permissions'] as List<dynamic>).cast<String>()},
       _unseenTables = {...(json['unseenTables'] as List<dynamic>).cast<String>()};
 
-  /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project.
-  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = 0, capitalItemId = '', distributionsItemId = '', salesItemId = '', sells = false, _permissions = const {}, _unseenTables = const {};
+  /// No project: what Settings holds when it is opened from the project list, where the signed-in user may do nothing to a project. Its clock is the phone's own,
+  /// since no project's zone applies and no document names another (the owner, 29 Dec 2026).
+  Project.none() : id = '', name = '', startDate = DateTime.utc(1970), status = ProjectStatus.active, rejectionReason = '', description = '', location = '', roleName = '', isInactive = false, units = const [], timeZone = '', utcOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes, capitalItemId = '', distributionsItemId = '', salesItemId = '', sells = false, _permissions = const {}, _unseenTables = const {};
 
   /// Its built-in رأس المال, توزيعات الأرباح and المبيعات, which Project settings' three buttons open (redix-api #226 A2, #229 D1).
   final String capitalItemId, distributionsItemId, salesItemId;

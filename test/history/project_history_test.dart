@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redix/format/date_format.dart';
 import 'package:redix/history/my_history_screen.dart';
 import 'package:redix/history/project_history_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -134,6 +135,30 @@ void main() {
       await choose(tester, api, ProjectHistoryScreen.personChoiceKey, ProjectHistoryScreen.personKey('user-sara'));
       expect(api.historyReads.last.queryParameters['by'], 'user-sara');
       expect(api.historyReads.last.queryParameters['area'], 'accounts');
+    });
+
+    testWidgets("the owner, 29 Dec 2026: «سجلي» opened from the project list says its times on the phone's own clock, since no project is open", (tester) async {
+      final api = FakeApi()
+        ..addProject('مشروع A')
+        ..addMyHistoryLine('google', area: 'signIn', by: 'محمد');
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpRedix(tester, api, stored: {'session': '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "userId": "${api.userId}"}'});
+      await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
+      await scrollAndTap(tester, api, SharedSettingsScreen.myHistoryKey);
+
+      expect(text(tester, MyHistoryScreen.lineKey(5000).subtitle), 'محمد · ${formatMoment(DateTime.utc(2026, 11, 18, 7, 58).toLocal())}');
+    });
+
+    testWidgets("findings row 418: «سجلي» opened inside a project says its times on that project's clock, whatever the phone's", (tester) async {
+      final api = FakeApi()..addMyHistoryLine('google', area: 'signIn', by: 'محمد');
+      api.addProject('مشروع A')['utcOffsetMinutes'] = 480;
+      await openAsTheUser(tester, api);
+      await openSettings(tester, api);
+      await scrollAndTap(tester, api, SharedSettingsScreen.myHistoryKey);
+
+      expect(text(tester, MyHistoryScreen.lineKey(5000).subtitle), 'محمد · 18.11.2026 15:58');
     });
 
     testWidgets('R9: Shared settings opens «سجلي», whose lines say what happened to one\'s login and who did it, filtered by its own kinds', (tester) async {
