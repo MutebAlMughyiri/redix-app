@@ -225,12 +225,16 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Opens the session [response] answers a sign-in with, or says why it was refused.
+  /// Opens the session [response] answers a sign-in with, or says why it was refused. A different person signing in on this phone first forgets the
+  /// copies the one before kept, which a locked session of theirs left behind (redix-api #232 R5).
   Future<String> _opened(http.Response response) async {
     if (response.statusCode != 200) {
       return refusalOf(answerOf(response), 'signIn');
     }
     _notice = '';
+    if (answerOf(response).text('userId') != (await _kept()).text('userId')) {
+      await copies.clear();
+    }
     await _keep(response);
     return '';
   }

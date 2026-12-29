@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:redix/attachments/picked_file.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/format/date_format.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/part_keys.dart';
@@ -136,6 +137,37 @@ void main() {
     await act(tester, api, session.signOut);
 
     expect(await store.namesIn('copies'), isEmpty);
+  });
+
+  group('redix-api #232 R5, R8: a second person on the same phone', () {
+    setUp(() => config.apply({'codeLifetimeMinutes': '2'}));
+    tearDown(() => config.apply({}));
+
+    /// Person A's session, kept on this phone behind a fingerprint, so the sign-in page shows and a second person can sign in with a code.
+    const lockedSessionOfA = '{"accessToken": "kept-access", "refreshToken": "kept-refresh", "usesBiometrics": true, "userId": "user-a"}';
+    const readOfA = '/projects/project-of-a/entries';
+
+    /// A phone holding A's locked session and a copy of [readOfA], on which [api]'s user signs in with a code.
+    Future<MemoryStore> signInOverA(WidgetTester tester, FakeApi api) async {
+      final store = MemoryStore();
+      await KeptCopies(store).keepCopy(readOfA, '[]');
+      final session = await pumpRedix(tester, api, stored: {'session': lockedSessionOfA}, prompt: FakePrompt()..fails = true, store: store);
+      await signIn(tester, api);
+      expect(session.isOpen, isTrue, reason: 'the code signed in');
+      return store;
+    }
+
+    testWidgets('a different person signing in finds none of the copies the one before kept', (tester) async {
+      final store = await signInOverA(tester, FakeApi()..userId = 'user-b');
+
+      expect(await KeptCopies(store).copyOf(readOfA), isEmpty);
+    });
+
+    testWidgets('the same person signing in again keeps their copies', (tester) async {
+      final store = await signInOverA(tester, FakeApi()..userId = 'user-a');
+
+      expect(await KeptCopies(store).copyOf(readOfA), '[]');
+    });
   });
 
   testWidgets('opening a project keeps every list the sync answers, at the address its own read asks', (tester) async {
