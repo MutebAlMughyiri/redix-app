@@ -74,6 +74,17 @@ void main() {
       expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), startsWith('en history.action.changed en history.thing.account بنك A'));
     });
 
+    testWidgets('redix-api #202: a request to join the project is a line naming who asked, and the history still reads', (tester) async {
+      await openProjectHistory(
+        tester,
+        arrange: (api) => api
+          ..addProjectHistoryLine('project-0', 'sent', 'joinRequest', name: 'سارة', area: 'people')
+          ..addProjectHistoryLine('project-0', 'changed', 'account', name: 'بنك A', area: 'accounts'),
+      );
+      expect(text(tester, ProjectHistoryScreen.lineKey(4000).title), 'en history.action.sent en history.thing.joinRequest سارة');
+      expect(text(tester, ProjectHistoryScreen.lineKey(3999).title), startsWith('en history.action.changed en history.thing.account بنك A'));
+    });
+
     testWidgets('redix-api #196: a column, a choice of it and a table are lines naming them', (tester) async {
       await openProjectHistory(
         tester,

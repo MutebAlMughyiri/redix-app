@@ -197,7 +197,10 @@ enum HistoryThing {
   permissionRequest,
 
   /// A table ticked or unticked for a person (redix-api #106).
-  tableSight;
+  tableSight,
+
+  /// A person's request to join the project by its UUID (redix-api #202).
+  joinRequest;
 
   const HistoryThing({this.nameIn = _asKept});
 
