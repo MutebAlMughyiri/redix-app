@@ -1,11 +1,12 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
+import '../api_object.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../format/date_format.dart';
+import '../paged_list.dart';
 
 /// A document kept for the project (UC-064): any file under a name, in a group when one was given.
 class Document {
@@ -41,16 +42,26 @@ class Document {
   final DateTime uploadedAt;
 }
 
+/// The groups a project's documents are in, each once, in the list's order, whole: what Add document's group field offers (UC-064, redix-api #235 D4).
+class DocumentGroups extends ApiObject<List<String>> {
+  /// The groups of the project [projectId]'s documents, seen through [session].
+  DocumentGroups(Session session, String projectId) : super(session, '/projects/$projectId/documents/groups', 'documents', _groupsOf, const []);
+
+  static List<String> _groupsOf(Object? json) => (json! as List<dynamic>).cast<String>();
+}
+
 /// A project's documents, those in no group first, then each group (UC-064), and the way to keep and remove one. Each change returns an empty string once made, otherwise the word key of the refusal.
-class Documents extends ApiList<Document> {
+class Documents extends PagedList<Document> {
   /// The documents of the project [projectId], seen through [session].
-  Documents(Session session, this.projectId) : super(session, '/projects/$projectId/documents', 'documents', Document.fromJson);
+  Documents(Session session, this.projectId)
+    : groups = DocumentGroups(session, projectId),
+      super(session, '/projects/$projectId/documents', 'documents', Document.fromJson, (document) => document.id);
 
   /// The project.
   final String projectId;
 
-  /// The groups the project's documents are in, each once, in the list's order.
-  List<String> get groups => {for (final document in all) if (document.group.isNotEmpty) document.group}.toList();
+  /// The groups the project's documents are in, whole, while the documents are read a page at a time.
+  final DocumentGroups groups;
 
   /// Keeps [file] as the document [name], in [group], or in none when that is empty. What the API's Add would refuse is refused here first, in its order (UC-064, redix-api
   /// #107 R2): a name empty once trimmed or longer than documentNameMaxLength, a group longer than documentGroupMaxLength, a file larger than fileLimitBytes.

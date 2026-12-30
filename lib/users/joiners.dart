@@ -1,10 +1,10 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
+import '../paged_list.dart';
 import 'holding_ticks.dart';
 import 'permission_requests.dart';
 import 'person_rules.dart';
@@ -42,9 +42,9 @@ class Joiner {
 }
 
 /// The join requests waiting in a project, oldest first (D3), for whoever holds approveJoinRequests to approve, holding what they tick, or rejectJoinRequests to reject.
-class Joiners extends ApiList<Joiner> {
+class Joiners extends PagedList<Joiner> {
   /// The requests of the project [projectId], read through [session].
-  Joiners(Session session, this.projectId) : super(session, '/projects/$projectId/join-requests', 'permissionRequests', Joiner.fromJson);
+  Joiners(Session session, this.projectId) : super(session, '/projects/$projectId/join-requests', 'permissionRequests', Joiner.fromJson, (joiner) => joiner.id);
 
   /// The project.
   final String projectId;

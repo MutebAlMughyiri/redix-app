@@ -130,10 +130,10 @@ void main() {
       final account = await Given.account(manager);
       final entries = [for (var entry = 1; entry <= 8; entry++) await Given.entry(manager, amount: entry, accountId: account)];
       await $.onTheHome(manager);
-      await $.reach($(HomeScreen.moreEntriesKey(manager.projectId)));
+      await $.reach($(EntriesScreen.rowKey(entries.last)));
       await Pc.markCalls();
       await $.chooseEntriesShown(manager.projectId, 7);
-      await $.reach($(HomeScreen.moreEntriesKey(manager.projectId)));
+      await $.reach($(EntriesScreen.rowKey(entries.last)));
       expect(entries.where((entry) => $(EntriesScreen.rowKey(entry)).exists).length, 7);
       expect(timesOf(await Pc.callsOf(manager.id), 'GET /projects/{id}/entries'), 1);
       await $.chooseEntriesShown(manager.projectId, 5);

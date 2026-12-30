@@ -43,7 +43,8 @@ The project's home, `HomeScreen`:
 
 | Call | When |
 | --- | --- |
-| `GET /projects/{id}/contracts` | Opening the screen, and after every change |
+| `GET /projects/{id}/contracts?filter=&text=&before=` | Opening the screen, after every change, a filter, a search, and scrolling to the end of a full page (redix-api #235) |
+| `GET /projects/{id}/contracts/count` | With every read of the list: how many each filter keeps (redix-api #235 D7) |
 | `GET /projects/{id}/categories/offered?itemType=contractorPayments` | Opening the screen with `addContracts` or `editContracts` |
 | `POST /projects/{id}/contracts`, `.../{contractId}`, `.../{contractId}/disable`, `.../enable` | Adding, amending, disabling and enabling |
 
@@ -57,8 +58,8 @@ The project's home, `HomeScreen`:
 | An overrun shows in brackets, with an alert (AC-07.1) | `ContractCard`, `formatMoney` | `AC-07.1: an overrun shows its remaining in brackets, with an alert` |
 | A contract with no value yet, a value of 0, has no remaining and no alert (AC-07.2, redix-api #197 R2) | `ContractCard`, `Contract.hasNoValue` from the API | `AC-07.2, redix-api #197 R2: a contract with no value yet adds up, with no remaining and no alert` |
 | Nothing paid is not started | `Contract.standingWordKey` | `a contract with nothing paid has not started` |
-| The filters count their contracts and keep only those | `ContractFilter`, `ContractsScreen` | `the filters count their contracts and keep only those` |
-| A filter that keeps no contract says there are none rather than showing a blank page | `ApiListBody.keeps` | `a filter that keeps no contract says there are none rather than showing a blank page` |
+| The filters count their contracts and keep only those, both answered by the API (redix-api #235 D7) | `ContractFilter`, `Contracts.counts`, `Contracts.filter` | `the filters count their contracts and keep only those` |
+| A filter that keeps no contract says there are none rather than showing a blank page | `ApiListBody` | `a filter that keeps no contract says there are none rather than showing a blank page` |
 | redix-api #197 R1, R4: adding sends the name, item and terms, and asks no contractor | `ContractDialog`, `Contracts.add` | `redix-api #197 R1, R4: adding sends the name, item and terms, and asks no contractor` |
 | redix-api #107 R2, #197 R4: a name longer than the API's `nameMaxLength` is refused before anything is sent, with the API's word | `Contracts._refusalOf` | `UC-020, redix-api #107 R2, #197 R4: a name longer than the API's nameMaxLength …` |
 | redix-api #197 R4: a name another table of the item has is refused by the API, in its word, and the dialog stays | `ChangeDialog` | `redix-api #197 R4: a name another table of the item has is refused by the API in its word, and the dialog stays` |
@@ -81,6 +82,8 @@ The project's home, `HomeScreen`:
 | A finished project shows them with nothing to change (AC-04.1) | `Project.refusal` | `a finished project shows its contracts with nothing to change: a contract's ⋮ holds Edit and Disable gray beside its files` |
 | A list that cannot be read says so | `ApiListBody` | `a list that cannot be read says so` |
 | It fits 360 points wide in both languages (AC-N03) | `ContractsScreen`, `ContractDialog` | `AC-N03` in `test/settings/account_test.dart` |
+| redix-api #235 R1, R5: the contracts come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the contracts |
+| redix-api #235 D7: a filter counts the API's rows, those of pages not read yet among them, and reading the next page reads no count again | `Contracts.counts`, `Counts` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: a filter counts the API's rows; reading the next page reads no count again |
 
 The real app runs on a real phone against the real API in `patrol_test/contracts/contracts_test.dart` and `patrol_test/money/contract_figures_test.dart`, one case per rule.
 

@@ -216,7 +216,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// as a new entry does (findings row 402). Its amount shows as typed, above zero, under its movement type (redix-api UC-013).
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
-    final chosen = widget.suppliers.search.chosen(saved.supplierId);
+    final chosen = widget.suppliers.toPick.chosen(saved.supplierId);
     await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), chosen, _opened.open(widget.editingId)]);
     final supplier = await chosen;
     if (!mounted || saved.isNone) {

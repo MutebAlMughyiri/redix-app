@@ -13,7 +13,6 @@ import '../ui/part_keys.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'history_list.dart';
-import '../ui/show_more.dart';
 import '../projects/project.dart';
 import '../format/date_format.dart';
 import '../format/parts_line.dart';
@@ -41,7 +40,6 @@ class HistoryView extends StatelessWidget {
     required this.personChipKey,
     required this.personKey,
     required this.lineKey,
-    required this.moreKey,
   });
 
   /// The history shown.
@@ -85,9 +83,6 @@ class HistoryView extends StatelessWidget {
 
   /// The line [id].
   final Key Function(int id) lineKey;
-
-  /// The button reading the next page.
-  final Key moreKey;
 
   List<Widget> _filters(Words words) {
     final values = [('', words.historyAll), ...choices()];
@@ -141,7 +136,6 @@ class HistoryView extends StatelessWidget {
             emptyText: words.historyEmpty,
             search: ListSearch.onApi(hint: words.commonSearchIn.fill([title]), filters: _filters(words)),
             itemBuilder: (line) => _line(line, words),
-            listOf: (rows) => rows.inList(after: [if (history.mayHaveMore) ShowMore(buttonKey: moreKey, label: words.historyMore, more: history.more)]),
           ),
         ),
       ),

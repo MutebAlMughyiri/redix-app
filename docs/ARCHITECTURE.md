@@ -7,11 +7,13 @@ One Flutter app for Android and iOS, built from Flutter's own pieces: a `Localiz
 ```
 lib/
   api.dart                  The API's address, from the environment's config file: `config/dev.json` for automated runs, `config/qa.json` for the owner's own testing, `config/prod.json` for a release (redix-api #118); and the one place an answer is read: `jsonOf`, `answerOf`, `refusalOf`, `madeFrom`
-  api_list.dart             A list the API owns, as it last answered, and the way to change it
+  api_list.dart             A list the API owns, as it last answered, and the way to change it; for one read a page at a time, the next page after the last item shown, read once as the person scrolls to its end (redix-api #235)
   api_object.dart           Something the API owns, as it last answered, and the way to change it
   app_routes.dart           Where the app goes: every screen's route and what it is built from, and where an address leads instead
+  counts.dart               What the API counts of a list read a page at a time, by name: each filter's rows, the notifications not seen (redix-api #235 D7)
   main.dart                 The app: its start, its theme, its languages, and what it reaches while closed
   naming.dart               Whether what was typed may name something of a project, as the API's naming rule takes it (redix-api #107)
+  paged_list.dart           A list the API answers a page at a time: its first page as a screen opens, the next after the last item's key, and the search and the filter the API reads, from the first page again (redix-api #235)
   project_cache.dart        Each project's owners the screens read, made the first time a screen asks and kept while the app runs
   accounts/
     account.dart            What kind of account holds a project's money, as the API names it, each knowing its word
@@ -79,7 +81,7 @@ lib/
     add_entry_form.dart     What Add entry holds of an entry: the values typed and chosen, what stops it being sent as it stands, and the body sent for it
     add_entry_keys.dart     The keys of Add entry and of the parts it is built of, apart from the screen so each part reads them without importing it
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
-    entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time with Show more, and what can be done to one
+    entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time, the next as the list scrolls to its end, and what can be done to one
     entries_count.dart      How many entries a search keeps of those the person sees, «عدد القيود: 12 من 48», read apart so the list never waits for it
     entry_filter.dart       What the search of a project's entries asks the API to keep: what was typed, whose, which kinds, where they stand and when
     entry_link_screen.dart  Where a shared entry's link, or a notification about an entry, lands: Approvals on it for whoever may decide it, otherwise its sheet
@@ -93,9 +95,9 @@ lib/
     entry_tables.dart       One table an entry may go into, and what it asks beyond every entry
     entry_card.dart         An entry on a list: what it was for, how much, who entered it when someone else did, and its number
     swipeable_entry_card.dart An entry on the project's list: tapping it opens it read only, and swiping it removes it where the person may
-    latest_entries.dart     The project's entries on its home: the newest by anyone, as many at a time as Settings chooses, a search beside the heading, and Show more for as many again
+    latest_entries.dart     The project's entries on its home: the newest by anyone, as many at a time as Settings chooses, a search beside the heading, and as many again as the home scrolls to its end
     movement_type.dart      Whether an entry's amount is added to its table or taken out (redix-api findings row 517 R3)
-    newest_entries.dart     The one owner of reading entries a page at a time: the home's newest, each Show more reading as many again
+    newest_entries.dart     The one owner of reading entries a page at a time: the home's newest, each next page reading as many again
     opened_entry.dart       The entry a page opened, read by its id as the lists show it, whichever list opened it: where it stands, sending, removing and restoring it (findings row 201)
     project_entries.dart    A project's entries, newest first: everyone who reads the project sees them all, and only their own drafts
     searched_entries.dart   The Entries screen's search: the newest entries with what was typed and chosen sent to the API, a page at a time
@@ -254,12 +256,12 @@ lib/
     row_stripe.dart         Rows one under another a shade apart: an odd row takes the scheme's next tone
     messages.dart           The key of the SnackBar saying the word wordKey: every message has its own key, made from what it says, so a test finds it by key
     notice_box.dart         A short notice in the screen's flow: the one look of a notice box
+    next_page.dart          The next page of a list read a page at a time, asked as the person scrolls near the end, with no button, and the row under the list: a spinner while it reads, why it could not with Retry (redix-api #235 R5)
     one_field_dialog.dart   Asks for one field: a name, for adding or renaming anything in a project, or a number, such as «رقم القيد»
     screen_title.dart       A screen's title in the app bar, with what it belongs to on a line beneath, so a long title on a narrow phone never cuts the name to a letter
     search_line.dart        The one search line, shown while its screen's search is open, ready to type, handing what is typed on once typing pauses for a list the API searches, its ✕ closing it and clearing what was typed; the filter line under it while open
     search_icons.dart       The search icon in a screen's title bar, and the filter icon beside it (redix-app #104, redix-api #148)
     search_scope.dart       One screen's search (redix-app #104, version 3): SearchScope over its Scaffold holds whether the line and the filters show and what is typed; SearchIcons in the title bar opens them, the filter icon filled while a filter is in use
-    show_more.dart          Show more under a list that may hold more: one button for every list, saying why when refused
     swipe_to_remove.dart    The one way a row is removed, and the one frame of a row that can be: an outlined card with a red bar inside its end edge where it may be removed, swiped from that edge toward its start past 40% of its width, once confirmed in its row (redix-api #119)
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
     typed_names.dart        Names typed one at a time under a heading, each added by its button and taken off by a swipe

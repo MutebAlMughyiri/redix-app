@@ -1,11 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
+import '../accounts/reconciliation.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
-import '../accounts/reconciliation.dart';
 import '../format/date_format.dart';
+import '../paged_list.dart';
 import 'waiting_figures.dart';
 
 /// A periodic report issued.
@@ -21,9 +21,9 @@ class PeriodicReportRow {
 }
 
 /// A project's periodic reports, newest first (UC-053), and the way to issue the next.
-class PeriodicReports extends ApiList<PeriodicReportRow> {
+class PeriodicReports extends PagedList<PeriodicReportRow> {
   /// The reports of the project [projectId], seen through [session].
-  PeriodicReports(Session session, this.projectId) : super(session, '/projects/$projectId/periodic-reports', 'reports', PeriodicReportRow.fromJson);
+  PeriodicReports(Session session, this.projectId) : super(session, '/projects/$projectId/periodic-reports', 'reports', PeriodicReportRow.fromJson, (report) => '${report.number}');
 
   /// The project.
   final String projectId;

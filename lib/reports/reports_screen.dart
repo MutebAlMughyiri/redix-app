@@ -8,10 +8,12 @@ import '../auth/permission.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
+import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
+import '../ui/next_page.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
@@ -121,6 +123,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     trailing: Icon(Icons.chevron_right, key: ReportsScreen.periodicKey(report.number).icon),
                     onTap: () => context.push(PeriodicReportScreen.pathOf(project.id, report.number), extra: project),
                   ),
+                NextPageRow(list: widget.periodicReports),
               ],
             );
           },
@@ -135,11 +138,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final project = widget.project;
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.reportsTitle, subject: project.name)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _periodic(),
-        ],
+      body: NextPageOnScroll(
+        list: widget.periodicReports,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          physics: ApiListBody.physics,
+          children: [
+            _periodic(),
+          ],
+        ),
       ),
       bottomNavigationBar: ListenableBuilder(
         listenable: widget.nextReport,

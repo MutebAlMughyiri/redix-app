@@ -111,11 +111,4 @@ enum ContractFilter {
 
   /// The key of the word that names this filter.
   final String wordKey;
-
-  /// Whether [contract] passes this filter.
-  bool keeps(Contract contract) => switch (this) {
-    all => true,
-    overrun => contract.isOverrun,
-    noValue => contract.hasNoValue,
-  };
 }

@@ -36,7 +36,7 @@ The project's home, `HomeScreen`:
 
 | Call | When |
 | --- | --- |
-| `GET /projects/{id}/suppliers` | Opening the screen, and after every change |
+| `GET /projects/{id}/suppliers?text=&before=` | Opening the screen, after every change, a search, and scrolling to the end of a full page (redix-api #235) |
 | `POST /projects/{id}/suppliers`, `.../{supplierId}`, `.../{supplierId}/disable`, `.../enable` | Adding, editing, disabling and enabling |
 
 ## Rules and where they live
@@ -61,6 +61,10 @@ The project's home, `HomeScreen`:
 | A finished project shows it with nothing to change (AC-04.1) | `Project.refusal` | `redix-api #208 R12: a finished project shows its register with nothing to change, each ⋮ holding its choices gray` |
 | A list that cannot be read says so | `ApiListBody` | `a list that cannot be read says so` |
 | It fits 360 points wide in both languages (AC-N03) | `SuppliersScreen`, `SupplierDialog` | `AC-N03` in `test/settings/account_test.dart` |
+| redix-api #235 R1, R5: the suppliers come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the suppliers |
+| redix-api #235 D6: a next page whose last row the list no longer holds reads the list again from its first page | `ApiList.more`, `ListChanged` | `test/ui/paged_lists_test.dart`: redix-api #235 D6 |
+| redix-api #235 D7: a search asks the API, which finds a row of a page not read yet; one it finds nothing for says there is none | `PagedList.search` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: a search asks the API; a search the API finds nothing for |
+| redix-api #235 D7: with no network, a list opened again shows the first page it kept, and no row of a page after it | `KeptCopies.keepsCopyOf` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: with no network, two tests |
 
 The real app runs on a real phone against the real API in `patrol_test/suppliers/suppliers_test.dart`, one case per rule.
 

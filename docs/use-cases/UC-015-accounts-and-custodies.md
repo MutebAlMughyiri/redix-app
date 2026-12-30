@@ -51,7 +51,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | --- | --- | --- |
 | Every account or one, everyone or one person | `AccountHistoryScreen.accountChoiceKey`, `allKey`, `accountKey(id)`, `personChoiceKey`, `personKey(id)` | Read the history again with that filter, from the newest |
 | A line | `AccountHistoryScreen.lineKey(id)` | What, how much and which accounts; who and when under it |
-| More | `AccountHistoryScreen.moreKey` | Shown while the last page was full; adds the next page below |
+| The next page | `NextPageRow` | Read as the list scrolls near its end while the last page was full, and added below; a spinner while it reads, why it could not with Retry (redix-api #235 R5) |
 
 ## API calls
 
@@ -62,7 +62,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | `GET /projects/{id}/members` | Opening the screen with `addAccounts` or `editAccounts`, after the accounts |
 | `POST /projects/{id}/accounts`, `.../{accountId}`, `.../{accountId}/disable`, `.../{accountId}/enable`, `.../{accountId}/delete` | Adding, editing, disabling, enabling and deleting |
 | `POST /projects/{id}/transfers` | A transfer |
-| `GET /projects/{id}/accounts/history?account=&mine=&before=` | Opening History, choosing a filter, and More |
+| `GET /projects/{id}/accounts/history?account=&mine=&before=` | Opening History, choosing a filter, and scrolling to the end of a full page |
 
 ## Rules and where they live
 

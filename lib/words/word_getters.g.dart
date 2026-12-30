@@ -929,9 +929,6 @@ mixin WordGetters {
   /// The word `entries.share`.
   String get entriesShare => text('entries.share');
 
-  /// The word `entries.showMore`.
-  String get entriesShowMore => text('entries.showMore');
-
   /// The word `entries.status`.
   String get entriesStatus => text('entries.status');
 

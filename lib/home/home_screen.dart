@@ -30,6 +30,7 @@ import '../projects/projects_screen.dart';
 import '../settings/shared_settings_screen.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
+import '../ui/next_page.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import '../config/local_config.dart';
@@ -130,9 +131,6 @@ class HomeScreen extends StatefulWidget {
 
   /// The button beside the entries that searches them, in the project [id].
   static Key searchEntriesKey(String id) => Key('home.searchEntries.$id');
-
-  /// Show more, under the entries of the project [id]: as many again as show at a time (redix-app #105).
-  static Key moreEntriesKey(String id) => Key('home.moreEntries.$id');
 
   /// The pages of the Project settings of the project [id], four buttons each, swiped sideways.
   static Key settingsPagesKey(String id) => Key('home.settingsPages.$id');
@@ -306,46 +304,49 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () => _open(AddEntryScreen.pathOf(widget.projectId), project),
                   reason: project.mayEnterEntries ? '' : project.refusal(Permission.recordEntries, words),
                 ),
-          body: ApiListBody(
-            list: widget.projects,
-            emptyText: '',
-            alsoRefresh: _readAgain,
-            keeps: (project) => project.id == widget.projectId,
-            itemBuilder: (project) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ListenableBuilder(
-                  listenable: widget.outbox,
-                  builder: (context, _) {
-                    final waiting = widget.outbox.of(project.id).length;
-                    return waiting == 0
-                        ? const SizedBox.shrink()
-                        : Card.filled(
-                            key: HomeScreen.waitingKey(project.id).card,
-                            child: ListTile(
-                              key: HomeScreen.waitingKey(project.id),
-                              title: Text(partsLine([words.offlineTitle, '$waiting']), key: HomeScreen.waitingKey(project.id).title),
-                              onTap: () => context.push(WaitingScreen.pathOf(project.id)),
-                            ),
-                          );
-                  },
-                ),
-                if (showsDetails) SummaryCard(
-                  project: project,
-                  summary: widget.summary,
-                  waiting: widget.waiting,
-                  onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
-                  onOpen: (path) => _open(path, project),
-                ),
-                CustodyCard(accounts: widget.accounts),
-                LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
-                if (showsDetails)
-                  ProjectSettingsCard(
-                    key: HomeScreen.cardKey(project.id),
+          body: NextPageOnScroll(
+            list: widget.entries,
+            child: ApiListBody(
+              list: widget.projects,
+              emptyText: '',
+              alsoRefresh: _readAgain,
+              keeps: (project) => project.id == widget.projectId,
+              itemBuilder: (project) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ListenableBuilder(
+                    listenable: widget.outbox,
+                    builder: (context, _) {
+                      final waiting = widget.outbox.of(project.id).length;
+                      return waiting == 0
+                          ? const SizedBox.shrink()
+                          : Card.filled(
+                              key: HomeScreen.waitingKey(project.id).card,
+                              child: ListTile(
+                                key: HomeScreen.waitingKey(project.id),
+                                title: Text(partsLine([words.offlineTitle, '$waiting']), key: HomeScreen.waitingKey(project.id).title),
+                                onTap: () => context.push(WaitingScreen.pathOf(project.id)),
+                              ),
+                            );
+                    },
+                  ),
+                  if (showsDetails) SummaryCard(
                     project: project,
+                    summary: widget.summary,
+                    waiting: widget.waiting,
+                    onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
                     onOpen: (path) => _open(path, project),
                   ),
-              ],
+                  CustodyCard(accounts: widget.accounts),
+                  LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
+                  if (showsDetails)
+                    ProjectSettingsCard(
+                      key: HomeScreen.cardKey(project.id),
+                      project: project,
+                      onOpen: (path) => _open(path, project),
+                    ),
+                ],
+              ),
             ),
           ),
         );

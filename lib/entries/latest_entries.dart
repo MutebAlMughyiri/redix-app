@@ -10,7 +10,7 @@ import '../words/words.dart';
 import 'entries_screen.dart';
 import 'newest_entries.dart';
 import '../ui/row_stripe.dart';
-import '../ui/show_more.dart';
+import '../ui/next_page.dart';
 import 'swipeable_entry_card.dart';
 
 /// The project's entries on its home (UC-037, redix-app #84): the newest by anyone, as many at a time as this phone shows, a spinner while they are first read, a search beside the
@@ -63,7 +63,7 @@ class LatestEntries extends StatelessWidget {
             if (!entries.isLoading && entries.all.isEmpty) Text(entries.message.isEmpty ? words.entriesEmpty : words.text(entries.message), key: HomeScreen.entriesEmptyKey(project.id)),
             for (final (index, entry) in entries.all.indexed)
               RowStripe(index: index, child: SwipeableEntryCard(project: project, entries: entries, entry: entry, onOpen: onOpen, onRemoved: onRemoved)),
-            if (entries.mayHaveMore) ShowMore(buttonKey: HomeScreen.moreEntriesKey(project.id), label: words.entriesShowMore, more: entries.showMore),
+            NextPageRow(list: entries),
           ],
         );
       },

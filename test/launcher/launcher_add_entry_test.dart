@@ -159,14 +159,11 @@ void main() {
       expect([for (final row in launcher.entries) row['link']], newestLinks(api, 8));
     });
 
-    testWidgets('redix-app #86 R9: Show more lists more on the home and none more on the widget', (tester) async {
+    testWidgets('redix-app #86 R9, redix-api #235 R5: the next page lists more on the home and none more on the widget', (tester) async {
       final launcher = FakeLauncher();
       final api = await openHome(tester, 12);
-      final more = find.byKey(HomeScreen.moreEntriesKey('project-0'));
 
-      await tester.ensureVisible(more);
-      await tester.pumpAndSettle();
-      await act(tester, api, () => tester.tap(more));
+      await scrollToEnd(tester, api);
 
       expect(find.byKey(EntriesScreen.rowKey(api.entryRows[9]['id']! as String)), findsOneWidget);
       expect([for (final row in launcher.entries) row['link']], newestLinks(api, 5));

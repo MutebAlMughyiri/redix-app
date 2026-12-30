@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
@@ -23,7 +25,6 @@ import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
 import '../format/parts_line.dart';
-import '../format/number_format.dart';
 
 /// A project's contracts (UC-020): everyone with access follows each one's value, paid and remaining, and adding, amending and disabling each asks its own permission (redix-api #208 R3). Nothing is deleted.
 class ContractsScreen extends StatefulWidget {
@@ -167,6 +168,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
     final project = widget.project;
     final contracts = widget.contracts;
     return SearchScope(
+      onTyped: contracts.search,
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.contractsTitle, subject: project.name), actions: [SearchIcons.andFilters(filtersInUse: _filter != ContractFilter.all)]),
         bottomNavigationBar: BottomButton.add(
@@ -176,22 +178,23 @@ class _ContractsScreenState extends State<ContractsScreen> {
           reason: project.refusal(Permission.addContracts, words),
         ),
         body: ListenableBuilder(
-          listenable: contracts,
+          listenable: contracts.counts,
           builder: (context, _) => ApiListBody<Contract>(
             list: contracts,
             emptyText: words.contractsEmpty,
-            keeps: _filter.keeps,
-            search: ListSearch(
+            search: ListSearch.onApi(
               hint: words.commonSearchIn.fill([words.contractsTitle]),
-              textOf: (contract) => partsLine([contract.name, contract.itemName, contract.notes, searchableAmount(contract.value)]),
               filters: [
                 FilterLine.segmented(
                   key: ContractsScreen.filterChoiceKey,
                   values: ContractFilter.values,
                   selected: _filter,
-                  labelOf: (filter) => partsLine([words.text(filter.wordKey), '${contracts.all.where(filter.keeps).length}']),
+                  labelOf: (filter) => partsLine([words.text(filter.wordKey), '${contracts.counts.of(filter.name)}']),
                   keyOf: ContractsScreen.filterKey,
-                  onChanged: (filter) => setState(() => _filter = filter),
+                  onChanged: (filter) {
+                    setState(() => _filter = filter);
+                    unawaited(contracts.filter(filter));
+                  },
                 ),
               ],
             ),

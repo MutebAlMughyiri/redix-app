@@ -2,9 +2,10 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../api.dart';
-import '../api_list.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../counts.dart';
+import '../paged_list.dart';
 import '../ui/reason_sheet.dart';
 import 'pending_approval.dart';
 
@@ -12,12 +13,29 @@ import 'pending_approval.dart';
 typedef ApprovalAnswer = ({String refusal, Map<String, String> failed});
 
 /// What waits for a decision in a project (UC-031), and the way to decide it (UC-032).
-class Approvals extends ApiList<PendingApproval> {
+class Approvals extends PagedList<PendingApproval> {
   /// The inbox of the project [projectId], seen through [session].
-  Approvals(Session session, this.projectId) : super(session, '/projects/$projectId/entries/pending', 'approvals', PendingApproval.fromJson);
+  Approvals(Session session, this.projectId)
+    : counts = Counts(session, '/projects/$projectId/entries/pending/count', 'approvals'),
+      super(session, '/projects/$projectId/entries/pending', 'approvals', PendingApproval.fromJson, (approval) => approval.id);
 
   /// The project whose entries these are.
   final String projectId;
+
+  /// How many wait, and how many each filter keeps, by the filter's name (redix-api #235 D7).
+  final Counts counts;
+
+  /// Reads the first page and the counts beside it, so a decision counts again with the list.
+  @override
+  Future<void> load() async {
+    await Future.wait([super.load(), counts.load()]);
+  }
+
+  /// Reads the first page for the screen opening, only the entry [focusId] when a notification names one, every entry when empty (UC-031).
+  void openOn(String focusId) => loadOnOpen(asked: {'entry': focusId});
+
+  /// Shows every entry again, where a notification showed one.
+  Future<void> showAll() => readWith({'entry': ''});
 
   /// Approves the entries [ids], and answers what it came to.
   Future<ApprovalAnswer> approve(Iterable<String> ids) async {

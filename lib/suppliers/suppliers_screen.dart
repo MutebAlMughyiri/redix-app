@@ -17,7 +17,6 @@ import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
-import '../format/parts_line.dart';
 
 /// A project's supplier register (UC-017): every member sees it, and adding, changing and disabling each asks its own permission (redix-api #208 R3).
 class SuppliersScreen extends StatefulWidget {
@@ -86,6 +85,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final project = widget.project;
     final suppliers = widget.suppliers;
     return SearchScope(
+      onTyped: suppliers.search,
       child: Scaffold(
         appBar: AppBar(title: ScreenTitle(words.suppliersTitle, subject: project.name), actions: const [SearchIcons()]),
         bottomNavigationBar: BottomButton.add(
@@ -97,10 +97,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         body: ApiListBody<Supplier>(
           list: suppliers,
           emptyText: words.suppliersEmpty,
-          search: ListSearch(
-            hint: words.commonSearchIn.fill([words.suppliersTitle]),
-            textOf: (supplier) => partsLine([supplier.name, supplier.vatNumber, supplier.mobile]),
-          ),
+          search: ListSearch.onApi(hint: words.commonSearchIn.fill([words.suppliersTitle])),
           itemBuilder: (supplier) => SupplierRow(project: project, supplier: supplier, suppliers: suppliers),
         ),
       ),

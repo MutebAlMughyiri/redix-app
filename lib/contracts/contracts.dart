@@ -1,9 +1,10 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../counts.dart';
+import '../paged_list.dart';
 import 'contract.dart';
 
 /// What can change on a contract: its [name], its table's, empty for its item's own, its [value], 0 while none is set, its [unitPrice] and [quantity], 0 when not
@@ -11,12 +12,23 @@ import 'contract.dart';
 typedef ContractTerms = ({String name, double value, double unitPrice, double quantity, String notes, List<String> attachmentIds});
 
 /// A project's contracts (UC-020), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
-class Contracts extends ApiList<Contract> {
+class Contracts extends PagedList<Contract> {
   /// The contracts of the project [projectId], seen through [session].
-  Contracts(Session session, this.projectId) : super(session, '/projects/$projectId/contracts', 'contracts', Contract.fromJson);
+  Contracts(Session session, this.projectId)
+    : counts = Counts(session, '/projects/$projectId/contracts/count', 'contracts'),
+      super(session, '/projects/$projectId/contracts', 'contracts', Contract.fromJson, (contract) => contract.id);
 
   /// The project these contracts belong to.
   final String projectId;
+
+  /// How many contracts there are, and how many each filter keeps, by the filter's name (redix-api #235 D7).
+  final Counts counts;
+
+  /// Reads the first page and the counts beside it, so a change counts again with the list.
+  @override
+  Future<void> load() async {
+    await Future.wait([super.load(), counts.load()]);
+  }
 
   Map<String, Object> _bodyOf(ContractTerms terms) => {
     'name': terms.name.trim(),

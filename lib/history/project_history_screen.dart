@@ -48,9 +48,6 @@ class ProjectHistoryScreen extends StatefulWidget {
   /// The line [id].
   static Key lineKey(int id) => Key('projectHistory.line.$id');
 
-  /// The button reading the next page.
-  static const moreKey = Key('projectHistory.more');
-
   @override
   State<ProjectHistoryScreen> createState() => _ProjectHistoryScreenState();
 }
@@ -81,7 +78,6 @@ class _ProjectHistoryScreenState extends State<ProjectHistoryScreen> {
       personChipKey: ProjectHistoryScreen.personChoiceKey,
       personKey: ProjectHistoryScreen.personKey,
       lineKey: ProjectHistoryScreen.lineKey,
-      moreKey: ProjectHistoryScreen.moreKey,
     );
   }
 }

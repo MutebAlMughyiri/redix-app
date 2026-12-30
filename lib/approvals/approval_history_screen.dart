@@ -49,9 +49,6 @@ class ApprovalHistoryScreen extends StatefulWidget {
   /// The line [id].
   static Key lineKey(int id) => Key('approvalHistory.line.$id');
 
-  /// The button reading the next page.
-  static const moreKey = Key('approvalHistory.more');
-
   @override
   State<ApprovalHistoryScreen> createState() => _ApprovalHistoryScreenState();
 }
@@ -82,7 +79,6 @@ class _ApprovalHistoryScreenState extends State<ApprovalHistoryScreen> {
       personChipKey: ApprovalHistoryScreen.personChoiceKey,
       personKey: ApprovalHistoryScreen.personKey,
       lineKey: ApprovalHistoryScreen.lineKey,
-      moreKey: ApprovalHistoryScreen.moreKey,
     );
   }
 }

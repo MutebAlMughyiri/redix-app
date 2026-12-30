@@ -39,6 +39,7 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:redix/config/app_config.dart';
 import 'package:redix/config/local_config.dart';
 
 import 'support/ui_checks.dart';
@@ -129,7 +130,7 @@ Map<String, String> wordsIn(String language) => {
     'projects.exportTables', 'projects.importFile', 'projects.importNothing',
     'columns.nameFile', 'columns.namePaymentMethod', 'columns.nameSupplier', 'columns.typeMovement', 'movement.minus', 'movement.plus',
     'home.hideDetails', 'home.showDetails',
-    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.showMore', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.accountsTotal', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.valueNotSet', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.from', 'vat.to', 'vat.empty', 'vat.files', 'reports.total', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
+    'entries.title', 'entries.enteredAt', 'entries.mine', 'entries.kind', 'entries.status', 'common.searchIn', 'common.search', 'common.filter', 'entries.empty', 'entries.new', 'entries.table', 'entries.tableSearchHint', 'entries.noTableMatch', 'entries.search', 'entries.searchHint', 'entries.purchases', 'entries.contractorPayments', 'entries.period', 'entries.clearFilters', 'entries.number', 'entries.numberAsk', 'entries.fileInvoice', 'entries.fileReceipt', 'entries.fileOther', 'entries.enteredBy', 'entries.loadFailed', 'entries.noConnection', 'entries.refused', 'entries.draft', 'entries.pendingApproval', 'entries.approved', 'entries.rejected', 'entries.reason', 'entries.fix', 'entries.edit', 'entries.send', 'entries.remove', 'entries.entryApproved', 'entries.entryWaitingForDecision', 'entries.notYourEntry', 'entries.reasonRequired', 'entries.entryIncomplete', 'entries.entryNotSubmittable', 'expenses.entryApproved', 'expenses.entryWaitingForDecision', 'expenses.notYourEntry', 'expenses.reasonRequired', 'reports.title', 'reports.periodic', 'reports.noneIssued', 'reports.issue', 'reports.issueQuestion', 'reports.issueExplain', 'reports.issued', 'reports.reportNumber', 'reports.pdf', 'reports.excel', 'reports.print', 'reports.share', 'reports.fileFailed', 'reports.needsGenerateReports', 'reports.previous', 'reports.current', 'reports.difference', 'reports.accountsTotal', 'reports.loadFailed', 'reports.noConnection', 'reports.refused', 'reports.itemTotal', 'reports.contractValue', 'reports.valueNotSet', 'reports.paid', 'reports.remaining', 'reports.overrun', 'reports.grandTotal', 'reports.pendingExpenses', 'reports.pendingRevenue', 'summary.pending', 'summary.pendingHint', 'summary.surplus', 'summary.revenue', 'summary.expenses', 'summary.difference', 'summary.byCategory', 'summary.completion', 'summary.loadFailed', 'revenue.amount', 'revenue.loadFailed', 'vat.title', 'vat.q1', 'vat.q2', 'vat.q3', 'vat.q4', 'vat.from', 'vat.to', 'vat.empty', 'vat.files', 'reports.total', 'accounts.reconcile', 'reconciliations.surplus', 'reconciliations.actualTotal', 'reconciliations.difference', 'reconciliations.differenceExplain', 'reconciliations.lastUpdated', 'reconciliations.never', 'reconciliations.enterTitle', 'reconciliations.books', 'reconciliations.save', 'reconciliations.loadFailed', 'reconciliations.noConnection', 'reconciliations.refused', 'reconciliations.unknownAccount', 'reconciliations.invalidAmount', 'reconciliations.nothingCounted', 'share.title', 'share.project', 'share.noProject', 'share.searchEntries', 'share.attach', 'share.newExpense', 'share.loadFailed', 'share.noConnection', 'share.refused', 'share.notYourEntry', 'share.unknownAttachment', 'share.invoiceAlreadyAttached', 'notifications.title', 'notifications.empty', 'notifications.loadFailed', 'notifications.noConnection', 'notifications.refused', 'notifications.entrySubmitted', 'notifications.entryApproved', 'notifications.entryRejected', 'notifications.projectApproved', 'notifications.projectRejected', 'approvals.title', 'approvals.empty', 'approvals.loadFailed', 'approvals.noConnection', 'approvals.all', 'approvals.purchases', 'approvals.contractorPayments', 'approvals.approve', 'approvals.reject', 'approvals.approveSelected', 'approvals.enteredBy', 'approvals.openFile', 'approvals.fileFailed', 'approvals.rejectTitle', 'approvals.quickReason', 'approvals.reasonUnclear', 'approvals.reasonAmount', 'approvals.reasonItem', 'approvals.reasonDuplicate', 'approvals.reason', 'approvals.reasonHint', 'approvals.rejectSend', 'approvals.reasonRequired', 'approvals.entryNotPending', 'approvals.unknownEntry', 'approvals.refused',
     'notifications.addedToProject', 'emails.title', 'emails.explain', 'emails.line', 'emails.notProven', 'emails.save', 'emails.unknownKind', 'emails.loadFailed', 'emails.noConnection', 'emails.refused',
     'expenses.keptOnPhone', 'offline.title', 'offline.empty', 'offline.autoSend', 'offline.sendNow', 'offline.withFile', 'offline.sendAgain',
     'categories.title', 'categories.hint', 'categories.empty', 'categories.loadFailed', 'categories.noConnection', 'categories.refused',
@@ -685,6 +686,43 @@ class FakeApi {
   static bool _holds(Uri address, num amount, List<Object?> words) =>
       sameSpelling([...words, if (amount != 0) searchableAmount(amount.toDouble())].join(' ')).contains(sameSpelling(address.queryParameters['text'] ?? ''));
 
+  /// Every read of a list the API answers a page at a time, with what it asked (redix-api #235).
+  final pageReads = <Uri>[];
+
+  /// The addresses whose next page answers once that the list changed under it, as though its last row shown was removed meanwhile (redix-api #235 D6).
+  final changedUnder = <String>{};
+
+  /// The page of [rows] a list read a page at a time answers, as the API's config.AnswerPage does (redix-api #235): those after the row `before` names by [keyOf],
+  /// `take` of them, or the app's pageSize when none is asked, every row while it is 0; `409 listChanged` for a `before` no row holds (D6).
+  http.Response _page(List<Map<String, Object>> rows, Uri address, {String Function(Map<String, Object> row) keyOf = _idOf}) {
+    pageReads.add(address);
+    final query = address.queryParameters;
+    final before = query['before'] ?? '';
+    final after = before.isEmpty ? 0 : rows.indexWhere((row) => keyOf(row) == before) + 1;
+    if (before.isNotEmpty && (after == 0 || changedUnder.remove(address.path))) {
+      return _json({'code': 'listChanged'}, 409);
+    }
+    final take = int.tryParse(query['take'] ?? '') ?? config.pageSize;
+    final rest = rows.skip(after);
+    return _json((take > 0 ? rest.take(take) : rest).toList(), 200);
+  }
+
+  static String _idOf(Map<String, Object> row) => row['id']! as String;
+
+  /// Whether the contract [row] is kept by the filter named [filter], as the API's contracts.Kept reads it: all of them for any other name.
+  static bool _contractKept(Map<String, Object> row, String filter) => switch (filter) {
+    'overrun' => row['isOverrun'] == true,
+    'noValue' => row['hasNoValue'] == true,
+    _ => true,
+  };
+
+  /// Whether the waiting [entry] is kept by the filter named [filter], as the API's entries.PendingKept reads it: all of them for any other name.
+  static bool _pendingKept(Map<String, Object> entry, String filter) => switch (filter) {
+    'purchases' => entry['kind'] == 'purchase',
+    'contractorPayments' => entry['kind'] == 'contractorPayment',
+    _ => true,
+  };
+
   /// What each entry holds, read to change it.
   final entryDetails = <String, Object>{};
 
@@ -986,10 +1024,13 @@ class FakeApi {
       }
     }
     if (path == '/notifications') {
-      return _json(notificationRows, 200);
+      return _page([for (final row in notificationRows) if (_holds(request.url, 0, [row['kind'], row['projectName']])) row], request.url);
+    }
+    if (path == '/notifications/unread') {
+      return _json({'unread': notificationRows.where((row) => row['isRead'] != true).length}, 200);
     }
     if (path == '/join-requests/mine') {
-      return _json(const <Object>[], 200);
+      return _page(const [], request.url);
     }
     if (path.startsWith('/notifications/')) {
       notificationRows.singleWhere((row) => row['id'] == request.url.pathSegments[1])['isRead'] = true;
@@ -1400,7 +1441,7 @@ class FakeApi {
     final segments = request.url.pathSegments;
     final list = suppliers.putIfAbsent(segments[1], () => []);
     if (request.method == 'GET') {
-      return _json(list, 200);
+      return _page([for (final row in list) if (_holds(request.url, 0, [row['name'], row['vatNumber'], row['mobile']])) row], request.url);
     }
     return _changeSuppliers(request, list);
   }
@@ -1500,8 +1541,12 @@ class FakeApi {
   http.Response _answerContracts(http.Request request) {
     final segments = request.url.pathSegments;
     final list = contracts.putIfAbsent(segments[1], () => []);
+    if (request.method == 'GET' && segments.length == 4 && segments[3] == 'count') {
+      return _json({for (final filter in const ['all', 'overrun', 'noValue']) filter: list.where((row) => _contractKept(row, filter)).length}, 200);
+    }
     if (request.method == 'GET') {
-      return _json(list, 200);
+      final filter = request.url.queryParameters['filter'] ?? '';
+      return _page([for (final row in list) if (_contractKept(row, filter) && _holds(request.url, row['value']! as num, [row['name'], row['itemName'], row['notes']])) row], request.url);
     }
     final body = _bodyOf(request);
     sentSettingsChanges.add((_written(request), body));
@@ -1984,7 +2029,7 @@ class FakeApi {
   http.Response _answerRegistration(http.Request request) {
     final path = request.url.path;
     if (request.method == 'GET') {
-      return _json(registered, 200);
+      return _page(registered, request.url);
     }
     final body = _bodyOf(request);
     sentRegistrations.add((path, body));
@@ -2091,7 +2136,7 @@ class FakeApi {
       final before = request.url.queryParameters['before'] ?? '';
       final after = before.isEmpty ? 0 : entryRows.indexWhere((row) => row['id'] == before) + 1;
       if (before.isNotEmpty && after == 0) {
-        return _json({'code': 'unknownEntry'}, 400);
+        return _json({'code': 'listChanged'}, 409);
       }
       final page = kept.where((row) => entryRows.indexWhere((entry) => entry['id'] == row['id']) >= after).toList();
       return heldEntries.future.then((_) => _json(take > 0 ? page.take(take).toList() : page, 200));
@@ -2124,7 +2169,7 @@ class FakeApi {
       if (request.method == 'POST') {
         periodicRows.insert(0, {'number': periodicRows.length + 1, 'issuedAt': '2026-11-05T20:00:00Z', 'expenses': 100});
       }
-      return _json(request.method == 'POST' ? periodicRows.first : periodicRows, 200);
+      return request.method == 'POST' ? _json(periodicRows.first, 200) : _page(periodicRows, request.url, keyOf: (row) => '${row['number']}');
     }
     if (segments.length == 3 && segments[2] == 'vat-statement') {
       vatReads.add(request.url.toString().replaceFirst('${request.url.scheme}://${request.url.authority}', ''));
@@ -2153,8 +2198,19 @@ class FakeApi {
       sentInvoices.add((segments[3], jsonDecode(request.body) as Map<String, dynamic>));
       return _json(invoiceAnswer.status < 300 ? const <String, Object>{} : {'code': invoiceAnswer.code}, invoiceAnswer.status);
     }
+    if (segments.length == 5 && segments[2] == 'entries' && segments[3] == 'pending' && segments[4] == 'count') {
+      return _json({for (final filter in const ['all', 'purchases', 'contractorPayments']) filter: pendingEntries.where((entry) => _pendingKept(entry, filter)).length}, 200);
+    }
     if (segments.length == 4 && segments[2] == 'entries' && segments[3] == 'pending') {
-      return _json(pendingEntries, 200);
+      final query = request.url.queryParameters;
+      final focus = query['entry'] ?? '';
+      return _page([
+        for (final entry in pendingEntries)
+          if ((focus.isEmpty || entry['id'] == focus) &&
+              _pendingKept(entry, query['filter'] ?? '') &&
+              _holds(request.url, entry['amount']! as num, [entry['number'], entry['tableName'], entry['supplierName'], entry['authorName'], entry['accountName'], entry['description']]))
+            entry,
+      ], request.url);
     }
     if (segments.length == 4 && segments[2] == 'entries' && segments[3] == 'approve') {
       final named = ((jsonDecode(request.body) as Map<String, dynamic>)['entryIds'] as List<dynamic>).cast<String>();
@@ -2184,7 +2240,7 @@ class FakeApi {
       return _json(const {'code': 'notFound'}, 404);
     }
     if (request.method == 'GET' && segments.length == 3 && segments[2] == 'join-requests') {
-      return _json(joinRequestRows, 200);
+      return _page(joinRequestRows, request.url);
     }
     if (segments.length >= 3 && segments[2] == 'permission-requests') {
       final body = request.body.isEmpty ? <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
@@ -2193,7 +2249,7 @@ class FakeApi {
         case ('GET', 4):
           return _json(myPermissionRequest, 200);
         case ('GET', _):
-          return _json(waitingPermissionRequests, 200);
+          return _page(waitingPermissionRequests, request.url);
         case ('POST', 3):
           sentPermissionRequests.add(body);
           return _json(answer.body, answer.status == 200 ? 201 : answer.status);
@@ -2213,8 +2269,11 @@ class FakeApi {
       return _json(projectFileAnswer.body, projectFileAnswer.status);
     }
     if (segments.length >= 3 && segments[2] == 'documents') {
+      if (request.method == 'GET' && segments.length == 4 && segments[3] == 'groups') {
+        return _json([...{for (final row in documentRows) if ((row['group']! as String).isNotEmpty) row['group']!}], 200);
+      }
       if (request.method == 'GET') {
-        return _json(documentRows, 200);
+        return _page([for (final row in documentRows) if (_holds(request.url, 0, [row['name'], row['group'], row['fileName']])) row], request.url);
       }
       if (request.method == 'DELETE') {
         sentDocuments.add((_written(request), const {}));
@@ -2423,6 +2482,14 @@ Future<void> scrollAndTap(WidgetTester tester, FakeApi api, Key key) async {
 
 /// What is dragged to scroll a list's rows, as opposed to the search line over it, whose field scrolls its own text (redix-app #104).
 final listRows = find.byKey(ApiListBody.rowsKey);
+
+/// Drags the screen's list, the first that scrolls down rather than a search line's text or a row of pages, up to its end in one move, past it when it is too short to
+/// scroll, as a person does to read its next page (redix-api #235 R5), and waits for what it reads.
+Future<void> scrollToEnd(WidgetTester tester, FakeApi api) => act(tester, api, () async {
+  final list = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down).first;
+  final position = tester.state<ScrollableState>(list).position;
+  await tester.drag(list, Offset(0, -(position.extentAfter + position.viewportDimension)));
+});
 
 /// Opens a list's filter line from the title bar's filter icon (redix-app #104, version 3); nothing when it shows already.
 Future<void> openFilters(WidgetTester tester, FakeApi api) async {

@@ -158,6 +158,9 @@ abstract class ApiObject<T> extends ChangeNotifier {
     if (response.statusCode == 404) {
       throw NotFound(path);
     }
+    if (response.statusCode == 409) {
+      throw ListChanged(path);
+    }
     if (response.statusCode != 200) {
       throw http.ClientException('$path answered ${response.statusCode}');
     }
@@ -202,6 +205,19 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return (refusal: _session.connection.whyFailed('$prefix.noConnection'), body: const <String, dynamic>{});
     }
   }
+}
+
+/// A page the API answered that the list it was asked after changed under it (409 listChanged): the row its `before` names is gone, so the list is read again from its
+/// first page (redix-api #235 D6).
+class ListChanged implements Exception {
+  /// The read of [path].
+  const ListChanged(this.path);
+
+  /// What was read.
+  final String path;
+
+  @override
+  String toString() => '$path answered 409';
 }
 
 /// A read the API answered that what [path] names is not there (404), as opposed to one that could not reach it (redix-api findings row 401).

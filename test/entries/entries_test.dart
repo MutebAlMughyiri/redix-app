@@ -125,13 +125,12 @@ void main() {
     expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsOneWidget);
   });
 
-  testWidgets('R14: a project with no entries keeps its heading and its search, says it has none, and offers no Show more', (tester) async {
+  testWidgets('R14: a project with no entries keeps its heading and its search, and says it has none', (tester) async {
     await openHome(tester, (api) {});
 
     expect(text(tester, HomeScreen.entriesHeadingKey('project-0')), 'en entries.title');
     expect(text(tester, HomeScreen.entriesEmptyKey('project-0')), 'en entries.empty');
     expect(find.byKey(HomeScreen.searchEntriesKey('project-0')), findsOneWidget);
-    expect(find.byKey(HomeScreen.moreEntriesKey('project-0')), findsNothing);
   });
 
   testWidgets('the owner, 12 Nov 2026: everyone sees all entries from the start, قيودي off, and قيودي keeps their own', (tester) async {
@@ -1138,7 +1137,7 @@ void main() {
       expect(find.descendant(of: find.byKey(SearchLine.searchKey), matching: find.text('احمد')), findsOneWidget);
     });
 
-    testWidgets('redix-app #104: the entries come a page at a time, as many as chosen in Settings, and Show more reads as many again', (tester) async {
+    testWidgets('redix-app #104, redix-api #235 R5: the entries come a page at a time, as many as chosen in Settings, and scrolling to the end reads as many again', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
       for (var entry = 0; entry < 7; entry++) {
         api.addEntry();
@@ -1147,17 +1146,16 @@ void main() {
       await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
       await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
 
-      expect(shownRows(tester), hasLength(5));
-      await tester.dragUntilVisible(find.byKey(EntriesScreen.moreKey), listRows, const Offset(0, -200));
-      await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.moreKey)));
+      expect(api.entryQueries.first.containsKey('before'), isFalse);
+      await scrollToEnd(tester, api);
       await tester.dragUntilVisible(find.byKey(EntriesScreen.rowKey('entry-0')), listRows, const Offset(0, -200));
 
-      expect(find.byKey(EntriesScreen.moreKey), findsNothing);
+      expect(find.byKey(EntriesScreen.rowKey('entry-0')), findsOneWidget);
       expect(api.entryReads.last, 5);
       expect(api.entryQueries.last['before'], ['entry-2']);
     });
 
-    testWidgets('redix-app #104: Show more asks for as many again with what was typed and chosen still asked', (tester) async {
+    testWidgets('redix-app #104, redix-api #235 R5: the next page asks for as many again with what was typed and chosen still asked', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
       for (var entry = 0; entry < 7; entry++) {
         api.addEntry();
@@ -1169,9 +1167,9 @@ void main() {
       await choose(tester, api, EntriesScreen.kindChoiceKey, EntriesScreen.kindKey('purchase'));
       await foldFilters(tester, api);
 
-      await tester.dragUntilVisible(find.byKey(EntriesScreen.moreKey), listRows, const Offset(0, -200));
-      await act(tester, api, () => tester.tap(find.byKey(EntriesScreen.moreKey)));
+      await scrollToEnd(tester, api);
 
+      expect(api.entryQueries.last['before'], ['entry-2']);
       expect(api.entryReads.last, 5);
       expect(api.entryQueries.last['kinds'], ['purchase']);
       expect(api.entryQueries.last.containsKey('mine'), isFalse);

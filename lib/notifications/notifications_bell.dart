@@ -28,15 +28,15 @@ class _NotificationsBellState extends State<NotificationsBell> {
   @override
   void initState() {
     super.initState();
-    widget.notifications.loadOnOpen();
+    widget.notifications.unread.loadOnOpen();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.notifications,
+      listenable: widget.notifications.unread,
       builder: (context, _) {
-        final unread = widget.notifications.unread;
+        final unread = widget.notifications.unread.of('unread');
         return IconButton(
           key: NotificationsBell.buttonKey,
           icon: Badge.count(key: NotificationsBell.buttonKey.label, count: unread, isLabelVisible: unread > 0, child: Icon(Icons.notifications_outlined, key: NotificationsBell.buttonKey.icon)),

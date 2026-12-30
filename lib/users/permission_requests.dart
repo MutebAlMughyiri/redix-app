@@ -2,11 +2,12 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../api_list.dart';
-import '../config/app_config.dart';
-import '../ui/reason_sheet.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import '../format/date_format.dart';
+import '../paged_list.dart';
+import '../ui/reason_sheet.dart';
 
 /// Where a permission request stands (redix-api #112).
 enum PermissionRequestStatus {
@@ -76,9 +77,9 @@ class PermissionRequest {
 }
 
 /// The requests waiting in a project, oldest first, for whoever holds approvePermissionRequests to approve or rejectPermissionRequests to refuse (redix-api #112 R3).
-class PermissionRequests extends ApiList<PermissionRequest> {
+class PermissionRequests extends PagedList<PermissionRequest> {
   /// The requests of the project [projectId], read through [session].
-  PermissionRequests(Session session, this.projectId) : super(session, '/projects/$projectId/permission-requests', 'permissionRequests', PermissionRequest.fromJson);
+  PermissionRequests(Session session, this.projectId) : super(session, '/projects/$projectId/permission-requests', 'permissionRequests', PermissionRequest.fromJson, (request) => request.id);
 
   /// The project.
   final String projectId;

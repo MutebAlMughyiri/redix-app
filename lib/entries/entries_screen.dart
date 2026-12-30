@@ -24,7 +24,6 @@ import 'entry_status.dart';
 import 'entry_kind.dart';
 import 'entry_row.dart';
 import 'searched_entries.dart';
-import '../ui/show_more.dart';
 import 'swipeable_entry_card.dart';
 import '../format/parts_line.dart';
 
@@ -72,9 +71,6 @@ class EntriesScreen extends StatefulWidget {
 
   /// «عدد القيود: 12 من 48», the count ending the filters (redix-api findings row 337).
   static const countKey = Key('entries.count');
-
-  /// Show more, under the entries: as many again as show at a time.
-  static const moreKey = Key('entries.more');
 
   /// The row of the entry [id].
   static Key rowKey(String id) => Key('entries.row.$id');
@@ -207,7 +203,6 @@ class _EntriesScreenState extends State<EntriesScreen> {
             filters: _filters(words),
             count: ListenableBuilder(listenable: entries.count, builder: (context, _) => _countLine(entries.count, words)),
           ),
-          listOf: (rows) => rows.inList(after: [if (entries.mayHaveMore) ShowMore(buttonKey: EntriesScreen.moreKey, label: words.entriesShowMore, more: entries.showMore)]),
           itemBuilder: (entry) => SwipeableEntryCard(project: widget.project, entries: entries, entry: entry, onOpen: _open),
         ),
       ),

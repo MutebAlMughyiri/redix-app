@@ -160,19 +160,15 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(inside)));
     });
 
-    phoneCase('redix-app #104: the entries come five at a time, as Settings chooses by default, and Show more reads the next', ($) async {
+    phoneCase('redix-app #104, redix-api #235 R5: the entries come five at a time, as Settings chooses by default, and scrolling to the end reads the next', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       final oldestFirst = [for (var entry = 1; entry <= 6; entry++) await Given.entry(manager, amount: entry, accountId: account)];
       await onEntries($, manager);
-      await $.goTo($(EntriesScreen.moreKey));
-      expect($(EntriesScreen.rowKey(oldestFirst.first)), findsNothing);
-      for (final id in oldestFirst.skip(1)) {
-        await $.goUpTo($(EntriesScreen.rowKey(id)));
+      for (final id in oldestFirst.skip(1).toList().reversed) {
+        await $.goTo($(EntriesScreen.rowKey(id)));
         expect($(EntriesScreen.rowKey(id)), findsOneWidget);
       }
-      await $.tapOn(EntriesScreen.moreKey);
-      await $.gone($(EntriesScreen.moreKey));
       await $.goTo($(EntriesScreen.rowKey(oldestFirst.first)));
       expect($(EntriesScreen.rowKey(oldestFirst.first)), findsOneWidget);
     });

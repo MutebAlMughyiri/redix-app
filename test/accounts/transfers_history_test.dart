@@ -315,46 +315,47 @@ void main() {
       expect(find.byKey(AccountHistoryScreen.lineKey(1000)), findsOneWidget);
     });
 
-    testWidgets('redix-api #97 row 6: a page is full by the API\'s pageSize, so fifty lines offer More at fifty and none at sixty', (tester) async {
+    testWidgets('redix-api #97 row 6: a page is full by the API\'s pageSize, so fifty lines at a pageSize of sixty read no next page', (tester) async {
       void sixty(FakeApi api) {
         for (var i = 0; i < 60; i++) {
           api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
         }
       }
 
-      await openHistory(tester, arrange: sixty, pageSize: '60');
-      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.lineKey(951)), listRows, const Offset(0, -400));
-      expect(find.byKey(AccountHistoryScreen.moreKey), findsNothing);
+      final api = await openHistory(tester, arrange: sixty, pageSize: '60');
+      await scrollToEnd(tester, api);
+
+      expect(api.historyReads, hasLength(1));
     });
 
-    testWidgets('R22: a full page offers More, which reads the page after its last line and adds it below', (tester) async {
+    testWidgets('R22, redix-api #235 R5: scrolling to the end of a full page reads the page after its last line and adds it below, and nothing once a page is short', (tester) async {
       final api = await openHistory(tester, arrange: (api) {
         for (var i = 0; i < 60; i++) {
           api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
         }
       });
 
-      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.moreKey), listRows, const Offset(0, -400));
-      await act(tester, api, () => tester.tap(find.byKey(AccountHistoryScreen.moreKey)));
+      await scrollToEnd(tester, api);
 
       expect(api.historyReads.last.queryParameters['before'], '951');
       await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.lineKey(941)), listRows, const Offset(0, -400));
       expect(find.byKey(AccountHistoryScreen.lineKey(941)), findsOneWidget);
-      expect(find.byKey(AccountHistoryScreen.moreKey), findsNothing);
+      await scrollToEnd(tester, api);
+      expect(api.historyReads, hasLength(2));
     });
 
-    testWidgets('findings row 400: More tapped twice at once reads the next page once, and adds its lines once', (tester) async {
+    testWidgets('findings row 400: reaching the end twice while the next page is read reads it once, and adds its lines once', (tester) async {
       final api = await openHistory(tester, arrange: (api) {
         for (var i = 0; i < 60; i++) {
           api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
         }
       });
-      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.moreKey), listRows, const Offset(0, -400));
       final reads = api.historyReads.length;
 
       await act(tester, api, () async {
-        await tester.tap(find.byKey(AccountHistoryScreen.moreKey));
-        await tester.tap(find.byKey(AccountHistoryScreen.moreKey), warnIfMissed: false);
+        final position = tester.state<ScrollableState>(find.descendant(of: listRows, matching: find.byType(Scrollable)).first).position;
+        position.jumpTo(position.maxScrollExtent);
+        position.jumpTo(position.maxScrollExtent - 1);
       });
 
       expect(api.historyReads.length, reads + 1);
@@ -374,19 +375,18 @@ void main() {
       }
     }
 
-    Future<void> tapMoreWithNoNetwork(WidgetTester tester, FakeApi api) async {
+    Future<void> scrollWithNoNetwork(WidgetTester tester, FakeApi api) async {
       api.online = false;
-      await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.moreKey), listRows, const Offset(0, -400));
-      await act(tester, api, () => tester.tap(find.byKey(AccountHistoryScreen.moreKey)));
+      await scrollToEnd(tester, api);
     }
 
     testWidgets('redix-api #126: a next page an earlier version kept, in a shape this one does not read, says it could not be read when the network is gone, and the lines shown stay', (tester) async {
       final line = {...FakeApi().addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم'), 'id': 950}..remove('custodian');
       final api = await openHistory(tester, arrange: fillAPageAndMore, store: await storeKeepingTheSecondPage(line));
 
-      await tapMoreWithNoNetwork(tester, api);
+      await scrollWithNoNetwork(tester, api);
 
-      expect(text(tester, messageKeyOf('history.loadFailed').label), 'en history.loadFailed');
+      expect(text(tester, ApiListBody.messageKey), 'en history.loadFailed');
       expect(find.byKey(AccountHistoryScreen.lineKey(951)), findsOneWidget);
       expect(find.byKey(AccountHistoryScreen.lineKey(950)), findsNothing);
     });
@@ -395,17 +395,19 @@ void main() {
       final line = {...FakeApi().addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم'), 'id': 950};
       final api = await openHistory(tester, arrange: fillAPageAndMore, store: await storeKeepingTheSecondPage(line));
 
-      await tapMoreWithNoNetwork(tester, api);
+      await scrollWithNoNetwork(tester, api);
 
-      expect(find.byKey(messageKeyOf('history.loadFailed').label), findsNothing);
+      expect(find.byKey(ApiListBody.messageKey), findsNothing);
       await tester.dragUntilVisible(find.byKey(AccountHistoryScreen.lineKey(950)), listRows, const Offset(0, -400));
       expect(find.byKey(AccountHistoryScreen.lineKey(950)), findsOneWidget);
     });
 
-    testWidgets('a history with fewer lines than a page offers no More', (tester) async {
-      await openHistory(tester, arrange: (api) => api.addHistoryLine('project-0', 'accountCreated'));
+    testWidgets('a history with fewer lines than a page reads no next page', (tester) async {
+      final api = await openHistory(tester, arrange: (api) => api.addHistoryLine('project-0', 'accountCreated'));
 
-      expect(find.byKey(AccountHistoryScreen.moreKey), findsNothing);
+      await scrollToEnd(tester, api);
+
+      expect(api.historyReads, hasLength(1));
     });
   });
 

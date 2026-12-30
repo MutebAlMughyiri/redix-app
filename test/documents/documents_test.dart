@@ -174,6 +174,33 @@ void main() {
     expect(api.sentDocuments.single.$2['group'], 'التراخيص');
   });
 
+  /// The documents of a project whose fourth, in a group, is on the second page of three.
+  Future<FakeApi> openFourDocuments(WidgetTester tester) async {
+    config.apply({'pageSize': '3'});
+    addTearDown(() => config.apply({}));
+    final (:api, capture: _) = await openDocuments(tester, arrange: (api) {
+      api.documentRows.addAll([document('a', 'عقد', ''), document('b', 'فاتورة', ''), document('c', 'مخطط', ''), document('permit', 'رخصة البناء', 'التراخيص')]);
+    });
+    return api;
+  }
+
+  testWidgets('redix-api #235 D4: typing a group offers one whose documents are on a page not read yet, the groups read whole', (tester) async {
+    final api = await openFourDocuments(tester);
+    expect(find.byKey(DocumentsScreen.documentKey('permit')), findsNothing);
+
+    await openDialog(tester, api, 'رخصة الهدم');
+    await tester.enterText(find.byKey(DocumentsScreen.groupKey), 'التر');
+    await tester.pumpAndSettle();
+
+    expect(find.text('التراخيص'), findsOneWidget);
+  });
+
+  testWidgets('redix-api #235 D4: the groups are read when Add document opens, not with the pages of documents', (tester) async {
+    final api = await openFourDocuments(tester);
+
+    expect(api.sentReads, isNot(contains('/projects/project-0/documents/groups')));
+  });
+
   testWidgets('a document with no file is not kept, and says so', (tester) async {
     final (:api, capture: _) = await openDocuments(tester);
 

@@ -10,15 +10,14 @@ import '../app_harness.dart';
 
 /// redix-api #232 R12: a long list builds only the rows it shows.
 void main() {
-  /// An [ApiListBody] over [count] notifications, each row it builds named in [built] as it builds it.
-  Future<void> pumpList(WidgetTester tester, int count, List<String> built) async {
+  /// An [ApiListBody] over [count] notifications, each row it builds named in [built] as it builds it; the API answering them.
+  Future<FakeApi> pumpList(WidgetTester tester, int count, List<String> built) async {
     final api = FakeApi();
     for (var row = 0; row < count; row++) {
       api.addNotification();
     }
     final session = await pumpRedix(tester, api, stored: {'session': keptSession});
     final notifications = Notifications(session);
-    await act(tester, api, notifications.load);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -33,19 +32,24 @@ void main() {
         ),
       ),
     );
+    await act(tester, api, notifications.load);
+    return api;
   }
 
   testWidgets('redix-api #232 R12: a list of 300 builds only the rows in view, not all 300', (tester) async {
     final built = <String>[];
     await pumpList(tester, 300, built);
 
+    expect(built, isNotEmpty);
     expect(built.length, lessThan(50));
   });
 
-  testWidgets('redix-api #232 R12: scrolling down builds the rows that come into view, down to the last', (tester) async {
-    await pumpList(tester, 300, []);
+  testWidgets('redix-api #232 R12, #235 R5: scrolling down builds the rows that come into view, down to the last, a page at a time', (tester) async {
+    final api = await pumpList(tester, 300, []);
 
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('notification-0')), 500, scrollable: find.byType(Scrollable).first);
+    for (var page = 0; page < 300 && find.byKey(const ValueKey('notification-0')).evaluate().isEmpty; page++) {
+      await scrollToEnd(tester, api);
+    }
 
     expect(find.byKey(const ValueKey('notification-0')), findsOneWidget);
   });

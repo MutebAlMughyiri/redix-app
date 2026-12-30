@@ -1,16 +1,16 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../paged_list.dart';
 import '../ui/reason_sheet.dart';
 import 'registered_project.dart';
 
 /// What is waiting for the admin (UC-066), and the one way to decide it. Each decision returns an empty string once made, otherwise the word key of the refusal.
-class RegisteredProjects extends ApiList<RegisteredProject> {
+class RegisteredProjects extends PagedList<RegisteredProject> {
   /// The waiting projects, seen by the admin signed in through [session].
-  RegisteredProjects(Session session) : super(session, '/projects/registered', 'registered', RegisteredProject.fromJson);
+  RegisteredProjects(Session session) : super(session, '/projects/registered', 'registered', RegisteredProject.fromJson, (project) => project.id);
 
   /// Lets [project] in.
   Future<String> approve(RegisteredProject project) => change('/projects/${project.id}/approve', {});

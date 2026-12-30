@@ -1,11 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../format/number_format.dart';
 import '../naming.dart';
+import '../paged_list.dart';
 import '../users/person_rules.dart';
 import 'supplier.dart';
 import 'supplier_search.dart';
@@ -17,15 +17,15 @@ typedef SupplierFields = ({String name, String vatNumber, String mobile});
 typedef SupplierAnswer = ({String refusal, Supplier added});
 
 /// A project's supplier register (UC-017), and the one way to change it. Each change returns an empty string once made, otherwise the word key of the refusal.
-class Suppliers extends ApiList<Supplier> {
+class Suppliers extends PagedList<Supplier> {
   /// The register of the project [projectId], seen through [session].
-  Suppliers(Session session, this.projectId) : search = SupplierSearch(session, projectId), super(session, '/projects/$projectId/suppliers', 'suppliers', Supplier.fromJson);
+  Suppliers(Session session, this.projectId) : toPick = SupplierSearch(session, projectId), super(session, '/projects/$projectId/suppliers', 'suppliers', Supplier.fromJson, (supplier) => supplier.id);
 
   /// The project this register belongs to.
   final String projectId;
 
   /// What an entry may pick from this register.
-  final SupplierSearch search;
+  final SupplierSearch toPick;
 
   Map<String, Object> _bodyOf(SupplierFields fields) => {
     'name': fields.name,

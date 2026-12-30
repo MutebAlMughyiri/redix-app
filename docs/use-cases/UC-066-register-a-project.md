@@ -30,3 +30,4 @@
 | Approve, and Reject with a reason | `registered_projects_test.dart` |
 | AC-52.2, redix-api #107 R2, R4: a rejection's reason empty (`registered.reasonRequired`) or past the API's `projectReasonMaxLength` (`registered.invalidReason`) is refused in the dialog before anything is sent, one word for each, as the API answers them | `registered_projects_test.dart`: AC-52.2, redix-api #107 R2 |
 | On a real phone, against the real API | `patrol_test/projects/new_project_test.dart`, `patrol_test/projects/approve_projects_test.dart` |
+| redix-api #235 R1, R5: the projects registered come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the projects registered |

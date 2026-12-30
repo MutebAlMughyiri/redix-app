@@ -62,7 +62,9 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
   bool get isFiltered => _chosenId.isNotEmpty || _by.isNotEmpty;
 
   /// True while the last page read was full, by the API's page size, so another may follow.
-  bool get mayHaveMore => all.isNotEmpty && config.pageSize > 0 && all.length % config.pageSize == 0;
+  @override
+  @protected
+  bool get lastPageFull => all.isNotEmpty && config.pageSize > 0 && all.length % config.pageSize == 0;
 
   /// Shows every line from the newest, nothing filtered or typed, as a history screen opens: a search does not outlive its screen.
   Future<void> open() {
@@ -91,6 +93,8 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
     return load();
   }
 
-  /// Adds the next page after the last line shown; returns an empty string once added, otherwise the word key saying it could not be read.
-  Future<String> more() => loadMore(_pathOf(path, choiceName, _chosenId, _by, _text, all.last.id));
+  /// The page after the last line shown, with the same filters and search.
+  @override
+  @protected
+  String get nextPath => _pathOf(path, choiceName, _chosenId, _by, _text, all.last.id);
 }

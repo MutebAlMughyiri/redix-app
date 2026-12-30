@@ -62,7 +62,7 @@ class SupplierPicker extends StatefulWidget {
 class _SupplierPickerState extends State<SupplierPicker> {
   final _typed = TextEditingController();
 
-  SupplierSearch get _search => widget.suppliers.search;
+  SupplierSearch get _search => widget.suppliers.toPick;
 
   @override
   void initState() {

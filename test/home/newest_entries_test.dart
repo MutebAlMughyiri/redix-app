@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/ui/messages.dart';
+import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
@@ -14,10 +14,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_harness.dart';
 
-/// redix-app #105: the home shows the newest entries as many at a time as chosen in Settings, and Show more reads as many again.
+/// redix-app #105: the home shows the newest entries as many at a time as chosen in Settings, and reads as many again as the person scrolls to the end (redix-api
+/// #235 R5).
 void main() {
   const countKey = 'entriesShown_count';
-  final more = find.byKey(HomeScreen.moreEntriesKey('project-0'));
 
   /// The home of a project holding [entries] entries, on a phone that keeps [preferences].
   Future<FakeApi> openHome(WidgetTester tester, int entries, {Map<String, Object> preferences = const {}}) async {
@@ -32,12 +32,6 @@ void main() {
 
   /// How many of the entries [api] holds the home shows.
   int shown(WidgetTester tester, FakeApi api) => api.entryRows.where((entry) => find.byKey(EntriesScreen.rowKey(entry['id']! as String)).evaluate().isNotEmpty).length;
-
-  Future<void> showMore(WidgetTester tester, FakeApi api) async {
-    await tester.ensureVisible(more);
-    await tester.pumpAndSettle();
-    await act(tester, api, () => tester.tap(more));
-  }
 
   Future<void> chooseCount(WidgetTester tester, FakeApi api, int count) async {
     await tester.ensureVisible(find.byKey(SharedSettingsScreen.entriesShownChoiceKey));
@@ -69,23 +63,21 @@ void main() {
     expect(api.entryReads, everyElement(7));
   });
 
-  testWidgets('R2, R5, redix-api findings row 383: each Show more adds as many again, reading only the page after the last entry shown, and goes once no older entry is left', (tester) async {
+  testWidgets('R2, R5, redix-api findings row 383, #235 R5: scrolling to the end adds as many again, reading only the page after the last entry shown, until no older entry is left', (tester) async {
     final api = await openHome(tester, 12, preferences: {countKey: 5});
 
-    await showMore(tester, api);
-    expect(shown(tester, api), 10);
-    expect(more, findsOneWidget);
+    await scrollToEnd(tester, api);
+    await scrollToEnd(tester, api);
+    await scrollToEnd(tester, api);
 
-    await showMore(tester, api);
     expect(shown(tester, api), 12);
-    expect(more, findsNothing);
     expect(api.entryReads, [5, 5, 5]);
     expect([for (final query in api.entryQueries) query['before']], [null, ['entry-7'], ['entry-2']]);
   });
 
   testWidgets('R4: coming back to the home keeps what showed, at the count chosen meanwhile in Settings', (tester) async {
     final api = await openHome(tester, 30, preferences: {countKey: 5});
-    await showMore(tester, api);
+    await scrollToEnd(tester, api);
     expect(shown(tester, api), 10);
 
     await openSettings(tester, api);
@@ -96,15 +88,20 @@ void main() {
     expect(api.entryReads.last, 16);
   });
 
-  testWidgets('R4: a Show more that cannot be read says so, and what showed stays with Show more under it', (tester) async {
+  testWidgets('R4, redix-api #235 R5: a next page that cannot be read says so with Retry under what showed, which stays, and Retry reads it', (tester) async {
     final api = await openHome(tester, 12, preferences: {countKey: 5});
     api.online = false;
 
-    await showMore(tester, api);
+    await scrollToEnd(tester, api);
 
-    expect(find.byKey(messageKeyOf('entries.loadFailed')), findsOneWidget);
+    expect(find.byKey(ApiListBody.retryKey), findsOneWidget);
     expect(shown(tester, api), 5);
-    expect(more, findsOneWidget);
+
+    api.online = true;
+    await tester.ensureVisible(find.byKey(ApiListBody.retryKey));
+    await act(tester, api, () => tester.tap(find.byKey(ApiListBody.retryKey)));
+
+    expect(shown(tester, api), 10);
   });
 
   testWidgets('R4: an entry opened from the home says where it stands now, though the Entries screen read every entry before it changed', (tester) async {

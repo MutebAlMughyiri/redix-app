@@ -11,8 +11,8 @@ import '../config/local_config.dart';
 import 'entry_row.dart';
 import 'project_entries.dart';
 
-/// The newest of a project's entries, as many at a time as this phone shows (redix-app #105): the home reads only these, never the whole list, and each Show more reads the
-/// page after the last entry shown, and no other (redix-api findings row 383). A read of the list asks for the pages shown at the count chosen now, so coming back keeps what
+/// The newest of a project's entries, as many at a time as this phone shows (redix-app #105): the home reads only these, never the whole list, and each next page, read as
+/// the person scrolls to the end (redix-api #235 R5), is the page after the last entry shown, and no other (redix-api findings row 383). A read of the list asks for the pages shown at the count chosen now, so coming back keeps what
 /// showed and a count changed in Settings applies at the next read. The one owner of reading entries a page at a time: the Entries screen's search adds its own [query]
 /// (redix-app #104).
 class NewestEntries extends ProjectEntries {
@@ -61,26 +61,31 @@ class NewestEntries extends ProjectEntries {
   }
 
   /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most
-  /// and keeps Show more (redix-api #212 R8); as many as show before pageMost is first read.
+  /// and reads on as the person scrolls (redix-api #212 R8); as many as show before pageMost is first read.
   int get _mostPages => config.pageMost == 0 ? _pages : max(1, config.pageMost ~/ _localConfig.entriesShown);
 
   String _pathOf(Map<String, String> page) => Uri(path: '/projects/$projectId/entries', queryParameters: {...query, ...page}).toString();
 
-  /// Reads the page after the last entry shown, as many as show at a time, and adds it under them. Returns an empty string once read, otherwise the word key saying it could
-  /// not be; what showed stays, and Show more with it.
-  Future<String> showMore() async {
-    final after = all.last.id;
-    _pages++;
-    final refusal = await loadMore(_pathOf({'take': '${_localConfig.entriesShown}', 'before': after}));
-    if (refusal.isNotEmpty) {
-      _pages--;
+  /// The page after the last entry shown, as many as show at a time.
+  @override
+  @protected
+  String get nextPath => _pathOf({'take': '${_localConfig.entriesShown}', 'before': all.last.id});
+
+  /// Reads the page after the last entry shown and adds it under them, counted among the pages a read of the list asks for again once it added entries.
+  @override
+  Future<void> more() async {
+    final shown = all.length;
+    await super.more();
+    if (all.length > shown) {
+      _pages++;
     }
-    return refusal;
   }
 
   /// True while the last read filled every page asked for, so older entries may follow.
-  bool get mayHaveMore => all.length >= _asked;
+  @override
+  @protected
+  bool get lastPageFull => all.length >= _asked;
 
-  /// The newest entries, as many as show at a time, whatever Show more added: what the home-screen widget lists (redix-app #86 R9).
+  /// The newest entries, as many as show at a time, whatever the next pages added: what the home-screen widget lists (redix-app #86 R9).
   List<EntryRow> get firstPage => all.take(_localConfig.entriesShown).toList();
 }

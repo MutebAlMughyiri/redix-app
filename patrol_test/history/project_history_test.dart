@@ -43,7 +43,7 @@ void main() {
       await $.gone($(ProjectHistoryScreen.lineKey(account)));
     });
 
-    phoneCase('redix-api #212 R1, R7: the project history comes a page of the API\'s page size at a time, and Show more reads the next', ($) async {
+    phoneCase('redix-api #212 R1, R7, #235 R5: the project history comes a page of the API\'s page size at a time, and scrolling to the end reads the next', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       for (var entry = 1; entry <= 50; entry++) {
@@ -52,9 +52,7 @@ void main() {
       final firstPage = await Given.history(manager, 'history');
       final nextPageFirst = (await Given.history(manager, 'history?before=${firstPage.last['id']}')).first['id'] as int;
       await $.fromTheHome(manager, HomeScreen.projectHistoryKey(manager.projectId));
-      await $.goTo($(ProjectHistoryScreen.moreKey));
       expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsNothing);
-      await $.tapOn(ProjectHistoryScreen.moreKey);
       await $.goTo($(ProjectHistoryScreen.lineKey(nextPageFirst)));
       expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsOneWidget);
     });

@@ -29,7 +29,7 @@ Test builds get them from CI's secrets; `config/` holds none, so a build on the 
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| The bell counts what was not seen | `Notifications.unread`, `NotificationsBell` | `the bell counts what was not seen` |
+| The bell counts what was not seen, a count the API answers on its own, so it reads no notification (redix-api #235 D7) | `Notifications.unread`, `NotificationsBell` | `the bell counts what was not seen` |
 | Coming back to the screen, the bell counts what was told meanwhile, read again after the session's renewal (the owner, 28 Dec 2026) | `Notifications`, `ApiObject.readAgainOnRenewal` | `UC-036: coming back to the screen, the bell counts what was told meanwhile (the owner, 28 Dec 2026)`, `UC-036: going behind another app leaves the count as it was, until the app comes back` |
 | The list says what happened and where, in the phone's language | `NotificationsScreen` | `the list says what happened, in which project, in the words of the phone` |
 | A notification about an entry names the entry by its number, never its amount (the owner, 28 Dec 2026) | `NotificationsScreen._textOf`, `NotificationRow.entryNumber` | `UC-036: a notification about an entry names the entry by its number (the owner, 28 Dec 2026)`, `UC-036: a notification about no entry names no number` |
@@ -45,3 +45,5 @@ Test builds get them from CI's secrets; `config/` holds none, so a build on the 
 | R13: with the app open, a push raises the bell's count and shows no banner | `Pushes` | Patrol: `R13: a push that arrives while the app is open raises the bell's count` |
 | R14: Android 13 and later ask for permission to notify once, after the first sign-in; refusing changes nothing else | `GooglePush.register` | By hand on the emulator with made-up keys, 16 Dec 2026: asked once, refused, not asked at the next start |
 | R15: the status-bar icon is the logo in one color | `drawable/ic_notification.xml` | On a phone, with the services' keys |
+| redix-api #235 R1, R5: the notifications come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the notifications |
+| redix-api #235 D7: the bell counts the API's own count of what was not seen, past the first page, and reads no notification for it | `Notifications.unread`, `Counts` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: the bell counts; the bell reads no notification |

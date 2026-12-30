@@ -10,6 +10,7 @@ import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/ui/part_keys.dart';
+import 'package:redix/users/users_screen.dart';
 
 import '../app_harness.dart';
 
@@ -74,15 +75,22 @@ void main() {
     expect(tester.takeException(), isA<FlutterError>());
   });
 
-  testWidgets('findings row 210: Suppliers, searched on the phone, answers a letter at once, with no pause', (tester) async {
-    final (api, horizon, palm) = await onSuppliers(tester);
+  testWidgets('findings row 210: Users, searched on the phone, answers a letter at once, with no pause', (tester) async {
+    final api = FakeApi()..addProject('مشروع A');
+    final sara = api.addUser('سارة', email: 'sara@example.com');
+    final reem = api.addUser('ريم', email: 'reem@example.com');
+    api
+      ..give(sara, 'project-0', managerAndFinance)
+      ..give(reem, 'project-0', field);
+    await openProject(tester, api);
+    await scrollAndTap(tester, api, HomeScreen.usersKey('project-0'));
     await act(tester, api, () => tester.tap(find.byKey(SearchIcons.searchKey)));
 
-    await tester.enterText(find.byKey(SearchLine.searchKey), 'الافق');
+    await tester.enterText(find.byKey(SearchLine.searchKey), 'سار');
     await tester.pump();
 
-    expect(find.byKey(SuppliersScreen.rowKey(horizon)), findsOneWidget);
-    expect(find.byKey(SuppliersScreen.rowKey(palm)), findsNothing);
+    expect(find.byKey(UsersScreen.rowKey(sara['id']! as String)), findsOneWidget);
+    expect(find.byKey(UsersScreen.rowKey(reem['id']! as String)), findsNothing);
   });
 
   testWidgets('Suppliers: typing keeps the suppliers holding it, whichever way an Arabic name is spelled, by name or VAT number; cleared, every one', (tester) async {

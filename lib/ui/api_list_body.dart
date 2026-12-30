@@ -8,6 +8,7 @@ import '../words/words.dart';
 import 'list_rows.dart';
 import 'list_search.dart';
 import 'load_failure.dart';
+import 'next_page.dart';
 import 'row_stripe.dart';
 import 'search_line.dart';
 import 'search_scope.dart';
@@ -103,9 +104,11 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
 
   bool _keeps(T item, String typed) => widget.keeps(item) && widget.search.keeps(item, typed);
 
+  /// What the list shows now. A list searched on the API that cannot reach it says the search needs the network over the rows it keeps showing (redix-app #93 R9);
+  /// with none to show, it says the list could not be read, with Retry, as any list does, since a list read a page at a time is searched on the API (redix-api #235 D7).
   Widget _state(BuildContext context, String typed) {
     final list = widget.list;
-    if (widget.search.searchesOnApi && list.cannotReachApi) {
+    if (widget.search.searchesOnApi && list.cannotReachApi && list.all.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -131,9 +134,15 @@ class _ApiListBodyState<T> extends State<ApiListBody<T>> {
     return _rows(kept);
   }
 
-  /// The [kept] items' rows, each built as it comes into view, read again when pulled down.
-  Widget _rows(List<T> kept) =>
-      RefreshIndicator(key: ApiListBody.rowsKey, onRefresh: _refresh, child: widget.listOf(ListRows(kept.length, (context, index) => _row(kept, index))));
+  /// The [kept] items' rows, each built as it comes into view, read again when pulled down, the next page read as they scroll near their end (redix-api #235 R5).
+  Widget _rows(List<T> kept) => RefreshIndicator(
+    key: ApiListBody.rowsKey,
+    onRefresh: _refresh,
+    child: NextPageOnScroll(
+      list: widget.list,
+      child: widget.listOf(ListRows(kept.length, (context, index) => _row(kept, index), last: NextPageRow(list: widget.list))),
+    ),
+  );
 
   /// The row of the [index]th item [kept], under its group's heading when it is the first of its group that shows.
   Widget _row(List<T> kept, int index) {

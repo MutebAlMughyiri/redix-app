@@ -133,6 +133,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return SearchScope(
+      onTyped: widget.documents.search,
       child: Scaffold(
         appBar: AppBar(
           title: ScreenTitle(words.documentsTitle, subject: widget.project.name),
@@ -149,7 +150,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         body: ApiListBody<Document>(
           list: widget.documents,
           emptyText: words.documentsNone,
-          search: ListSearch(hint: words.commonSearchIn.fill([words.documentsTitle]), textOf: (document) => partsLine([document.name, document.group, document.fileName])),
+          search: ListSearch.onApi(hint: words.commonSearchIn.fill([words.documentsTitle])),
           groupOf: (document) => document.group,
           headingOf: _heading,
           itemBuilder: (document) => _tile(document, words),

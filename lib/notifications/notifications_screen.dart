@@ -57,12 +57,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     return SearchScope(
+      onTyped: widget.notifications.search,
       child: Scaffold(
         appBar: AppBar(title: Text(words.notificationsTitle, key: ScreenTitle.titleKey), actions: const [SearchIcons()]),
         body: ApiListBody<NotificationRow>(
           list: widget.notifications,
           emptyText: words.notificationsEmpty,
-          search: ListSearch(hint: words.commonSearchIn.fill([words.notificationsTitle]), textOf: (row) => partsLine([_textOf(words, row), row.projectName])),
+          search: ListSearch.onApi(hint: words.commonSearchIn.fill([words.notificationsTitle])),
           itemBuilder: (row) => ListTile(
             key: NotificationsScreen.rowKey(row.id),
             leading: Icon(row.isRead ? Icons.notifications_none : Icons.notifications_active, key: NotificationsScreen.rowKey(row.id).icon),

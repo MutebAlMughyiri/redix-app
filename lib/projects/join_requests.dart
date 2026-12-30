@@ -1,8 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
 import '../auth/session.dart';
+import '../paged_list.dart';
 import '../users/permission_requests.dart';
 
 /// A person's request to join a project they know only by its UUID (UC-075, redix-api #202 D4): waiting, or rejected and why. It names no project
@@ -33,9 +33,9 @@ class JoinRequest {
 
 /// The signed-in person's requests to join projects, waiting or rejected, newest first (D4), read again after each renewal of the session, as the
 /// projects are, so an approved one gives way to its project.
-class JoinRequests extends ApiList<JoinRequest> {
+class JoinRequests extends PagedList<JoinRequest> {
   /// The requests of the person signed in through [session].
-  JoinRequests(Session session) : super(session, '/join-requests/mine', 'joinProject', JoinRequest.fromJson) {
+  JoinRequests(Session session) : super(session, '/join-requests/mine', 'joinProject', JoinRequest.fromJson, (request) => request.id) {
     readAgainOnRenewal();
   }
 

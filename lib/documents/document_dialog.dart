@@ -36,6 +36,12 @@ class _DocumentDialogState extends State<DocumentDialog> {
   var _fileMessage = '';
 
   @override
+  void initState() {
+    super.initState();
+    widget.documents.groups.loadOnOpen();
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     super.dispose();
@@ -74,7 +80,7 @@ class _DocumentDialogState extends State<DocumentDialog> {
       children: [
         entryField(key: DocumentsScreen.nameKey, controller: _name, label: words.documentsName, onChanged: (_) {}),
         Autocomplete<String>(
-          optionsBuilder: (typed) => widget.documents.groups.where((group) => group.contains(typed.text.trim())),
+          optionsBuilder: (typed) => widget.documents.groups.value.where((group) => group.contains(typed.text.trim())),
           onSelected: (group) => _group = group,
           fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextField(
             key: DocumentsScreen.groupKey,

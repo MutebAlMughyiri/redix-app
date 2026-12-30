@@ -51,7 +51,7 @@ The widget is `res/layout/add_entry_widget.xml`: the button in the app's own col
 | AC-59.1: a tap on the icon's «إضافة قيد», or a start from it, opens Add entry in the default project; a start from the icon itself, the home | `LauncherAddEntry.listen`, `RedixApp` | `launcher/launcher_add_entry_test.dart`: AC-59.1, three cases |
 | R10, AC-59.8: however the session ends, the widget's rows and their time are emptied; a renewal empties nothing | `LauncherAddEntry.forgetEntries`, `RedixApp` listening to `Session.access` | `launcher/launcher_add_entry_test.dart`: R10, AC-59.8; R10: a renewal |
 | R9, AC-59.7: the widget lists what «آخر القيود» read, as many as show at a time, each as its card says it, and when, in the word «آخر تحديث {0}» | `HomeScreen`, `NewestEntries.firstPage`, `LauncherAddEntry.showEntries`, `EntryCard.detailsOf` | `launcher/launcher_add_entry_test.dart`: R9, AC-59.7; R9, G7: at 8 |
-| R9: Show more adds nothing to the widget | `NewestEntries.firstPage` | `launcher/launcher_add_entry_test.dart`: R9: Show more |
+| R9: the next page the home reads as it scrolls adds nothing to the widget | `NewestEntries.firstPage` | `launcher/launcher_add_entry_test.dart`: R9: the next page |
 | AC-59.7: a row's link opens its entry | `EntryShare.linkOf`, `EntryLinkScreen` | `launcher/launcher_add_entry_test.dart`: AC-59.7: a row's link |
 | R10, AC-59.8: the rows read before signing out are gone once signed out | `LauncherAddEntry.forgetEntries` | `launcher/launcher_add_entry_test.dart`: R10, AC-59.8: the rows |
 | AC-59.2, AC-59.3, AC-59.5, AC-59.6, AC-59.7 on the phone: the widget's tap lands as the rule says, and a row opens its entry | `AddEntryWidget`, the router | Patrol `launcher/add_entry_launcher_test.dart`, through `Pc.tapTheWidget` |
