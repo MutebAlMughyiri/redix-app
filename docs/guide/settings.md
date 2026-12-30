@@ -15,6 +15,7 @@
 
 | Part | Who sees it | What it does |
 | --- | --- | --- |
+| Sign out | Everyone | At the top, beside the word Settings: leaves this phone, after you confirm |
 | Your name | Everyone | Your name, with your email under it |
 | Switch project | Everyone | Opens the [project list](projects.md) |
 | Default project | Everyone | The project that opens when you sign in |
@@ -25,7 +26,6 @@
 | Number of rows | Everyone | How many rows each list shows when it opens, and how many it adds as you scroll to its end: 10 to start with, 50 at most. It is kept on your account, so the web uses it too |
 | My name and mobile | Everyone | Your name and your mobile. A mobile you keep here also signs you in |
 | My email | Everyone | Your email, where your sign-in codes go. See below |
-| Sign out | Everyone | Leaves this phone, after you confirm |
 | Version 1.0.0 (abc1234) | Everyone | The version of REDIX on this phone and the build it came from, at the foot of the list; nothing to tap |
 
 **My email:** tap it, type the new address and tap **Send the code**. A code goes to the new address; type it and tap **Save**, within the 2 minutes counted down under it. Only then does the new address replace the old one. Once the minutes are out, **Save** grays: tap **Cancel** and start again.
@@ -41,6 +41,7 @@
 
 | الجزء | من يراه | ما يفعله |
 | --- | --- | --- |
+| تسجيل الخروج | الجميع | في الأعلى، بجانب كلمة الإعدادات: يغادر هذا الجوال بعد أن تؤكّد |
 | اسمك | الجميع | اسمك، وتحته بريدك |
 | تبديل المشروع | الجميع | يفتح [قائمة المشاريع](projects.md) |
 | المشروع الافتراضي | الجميع | المشروع الذي يُفتح عند تسجيل الدخول |
@@ -51,7 +52,6 @@
 | عدد الصفوف | الجميع | كم صفاً تعرضه كل قائمة أول ما تُفتح، وكم تضيف كلما مرّرت إلى آخرها: 10 في البداية، و50 على الأكثر. يُحفظ في حسابك، فيعمل به الموقع أيضاً |
 | اسمي وجوالي | الجميع | اسمك ورقم جوالك. والجوال الذي تحفظه هنا تدخل به أيضًا |
 | بريدي | الجميع | بريدك، وإليه تصل رموز دخولك. انظر أدناه |
-| تسجيل الخروج | الجميع | يغادر هذا الجوال بعد أن تؤكّد |
 | الإصدار 1.0.0 (abc1234) | الجميع | إصدار REDIX على هذا الجوال والبناء الذي جاء منه، في آخر القائمة؛ لا يُضغط |
 
 **بريدي:** اضغطه، واكتب العنوان الجديد، واضغط **أرسل الرمز**. يصل رمز إلى العنوان الجديد؛ اكتبه واضغط **حفظ** خلال الدقيقتين المعدودتين تحته. وعندها فقط يحل العنوان الجديد محل القديم. وإذا انتهت الدقيقتان صار **حفظ** رماديًا: اضغط **إلغاء** وابدأ من جديد.

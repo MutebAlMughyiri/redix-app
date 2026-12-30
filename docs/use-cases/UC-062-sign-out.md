@@ -12,7 +12,7 @@ In [Settings](../guide/settings.md):
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| Sign out | `SharedSettingsScreen.signOutKey` | Asks first, through `ConfirmDialog`, then signs out and leads to the sign-in screen |
+| Sign out, in the header beside the title (the owner, 30 Dec 2026) | `SharedSettingsScreen.signOutKey` | Asks first, through `ConfirmDialog`, then signs out and leads to the sign-in screen |
 
 ## API calls
 

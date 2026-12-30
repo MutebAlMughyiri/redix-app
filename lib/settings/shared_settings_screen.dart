@@ -147,7 +147,7 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The way into «سجلي», one's own login's history (redix-api #86).
   static const myHistoryKey = Key('sharedSettings.myHistory');
 
-  /// The row that signs out, after asking.
+  /// The button that signs out, after asking: in the header, beside the screen's title, once (the owner, 30 Dec 2026).
   static const signOutKey = Key('sharedSettings.signOut');
 
   /// Flutter's own page of the licences of the packages the app ships (redix-api #143 R8).
@@ -218,7 +218,17 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     final words = Words.of(context);
     final session = widget.session;
     return Scaffold(
-      appBar: AppBar(title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey)),
+      appBar: AppBar(
+        title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey),
+        actions: [
+          TextButton(
+            key: SharedSettingsScreen.signOutKey,
+            style: TextButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
+            onPressed: _askToSignOut,
+            child: Text(words.myAccountSignOut, key: SharedSettingsScreen.signOutKey.title),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([session, widget.projects, widget.localConfig, widget.emailChoices]),
         builder: (context, _) => ListView(
@@ -303,14 +313,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _row(LegalPage.privacy.key, words.text(LegalPage.privacy.wordKey), LegalPage.privacy.open),
             _row(LegalPage.terms.key, words.text(LegalPage.terms.wordKey), LegalPage.terms.open),
             _row(SharedSettingsScreen.licensesKey, words.legalLicenses, () => showLicensePage(context: context)),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.signOutKey,
-                textColor: AppColor.refusal.of(context),
-                title: Text(words.myAccountSignOut, key: SharedSettingsScreen.signOutKey.title),
-                onTap: _askToSignOut,
-              ),
-            ]),
             const AppVersion(),
           ],
         ),
