@@ -11,6 +11,7 @@ lib/
   api_object.dart           Something the API owns, as it last answered, and the way to change it
   app_routes.dart           Where the app goes: every screen's route and what it is built from, and where an address leads instead
   counts.dart               What the API counts of a list read a page at a time, by name: each filter's rows, the notifications not seen (redix-api #235 D7)
+  gzipped_client.dart       Every request's body over 1 KB sent gzipped, a file compressed already as it is, by the rule the server follows both ways (redix-api #232)
   main.dart                 The app: its start, its theme, its languages, and what it reaches while closed
   naming.dart               Whether what was typed may name something of a project, as the API's naming rule takes it (redix-api #107)
   paged_list.dart           A list the API answers a page at a time: its first page as a screen opens, the next after the last item's key, and the search and the filter the API reads, from the first page again (redix-api #235)
@@ -359,6 +360,7 @@ A platform widget or package is used only through its owner here; a screen never
 | A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
 | The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`); Google's verifier while its page is open, `SignIn` (`lib/auth/sign_in.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
+| A body sent to the API, gzipped over 1 KB | `http`'s `BaseClient`, `dart:io`'s `gzip` | `GzippedClient` (`lib/gzipped_client.dart`), which `main` runs the app with |
 | Work done while offline | `http` | `Outbox` (`lib/offline/outbox.dart`) |
 | Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `PhoneFiles` (`lib/attachments/phone_files.dart`) |
 | The icon's menu, the home-screen widget | `quick_actions`, `home_widget` | `LauncherAddEntry` (`lib/launcher/launcher_add_entry.dart`) |
