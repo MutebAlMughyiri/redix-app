@@ -80,6 +80,18 @@ void main() {
     expect(api.entryReads.last, 16);
   });
 
+  testWidgets('redix-app #122 R10, redix-api #235 R9: a number of rows kept in Settings is read once, on the way back to the home', (tester) async {
+    final api = await openHome(tester, 8);
+    await openSettings(tester, api);
+    final readsBefore = api.entryReads.length;
+
+    await keepNumberOfRows(tester, api, 7);
+    await act(tester, api, () => tester.pageBack());
+
+    expect(shown(tester, api), 7);
+    expect(api.entryReads.sublist(readsBefore), [7]);
+  });
+
   testWidgets('R4, redix-api #235 R5: a next page that cannot be read says so with Retry under what showed, which stays, and Retry reads it', (tester) async {
     final api = await openHome(tester, 12, numberOfRows: 5);
     api.online = false;

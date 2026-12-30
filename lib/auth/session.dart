@@ -230,13 +230,14 @@ class Session extends ChangeNotifier {
 
   /// Keeps the user's own number of rows (redix-api #235 R9 to R11), 50 for any larger as the API keeps it, then renews the session, which says it. Returns an empty
   /// string once kept, otherwise the word key of the refusal: `users.invalidNumberOfRows` for what is no whole number above zero, refused here first as the API refuses
-  /// it (redix-api #107 R2), or `users.noConnection`.
+  /// it (redix-api #107 R2), or `users.noConnection`. It changes nothing a screen shows but how many rows, which the newest entries follow by the renewal, so
+  /// [changedWhile] does not count it and the home reads them once (redix-app #122 R10).
   Future<String> keepNumberOfRows(String typed) async {
     final number = int.tryParse(westernDigits(typed.trim())) ?? 0;
     if (number <= 0) {
       return 'users.invalidNumberOfRows';
     }
-    return _changeThenRenew(() => put('/me/number-of-rows', {'numberOfRows': number}), 'users');
+    return _changeThenRenew(() => _put('/me/number-of-rows', {'numberOfRows': number}, ''), 'users');
   }
 
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
@@ -329,8 +330,10 @@ class Session extends ChangeNotifier {
       _answerTo(() => timed(apiClient.post(apiUri(path), headers: {...jsonHeaders, 'Accept-Language': language}, body: jsonEncode(body))));
 
   /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), in [language] and renewing an expired access token like [post].
-  Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) =>
-      _remember(_send(() => timed(apiClient.put(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body)))));
+  Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) => _remember(_put(path, body, language));
+
+  Future<http.Response> _put(String path, Map<String, Object> body, String language) =>
+      _send(() => timed(apiClient.put(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body))));
 
   Map<String, String> _jsonIn(String language) => {...jsonHeaders, ..._authorized, if (language.isNotEmpty) 'Accept-Language': language};
 
