@@ -53,11 +53,14 @@ lib/
     code_countdown.dart     The line under a code that counts down how long it may still be typed, and says once it has expired
     code_way.dart           How a sign-in's code reaches the person: an email's by email; a mobile's by Telegram where the instance has its bot, else by its email (redix-api #215)
     email_code.dart         Whether what was typed can be a code REDIX mails, and it in Western digits
+    google_sign_in_button.dart Google's button under the code's, with «أو» above it, only where the instance offers it (redix-api #190 R20)
     google_signed_in_screen.dart Where REDIX's page after Google sends the phone back, on the build's own link: trades the code it brought for a session, then sign-in (redix-api #188)
+    login_field.dart        The email or mobile a code is sent to, with the fingerprint or face beside it on a phone that can unlock
     permission.dart         What the API says a user may do, named as the API names it
     server_clock.dart       The server's clock as the phone knows it, so a phone whose clock is wrong still dates an entry by the server's day (redix-app #107)
     session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
     sign_in.dart            The ways into the session: a code by email or Telegram, and a Google account; each sends through Session, which opens from the answer and keeps the tokens
+    sign_in_agreement.dart  The line under Send code: signing in agrees to the terms of use and the privacy policy, each a link (redix-api findings row 441)
     sign_in_code_screen.dart The sign-in code, by email or Telegram: where it went, its four digits, another code after a minute
     sign_in_screen.dart     The sign-in screen: an email or a mobile, the code asked for, the fingerprint beside it, Google under it, with the language choice at the top so it can be read before signing in
   config/
