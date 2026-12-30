@@ -69,7 +69,7 @@ void main() {
       await Given.numberOfRows(manager, 5);
       await $.platform.mobile.openApp();
       await $.gone($(SuppliersScreen.nameKey(suppliers[6])));
-      await $.reach($(SuppliersScreen.nameKey(suppliers.last)));
+      await $.goTo($(SuppliersScreen.nameKey(suppliers.last)));
     });
 
     phoneCase('adding sends only what was filled in', ($) async {
