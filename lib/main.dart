@@ -15,6 +15,7 @@ import 'attachments/phone_files.dart';
 import 'attachments/picked_file.dart';
 import 'auth/session.dart';
 import 'config/network_inspector.dart';
+import 'gzipped_client.dart';
 import 'notifications/notifications.dart';
 import 'offline/no_connection_line.dart';
 import 'offline/outbox.dart';
@@ -32,9 +33,10 @@ import 'push/push_service.dart';
 import 'push/pushes.dart';
 
 /// Starts the app with every call through one [callsClient], made once so its connection to the API is reused (redix-api findings row 557), which
-/// keeps each call in Netoscope in a build whose config file turns `NETWORK_INSPECTOR` on (qa's).
+/// keeps each call in Netoscope in a build whose config file turns `NETWORK_INSPECTOR` on (qa's), each body over 1 KB gzipped (GzippedClient,
+/// redix-api #232).
 Future<void> main() {
-  final calls = callsClient();
+  final calls = GzippedClient(callsClient());
   return http.runWithClient(_start, () => calls);
 }
 
