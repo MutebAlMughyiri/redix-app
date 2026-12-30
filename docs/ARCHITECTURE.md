@@ -90,6 +90,7 @@ lib/
     add_entry_form.dart     What Add entry holds of an entry: the values typed and chosen, what stops it being sent as it stands, and the body sent for it
     add_entry_keys.dart     The keys of Add entry and of the parts it is built of, apart from the screen so each part reads them without importing it
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)
+    add_entry_button.dart   «إضافة قيد» at the top of a report screen, once: it opens Add entry kept to the screen's tables, gray with the reason when there is none (redix-api #228)
     entries_screen.dart     A project's entries: each person's own, or all of them, searched and filtered on the API a page at a time, the next as the list scrolls to its end, and what can be done to one
     entries_count.dart      How many entries a search keeps of those the person sees, «عدد القيود: 12 من 48», read apart so the list never waits for it
     entry_filter.dart       What the search of a project's entries asks the API to keep: what was typed, whose, which kinds, where they stand and when
@@ -209,6 +210,7 @@ lib/
     reports_screen.dart     A project's periodic reports: the next one and those issued before
     item_reports_screen.dart المصروفات or الإيرادات, each its own button in Project settings: one side's categories, each with its total and share, opening on its items, each opening its report
     category_share.dart     A category's name and total over a bar of its share of its side
+    vat_statement.dart      The VAT statement of a period as the API reckons it: its approved expenses, how many they are, their total and how many have no file (redix-app #113)
     vat_statement_screen.dart How a period is chosen
     waiting_figures.dart    What waits for approval, as two figures: expenses, which lower the surplus once approved, and revenue, which raises it
     year_chips.dart         A year chosen as chips, from this year back to firstYear
@@ -221,6 +223,7 @@ lib/
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email
     my_details_dialog.dart  «اسمي وجوالي»: the person's own name and mobile (redix-api #190)
+    number_of_rows_dialog.dart Settings › Number of rows: how many rows each of the person's lists reads at a time, in the app and on the web (redix-api #235 R9)
     payment_method.dart     A way a project pays, such as شبكة, as the API answers it
     payment_method_dialog.dart A payment method's name and a tick for each account it pays from (redix-app #109)
     account_ticks.dart      The accounts a payment method pays from, a tick each
@@ -270,6 +273,7 @@ lib/
     labelled_chips.dart     A choice among a few, drawn as chips under what is being chosen
     labelled_figure.dart    A figure with its label above it, sharing a row with others
     list_search.dart        What a list is searched by, on the phone or on the API, what its search line says and its filters, and how the phone matches what was typed
+    list_rows.dart          The rows a list shows, each built only as it comes into view, and the row under them saying how the next page reads (redix-api #232 R12, #235 R5)
     load_failure.dart       Why something could not be read, and a way to try again: the one look a list and an object both show
     part_keys.dart          The keys of the parts inside a keyed element: its label, icon, title, subtitle and the field it is drawn as
     picker_field.dart       A field whose value is chosen elsewhere: it looks like a text field, shows what was chosen, and opens the choice when tapped
