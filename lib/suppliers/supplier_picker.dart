@@ -9,6 +9,7 @@ import '../ui/api_list_body.dart';
 import '../ui/reasoned_button.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
+import 'most_used_heading.dart';
 import 'quick_add_supplier_dialog.dart';
 import 'supplier.dart';
 import 'supplier_search.dart';
@@ -114,18 +115,7 @@ class _SupplierPickerState extends State<SupplierPicker> {
                 decoration: InputDecoration(prefixIcon: Icon(Icons.search, key: SupplierPicker.searchKey.icon), hintText: words.suppliersSearchHint),
               ),
             ),
-            ListenableBuilder(
-              listenable: _search,
-              builder: (context, _) => _search.leadsWithMostUsed
-                  ? Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(words.suppliersMostUsed, key: SupplierPicker.mostUsedKey, style: Theme.of(context).textTheme.labelMedium),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
+            MostUsedHeading(search: _search),
             Expanded(
               child: ApiListBody(
                 list: _search,

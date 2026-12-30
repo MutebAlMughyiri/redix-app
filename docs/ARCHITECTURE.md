@@ -237,6 +237,7 @@ lib/
     project_column.dart     A column of the project, what it holds as the API names it, and the values it takes
     project_columns.dart    The project's columns, which Add entry asks as a table ticks them: the web sets them up and shows them (the owner, 7 Dec 2026)
   suppliers/
+    most_used_heading.dart  The title over the suppliers used most, in the picker, while its list leads with them (AC-43.1)
     quick_add_supplier_dialog.dart Asks for a missing supplier's name and VAT number, without leaving what is being entered
     supplier.dart           Where a supplier stands, as the API names it
     supplier_dialog.dart    Asks for a supplier's name, VAT number or that it has none, and mobile
