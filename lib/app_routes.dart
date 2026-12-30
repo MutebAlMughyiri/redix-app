@@ -12,6 +12,7 @@ import 'attachments/phone_files.dart';
 import 'attachments/picked_file.dart';
 import 'auth/google_signed_in_screen.dart';
 import 'auth/session.dart';
+import 'auth/sign_in.dart';
 import 'auth/sign_in_code_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'config/network_inspector.dart';
@@ -108,6 +109,7 @@ class AppRoutes {
   /// A shared entry's link opened before signing in, to open once signed in (redix-app #83, R8); empty for none.
   var _afterSignIn = '';
 
+  late final _signIn = SignIn(_session);
   late final _joinRequests = JoinRequests(_session);
   late final _timeZones = TimeZones(_session);
   late final _sync = ProjectSync(_session);
@@ -136,13 +138,13 @@ class AppRoutes {
         ),
       ),
       GoRoute(path: UpdateScreen.path, builder: (context, state) => const UpdateScreen()),
-      GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: _session, language: _language, localConfig: _localConfig)),
+      GoRoute(path: SignInScreen.path, builder: (context, state) => SignInScreen(session: _session, signIn: _signIn, language: _language, localConfig: _localConfig)),
       GoRoute(
         path: SignInCodeScreen.path,
         redirect: (context, state) => state.extra is String ? null : SignInScreen.path,
-        builder: (context, state) => SignInCodeScreen(session: _session, login: state.extra! as String, localConfig: _localConfig),
+        builder: (context, state) => SignInCodeScreen(signIn: _signIn, login: state.extra! as String, localConfig: _localConfig),
       ),
-      GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(session: _session, link: state.uri, localConfig: _localConfig)),
+      GoRoute(path: GoogleSignedInScreen.path, builder: (context, state) => GoogleSignedInScreen(signIn: _signIn, link: state.uri, localConfig: _localConfig)),
       GoRoute(
         path: SharedSettingsScreen.path,
         builder: (context, state) => SharedSettingsScreen(

@@ -112,7 +112,7 @@ void main() {
   ];
 
   /// What each read of [address] asked as its `before`: none for a first page.
-  List<String?> befores(FakeApi api, String address) => [for (final read in api.pageReads) if (read.path == address) read.queryParameters['before']];
+  List<String?> beforeOfEach(FakeApi api, String address) => [for (final read in api.pageReads) if (read.path == address) read.queryParameters['before']];
 
   /// The project's home, managed by whoever holds every permission and reads three rows at a time, with [arrange] given before it opens, and then the screen [screen].
   Future<FakeApi> openList(WidgetTester tester, String screen, void Function(FakeApi api) arrange) async {
@@ -129,11 +129,11 @@ void main() {
     testWidgets('redix-api #235 R1, R5: ${paged.name} come a page at a time, and the page after the last row as the person scrolls to the end', (tester) async {
       late List<String> rows;
       final api = await openList(tester, paged.screen, (api) => rows = paged.fiveRows(api));
-      expect(befores(api, paged.address), [null], reason: 'R1: opening reads the first page alone');
+      expect(beforeOfEach(api, paged.address), [null], reason: 'R1: opening reads the first page alone');
 
       await scrollToEnd(tester, api);
 
-      expect(befores(api, paged.address), [null, rows[2]]);
+      expect(beforeOfEach(api, paged.address), [null, rows[2]]);
     });
   }
 
@@ -146,7 +146,7 @@ void main() {
 
     await scrollToEnd(tester, api);
 
-    expect(befores(api, '/projects/project-0/suppliers'), [null, rows[2], null]);
+    expect(beforeOfEach(api, '/projects/project-0/suppliers'), [null, rows[2], null]);
   });
 
   /// How many times [api] was asked [path].
