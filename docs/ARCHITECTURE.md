@@ -78,6 +78,7 @@ lib/
   entries/
     entry_description_dialog.dart  «تعديل الوصف»: an entry's description alone, changed whatever it stands at, an approved one too (AC-50.2)
     opened_entry_actions.dart What an entry read only offers at the bottom of Add entry: edit, approve, send a draft, remove asked in place (redix-api #148)
+    add_entry_fields.dart   The fields Add entry asks under the table chosen, one for each column the table ticks, each putting what is typed or chosen into the form
     add_entry_form.dart     What Add entry holds of an entry: the values typed and chosen, what stops it being sent as it stands, and the body sent for it
     add_entry_keys.dart     The keys of Add entry and of the parts it is built of, apart from the screen so each part reads them without importing it
     add_entry_screen.dart   إضافة قيد: one form adds an entry to any table, an expense's or a revenue item's, asking every entry the same things and each table only its own (redix-api #110); it also opens an entry read only, as it was filled, with what can be done to it (redix-app #90)

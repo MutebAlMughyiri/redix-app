@@ -13,14 +13,8 @@ import '../attachments/attachments.dart';
 import '../attachments/file_kind.dart';
 import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
-import '../contractor_payments/contract_figures.dart';
-import '../contracts/contract.dart';
 import '../contracts/contract_standings.dart';
-import '../expenses/account_field.dart';
-import '../expenses/column_value_field.dart';
 import '../expenses/entry_date.dart';
-import '../expenses/invoice_section.dart';
-import '../expenses/payment_method_field.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
@@ -32,15 +26,13 @@ import '../suppliers/supplier.dart';
 import '../suppliers/supplier_picker.dart';
 import '../suppliers/suppliers.dart';
 import '../ui/busy.dart';
-import '../ui/entry_field.dart';
 import '../ui/form_section.dart';
 import '../ui/part_keys.dart';
-import '../ui/picker_field.dart';
 import '../words/words.dart';
+import 'add_entry_fields.dart';
 import 'add_entry_form.dart';
 import 'add_entry_keys.dart';
 import 'entry_tables.dart';
-import 'movement_type.dart';
 import 'table_picker.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
@@ -292,9 +284,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     widget.columns.load();
   }
 
-  /// The contract of the table chosen; none for any other table.
-  Contract get _contract => widget.contracts.all.where((contract) => _form.table.asksContract && contract.id == _form.table.id).firstOrNull ?? Contract.none();
-
   Future<Recorded> _record(bool submit) async {
     final title = _form.table.label;
     final refusal = _form.asks(ColumnHolds.file) ? await whileBusy(context, _form.file.keep(widget.attachments)) : '';
@@ -340,149 +329,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   /// What the last save was refused over [column] with, in [words]; empty when it was not.
   String _errorOf(ProjectColumn column, Words words) => _refusedColumn == column.key ? words.text(_message) : '';
 
-  Widget _textField(Key key, TextEditingController controller, ProjectColumn column, {bool isNumber = false, int maxLines = 1}) {
-    final error = _errorOf(column, Words.of(context));
-    return entryField(key: key, controller: controller, label: _form.table.labelOf(column), isNumber: isNumber, maxLines: maxLines, errorText: error.isEmpty ? null : error);
-  }
-
   /// Which table it goes into, and why it was rejected or when it was entered.
   List<Widget> _whatItIsFor(Words words) => [
     if (widget.rejectionReason.isNotEmpty) refusalText(context, labelled(words.entriesReason, widget.rejectionReason), AddEntryKeys.rejectionKey),
     TablePicker(key: AddEntryKeys.tableKey, tables: widget.tables, chosen: _form.table, onChanged: _chooseTable, keeps: widget.scope.holds),
     if (!_row.isNone) Text(labelled(words.entriesEnteredAt, formatMoment(widget.project.clockOf(_row.enteredAt))), key: AddEntryKeys.enteredAtKey, style: Theme.of(context).textTheme.bodySmall),
-  ];
-
-  /// The field of [column], by what it holds (redix-api #193, R15).
-  Widget _field(ProjectColumn column, Words words) {
-    void draw() => setState(() {});
-    return switch (column.holds) {
-      ColumnHolds.entryDate => PickerField(key: AddEntryKeys.dateKey, label: _form.table.labelOf(column), value: formatDate(_form.date), onTap: () => _chooseDate(_form.date, (date) => _form.date = date)),
-      ColumnHolds.movement => _movementField(column, words),
-      ColumnHolds.entryAmount => _amountField(column),
-      ColumnHolds.description => _textField(AddEntryKeys.descriptionKey, _form.description, column, maxLines: 2),
-      ColumnHolds.supplier => _supplierField(column, words),
-      ColumnHolds.paymentMethod => PaymentMethodField(
-        choice: _form.payment,
-        label: _form.table.labelOf(column),
-        isRequired: _form.table.requires(column),
-        paymentMethods: widget.paymentMethods,
-        error: _errorOf(column, words),
-        onChanged: draw,
-      ),
-      ColumnHolds.account => AccountField(
-        choice: _form.payment,
-        label: _form.table.labelOf(column),
-        accounts: _form.accounts,
-        paymentMethods: widget.paymentMethods,
-        error: _errorOf(column, words),
-        onChanged: draw,
-      ),
-      ColumnHolds.agreement => _agreementField(column, words),
-      ColumnHolds.toggle => _toggleField(column),
-      ColumnHolds.file => InvoiceSection(
-        project: widget.project,
-        file: _form.file.picked,
-        emptyLabel: _form.table.labelOf(column),
-        message: _form.file.message,
-        onCamera: () => _takeFrom(() => whileBusy(context, widget.capture.fromCamera())),
-        onFiles: () => _takeFrom(() => whileBusy(context, widget.capture.fromFiles())),
-        isReading: _reading,
-      ),
-      ColumnHolds.text || ColumnHolds.number || ColumnHolds.money || ColumnHolds.date || ColumnHolds.list => ColumnValueField(
-        column: column,
-        label: _form.table.labelOf(column),
-        value: _form.valueOf(column),
-        error: _errorOf(column, words),
-        onChanged: (value) => _form.columnValues[column.key] = value,
-        onChooseDate: _chooseDate,
-      ),
-    };
-  }
-
-  /// «نوع الحركة», as radio buttons: none chosen until the person says (redix-api #211 D2, findings row 517).
-  Widget _movementField(ProjectColumn column, Words words) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 4,
-    children: [
-      Text(_form.table.labelOf(column), key: AddEntryKeys.movementKey.label, style: Theme.of(context).textTheme.titleSmall),
-      RadioGroup<MovementType>(
-        key: AddEntryKeys.movementKey,
-        groupValue: _form.movement,
-        onChanged: (movement) => setState(() => _form.movement = movement ?? _form.movement),
-        child: Column(
-          children: [
-            for (final movement in [if (!_form.table.requires(column)) MovementType.none, ...MovementType.choices])
-              RadioListTile<MovementType>(
-                key: AddEntryKeys.movementChoiceKey(movement),
-                contentPadding: EdgeInsets.zero,
-                value: movement,
-                title: Text(words.text(movement.wordKey), key: AddEntryKeys.movementChoiceKey(movement).title),
-              ),
-          ],
-        ),
-      ),
-      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryKeys.movementErrorKey),
-    ],
-  );
-
-  /// A toggle, «نعم أو لا»: off on a new entry, never required (redix-api #211 R16); ticking it redraws a contract's figures.
-  Widget _toggleField(ProjectColumn column) => CheckboxListTile(
-    key: AddEntryKeys.columnKey(column.key),
-    contentPadding: EdgeInsets.zero,
-    controlAffinity: ListTileControlAffinity.leading,
-    title: Text(_form.table.labelOf(column), key: AddEntryKeys.columnKey(column.key).title),
-    value: _form.valueOf(column) == ProjectColumn.on,
-    onChanged: (ticked) => setState(() => _form.columnValues[column.key] = ticked ?? false ? ProjectColumn.on : ''),
-  );
-
-  /// The amount, and for a contract's payment the contract's figures with it counted under it.
-  Widget _amountField(ProjectColumn column) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: [
-      _textField(AddEntryKeys.amountKey, _form.amount, column, isNumber: true),
-      if (_form.table.asksContract)
-        // Only the contract's figures follow the amount as it is typed; a keystroke draws them again, never the whole form (redix-api findings row 404).
-        ListenableBuilder(listenable: Listenable.merge([widget.contracts, _form.amount]), builder: (_, _) => _contract.isNone ? const SizedBox.shrink() : ContractFigures(contract: _contract, counted: (_form.isOutside ? 0 : _form.counted) - _form.saved.heldBy(_form.table.id))),
-    ],
-  );
-
-  /// The supplier, from the register (BR-19).
-  Widget _supplierField(ProjectColumn column, Words words) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      PickerField(key: AddEntryKeys.supplierKey, label: _form.table.labelOf(column), value: _form.supplier.name, onTap: _pickSupplier),
-      if (_form.supplier.id.isNotEmpty) Text(_form.supplier.detailsIn(words), key: AddEntryKeys.supplierDetailsKey, style: Theme.of(context).textTheme.bodySmall),
-      if (_errorOf(column, words) case final error when error.isNotEmpty) refusalText(context, error, AddEntryKeys.supplierErrorKey),
-    ],
-  );
-
-  /// Inside the contract, or outside it.
-  Widget _agreementField(ProjectColumn column, Words words) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 4,
-    children: [
-      Text(_form.table.labelOf(column), key: AddEntryKeys.kindKey.label, style: Theme.of(context).textTheme.titleSmall),
-      SegmentedButton<bool>(
-        key: AddEntryKeys.kindKey,
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: false, label: Text(words.contractorPaymentsInside, key: AddEntryKeys.insideKey)),
-          ButtonSegment(value: true, label: Text(words.contractorPaymentsOutside, key: AddEntryKeys.outsideKey)),
-        ],
-        selected: {_form.isOutside},
-        onSelectionChanged: (selected) => setState(() => _form.isOutside = selected.single),
-      ),
-      Text(words.contractorPaymentsOutsideExplain, key: AddEntryKeys.outsideExplainKey, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
-
-  /// Why the table's columns, or a list its form offers, could not be read, with a way to read them again; nothing when all were.
-  List<Widget> _listFailure(Words words) => [
-    for (final message in [widget.columns.message, _form.accounts.message, widget.paymentMethods.message].where((message) => message.isNotEmpty).take(1)) ...[
-      Text(words.text(message), key: AddEntryKeys.listMessageKey),
-      OutlinedButton(key: AddEntryKeys.retryKey, onPressed: _readListsAgain, child: Text(words.commonRetry, key: AddEntryKeys.retryKey.label)),
-    ],
   ];
 
   /// The entry read only, as the lists show it, read by its id (findings row 201); none until it answers.
@@ -564,11 +415,22 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   ));
 
   /// What is asked: the table, then its columns in their order, the file among them where its column stands (findings row 518).
-  List<Widget> _entryFields(Words words) {
-    final fields = [..._listFailure(words), for (final column in _form.asked) _field(column, words)];
-    return [
-      FormSection(key: AddEntryKeys.forSectionKey, _whatItIsFor(words)),
-      if (fields.isNotEmpty) FormSection(key: AddEntryKeys.columnsSectionKey, fields),
-    ];
-  }
+  List<Widget> _entryFields(Words words) => [
+    FormSection(key: AddEntryKeys.forSectionKey, _whatItIsFor(words)),
+    AddEntryFields(
+      form: _form,
+      project: widget.project,
+      contracts: widget.contracts,
+      paymentMethods: widget.paymentMethods,
+      columns: widget.columns,
+      isReading: _reading,
+      errorOf: (column) => _errorOf(column, words),
+      onChanged: () => setState(() {}),
+      onChooseDate: _chooseDate,
+      onPickSupplier: _pickSupplier,
+      onCamera: () => _takeFrom(() => whileBusy(context, widget.capture.fromCamera())),
+      onFiles: () => _takeFrom(() => whileBusy(context, widget.capture.fromFiles())),
+      onReadAgain: _readListsAgain,
+    ),
+  ];
 }
