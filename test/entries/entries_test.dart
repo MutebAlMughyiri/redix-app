@@ -56,7 +56,7 @@ void main() {
 
   Future<void> openActions(WidgetTester tester, FakeApi api, String id) => act(tester, api, () => tester.tap(find.byKey(EntriesScreen.rowKey(id))));
 
-  testWidgets('AC-22.1, R1, R2, R3, R15: the home lists the project\'s latest five entries by anyone under القيود, someone else\'s saying who entered it, and counts none of mine waiting or rejected', (tester) async {
+  testWidgets('AC-22.1, R1, R2, R3, R15, redix-api #235 R8: the home lists the project\'s newest entries, as many as the person\'s number of rows, by anyone under القيود, someone else\'s saying who entered it, and counts none of mine waiting or rejected', (tester) async {
     await openHome(tester, (api) {
       api
         ..addEntry(status: 'draft')
