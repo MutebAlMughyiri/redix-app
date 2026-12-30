@@ -37,9 +37,9 @@ Ask each of every file in the diff, in this order.
 In this order.
 
 1. `flutter analyze`: zero issues. Never `dart format` on the repo's files.
-2. `flutter test`: the widget tests in `test/`. A shared part the change touches has widget tests of its own, and every rule a positive and a negative case (CLAUDE.md, Tests on the phone; the owner, 26 Dec 2026). The whole widget suite before every push.
+2. `flutter test`: the widget tests in `test/`. A shared part the change touches has widget tests of its own, and every rule a positive and a negative case (CLAUDE.md, Tests in the real app; the owner, 26 Dec 2026). The whole suite runs on the branch's CI (CLAUDE.md, Tests run on CI).
 3. On the phone: build and install with `adb install -r`; the owner tests by hand, and the change is fixed and reinstalled until he says ok. Never `adb shell monkey`, never touch the phone's rotation.
-4. Patrol, the classes the change touches: `patrol test` on the phone (on the owner's PC, `C:\Users\mtb\REDIX\.night\patrol.ps1 -Package @('entries')`). The full run (`run-all.ps1`) comes before a push.
+4. Patrol on CI: the branch pushed and redix-app's Patrol workflow dispatched on it (`gh workflow run patrol.yml --ref <branch>`), every group at both phone sizes, passing before the branch reaches main.
 
 ## Reporting it
 
