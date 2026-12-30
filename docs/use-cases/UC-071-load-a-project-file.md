@@ -38,7 +38,7 @@ More info, under Close project (the owner, 8 Dec 2026; [guide](../guide/project-
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-57.2, redix-api #193 D10, #208 R1: without their permissions both buttons stand gray, whatever else one holds; with them both work, without `editProject` | `Project.lacking`, `Project.refusal`, `ProjectInfoScreen._fileButton` | `project_file_loading_test.dart`: AC-57.2, twice; Patrol `project_file_test.dart`: AC-57.2 |
+| AC-57.2, redix-api #193 D10, #208 R1: without their permissions both buttons stand gray, whatever else one holds; with them both work, without `editProject` | `Project.lacking`, `Project.refusal`, `ProjectFileButtons.build` | `project_file_loading_test.dart`: AC-57.2, twice; Patrol `project_file_test.dart`: AC-57.2 |
 | redix-api #193 R13: a project that holds entries imports too, and a finished one is gray | `Project.refusal` | `project_file_loading_test.dart`: redix-api #193 R13; `buttons_test.dart` |
 | Retired: the button gray once the project holds an entry (AC-57.3, D4, D15), and without what loading entries needs (findings rows 342 and 428); the API refuses those files itself, and the bar says why | - | - |
 | FR-57, redix-api #193 R13, R16: the question names the file and what it adds, and going back imports nothing; a file whose parts are all there says so | `importProjectFile`, `Projects.previewImport`, `ProjectFileImport.lineIn` | `project_file_loading_test.dart`: FR-57, redix-api #193 G7; a file whose tables the project has already |

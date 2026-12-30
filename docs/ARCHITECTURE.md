@@ -170,6 +170,13 @@ lib/
     project_choice.dart     One project on the list: its name, units and its status
     project_status_chip.dart Where a project stands, as a chip: the project list and More info draw the same one
     project_info_screen.dart More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description
+    description_section.dart More info's description: its heading, the field and Save, gray for whoever may not describe the project
+    location_line.dart      More info's location: Open in maps once a map link is kept, or that none is, with its menu (redix-api #194)
+    project_file_buttons.dart More info's project files: export the tables, import a file, archive and retrieve, each gray with why (UC-071, UC-073)
+    project_id_line.dart    More info's UUID, which someone types to ask to join, and Copy UUID (redix-api #202 R4)
+    sells_switch.dart       More info's «تفعيل البيع», gray without editProject (redix-api #229 D4)
+    time_zone_line.dart     More info's time zone, its city and UTC offset, with its menu (redix-app #107)
+    units_section.dart      More info's units: their heading with Add unit, then a row for each, or that there are none
     projects.dart           The projects, and the one way to change them
     projects_screen.dart    The project list, the first screen after sign-in: the projects the user has access to, one to open, and the default project
     registered_project.dart A project waiting for the admin, as the API answers it: what is needed to decide, and nothing more
