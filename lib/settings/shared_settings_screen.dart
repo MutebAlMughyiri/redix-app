@@ -35,8 +35,9 @@ import '../ui/app_version.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
 /// admin, the language (UC-004), the appearance (redix-app #87, #97), the number of rows each list reads at a time (redix-api #235 R9), signing in with fingerprint or face (UC-011),
-/// «اسمي وجوالي», the user's own name and mobile (redix-api #190 R2, D12), «بريدي», their own email changed with a code to the new address (redix-api #127, AC-56.1), and signing
-/// out (UC-062), each in its own border (the owner, 10 Nov 2026: "i like borders for each component"). A project's own screens open from its home.
+/// «اسمي وجوالي», the user's own name and mobile (redix-api #190 R2, D12), and «بريدي», their own email changed with a code to the new address (redix-api #127, AC-56.1),
+/// each in its own border (the owner, 10 Nov 2026: "i like borders for each component"); signing out (UC-062) stands in the header beside the title (the owner, 30 Dec
+/// 2026). A project's own screens open from its home.
 class SharedSettingsScreen extends StatefulWidget {
   /// The screen for the user signed in through [session], opened from [project], whose [projects] the default is chosen among, switching [language] and the mode kept in
   /// [localConfig].
