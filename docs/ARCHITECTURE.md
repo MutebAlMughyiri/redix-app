@@ -63,6 +63,7 @@ lib/
     sign_in_agreement.dart  The line under Send code: signing in agrees to the terms of use and the privacy policy, each a link (redix-api findings row 441)
     sign_in_code_screen.dart The sign-in code, by email or Telegram: where it went, its four digits, another code after a minute
     sign_in_screen.dart     The sign-in screen: an email or a mobile, the code asked for, the fingerprint beside it, Google under it, with the language choice at the top so it can be read before signing in
+    telegram_first_time.dart By Telegram, under where the code went: what to do the first time, and the button that opens REDIX's bot (redix-api #215 R19)
   config/
     app_config.dart         The configurable values the API keeps: how long a request waits for its answer, and later anything else made configurable
     local_config.dart       What this phone keeps of its own choices, one key each, read once at start (redix-app #91)

@@ -16,6 +16,7 @@ import '../words/words.dart';
 import 'code_countdown.dart';
 import 'code_way.dart';
 import 'sign_in.dart';
+import 'telegram_first_time.dart';
 
 /// The sign-in code, brought by email or by Telegram, typed to sign in (redix-api findings row 674; UC-002, redix-api #190 R6, R14, R18): where it went, the code, and another one whenever asked for. The arrow goes
 /// back to the email. By Telegram, the first-time steps and REDIX's bot stand under the sent line (redix-api #215 R19, D13).
@@ -112,17 +113,7 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(way.sentLine(words, widget.login), key: SignInCodeScreen.sentKey),
-                  if (way == CodeWay.telegram) ...[
-                    const SizedBox(height: 8),
-                    Text(words.signInTelegramFirstTime, key: SignInCodeScreen.telegramFirstTimeKey, style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      key: SignInCodeScreen.openTelegramKey,
-                      onPressed: widget.signIn.openTelegram,
-                      icon: Image.asset('assets/telegram/telegram.png', width: 18, height: 18),
-                      label: Text(words.signInOpenTelegram, key: SignInCodeScreen.openTelegramKey.label),
-                    ),
-                  ],
+                  if (way == CodeWay.telegram) TelegramFirstTime(signIn: widget.signIn),
                   const SizedBox(height: 8),
                   line,
                   const SizedBox(height: 16),
