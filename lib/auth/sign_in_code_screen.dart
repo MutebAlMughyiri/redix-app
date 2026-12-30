@@ -15,16 +15,16 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'code_countdown.dart';
 import 'code_way.dart';
-import 'session.dart';
+import 'sign_in.dart';
 
 /// The sign-in code, brought by email or by Telegram, typed to sign in (redix-api findings row 674; UC-002, redix-api #190 R6, R14, R18): where it went, the code, and another one whenever asked for. The arrow goes
 /// back to the email. By Telegram, the first-time steps and REDIX's bot stand under the sent line (redix-api #215 R19, D13).
 class SignInCodeScreen extends StatefulWidget {
-  /// The screen signing in to [session] as [login], the email or mobile the code was asked for, on the install [localConfig] names.
-  const SignInCodeScreen({super.key, required this.session, required this.login, required this.localConfig});
+  /// The screen signing in through [signIn] as [login], the email or mobile the code was asked for, on the install [localConfig] names.
+  const SignInCodeScreen({super.key, required this.signIn, required this.login, required this.localConfig});
 
-  /// The session this screen opens.
-  final Session session;
+  /// The ways into the session this screen opens.
+  final SignIn signIn;
 
   /// The email or mobile the code was asked for, as it was typed.
   final String login;
@@ -74,7 +74,7 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
   }
 
   Future<void> _signIn() async {
-    final refusal = await widget.session.signIn(widget.login, widget.localConfig.install, _code.text, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.signIn.withCode(widget.login, widget.localConfig.install, _code.text, Localizations.localeOf(context).languageCode);
     if (refusal.isEmpty) {
       await widget.localConfig.forgetCodeAsked();
     }
@@ -85,7 +85,7 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
 
   /// Another code, asked again the way the last went.
   Future<void> _sendAnother() async {
-    final refusal = await widget.session.askForCode(widget.login, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.signIn.askForCode(widget.login, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }
@@ -118,7 +118,7 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       key: SignInCodeScreen.openTelegramKey,
-                      onPressed: widget.session.openTelegram,
+                      onPressed: widget.signIn.openTelegram,
                       icon: Image.asset('assets/telegram/telegram.png', width: 18, height: 18),
                       label: Text(words.signInOpenTelegram, key: SignInCodeScreen.openTelegramKey.label),
                     ),

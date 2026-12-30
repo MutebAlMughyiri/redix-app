@@ -56,6 +56,7 @@ lib/
     permission.dart         What the API says a user may do, named as the API names it
     server_clock.dart       The server's clock as the phone knows it, so a phone whose clock is wrong still dates an entry by the server's day (redix-app #107)
     session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
+    sign_in.dart            The ways into the session: a code by email or Telegram, and a Google account; each sends through Session, which opens from the answer and keeps the tokens
     sign_in_code_screen.dart The sign-in code, by email or Telegram: where it went, its four digits, another code after a minute
     sign_in_screen.dart     The sign-in screen: an email or a mobile, the code asked for, the fingerprint beside it, Google under it, with the language choice at the top so it can be read before signing in
   config/
@@ -356,7 +357,7 @@ A platform widget or package is used only through its owner here; a screen never
 | A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |
 | Go to a screen, come back | `go_router` | `AppRoutes` (`lib/app_routes.dart`) |
 | A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
-| The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`) |
+| The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`); Google's verifier while its page is open, `SignIn` (`lib/auth/sign_in.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api_object.dart`, `lib/api_list.dart`) |
 | Work done while offline | `http` | `Outbox` (`lib/offline/outbox.dart`) |
 | Share, save, receive a file | `share_plus`, `file_saver`, `receive_sharing_intent` | `PhoneFiles` (`lib/attachments/phone_files.dart`) |

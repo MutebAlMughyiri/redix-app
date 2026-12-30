@@ -15,6 +15,7 @@ import '../words/language_switch.dart';
 import '../words/words.dart';
 import 'sign_in_code_screen.dart';
 import 'session.dart';
+import 'sign_in.dart';
 import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 import '../ui/app_version.dart';
@@ -23,11 +24,14 @@ import '../ui/app_color.dart';
 
 /// The sign-in screen (UC-002, تسجيل الدخول): an email or a mobile, to which a code is sent (redix-api #190 R1, R16), with a fingerprint or face beside it on a phone that uses them (UC-011, R10), and Google's smaller button under it, the second way in, where the instance offers it (R20). The language choice is at the top, so it can be read before signing in (UC-004). A refusal shows as one line.
 class SignInScreen extends StatefulWidget {
-  /// The screen, signing in to [session], in the language [language] holds, on the install [localConfig] names.
-  const SignInScreen({super.key, required this.session, required this.language, required this.localConfig});
+  /// The screen, signing in to [session] through [signIn], in the language [language] holds, on the install [localConfig] names.
+  const SignInScreen({super.key, required this.session, required this.signIn, required this.language, required this.localConfig});
 
   /// The session this screen opens.
   final Session session;
+
+  /// The ways into it.
+  final SignIn signIn;
 
   /// The language choice; once signed in, the language is chosen in Settings.
   final AppLanguage language;
@@ -111,7 +115,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   /// Asks for the code, which goes by Telegram or by email as the API decides (redix-api #215 R4), and opens the screen it is typed on once asked.
   Future<void> _sendCode() async {
-    final refusal = await widget.session.askForCode(_login.text, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.signIn.askForCode(_login.text, Localizations.localeOf(context).languageCode);
     if (!mounted) {
       return;
     }
@@ -163,7 +167,7 @@ class _SignInScreenState extends State<SignInScreen> {
     const SizedBox(height: 16),
     OutlinedButton.icon(
       key: SignInScreen.googleKey,
-      onPressed: () => widget.session.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
+      onPressed: () => widget.signIn.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
       style: OutlinedButton.styleFrom(
         backgroundColor: AppColor.googleSurface.of(context),
         foregroundColor: AppColor.onGoogleSurface.of(context),

@@ -4,13 +4,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HttpDate;
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../offline/folder_store.dart';
@@ -52,9 +49,6 @@ class Session extends ChangeNotifier {
   final FlutterSecureStorage _storage;
   final Biometrics _biometrics;
   static const _storageKey = 'session';
-
-  /// Where the phone keeps, while Google's page is open, the verifier only it holds (redix-api #188 R8).
-  static const _googleVerifierKey = 'googleVerifier';
 
   var _accessToken = '';
 
@@ -190,45 +184,9 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Asks for a code to sign in with, sent to the email [login] is or to the email of the account whose mobile it is (redix-api #190 R1, R16), in [language],
-  /// the phone's (AC-02.10); every ask sends one (the owner, 11 Dec 2026). Returns an empty string once asked, otherwise the word key of the refusal:
-  /// `signIn.invalidLogin` or `signIn.noConnection`. What is neither is refused here first, as the API refuses it (redix-api #107 R2).
-  Future<String> askForCode(String login, String language) async {
-    if (!isLogin(login)) {
-      return 'signIn.invalidLogin';
-    }
-    try {
-      final body = jsonEncode({'login': loginAsSent(login)});
-      final response = await _answerTo(() => timed(apiClient.post(apiUri('/auth/sign-in-code'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
-      await config.holdCodeLifetime();
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
-    } on Exception catch (error) {
-      debugPrint('Code not asked: $error');
-      return connection.whyFailed('signIn.noConnection');
-    }
-  }
-
-  /// Signs in with the code the last [askForCode] for [login] sent (FR-01), as [typedCode] was typed, in [language], the one the person's notices are emailed in
-  /// (redix-api #124 R13). Returns an empty string once the session is open, otherwise the word key of the refusal: `signIn.codeWrong` or `signIn.noConnection`. A
-  /// code that cannot be right is refused here first, spending none of the API's tries (redix-api #107 R2).
-  Future<String> signIn(String login, String install, String typedCode, String language) async {
-    final code = codeAsSent(typedCode);
-    if (refusalOfCode(code).isNotEmpty) {
-      return refusalOfCode(code);
-    }
-    try {
-      final body = jsonEncode({'login': loginAsSent(login), 'install': install, 'code': code});
-      final response = await _answerTo(() => timed(apiClient.post(apiUri('/auth/sign-in-code/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body)));
-      return await _opened(response);
-    } on Exception catch (error) {
-      debugPrint('Sign-in failed: $error');
-      return connection.whyFailed('signIn.noConnection');
-    }
-  }
-
   /// Opens the session [response] answers a sign-in with, or says why it was refused. A different person signing in on this phone first forgets the
   /// copies the one before kept, which a locked session of theirs left behind (redix-api #232 R5).
-  Future<String> _opened(http.Response response) async {
+  Future<String> openFrom(http.Response response) async {
     if (response.statusCode != 200) {
       return refusalOf(answerOf(response), 'signIn');
     }
@@ -240,46 +198,10 @@ class Session extends ChangeNotifier {
     return '';
   }
 
-  /// Opens REDIX's Telegram bot in Telegram, for the first-time steps: start, then share the number (redix-api #215 R1, D13).
-  Future<void> openTelegram() async {
-    await launchUrl(apiUri('/auth/telegram'), mode: LaunchMode.externalApplication);
-  }
-
-  /// Opens Google's page in the phone's browser, in [language], to sign in with a Google account, the second way in (redix-api #188 R1, R3, #190 R20): the phone keeps a
-  /// verifier only it holds and sends its challenge, so the code REDIX's page hands back opens nothing in another app's hands (R8).
-  Future<void> beginGoogleSignIn(String language) async {
-    final random = Random.secure();
-    final verifier = base64Url.encode([for (var i = 0; i < 32; i++) random.nextInt(256)]).replaceAll('=', '');
-    await _storage.write(key: _googleVerifierKey, value: verifier);
-    final challenge = base64Url.encode(sha256.convert(utf8.encode(verifier)).bytes).replaceAll('=', '');
-    final start = apiUri('/auth/google/start').replace(queryParameters: {'app': appLinkScheme, 'challenge': challenge, 'language': language});
-    await launchUrl(start, mode: LaunchMode.externalApplication);
-  }
-
-  /// Finishes signing in with Google from [link], the app's own link REDIX's page after Google sent the phone to: the code it brought, traded on this phone's [install]
-  /// with the verifier [beginGoogleSignIn] kept, which is spent either way (R8), in [language], the one the person's notices are emailed in (redix-api #124 R13). A
-  /// refusal becomes the sign-in screen's notice: `signIn.googleFailed` or `signIn.noConnection`.
-  Future<void> finishGoogleSignIn(Uri link, String install, String language) async {
-    final verifier = await _storage.read(key: _googleVerifierKey) ?? '';
-    await _storage.delete(key: _googleVerifierKey);
-    final refusal = await _tradeGoogleCode(link.queryParameters['code'] ?? '', verifier, install, language);
-    if (refusal.isNotEmpty) {
-      _notice = refusal;
-      notifyListeners();
-    }
-  }
-
-  Future<String> _tradeGoogleCode(String code, String verifier, String install, String language) async {
-    if (verifier.isEmpty || code.isEmpty) {
-      return 'signIn.googleFailed';
-    }
-    try {
-      final body = jsonEncode({'code': code, 'verifier': verifier, 'install': install});
-      return await _opened(await _answerTo(() => timed(apiClient.post(apiUri('/auth/google/finish'), headers: {...jsonHeaders, 'Accept-Language': language}, body: body))));
-    } on Exception catch (error) {
-      debugPrint('Google sign-in not finished: $error');
-      return connection.whyFailed('signIn.noConnection');
-    }
+  /// Says on the sign-in screen, as its notice, why a sign-in that finished on another screen opened nothing: [refusal], a word key.
+  void refuseSignIn(String refusal) {
+    _notice = refusal;
+    notifyListeners();
   }
 
   /// Signs out of this phone (UC-062). The phone forgets its tokens first and tells the server after, with the token it held, so leaving never waits on the network
@@ -401,6 +323,10 @@ class Session extends ChangeNotifier {
   /// once and the request sent again; a session the API refuses to renew ends.
   Future<http.Response> post(String path, Map<String, Object> body, {String language = ''}) =>
       _remember(_send(() => timed(apiClient.post(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body)))));
+
+  /// Sends [body] as JSON to the API [path] as nobody yet, before there is a session, asking for its words in [language]: what a sign-in sends.
+  Future<http.Response> postSignedOut(String path, Map<String, Object> body, String language) =>
+      _answerTo(() => timed(apiClient.post(apiUri(path), headers: {...jsonHeaders, 'Accept-Language': language}, body: jsonEncode(body))));
 
   /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), in [language] and renewing an expired access token like [post].
   Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) =>

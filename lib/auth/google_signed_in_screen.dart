@@ -5,17 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/local_config.dart';
-import 'session.dart';
+import 'sign_in.dart';
 import 'sign_in_screen.dart';
 
 /// Where REDIX's page after Google sends the phone back (redix-api #188 R8): it trades the code its link brought for a session, then goes to sign-in, which opens the
 /// app as after any sign-in, or says why not.
 class GoogleSignedInScreen extends StatefulWidget {
-  /// The screen finishing [session]'s sign-in with Google from [link], the app's own link that brought the code, on the install [localConfig] names.
-  const GoogleSignedInScreen({super.key, required this.session, required this.link, required this.localConfig});
+  /// The screen finishing through [signIn] the sign-in with Google from [link], the app's own link that brought the code, on the install [localConfig] names.
+  const GoogleSignedInScreen({super.key, required this.signIn, required this.link, required this.localConfig});
 
-  /// The session the sign-in opens.
-  final Session session;
+  /// The ways into the session the sign-in opens.
+  final SignIn signIn;
 
   /// The app's own link REDIX's page sent the phone to.
   final Uri link;
@@ -42,7 +42,7 @@ class _GoogleSignedInScreenState extends State<GoogleSignedInScreen> {
 
   /// Trades the code once the first frame is drawn, the first moment the screen may read the language it shows.
   Future<void> _finish() async {
-    await widget.session.finishGoogleSignIn(widget.link, widget.localConfig.install, Localizations.localeOf(context).languageCode);
+    await widget.signIn.finishGoogleSignIn(widget.link, widget.localConfig.install, Localizations.localeOf(context).languageCode);
     if (mounted) {
       context.go(SignInScreen.path);
     }

@@ -46,7 +46,7 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | redix-app #93 R9: a search on the API with no connection keeps the rows it showed and says «البحث يحتاج الشبكة» | `ApiListBody`, `ApiObject.cannotReachApi` | `offline_entries_test.dart`: redix-app #93 R9 |
 | redix-app #93 R4: from a cold start with no network, a purchase and a contractor payment go on tables never opened online, from what the sync kept | `ProjectSync`, `Outbox` | `offline_entries_test.dart`: redix-app #93 R4 |
 | Signing out forgets what was kept of the lists | `Session._end` | `offline_test.dart`: signing out forgets |
-| redix-api #232 R5, R8: a different person signing in on the phone forgets what the one before kept of the lists; the same person keeps it | `Session._opened` | `offline_test.dart`: redix-api #232 R5, R8 (both) |
+| redix-api #232 R5, R8: a different person signing in on the phone forgets what the one before kept of the lists; the same person keeps it | `Session.openFrom` | `offline_test.dart`: redix-api #232 R5, R8 (both) |
 | Opening a project keeps every list the sync answers | `ProjectSync.refresh` | `offline_test.dart`: opening a project keeps |
 | What someone else entered neither shows nor goes | `Outbox.of`, `Outbox.send` | `offline_test.dart`: what someone else entered |
 | What waits survives a sign-out | `Outbox` | `offline_test.dart`: what waits survives |
