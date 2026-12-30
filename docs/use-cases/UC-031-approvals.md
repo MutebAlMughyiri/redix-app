@@ -36,7 +36,7 @@
 | A quick reason fills the field, and rejecting closes | `RejectSheet` | `approvals_test.dart`: a quick reason |
 | A finished project offers no decision | `ApprovalsScreen` | `approvals_test.dart`: a finished project |
 | redix-app #83 R7, D7: for whoever decides entries, a shared link of one waiting opens Approvals on it alone, with Approve and Reject, everything waiting one tap away and the project's home behind | `EntryLinkScreen`, `ApprovalsScreen.focusEntryId` | `entry_share_test.dart`: R7, D7 |
-| redix-api #235 R1, R5: what waits for approval come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: what waits for approval |
+| redix-api #235 R1, R5: what waits for approval come a page at a time, the person's number of rows (R9), and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: what waits for approval |
 | redix-api #235 D7: Select all ticks every row read so far, and Approve selected after it sends no row of a page not read | `ApprovalsScreen._selectAll` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: Select all ticks; Approve selected after Select all |
 
 A contract's document opens the same way, from its dialog.

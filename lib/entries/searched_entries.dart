@@ -12,9 +12,9 @@ import 'newest_entries.dart';
 /// A project's entries as the Entries screen searches them, on the API, a page at a time (redix-app #104): what was typed, whose, which kinds, where they stand, when and
 /// which «رقم القيد» (redix-api #128), as many at a time as this phone shows, Show more reading as many again. No screen reads every entry for it.
 class SearchedEntries extends NewestEntries {
-  /// The entries of the project [projectId], seen through [session], searched as many at a time as [localConfig] keeps; only those a shared file can go on, for the share
-  /// screen, when [attachable] (redix-app #115 D3, D6).
-  SearchedEntries(super.session, super.projectId, super.localConfig, {this.attachable = false}) : count = EntriesCount(session, projectId);
+  /// The entries of the project [projectId], seen through [session], searched as many at a time as its person's number of rows; only those a shared file can go on, for
+  /// the share screen, when [attachable] (redix-app #115 D3, D6).
+  SearchedEntries(super.session, super.projectId, {this.attachable = false}) : count = EntriesCount(session, projectId);
 
   /// True to keep only the entries the signed-in user may put a shared file on, as the API decides (redix-app #115 D6), whatever the search.
   final bool attachable;

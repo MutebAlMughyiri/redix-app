@@ -501,23 +501,14 @@ extension Steps on PatrolIntegrationTester {
     await takeNativeScreenshot(name);
   }
 
-  /// Chooses [count] as the number of entries shown at a time, in Settings opened from the home of [projectId], and comes back to the home. The open
-  /// menu builds only the choices near what its screen shows, and on the HUAWEI it stands above or below [count], so once it has opened it is dragged on
-  /// until [count] is built, then brought to it, whichever way that is.
-  Future<void> chooseEntriesShown(String projectId, int count) async {
+  /// Keeps [number] as the person's number of rows (redix-api #235 R9), in Settings opened from the home of [projectId], and comes back to the home once the
+  /// dialog has closed.
+  Future<void> keepNumberOfRows(String projectId, int number) async {
     await tapOn(HomeScreen.sharedSettingsKey(projectId));
-    await tapOn(SharedSettingsScreen.entriesShownChoiceKey);
-    await pumpAndSettle();
-    final option = find.byKey(SharedSettingsScreen.entriesShownOptionKey(count));
-    final menu = find.ancestor(of: find.byType(DropdownMenuItem<int>).first, matching: find.byType(Scrollable)).first;
-    for (var drag = 0; drag < 10 && option.evaluate().isEmpty; drag++) {
-      await tester.drag(menu, const Offset(0, -200));
-      await pumpAndSettle();
-    }
-    await tester.ensureVisible(option);
-    await pumpAndSettle();
-    await tester.tap(option);
-    await pumpAndSettle();
+    await tapOn(SharedSettingsScreen.numberOfRowsKey);
+    await this(SharedSettingsScreen.numberOfRowsFieldKey).enterText('$number');
+    await this(ChangeDialog.saveKey).tap();
+    await until(() => find.byKey(ChangeDialog.dialogKey).evaluate().isEmpty);
     await back();
     await reach(this(HomeScreen.titleKey));
   }

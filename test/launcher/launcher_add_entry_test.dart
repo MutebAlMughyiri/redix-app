@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
-import 'package:redix/config/local_config.dart';
 import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/newest_entries.dart';
@@ -107,13 +106,13 @@ void main() {
   });
 
   group('the rows', () {
-    /// The home of the default project holding [count] entries, on a phone that keeps [preferences].
-    Future<FakeApi> openHome(WidgetTester tester, int count, {Map<String, Object> preferences = const {}}) async {
-      final api = apiWithDefault();
+    /// The home of the default project holding [count] entries, for a person whose number of rows is [numberOfRows].
+    Future<FakeApi> openHome(WidgetTester tester, int count, {int numberOfRows = 5}) async {
+      final api = apiWithDefault()..numberOfRows = numberOfRows;
       for (var entry = 0; entry < count; entry++) {
         api.addEntry(amount: 100.0 + entry);
       }
-      await pumpRedix(tester, api, stored: {'session': keptWithDefault}, preferences: preferences);
+      await pumpRedix(tester, api, stored: {'session': keptWithDefault});
       return api;
     }
 
@@ -141,9 +140,7 @@ void main() {
       final session = await pumpRedix(tester, api, stored: {'session': keptWithDefault}, store: store);
       final keptAt = DateTime.utc(2026, 1, 1, 9);
       store.kept['copyMoments']!.updateAll((_, _) => HttpDate.format(keptAt));
-      final localConfig = LocalConfig();
-      await localConfig.restore();
-      final entries = NewestEntries(session, 'project-0', localConfig);
+      final entries = NewestEntries(session, 'project-0');
 
       api.online = false;
       await http.runWithClient(entries.load, () => api.client);
@@ -152,9 +149,9 @@ void main() {
       expect(entries.answeredAt, keptAt);
     });
 
-    testWidgets('redix-app #86 R9, G7: with «عدد القيود المعروضة» at 8 the widget lists 8, as the home does', (tester) async {
+    testWidgets('redix-app #86 R9, G7, redix-api #235 R9: with the number of rows at 8 the widget lists 8, as the home does', (tester) async {
       final launcher = FakeLauncher();
-      final api = await openHome(tester, 10, preferences: {'entriesShown_count': 8});
+      final api = await openHome(tester, 10, numberOfRows: 8);
 
       expect([for (final row in launcher.entries) row['link']], newestLinks(api, 8));
     });

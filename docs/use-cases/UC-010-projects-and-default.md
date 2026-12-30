@@ -46,6 +46,13 @@ Settings has **«بريدي»** (`SharedSettingsScreen.myEmailKey`, `.title`, `.
 | Code | `SharedSettingsScreen.myEmailCodeKey` | «حفظ» (`ChangeDialog.saveKey`) makes the address the email (`POST /me/email/confirm`), then the session is renewed and «بريدي» shows it; until then the old one holds |
 | Message | `ChangeDialog.messageKey` | Why a step was refused, keeping what was typed |
 
+Settings has **Number of rows** (`SharedSettingsScreen.numberOfRowsKey`, `.title`, `.subtitle` the number the session says), how many rows each of the person's lists reads at a time, in the app and on the web (the owner, 30 Dec 2026, redix-api #235 R8 to R11). Tapping it opens `NumberOfRowsDialog`, a `ChangeDialog`:
+
+| Element | `Key` | Does |
+| --- | --- | --- |
+| The number | `SharedSettingsScreen.numberOfRowsFieldKey` | Starts from the number the session says, 10 for a new user; «حفظ» (`ChangeDialog.saveKey`) keeps it (`PUT /me/number-of-rows`), then the session is renewed and the row shows it, 50 for any larger; every list reads it from its next page |
+| Message | `ChangeDialog.messageKey` | `users.invalidNumberOfRows` for what is no whole number above zero, refused before it is sent, or why the API refused it, keeping what was typed |
+
 The home, `HomeScreen` at `/projects/:projectId`, shows the project's card; its Settings hold Users (`seeUsers`) and More info, where Add unit (`addUnits`) and Close project (`closeProject`) are (UC-006). Settings has **Switch project** (`SharedSettingsScreen.switchProjectKey`), which goes to the list.
 
 The button beside Settings, `HomeScreen.collapseKey`, hides the conclusion (`SummaryCard`) and the project's buttons (`ProjectSettingsCard`) completely, and shows them again. The phone keeps it as `summary_projectSetting_state`, 1 expanded and 0 collapsed, through `LocalConfig`.
@@ -71,6 +78,11 @@ The button beside Settings, `HomeScreen.collapseKey`, hides the conclusion (`Sum
 | A project gone while open returns to the list | `home_test.dart` |
 | redix-api #126 D2: a project the user was made inactive in shows gray and disabled, saying so under its name, with no star, and does not open; one he is active in beside it opens | `projects_test.dart` |
 | redix-api #126 R4: made inactive in the open project, the project list replaces its screens at the next renewal; still active, the home stays | `home_test.dart` |
+| redix-api #235 R8, R11: Settings names it Number of rows and shows 10, the number a new user starts with, which the dialog starts from | `number_of_rows_test.dart` |
+| redix-api #235 R9: a number typed in Arabic digits is sent in Western digits, kept on the server, and Settings shows it | `number_of_rows_test.dart` |
+| redix-api #235 R10: a number above 50 is sent as typed and kept as 50, which Settings then shows | `number_of_rows_test.dart` |
+| redix-api #235 R10, #107 R2: what is no whole number above zero is refused in the dialog with the API's word, and nothing is sent; one the API refuses stays in the dialog with its word | `number_of_rows_test.dart` |
+| redix-app #105, redix-api #235 R9, R11: the home shows the newest entries as many as the person's number of rows, 10 for a new user, and a number kept meanwhile shows on coming back, read once | `newest_entries_test.dart`, Patrol `home/newest_entries_test.dart`, `home/api_calls_test.dart` |
 | Switch project reaches the list | `shared_settings_test.dart` |
 | redix-api #127 AC-56.1: «بريدي» shows the session's email; a new address is sent a code in the phone's language, its sentence names it, the code makes it the email and «بريدي» shows it; until then the old one stays | `SharedSettingsScreen`, `MyEmailDialog`, `MyEmailCodeDialog`, `Session.askEmailCode`, `Session.confirmEmail` | `my_email_test.dart`; `patrol_test/settings/shared_settings_screen_test.dart` |
 | redix-api #107 R2, R8: an address that cannot be one is refused before a code is asked, and a code that is not the API's `codeDigits` digits before it is sent, spending none of its tries; a code in Arabic digits is sent in Western digits | `Session.askEmailCode`, `Session.confirmEmail`, `email_code.dart` | `my_email_test.dart`: redix-api #107 R2 |

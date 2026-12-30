@@ -27,13 +27,14 @@ import 'emails_dialog.dart';
 import 'my_email_code_dialog.dart';
 import 'my_details_dialog.dart';
 import 'my_email_dialog.dart';
+import 'number_of_rows_dialog.dart';
 import '../format/parts_line.dart';
 import '../users/person_rules.dart';
 import '../ui/refusal_text.dart';
 import '../ui/app_version.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
-/// admin, the language (UC-004), the appearance (redix-app #87, #97), how many entries the home shows at a time (redix-app #105), signing in with fingerprint or face (UC-011),
+/// admin, the language (UC-004), the appearance (redix-app #87, #97), the number of rows each list reads at a time (redix-api #235 R9), signing in with fingerprint or face (UC-011),
 /// «اسمي وجوالي», the user's own name and mobile (redix-api #190 R2, D12), «بريدي», their own email changed with a code to the new address (redix-api #127, AC-56.1), and signing
 /// out (UC-062), each in its own border (the owner, 10 Nov 2026: "i like borders for each component"). A project's own screens open from its home.
 class SharedSettingsScreen extends StatefulWidget {
@@ -95,14 +96,11 @@ class SharedSettingsScreen extends StatefulWidget {
   /// The Dark choice.
   static const themeDarkKey = Key('sharedSettings.themeDark');
 
-  /// The row of how many entries the home shows at a time (redix-app #105).
-  static const entriesShownKey = Key('sharedSettings.entriesShown');
+  /// The row of the person's number of rows, how many rows each list reads at a time (redix-api #235 R9), with the number it holds.
+  static const numberOfRowsKey = Key('sharedSettings.numberOfRows');
 
-  /// The choice of that number, from 5 to 20.
-  static const entriesShownChoiceKey = Key('sharedSettings.entriesShownChoice');
-
-  /// The number [count] among the choices.
-  static Key entriesShownOptionKey(int count) => Key('sharedSettings.entriesShown.$count');
+  /// Its dialog's field, where the number is typed.
+  static const numberOfRowsFieldKey = Key('sharedSettings.numberOfRowsField');
 
   /// The switch that turns fingerprint or face on and off for this phone.
   static const biometricsKey = Key('sharedSettings.biometrics');
@@ -268,23 +266,12 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
                 ),
               ),
             ]),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.entriesShownKey,
-                title: Text(words.sharedSettingsEntriesShown, key: SharedSettingsScreen.entriesShownKey.title),
-                subtitle: Text(words.sharedSettingsEntriesShownHint, key: SharedSettingsScreen.entriesShownKey.subtitle),
-                trailing: DropdownButton<int>(
-                  key: SharedSettingsScreen.entriesShownChoiceKey,
-                  value: widget.localConfig.entriesShown,
-                  items: [
-                    for (final count in LocalConfig.entriesShownChoices)
-                      DropdownMenuItem(key: SharedSettingsScreen.entriesShownOptionKey(count), value: count, child: Text('$count', key: SharedSettingsScreen.entriesShownOptionKey(count).title)),
-                  ],
-                  selectedItemBuilder: (_) => [for (final count in LocalConfig.entriesShownChoices) Text('$count', key: SharedSettingsScreen.entriesShownOptionKey(count).label)],
-                  onChanged: (count) => widget.localConfig.chooseEntriesShown(count ?? widget.localConfig.entriesShown),
-                ),
-              ),
-            ]),
+            _row(
+              SharedSettingsScreen.numberOfRowsKey,
+              words.sharedSettingsNumberOfRows,
+              () => showDialog<void>(context: context, builder: (_) => NumberOfRowsDialog(session: session)),
+              subtitle: '${session.numberOfRows}',
+            ),
             _bordered([
               SwitchListTile(
                 key: SharedSettingsScreen.biometricsKey,

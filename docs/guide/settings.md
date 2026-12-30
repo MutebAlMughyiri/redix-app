@@ -22,6 +22,7 @@
 | Language | Everyone | العربية or English, chosen at once |
 | Dark mode | Everyone | Turns every screen dark at once, and back to light; this phone keeps the choice |
 | Sign in with fingerprint or face | Everyone | See below |
+| Number of rows | Everyone | How many rows each list shows when it opens, and how many it adds as you scroll to its end: 10 to start with, 50 at most. It is kept on your account, so the web uses it too |
 | My name and mobile | Everyone | Your name and your mobile. A mobile you keep here also signs you in |
 | My email | Everyone | Your email, where your sign-in codes go. See below |
 | Sign out | Everyone | Leaves this phone, after you confirm |
@@ -47,6 +48,7 @@
 | اللغة | الجميع | العربية أو English، تُختار مباشرة |
 | الوضع الداكن | الجميع | يجعل كل الشاشات داكنة مباشرة، ويعيدها فاتحة؛ ويحفظ هذا الجوال اختيارك |
 | الدخول بالبصمة أو الوجه | الجميع | انظر أدناه |
+| عدد الصفوف | الجميع | كم صفاً تعرضه كل قائمة أول ما تُفتح، وكم تضيف كلما مرّرت إلى آخرها: 10 في البداية، و50 على الأكثر. يُحفظ في حسابك، فيعمل به الموقع أيضاً |
 | اسمي وجوالي | الجميع | اسمك ورقم جوالك. والجوال الذي تحفظه هنا تدخل به أيضًا |
 | بريدي | الجميع | بريدك، وإليه تصل رموز دخولك. انظر أدناه |
 | تسجيل الخروج | الجميع | يغادر هذا الجوال بعد أن تؤكّد |

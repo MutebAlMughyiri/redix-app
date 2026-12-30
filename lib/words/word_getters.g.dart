@@ -3194,14 +3194,14 @@ mixin WordGetters {
   /// The word `sharedSettings.defaultProjectHint`.
   String get sharedSettingsDefaultProjectHint => text('sharedSettings.defaultProjectHint');
 
-  /// The word `sharedSettings.entriesShown`.
-  String get sharedSettingsEntriesShown => text('sharedSettings.entriesShown');
-
-  /// The word `sharedSettings.entriesShownHint`.
-  String get sharedSettingsEntriesShownHint => text('sharedSettings.entriesShownHint');
-
   /// The word `sharedSettings.monitoring`.
   String get sharedSettingsMonitoring => text('sharedSettings.monitoring');
+
+  /// The word `sharedSettings.numberOfRows`.
+  String get sharedSettingsNumberOfRows => text('sharedSettings.numberOfRows');
+
+  /// The word `sharedSettings.numberOfRowsHint`.
+  String get sharedSettingsNumberOfRowsHint => text('sharedSettings.numberOfRowsHint');
 
   /// The word `sharedSettings.switchProject`.
   String get sharedSettingsSwitchProject => text('sharedSettings.switchProject');
@@ -3673,6 +3673,9 @@ mixin WordGetters {
 
   /// The word `users.invalidName`.
   String get usersInvalidName => text('users.invalidName');
+
+  /// The word `users.invalidNumberOfRows`.
+  String get usersInvalidNumberOfRows => text('users.invalidNumberOfRows');
 
   /// The word `users.invalidPermission`.
   String get usersInvalidPermission => text('users.invalidPermission');

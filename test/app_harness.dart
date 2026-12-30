@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HttpDate;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,7 +40,6 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/entries/movement_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:redix/config/app_config.dart';
 import 'package:redix/config/local_config.dart';
 
 import 'support/ui_checks.dart';
@@ -78,11 +78,11 @@ Map<String, String> wordsIn(String language) => {
     'entryShare.date', 'entryShare.status', 'entryShare.account', 'entryShare.paymentMethod', 'entryShare.author', 'entryShare.description',
     'biometrics.hint', 'signIn.or', 'biometrics.failed', 'biometrics.useCode', 'biometrics.promptTitle', 'biometrics.promptCancel', 'biometrics.notAvailable', 'biometrics.notChanged',
     'projects.choose', 'projects.chooseHint', 'projects.defaultProject', 'projects.defaultSet', 'sharedSettings.defaultProject', 'sharedSettings.defaultProjectHint', 'sharedSettings.switchProject',
-    'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.entriesShown', 'sharedSettings.entriesShownHint',
+    'sharedSettings.appearance', 'sharedSettings.themeSystem', 'sharedSettings.themeLight', 'sharedSettings.themeDark', 'sharedSettings.numberOfRows', 'sharedSettings.numberOfRowsHint',
     'signIn.emailOrMobile', 'signIn.sendCode', 'signIn.fingerprint', 'signIn.hint', 'signIn.codeTitle', 'signIn.codeSentForMobile', 'signIn.submit', 'signIn.anotherCode',
     'projects.timeZone', 'timeZone.riyadh', 'timeZone.beijing', 'timeZone.newYork',
     'expenses.accountNotForMethod', 'paymentMethods.paysFrom', 'paymentMethods.paysFromNothing', 'paymentMethods.unknownAccount',
-    'auth.sendCode', 'auth.code', 'users.email', 'users.emailInvalid', 'users.emailRequired', 'users.emailTaken', 'users.mobileTaken', 'users.alreadyInProject', 'users.adminNotAdded', 'settings.myEmail', 'settings.myDetails',
+    'auth.sendCode', 'auth.code', 'users.email', 'users.emailInvalid', 'users.emailRequired', 'users.emailTaken', 'users.mobileTaken', 'users.invalidNumberOfRows', 'users.alreadyInProject', 'users.adminNotAdded', 'settings.myEmail', 'settings.myDetails',
     'signIn.invalidLogin', 'signIn.codeWrong', 'signIn.sessionExpired', 'signIn.noConnection', 'signIn.refused',
     'signIn.google', 'signIn.googleFailed',
     'myAccount.language', 'myAccount.arabic', 'myAccount.english', 'myAccount.languageNeedsNetwork',
@@ -630,6 +630,16 @@ class FakeApi {
   var displayName = 'A Z';
   var mobile = '';
 
+  /// The signed-in user's number of rows, as every session says it and as each list's page holds when no `take` is asked; Settings › Number of rows replaces it
+  /// (redix-api #235 R9 to R11).
+  var numberOfRows = 10;
+
+  /// The status and problem code `PUT /me/number-of-rows` answers; below 300 it keeps what was sent, 50 for any larger, as the API does.
+  var numberOfRowsAnswer = (status: 204, code: '');
+
+  /// What the app sent to `PUT /me/number-of-rows`.
+  final sentNumbersOfRows = <Object?>[];
+
   /// The status and problem code `PUT /me` answers; below 300 it keeps what was sent.
   var detailsAnswer = (status: 204, code: '');
 
@@ -692,8 +702,8 @@ class FakeApi {
   /// The addresses whose next page answers once that the list changed under it, as though its last row shown was removed meanwhile (redix-api #235 D6).
   final changedUnder = <String>{};
 
-  /// The page of [rows] a list read a page at a time answers, as the API's config.AnswerPage does (redix-api #235): those after the row `before` names by [keyOf],
-  /// `take` of them, or the app's pageSize when none is asked, every row while it is 0; `409 listChanged` for a `before` no row holds (D6).
+  /// The page of [rows] a list read a page at a time answers, as the API's paging.Answer does (redix-api #235): those after the row `before` names by [keyOf],
+  /// `take` of them, or the signed-in user's [numberOfRows] when none is asked (R9); `409 listChanged` for a `before` no row holds (D6).
   http.Response _page(List<Map<String, Object>> rows, Uri address, {String Function(Map<String, Object> row) keyOf = _idOf}) {
     pageReads.add(address);
     final query = address.queryParameters;
@@ -702,9 +712,8 @@ class FakeApi {
     if (before.isNotEmpty && (after == 0 || changedUnder.remove(address.path))) {
       return _json({'code': 'listChanged'}, 409);
     }
-    final take = int.tryParse(query['take'] ?? '') ?? config.pageSize;
-    final rest = rows.skip(after);
-    return _json((take > 0 ? rest.take(take) : rest).toList(), 200);
+    final take = int.tryParse(query['take'] ?? '') ?? numberOfRows;
+    return _json(rows.skip(after).take(take).toList(), 200);
   }
 
   static String _idOf(Map<String, Object> row) => row['id']! as String;
@@ -1049,6 +1058,14 @@ class FakeApi {
     if (path == '/me') {
       return _keepDetails(request);
     }
+    if (path == '/me/number-of-rows') {
+      final sent = (jsonDecode(request.body) as Map<String, dynamic>)['numberOfRows'];
+      sentNumbersOfRows.add(sent);
+      if (numberOfRowsAnswer.status < 300) {
+        numberOfRows = min(sent as int, 50);
+      }
+      return numberOfRowsAnswer.status < 300 ? http.Response('', numberOfRowsAnswer.status) : _json({'code': numberOfRowsAnswer.code}, numberOfRowsAnswer.status);
+    }
     if (path == '/me/history') {
       return _answerMyHistory(request);
     }
@@ -1100,7 +1117,7 @@ class FakeApi {
       _newestRefreshToken = 'new-refresh-$_issued';
     }
     final body = status == 200
-        ? '{"accessToken": "new-access", "refreshToken": "new-refresh-${_issued++}"$expiresAt, "permissions": ${jsonEncode(permissions)}, "defaultProjectId": "$defaultProjectId", "usesBiometrics": $usesBiometrics, "userId": "$userId", "displayName": "$displayName", "email": "$email", "mobile": "$mobile"}'
+        ? '{"accessToken": "new-access", "refreshToken": "new-refresh-${_issued++}"$expiresAt, "permissions": ${jsonEncode(permissions)}, "defaultProjectId": "$defaultProjectId", "usesBiometrics": $usesBiometrics, "userId": "$userId", "displayName": "$displayName", "email": "$email", "mobile": "$mobile", "numberOfRows": $numberOfRows}'
         : code.isEmpty
         ? ''
         : '{"code": "$code"}';
@@ -1347,7 +1364,7 @@ class FakeApi {
         .where((line) => before == 0 || (line['id']! as int) < before)
         .where((line) => (query['account'] ?? '').isEmpty || line['accountId'] == query['account'])
         .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['account'], line['otherAccount'], line['nameWas'], line['custodian']]))
-        .take(50)
+        .take(numberOfRows)
         .toList();
     return _json(lines, 200);
   }
@@ -1370,7 +1387,7 @@ class FakeApi {
         .where((line) => (query['area'] ?? '').isEmpty || line['area'] == query['area'])
         .where((line) => (query['by'] ?? '').isEmpty || line['byId'] == query['by'])
         .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['name'], line['about'], line['nameWas'], line['from'], line['to']]))
-        .take(50)
+        .take(numberOfRows)
         .toList();
     return _json(lines, 200);
   }
@@ -1409,7 +1426,7 @@ class FakeApi {
     final lines = (approvalHistory[request.url.pathSegments[1]] ?? const <Map<String, Object>>[])
         .where((line) => (query['kind'] ?? '').isEmpty || line['entryKind'] == query['kind'])
         .where((line) => _holds(request.url, line['amount']! as num, [line['by'], line['table'], line['party'], line['reason']]))
-        .take(50)
+        .take(numberOfRows)
         .toList();
     return _json(lines, 200);
   }

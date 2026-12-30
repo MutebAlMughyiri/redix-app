@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
-import 'package:redix/config/app_config.dart';
 import 'package:redix/contracts/contract.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
@@ -24,7 +23,7 @@ import '../app_harness.dart';
 /// `before` names them with.
 typedef PagedCase = ({String name, String screen, String address, List<String> Function(FakeApi api) fiveRows});
 
-/// redix-api #235: every list that can grow comes a page at a time, `pageSize` rows, and the page after its last row as the person scrolls to its end, with no button
+/// redix-api #235: every list that can grow comes a page at a time, the person's number of rows (R9), and the page after its last row as the person scrolls to its end, with no button
 /// (R1, R5); a page whose `before` the list no longer holds reads it again from its first page (D6).
 void main() {
   final cases = <PagedCase>[
@@ -112,16 +111,14 @@ void main() {
     ),
   ];
 
-  setUp(() => config.apply({'pageSize': '3'}));
-  tearDown(() => config.apply({}));
-
   /// What each read of [address] asked as its `before`: none for a first page.
   List<String?> befores(FakeApi api, String address) => [for (final read in api.pageReads) if (read.path == address) read.queryParameters['before']];
 
-  /// The project's home, managed by whoever holds every permission, with [arrange] given before it opens, and then the screen [screen].
+  /// The project's home, managed by whoever holds every permission and reads three rows at a time, with [arrange] given before it opens, and then the screen [screen].
   Future<FakeApi> openList(WidgetTester tester, String screen, void Function(FakeApi api) arrange) async {
     final api = FakeApi()..addProject('مشروع A', permissions: managerAndFinance);
     api.permissions = admin;
+    api.numberOfRows = 3;
     arrange(api);
     await openProject(tester, api);
     await openFromTheHome(tester, api, screen);

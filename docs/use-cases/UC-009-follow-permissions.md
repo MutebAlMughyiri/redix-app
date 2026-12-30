@@ -63,4 +63,4 @@
 | redix-api #106 D9: صلاحياتي shows the tables one sees, read only | `table_ticks_test.dart` |
 | Findings row 498: someone who sees only some tables opens Reports with `seeReports`, and reads the whole periodic report | `users/table_sight_test.dart` |
 | redix-api #106 on a real phone: a manager unticks a table and its entry leaves the person's القيود; صلاحياتي shows what one sees | `patrol_test/users/table_sight_test.dart` |
-| redix-api #235 R1, R5: the permission requests come a page at a time, `pageSize` rows, and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the permission requests |
+| redix-api #235 R1, R5: the permission requests come a page at a time, the person's number of rows (R9), and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the permission requests |

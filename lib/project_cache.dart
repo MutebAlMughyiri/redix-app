@@ -28,7 +28,6 @@ import 'structure/project_columns.dart';
 import 'suppliers/suppliers.dart';
 import 'users/table_ticks.dart';
 import 'users/users.dart';
-import 'config/local_config.dart';
 import 'accounts/account_history.dart';
 import 'users/permission_requests.dart';
 import 'users/joiners.dart';
@@ -37,12 +36,11 @@ import 'entries/searched_entries.dart';
 /// Each project's owners the screens read, by the project's id: made the first time a screen asks for them, then kept while the app runs, so every screen of a
 /// project reads one list, one figure and one recording of it, and one changed reaches every screen showing it (redix-api #230 B3).
 class ProjectCache {
-  /// The owners of each project, reached through [_session]; an entry is recorded through [_outbox] while offline, and a list reads its page size from [_localConfig].
-  ProjectCache(this._session, this._outbox, this._localConfig);
+  /// The owners of each project, reached through [_session]; an entry is recorded through [_outbox] while offline.
+  ProjectCache(this._session, this._outbox);
 
   final Session _session;
   final Outbox _outbox;
-  final LocalConfig _localConfig;
 
   /// The people of a project, and the one way to change them.
   late final usersOf = _kept((projectId) => Users(_session, projectId));
@@ -108,13 +106,13 @@ class ProjectCache {
   late final recordingOf = _kept((projectId) => EntryRecording(_session, projectId, _outbox));
 
   /// A project's newest entries, on its home.
-  late final newestEntriesOf = _kept((projectId) => NewestEntries(_session, projectId, _localConfig));
+  late final newestEntriesOf = _kept((projectId) => NewestEntries(_session, projectId));
 
   /// A project's entries as the Entries screen searches them (redix-app #104).
-  late final searchedEntriesOf = _kept((projectId) => SearchedEntries(_session, projectId, _localConfig));
+  late final searchedEntriesOf = _kept((projectId) => SearchedEntries(_session, projectId));
 
   /// A project's entries a shared file can go on (redix-app #115).
-  late final shareEntriesOf = _kept((projectId) => SearchedEntries(_session, projectId, _localConfig, attachable: true));
+  late final shareEntriesOf = _kept((projectId) => SearchedEntries(_session, projectId, attachable: true));
 
   /// The entry a link opens in a project, read by its id (findings row 201).
   late final openedEntryOf = _kept((projectId) => OpenedEntry(_session, projectId));

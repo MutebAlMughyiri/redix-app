@@ -125,18 +125,17 @@ void main() {
       expect(await Pc.callsOf(manager.id), ['GET /projects/{id}/accounts/history']);
     });
 
-    phoneCase('R10: seven chosen in Shared settings show on coming back, read once', ($) async {
+    phoneCase('R10, redix-api #235 R9: a number of rows of seven kept in Settings shows on coming back, read once', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
       final entries = [for (var entry = 1; entry <= 8; entry++) await Given.entry(manager, amount: entry, accountId: account)];
       await $.onTheHome(manager);
       await $.reach($(EntriesScreen.rowKey(entries.last)));
       await Pc.markCalls();
-      await $.chooseEntriesShown(manager.projectId, 7);
+      await $.keepNumberOfRows(manager.projectId, 7);
       await $.reach($(EntriesScreen.rowKey(entries.last)));
       expect(entries.where((entry) => $(EntriesScreen.rowKey(entry)).exists).length, 7);
       expect(timesOf(await Pc.callsOf(manager.id), 'GET /projects/{id}/entries'), 1);
-      await $.chooseEntriesShown(manager.projectId, 5);
     });
   });
 }

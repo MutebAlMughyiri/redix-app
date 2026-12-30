@@ -176,9 +176,8 @@ void main() {
 
   /// The documents of a project whose fourth, in a group, is on the second page of three.
   Future<FakeApi> openFourDocuments(WidgetTester tester) async {
-    config.apply({'pageSize': '3'});
-    addTearDown(() => config.apply({}));
     final (:api, capture: _) = await openDocuments(tester, arrange: (api) {
+      api.numberOfRows = 3;
       api.documentRows.addAll([document('a', 'عقد', ''), document('b', 'فاتورة', ''), document('c', 'مخطط', ''), document('permit', 'رخصة البناء', 'التراخيص')]);
     });
     return api;

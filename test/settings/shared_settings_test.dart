@@ -47,8 +47,8 @@ void main() {
     final icons = tester.widgetList<Icon>(find.descendant(of: find.byKey(SharedSettingsScreen.bodyKey), matching: find.byType(Icon)));
     expect(
       {for (final icon in icons) icon.icon},
-      {Icons.chevron_right, Icons.arrow_drop_down, Icons.check},
-      reason: 'the chevrons, the arrow of Entries shown\'s choice, and the check Flutter draws on the chosen language and appearance',
+      {Icons.chevron_right, Icons.check},
+      reason: 'the chevrons, and the check Flutter draws on the chosen language and appearance',
     );
     expect(find.byKey(SharedSettingsScreen.switchProjectKey.icon), findsNothing);
   });

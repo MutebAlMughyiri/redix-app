@@ -109,7 +109,7 @@ class _RedixAppState extends State<RedixApp> {
     projects: _projects,
     notifications: _notifications,
     outbox: _outbox,
-    cache: ProjectCache(widget.session, _outbox, widget.localConfig),
+    cache: ProjectCache(widget.session, _outbox),
   );
   late final _pushes = Pushes(widget.session, widget.pushServices, onArrival: () => unawaited(_notifications.load()), onTap: _openTold);
 

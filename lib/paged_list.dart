@@ -5,22 +5,22 @@ import 'package:flutter/foundation.dart';
 
 import 'api_list.dart';
 import 'auth/session.dart';
-import 'config/app_config.dart';
 import 'ui/arabic_spelling.dart';
 
-/// A list the API answers a page at a time (redix-api #235): its first page as a screen opens, `pageSize` items, the next after the last item shown as the person
+/// A list the API answers a page at a time (redix-api #235): its first page as a screen opens, the person's number of rows (R9), the next after the last item shown as the person
 /// scrolls to its end, and what a search or a filter asks the API for, read again from the first page (D7).
 abstract class PagedList<T> extends ApiList<T> {
   /// The list at the API [_listPath], each item named for the next page's `before` by [_keyOf], made from JSON by [fromJson], its word keys under [wordPrefix].
-  PagedList(Session session, this._listPath, String wordPrefix, T Function(Map<String, dynamic>) fromJson, this._keyOf) : super(session, _listPath, wordPrefix, fromJson);
+  PagedList(this._session, this._listPath, String wordPrefix, T Function(Map<String, dynamic>) fromJson, this._keyOf) : super(_session, _listPath, wordPrefix, fromJson);
 
+  final Session _session;
   final String _listPath;
   final String Function(T item) _keyOf;
   var _asked = const <String, String>{};
 
   @override
   @protected
-  bool get lastPageFull => all.isNotEmpty && config.pageSize > 0 && all.length % config.pageSize == 0;
+  bool get lastPageFull => all.isNotEmpty && _session.numberOfRows > 0 && all.length % _session.numberOfRows == 0;
 
   @override
   @protected

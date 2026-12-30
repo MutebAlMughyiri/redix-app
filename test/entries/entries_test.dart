@@ -36,11 +36,13 @@ void main() {
   /// What the row of the entry [id] says: its title, then its details.
   String rowText(WidgetTester tester, String id) => '${text(tester, EntriesScreen.rowKey(id).title)} · ${text(tester, EntriesScreen.detailsKey(id))}';
 
+  /// The home of a project whose entries [arrange] gives, for a person whose number of rows is five (redix-api #235 R9).
   Future<FakeApi> openHome(WidgetTester tester, void Function(FakeApi api) arrange, {List<String> permissions = field, String status = 'active', MemoryStore? store}) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = FakeApi()..addProject('مشروع A', permissions: permissions, status: status, units: ['الفلة الغربية']);
+    api.numberOfRows = 5;
     arrange(api);
     await openProject(tester, api, store: store);
     return api;
@@ -1137,12 +1139,13 @@ void main() {
       expect(find.descendant(of: find.byKey(SearchLine.searchKey), matching: find.text('احمد')), findsOneWidget);
     });
 
-    testWidgets('redix-app #104, redix-api #235 R5: the entries come a page at a time, as many as chosen in Settings, and scrolling to the end reads as many again', (tester) async {
+    testWidgets('redix-app #104, redix-api #235 R5: the entries come a page at a time, as many as the person\'s number of rows, and scrolling to the end reads as many again', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
+      api.numberOfRows = 5;
       for (var entry = 0; entry < 7; entry++) {
         api.addEntry();
       }
-      await pumpRedix(tester, api, stored: {'session': keptSession}, preferences: {'entriesShown_count': 5});
+      await pumpRedix(tester, api, stored: {'session': keptSession});
       await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
       await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
 
@@ -1157,10 +1160,11 @@ void main() {
 
     testWidgets('redix-app #104, redix-api #235 R5: the next page asks for as many again with what was typed and chosen still asked', (tester) async {
       final api = FakeApi()..addProject('مشروع A', permissions: field, units: ['الفلة الغربية']);
+      api.numberOfRows = 5;
       for (var entry = 0; entry < 7; entry++) {
         api.addEntry();
       }
-      await pumpRedix(tester, api, stored: {'session': keptSession}, preferences: {'entriesShown_count': 5});
+      await pumpRedix(tester, api, stored: {'session': keptSession});
       await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
       await act(tester, api, () => tester.tap(find.byKey(HomeScreen.searchEntriesKey('project-0'))));
       await openFilters(tester, api);

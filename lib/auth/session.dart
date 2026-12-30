@@ -65,6 +65,7 @@ class Session extends ChangeNotifier {
   var _displayName = '';
   var _email = '';
   var _mobile = '';
+  var _numberOfRows = 0;
   var _renewal = Future<void>.value();
   var _sending = Future<void>.value();
   var _changesMade = 0;
@@ -301,6 +302,21 @@ class Session extends ChangeNotifier {
   /// Their mobile, which signs in too (redix-api #190 R16); empty when none.
   String get mobile => _mobile;
 
+  /// How many rows each of their lists reads at a time, in the app and on the web, which Settings shows and changes (the owner, 30 Dec 2026, redix-api #235 R9); zero
+  /// when nobody is signed in, when no page counts as full.
+  int get numberOfRows => _numberOfRows;
+
+  /// Keeps the user's own number of rows (redix-api #235 R9 to R11), 50 for any larger as the API keeps it, then renews the session, which says it. Returns an empty
+  /// string once kept, otherwise the word key of the refusal: `users.invalidNumberOfRows` for what is no whole number above zero, refused here first as the API refuses
+  /// it (redix-api #107 R2), or `users.noConnection`.
+  Future<String> keepNumberOfRows(String typed) async {
+    final number = int.tryParse(westernDigits(typed.trim())) ?? 0;
+    if (number <= 0) {
+      return 'users.invalidNumberOfRows';
+    }
+    return _changeThenRenew(() => put('/me/number-of-rows', {'numberOfRows': number}), 'users');
+  }
+
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
   /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken` or
   /// `users.noConnection`.
@@ -528,6 +544,7 @@ class Session extends ChangeNotifier {
     _displayName = session.text('displayName');
     _email = session.text('email');
     _mobile = session.text('mobile');
+    _numberOfRows = session.count('numberOfRows');
     _permissions = {...(session.list('permissions')).cast<String>()};
     _defaultProjectId = session.text('defaultProjectId');
     _usesBiometrics = session.flag('usesBiometrics');

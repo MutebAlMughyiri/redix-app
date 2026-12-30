@@ -9,23 +9,22 @@ import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
+import 'package:redix/ui/change_dialog.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_harness.dart';
 
-/// redix-app #105: the home shows the newest entries as many at a time as chosen in Settings, and reads as many again as the person scrolls to the end (redix-api
-/// #235 R5).
+/// redix-app #105: the home shows the newest entries as many at a time as the person's number of rows (redix-api #235 R9), and reads as many again as the person
+/// scrolls to the end (redix-api #235 R5).
 void main() {
-  const countKey = 'entriesShown_count';
-
-  /// The home of a project holding [entries] entries, on a phone that keeps [preferences].
-  Future<FakeApi> openHome(WidgetTester tester, int entries, {Map<String, Object> preferences = const {}}) async {
+  /// The home of a project holding [entries] entries, for a person whose number of rows is [numberOfRows].
+  Future<FakeApi> openHome(WidgetTester tester, int entries, {int numberOfRows = 10}) async {
     final api = FakeApi()..addProject('مشروع A');
+    api.numberOfRows = numberOfRows;
     for (var entry = 0; entry < entries; entry++) {
       api.addEntry();
     }
-    await pumpRedix(tester, api, stored: {'session': keptSession}, preferences: preferences);
+    await pumpRedix(tester, api, stored: {'session': keptSession});
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-0'))));
     return api;
   }
@@ -33,29 +32,22 @@ void main() {
   /// How many of the entries [api] holds the home shows.
   int shown(WidgetTester tester, FakeApi api) => api.entryRows.where((entry) => find.byKey(EntriesScreen.rowKey(entry['id']! as String)).evaluate().isNotEmpty).length;
 
-  Future<void> chooseCount(WidgetTester tester, FakeApi api, int count) async {
-    await tester.ensureVisible(find.byKey(SharedSettingsScreen.entriesShownChoiceKey));
-    await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.entriesShownChoiceKey)));
-    await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.entriesShownOptionKey(count).title).hitTestable()));
+  /// Keeps [number] as the person's number of rows, in Settings › Number of rows.
+  Future<void> keepNumberOfRows(WidgetTester tester, FakeApi api, int number) async {
+    await scrollAndTap(tester, api, SharedSettingsScreen.numberOfRowsKey);
+    await tester.enterText(find.byKey(SharedSettingsScreen.numberOfRowsFieldKey), '$number');
+    await act(tester, api, () => tester.tap(find.byKey(ChangeDialog.saveKey)));
   }
 
-  testWidgets('R1: Settings offers any number from 5 to 20, shows 5 until one is chosen, and keeps the choice on the phone', (tester) async {
-    final api = await openHome(tester, 0);
-    await openSettings(tester, api);
+  testWidgets('R2, R3, redix-api #235 R11: a new user\'s home shows the newest 10, and reads only those, never the whole list', (tester) async {
+    final api = await openHome(tester, 12);
 
-    expect((await SharedPreferences.getInstance()).getInt(countKey), 5);
-    final choice = tester.widget<DropdownButton<int>>(find.byKey(SharedSettingsScreen.entriesShownChoiceKey));
-    expect(choice.value, 5);
-    expect([for (final item in choice.items!) item.value], [for (var count = 5; count <= 20; count++) count]);
-
-    await chooseCount(tester, api, 12);
-
-    expect(tester.widget<DropdownButton<int>>(find.byKey(SharedSettingsScreen.entriesShownChoiceKey)).value, 12);
-    expect((await SharedPreferences.getInstance()).getInt(countKey), 12);
+    expect(shown(tester, api), 10);
+    expect(api.entryReads, everyElement(10));
   });
 
-  testWidgets('R2, R3: the home shows the newest as many as chosen, and reads only those, never the whole list', (tester) async {
-    final api = await openHome(tester, 12, preferences: {countKey: 7});
+  testWidgets('R2, R3, redix-api #235 R9: the home shows the newest as many as the person\'s number of rows, and reads only those', (tester) async {
+    final api = await openHome(tester, 12, numberOfRows: 7);
 
     expect(shown(tester, api), 7);
     expect(find.byKey(EntriesScreen.rowKey('entry-11')), findsOneWidget);
@@ -64,7 +56,7 @@ void main() {
   });
 
   testWidgets('R2, R5, redix-api findings row 383, #235 R5: scrolling to the end adds as many again, reading only the page after the last entry shown, until no older entry is left', (tester) async {
-    final api = await openHome(tester, 12, preferences: {countKey: 5});
+    final api = await openHome(tester, 12, numberOfRows: 5);
 
     await scrollToEnd(tester, api);
     await scrollToEnd(tester, api);
@@ -75,13 +67,13 @@ void main() {
     expect([for (final query in api.entryQueries) query['before']], [null, ['entry-7'], ['entry-2']]);
   });
 
-  testWidgets('R4: coming back to the home keeps what showed, at the count chosen meanwhile in Settings', (tester) async {
-    final api = await openHome(tester, 30, preferences: {countKey: 5});
+  testWidgets('R4, redix-api #235 R9: coming back to the home keeps what showed, at the number of rows kept meanwhile in Settings', (tester) async {
+    final api = await openHome(tester, 30, numberOfRows: 5);
     await scrollToEnd(tester, api);
     expect(shown(tester, api), 10);
 
     await openSettings(tester, api);
-    await chooseCount(tester, api, 8);
+    await keepNumberOfRows(tester, api, 8);
     await act(tester, api, () => tester.pageBack());
 
     expect(shown(tester, api), 16);
@@ -89,7 +81,7 @@ void main() {
   });
 
   testWidgets('R4, redix-api #235 R5: a next page that cannot be read says so with Retry under what showed, which stays, and Retry reads it', (tester) async {
-    final api = await openHome(tester, 12, preferences: {countKey: 5});
+    final api = await openHome(tester, 12, numberOfRows: 5);
     api.online = false;
 
     await scrollToEnd(tester, api);
@@ -131,6 +123,6 @@ void main() {
     await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey)));
     await act(tester, api, () => tester.tap(find.byKey(AddEntryKeys.removeKey.confirm)));
 
-    expect(api.entryReads.sublist(readsBefore), [5]);
+    expect(api.entryReads.sublist(readsBefore), [10]);
   });
 }

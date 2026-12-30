@@ -183,10 +183,8 @@ void main() {
     await tester.pumpAndSettle();
     await scrollAndTap(tester, api, HomeScreen.suppliersKey(_project));
 
-    await tester.dragUntilVisible(find.byKey(SuppliersScreen.rowKey(last)), listRows, const Offset(0, -200));
-    await tester.pumpAndSettle();
-    await tester.drag(listRows, const Offset(0, -400));
-    await tester.pumpAndSettle();
+    await act(tester, api, () => tester.dragUntilVisible(find.byKey(SuppliersScreen.rowKey(last)), listRows, const Offset(0, -200)));
+    await act(tester, api, () => tester.drag(listRows, const Offset(0, -400)));
 
     final buttonTop = tester.getTopLeft(find.byKey(BottomButton.barKey)).dy;
     expect(tester.getBottomLeft(find.byKey(SuppliersScreen.rowKey(last))).dy, lessThanOrEqualTo(buttonTop));

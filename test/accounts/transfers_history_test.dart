@@ -216,10 +216,11 @@ void main() {
   });
 
   group('History', () {
-    Future<FakeApi> openHistory(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store, String pageSize = '50'}) async {
-      config.apply({'pageSize': pageSize});
-      addTearDown(() => config.apply({}));
-      final opened = await openAccounts(tester, arrange: arrange, permissions: permissions, store: store);
+    Future<FakeApi> openHistory(WidgetTester tester, {void Function(FakeApi api)? arrange, List<String> permissions = managerAndFinance, MemoryStore? store, int numberOfRows = 50}) async {
+      final opened = await openAccounts(tester, arrange: (api) {
+        api.numberOfRows = numberOfRows;
+        arrange?.call(api);
+      }, permissions: permissions, store: store);
       await act(tester, opened.api, () => tester.tap(find.byKey(AccountsScreen.historyKey)));
       return opened.api;
     }
@@ -315,14 +316,14 @@ void main() {
       expect(find.byKey(AccountHistoryScreen.lineKey(1000)), findsOneWidget);
     });
 
-    testWidgets('redix-api #97 row 6: a page is full by the API\'s pageSize, so fifty lines at a pageSize of sixty read no next page', (tester) async {
-      void sixty(FakeApi api) {
-        for (var i = 0; i < 60; i++) {
+    testWidgets('redix-api #97 row 6, #235 R9: a page is full by the person\'s number of rows, so twenty lines at thirty read no next page', (tester) async {
+      void twenty(FakeApi api) {
+        for (var i = 0; i < 20; i++) {
           api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
         }
       }
 
-      final api = await openHistory(tester, arrange: sixty, pageSize: '60');
+      final api = await openHistory(tester, arrange: twenty, numberOfRows: 30);
       await scrollToEnd(tester, api);
 
       expect(api.historyReads, hasLength(1));
