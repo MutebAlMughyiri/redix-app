@@ -9,19 +9,18 @@ import '../home/home_screen.dart';
 import '../notifications/notifications.dart';
 import '../notifications/notifications_bell.dart';
 import '../settings/shared_settings_screen.dart';
-import '../ui/act_once.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
-import '../ui/messages.dart';
 import '../ui/part_keys.dart';
-import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'default_project_toggle.dart';
 import 'join_project_screen.dart';
+import 'join_request_row.dart';
 import 'join_requests.dart';
 import 'new_project_screen.dart';
 import 'project_choice.dart';
 import 'projects.dart';
+import 'projects_heading.dart';
 
 /// The project list, the first screen after sign-in (UC-010, FR-37): the projects the user has access to, one to open, and the default project; under
 /// them the user's requests to join others, waiting or rejected (UC-075, redix-api #202 D4).
@@ -98,26 +97,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     widget.joins.loadOnOpen();
   }
 
-  /// The row of [request]: waiting, or rejected and why, over the UUID typed and no project's name, with Withdraw or Dismiss (D4).
-  Widget _joinRow(Words words, JoinRequest request) {
-    final key = ProjectsScreen.joinRequestKey(request.id);
-    final (stands, removeKey, removeWord) = request.isWaiting
-        ? (words.projectsJoinWaiting, ProjectsScreen.withdrawKey(request.id), words.projectsJoinWithdraw)
-        : (words.projectsJoinRejected.fill([request.rejectionReason]), ProjectsScreen.dismissKey(request.id), words.projectsJoinDismiss);
-    return ListTile(
-      key: key,
-      title: Text(stands, key: key.title),
-      subtitle: Text(request.projectId, key: key.subtitle, textDirection: TextDirection.ltr),
-      trailing: ActOnce(
-        builder: (once) => TextButton(key: removeKey, onPressed: once(() => showRefusalOf(context, widget.joins.remove(request))), child: Text(removeWord, key: removeKey.label)),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    final theme = Theme.of(context);
     final session = widget.session;
     return Scaffold(
       appBar: AppBar(
@@ -140,16 +122,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(words.projectsChoose, key: ProjectsScreen.titleKey, style: theme.textTheme.headlineSmall),
-                Text(words.projectsChooseHint, key: ProjectsScreen.hintKey, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
+          const ProjectsHeading(),
           Expanded(
             child: ListenableBuilder(
               listenable: session,
@@ -168,7 +141,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           ),
           ListenableBuilder(
             listenable: widget.joins,
-            builder: (context, _) => Column(children: [for (final request in widget.joins.all) _joinRow(words, request)]),
+            builder: (context, _) => Column(children: [for (final request in widget.joins.all) JoinRequestRow(request: request, joins: widget.joins)]),
           ),
         ],
       ),

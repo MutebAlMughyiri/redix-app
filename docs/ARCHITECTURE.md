@@ -162,6 +162,7 @@ lib/
   projects/
     default_project_toggle.dart Makes project the default project of session, or clears it when it already is, the one way the star and Settings both change it
     join_project_screen.dart  «الوصول لمشروع قائم» (UC-075): the UUID of a project to type or paste, and the request it sends
+    join_request_row.dart   One of the person's requests to join a project, under the project list: waiting, or rejected and why, with Withdraw or Dismiss (UC-075 D4)
     join_requests.dart      A person's requests to join a project they know only by its UUID (UC-075): waiting, or rejected and why
     member.dart             Someone in a project, as a person choosing among them sees them
     member_picker.dart      Chooses someone in a project, or nobody, as a list of choices with every name in full
@@ -187,6 +188,7 @@ lib/
     time_zone_line.dart     More info's time zone, its city and UTC offset, with its menu (redix-app #107)
     units_section.dart      More info's units: their heading with Add unit, then a row for each, or that there are none
     projects.dart           The projects, and the one way to change them
+    projects_heading.dart   The project list's heading: choose a project, and what the list holds
     projects_screen.dart    The project list, the first screen after sign-in: the projects the user has access to, one to open, and the default project
     registered_project.dart A project waiting for the admin, as the API answers it: what is needed to decide, and nothing more
     refused_screen.dart     A project's screen opened by its address without its permission: only why, the permission it needs (redix-api #208 D15)
