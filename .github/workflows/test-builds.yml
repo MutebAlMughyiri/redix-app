@@ -110,7 +110,7 @@ jobs:
           echo "$ACCOUNT" > "$RUNNER_TEMP/firebase.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
           case "$BUILD" in prod) app="$APP_ID_PROD" ;; qa) app="$APP_ID_QA" ;; dev) app="$APP_ID_DEV" ;; esac
-          npx --yes firebase-tools@15.37.0 appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
+          npx --yes firebase-tools@15.40.0 appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
             --app "$app" --groups "$BUILD" --release-notes "$CHANGES"
       - uses: actions/upload-artifact@v7
         with:
