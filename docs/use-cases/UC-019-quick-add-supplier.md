@@ -41,7 +41,7 @@
 | A finished project offers it gray (AC-04.1) | `Project.refusal` | `a finished project offers quick add gray` |
 | It fits 360 points wide in both languages (AC-N03) | `QuickAddSupplierDialog` | `AC-N03` in `test/settings/account_test.dart` |
 
-The real app runs on a real phone against the real API in `patrol_test/suppliers/quick_add_supplier_test.dart`, one case per rule.
+The real app runs on CI's Android emulators against the real API in `patrol_test/suppliers/quick_add_supplier_test.dart`, one case per rule.
 
 ## Left to later use cases
 

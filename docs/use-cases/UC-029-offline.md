@@ -58,6 +58,6 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | A typed search looks in what was kept, whichever way the name is spelled | `SupplierSearch._findInKeptCopy` | `offline_test.dart`: with no network a typed search |
 | Findings row 417: a new entry kept with no network goes with the moment it was typed, by the server's clock as the phone knows it, and «وقت الإدخال» says that moment; one sent as it was typed carries none, the API entering it when it arrives; a kept change carries none, since it never moves when its entry was entered | `EntryRecording._keptBody` | `add_entry_test.dart`: findings row 417 |
 
-## On a real phone
+## In the real app
 
-`patrol_test/offline/offline_entries_test.dart` runs this code on the HUAWEI with its link to the API cut. The folder store is tested on a real folder; the widget tests use a store in memory.
+`patrol_test/offline/offline_entries_test.dart` runs this code on CI's Android emulator with its link to the API cut. The folder store is tested on a real folder; the widget tests use a store in memory.

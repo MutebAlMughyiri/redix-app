@@ -25,6 +25,6 @@ The first screen after signing in continues with the file.
 | BR-22, G1: a file already on another entry is refused, and the person stays | `ShareScreen._attach` | `BR-22, G1: a file already on another entry is refused` |
 | UC-046: a new entry opens with the shared file | `AddEntryScreen._start` | `UC-046: a new expense opens with the shared file, not the camera` |
 
-Who may attach, which entries take a file, and that an entry with files takes another beside them (AC-49.8, AC-49.9) are the API's: `attachableBy` and `mayHandle` in `internal/entries`, proved by redix-api's `entry_files_test.go` (`TestAC49_8_…`, `TestAC49_9_…`). `patrol_test/sharing/shared_file_test.dart` shares a made-up invoice into the app on the HUAWEI (written for redix-app #115, not yet run).
+Who may attach, which entries take a file, and that an entry with files takes another beside them (AC-49.8, AC-49.9) are the API's: `attachableBy` and `mayHandle` in `internal/entries`, proved by redix-api's `entry_files_test.go` (`TestAC49_8_…`, `TestAC49_9_…`). `patrol_test/sharing/shared_file_test.dart` shares a made-up invoice into the app (written for redix-app #115, not yet run).
 
 The entry's page lists every file it holds, a shared one among them (AC-49.10, R9, D7): UC-033's `AddEntryScreen._files`.

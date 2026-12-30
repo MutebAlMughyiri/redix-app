@@ -85,7 +85,7 @@ The project's home, `HomeScreen`:
 | redix-api #235 R1, R5: the contracts come a page at a time, the person's number of rows (R9), and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry; the search and the filters ask the API, which keeps the rows of every page | `PagedList`, `NextPageOnScroll`, `NextPageRow` | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the contracts |
 | redix-api #235 D7: a filter counts the API's rows, those of pages not read yet among them, and reading the next page reads no count again | `Contracts.counts`, `Counts` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: a filter counts the API's rows; reading the next page reads no count again |
 
-The real app runs on a real phone against the real API in `patrol_test/contracts/contracts_test.dart` and `patrol_test/money/contract_figures_test.dart`, one case per rule.
+The real app runs on CI's Android emulators against the real API in `patrol_test/contracts/contracts_test.dart` and `patrol_test/money/contract_figures_test.dart`, one case per rule.
 
 ## Left to later use cases
 
