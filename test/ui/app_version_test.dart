@@ -20,14 +20,14 @@ void main() {
     expect(tester.widget<Text>(find.byKey(AppVersion.lineKey)).data, versionLine);
   });
 
-  testWidgets('R2: Shared settings shows the installed version below Sign out', (tester) async {
+  testWidgets('R2: Shared settings shows the installed version at the foot of its list, below its last row', (tester) async {
     final api = FakeApi();
     await pumpRedix(tester, api, stored: {'session': keptSession});
     await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.sharedSettingsKey)));
     await bringIntoView(tester, find.byKey(AppVersion.lineKey));
 
     expect(tester.widget<Text>(find.byKey(AppVersion.lineKey)).data, versionLine);
-    expect(tester.getTopLeft(find.byKey(AppVersion.lineKey)).dy, greaterThan(tester.getTopLeft(find.byKey(SharedSettingsScreen.signOutKey)).dy));
+    expect(tester.getTopLeft(find.byKey(AppVersion.lineKey)).dy, greaterThan(tester.getTopLeft(find.byKey(SharedSettingsScreen.licensesKey)).dy));
   });
 
   test('R5: the line carries the commit the build was made from, kept whole inside Arabic', () {
