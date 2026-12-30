@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
-
+import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';
-import '../app_harness.dart';
-import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/reason_sheet.dart';
+
+import '../app_harness.dart';
 
 void main() {
   Future<FakeApi> openList(WidgetTester tester) async {
