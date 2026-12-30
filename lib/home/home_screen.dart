@@ -18,10 +18,11 @@ import '../entries/newest_entries.dart';
 import '../notifications/notifications.dart';
 import '../notifications/notifications_bell.dart';
 import '../offline/outbox.dart';
+import '../offline/outbox_card.dart';
 import '../offline/project_sync.dart';
-import '../offline/waiting_screen.dart';
 import '../reports/summary.dart';
 import '../reports/waiting_figures.dart';
+import 'home_title.dart';
 import 'summary_card.dart';
 import '../projects/project.dart';
 import '../projects/project_settings_card.dart';
@@ -35,7 +36,6 @@ import '../ui/part_keys.dart';
 import '../words/words.dart';
 import '../config/local_config.dart';
 import '../launcher/launcher_add_entry.dart';
-import '../format/parts_line.dart';
 
 /// The home of the open project (UC-010): the project, with what the user's permissions allow in it (AC-36.2). Each later use case adds to it.
 class HomeScreen extends StatefulWidget {
@@ -272,14 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final project = widget.projects.byId(widget.projectId);
         return Scaffold(
           appBar: AppBar(
-            title: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(project.name, key: HomeScreen.titleKey),
-                if (project.roleName.isNotEmpty) Text(project.roleName, key: HomeScreen.roleNameKey, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
+            title: HomeTitle(project: project),
             actions: [
               IconButton(
                 key: HomeScreen.collapseKey,
@@ -314,22 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (project) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ListenableBuilder(
-                    listenable: widget.outbox,
-                    builder: (context, _) {
-                      final waiting = widget.outbox.of(project.id).length;
-                      return waiting == 0
-                          ? const SizedBox.shrink()
-                          : Card.filled(
-                              key: HomeScreen.waitingKey(project.id).card,
-                              child: ListTile(
-                                key: HomeScreen.waitingKey(project.id),
-                                title: Text(partsLine([words.offlineTitle, '$waiting']), key: HomeScreen.waitingKey(project.id).title),
-                                onTap: () => context.push(WaitingScreen.pathOf(project.id)),
-                              ),
-                            );
-                    },
-                  ),
+                  OutboxCard(outbox: widget.outbox, projectId: project.id),
                   if (showsDetails) SummaryCard(
                     project: project,
                     summary: widget.summary,

@@ -128,6 +128,7 @@ lib/
   home/
     summary_card.dart     The project's figures at a glance: what waits for approval, the surplus, the completion, the reconciliation difference, and the revenue and expenses totals, each opening to its categories with their totals; a category opens nothing
     home_screen.dart        The home of the open project: the project, with what the user's permissions allow in it
+    home_title.dart         The home's title: the project's name, and under it what the signed-in user is called in it
   launcher/
     launcher_add_entry.dart REDIX outside the app: «إضافة قيد» on the icon's menu and the home-screen widget, with the latest entries under its button, whose every tap opens the one link /add-entry (redix-app #86); the widget itself is android/app/src/main/kotlin/redix/AddEntryWidget.kt, drawing what this saves
   legal/
@@ -145,6 +146,7 @@ lib/
     local_store.dart        What this phone keeps outside the app's memory, in named files inside folders
     no_connection_line.dart The line over every screen while the API cannot be reached, with the time of the oldest copy shown (redix-app #93)
     outbox.dart             The entries waiting on this phone for the network
+    outbox_card.dart        How many entries wait on this phone for the network, on the project's home, as a card that opens them (UC-029)
     pending_entry.dart      An entry waiting on this phone for the network
     project_sync.dart       Keeps on the phone what a project's screens read, so that an entry can be entered with no network
     waiting_screen.dart     What waits on this phone for the project: an entry the network has not taken yet, or one the API refused, which waits for its author
