@@ -60,6 +60,18 @@ void main() {
       await $.says(SuppliersScreen.detailsKey(without), '');
     });
 
+    phoneCase('redix-api #235 R9, findings row 735: the suppliers open while the number of rows changes on the web are read again at it on coming back, and scroll on to the last', ($) async {
+      final manager = await Given.manager();
+      final suppliers = [for (var row = 10; row < 22; row++) await Given.supplier(manager, name: 'مورد $row')];
+      await onSuppliers($, manager);
+      await $.reach($(SuppliersScreen.nameKey(suppliers[6])));
+      await $.platform.mobile.pressHome();
+      await Given.numberOfRows(manager, 5);
+      await $.platform.mobile.openApp();
+      await $.gone($(SuppliersScreen.nameKey(suppliers[6])));
+      await $.reach($(SuppliersScreen.nameKey(suppliers.last)));
+    });
+
     phoneCase('adding sends only what was filled in', ($) async {
       final manager = await Given.manager();
       await onSuppliers($, manager);

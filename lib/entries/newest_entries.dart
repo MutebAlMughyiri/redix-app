@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -17,13 +16,12 @@ import 'project_entries.dart';
 /// (redix-app #104).
 class NewestEntries extends ProjectEntries {
   /// The newest entries of the project [projectId], seen through [_session], as many at a time as its person's number of rows.
-  NewestEntries(this._session, String projectId) : _shownWhenRead = _session.numberOfRows, super(_session, projectId) {
-    _session.renewals.addListener(_followCount);
+  NewestEntries(this._session, String projectId) : super(_session, projectId) {
+    readAgainOnNumberOfRows();
   }
 
   final Session _session;
   var _pages = 1;
-  int _shownWhenRead;
 
   int get _asked => _pages * _session.numberOfRows;
 
@@ -47,18 +45,8 @@ class NewestEntries extends ProjectEntries {
   @override
   Future<void> load() {
     _pages = min(_pages, _mostPages);
-    _shownWhenRead = _session.numberOfRows;
     pointAt(_pathOf({'take': '$_asked'}));
     return super.load();
-  }
-
-  /// Reads again once a renewal, the only way the number of rows changes, says one other than the last read asked at, so the number kept in Settings shows as soon
-  /// as one comes back, read once (redix-app #122 R10, D4); only while a screen shows it, since a project opened before reads at the number kept now when its home
-  /// opens again.
-  void _followCount() {
-    if (hasListeners && _session.numberOfRows != _shownWhenRead) {
-      unawaited(load());
-    }
   }
 
   /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most

@@ -31,7 +31,9 @@ abstract interface class HistoryLine {
 /// searches them (redix-app #104). The one owner of filtering, searching and paging a history, which every history is (redix-app #101, redix-api #86).
 abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
   /// The history read from [path], filtered by the query parameter [choiceName], seen through [_session].
-  HistoryList(this._session, this.path, this.choiceName, T Function(Map<String, dynamic>) fromJson) : super(_session, _pathOf(path, choiceName, '', '', '', 0), 'history', fromJson);
+  HistoryList(this._session, this.path, this.choiceName, T Function(Map<String, dynamic>) fromJson) : super(_session, _pathOf(path, choiceName, '', '', '', 0), 'history', fromJson) {
+    readAgainOnNumberOfRows();
+  }
 
   final Session _session;
 

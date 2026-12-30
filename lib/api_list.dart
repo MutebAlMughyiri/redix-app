@@ -18,11 +18,13 @@ abstract class ApiList<T> extends ApiObject<List<T>> {
   /// Reads it from its first page, forgetting that a page after it came back empty or could not be read.
   @override
   Future<void> load() {
+    _reads++;
     _reachedEnd = false;
     _moreMessage = '';
     return super.load();
   }
 
+  var _reads = 0;
   var _readingMore = false;
   var _moreMessage = '';
   var _reachedEnd = false;
@@ -46,20 +48,21 @@ abstract class ApiList<T> extends ApiObject<List<T>> {
   String get nextPath => '';
 
   /// Reads the page after the last item shown and adds it under them (redix-app #89, redix-api #235 R5): once, however often the person reaches the end while it is read
-  /// (findings row 400), and nothing once no other may follow. A list that changed under it (409 listChanged) is read again from its first page (D6); one that could not
-  /// be read keeps what showed and says why in [moreMessage]. A page that arrives once the list reads elsewhere, as a new search makes it, is dropped.
+  /// (findings row 400), and nothing once no other may follow or while the list itself is read. A list that changed under it (409 listChanged) is read again from its
+  /// first page (D6); one that could not be read keeps what showed and says why in [moreMessage]. A page that arrives once the list is read again, as a new search or
+  /// number of rows makes it, is dropped, so no row shows twice (findings row 735).
   Future<void> more() async {
-    if (_readingMore || !mayHaveMore) {
+    if (_readingMore || isLoading || !mayHaveMore) {
       return;
     }
-    final readFrom = pointedAt;
+    final read = _reads;
     final pagePath = nextPath;
     _readingMore = true;
     _moreMessage = '';
     notifyListeners();
     try {
       final page = await readAt(pagePath);
-      if (pointedAt == readFrom) {
+      if (_reads == read) {
         _reachedEnd = page.isEmpty;
         show([...all, ...page]);
       }

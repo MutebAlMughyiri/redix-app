@@ -747,6 +747,9 @@ class FakeApi {
   /// While set, the project's list of entries waits for this before it answers.
   Completer<void> heldEntries = Completer<void>()..complete();
 
+  /// While set, the project's list of suppliers waits for this before it answers.
+  Completer<void> heldSuppliers = Completer<void>()..complete();
+
   /// While set, the project's summary waits for this before it answers.
   Completer<void> heldSummary = Completer<void>()..complete();
 
@@ -2137,7 +2140,8 @@ class FakeApi {
       return _searchSuppliers(request);
     }
     if (segments.length >= 3 && segments[2] == 'suppliers') {
-      return _answerSuppliers(request);
+      final answer = _answerSuppliers(request);
+      return heldSuppliers.future.then((_) => answer);
     }
     if (segments.length >= 3 && segments[2] == 'contracts') {
       return _answerContracts(request);

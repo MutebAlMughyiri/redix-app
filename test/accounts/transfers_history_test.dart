@@ -345,6 +345,21 @@ void main() {
       expect(api.historyReads, hasLength(2));
     });
 
+    testWidgets('redix-api #235 R9, findings row 735: a history open while the number of rows changes elsewhere is read again at that number, and scrolls on', (tester) async {
+      final api = await openHistory(tester, arrange: (api) {
+        for (var i = 0; i < 60; i++) {
+          api.addHistoryLine('project-0', 'accountChanged', nameWas: 'قديم');
+        }
+      });
+
+      api.numberOfRows = 20;
+      await sendToBackground(tester, api);
+      await bringBack(tester, api);
+      await scrollToEnd(tester, api);
+
+      expect([for (final read in api.historyReads) read.queryParameters['before']], ['0', '0', '981']);
+    });
+
     testWidgets('findings row 400: reaching the end twice while the next page is read reads it once, and adds its lines once', (tester) async {
       final api = await openHistory(tester, arrange: (api) {
         for (var i = 0; i < 60; i++) {

@@ -11,7 +11,9 @@ import 'ui/arabic_spelling.dart';
 /// scrolls to its end, and what a search or a filter asks the API for, read again from the first page (D7).
 abstract class PagedList<T> extends ApiList<T> {
   /// The list at the API [_listPath], each item named for the next page's `before` by [_keyOf], made from JSON by [fromJson], its word keys under [wordPrefix].
-  PagedList(this._session, this._listPath, String wordPrefix, T Function(Map<String, dynamic>) fromJson, this._keyOf) : super(_session, _listPath, wordPrefix, fromJson);
+  PagedList(this._session, this._listPath, String wordPrefix, T Function(Map<String, dynamic>) fromJson, this._keyOf) : super(_session, _listPath, wordPrefix, fromJson) {
+    readAgainOnNumberOfRows();
+  }
 
   final Session _session;
   final String _listPath;

@@ -50,7 +50,7 @@ Settings has **Number of rows** (`SharedSettingsScreen.numberOfRowsKey`, `.title
 
 | Element | `Key` | Does |
 | --- | --- | --- |
-| The number | `SharedSettingsScreen.numberOfRowsFieldKey` | Starts from the number the session says, 10 for a new user; «حفظ» (`ChangeDialog.saveKey`) keeps it (`PUT /me/number-of-rows`), then the session is renewed and the row shows it, 50 for any larger; every list reads it from its next page |
+| The number | `SharedSettingsScreen.numberOfRowsFieldKey` | Starts from the number the session says, 10 for a new user; «حفظ» (`ChangeDialog.saveKey`) keeps it (`PUT /me/number-of-rows`), then the session is renewed and the row shows it, 50 for any larger; every list opens at it, and one that shows meanwhile is read again at it ([UC-070](UC-070-timeouts.md)) |
 | Message | `ChangeDialog.messageKey` | `users.invalidNumberOfRows` for what is no whole number above zero, refused before it is sent, or why the API refused it, keeping what was typed |
 
 The home, `HomeScreen` at `/projects/:projectId`, shows the project's card; its Settings hold Users (`seeUsers`) and More info, where Add unit (`addUnits`) and Close project (`closeProject`) are (UC-006). Settings has **Switch project** (`SharedSettingsScreen.switchProjectKey`), which goes to the list.

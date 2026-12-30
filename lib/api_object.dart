@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
@@ -17,7 +19,7 @@ typedef ChangeAnswer = ({String refusal, Map<String, dynamic> body});
 /// is no network (FR-16), until sign-out.
 abstract class ApiObject<T> extends ChangeNotifier {
   /// What the API at [_path] answers, made from JSON by [_fromJson], whose word keys start with [_wordPrefix]; [_empty] until it answers.
-  ApiObject(this._session, this._path, this._wordPrefix, this._fromJson, this._empty) : _value = _empty {
+  ApiObject(this._session, this._path, this._wordPrefix, this._fromJson, this._empty) : _value = _empty, _numberOfRowsReadAt = _session.numberOfRows {
     _session.addListener(_forgetAtSignOut);
   }
 
@@ -35,6 +37,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
   var _message = '';
   var _isLoading = false;
   var _isNotFound = false;
+  int _numberOfRowsReadAt;
 
   /// What the API last answered.
   T get value => _value;
@@ -76,10 +79,6 @@ abstract class ApiObject<T> extends ChangeNotifier {
   @protected
   void pointAt(String path) => _path = path;
 
-  /// The API path it reads now.
-  @protected
-  String get pointedAt => _path;
-
   /// Shows [value], found some other way than by reading the API.
   @protected
   void show(T value) {
@@ -98,14 +97,31 @@ abstract class ApiObject<T> extends ChangeNotifier {
   }
 
   /// Has it read again after each renewal of the session, so what the server changed for the user shows so soon, a project they were made inactive in
-  /// (redix-api #126 R6) or a join request approved (redix-api #202): the one owner of reading again after a renewal, for what a renewal can change.
+  /// (redix-api #126 R6) or a join request approved (redix-api #202): the one owner of reading again after a renewal, for what a renewal can change. It takes the
+  /// place of [readAgainOnNumberOfRows], so a renewal reads it once.
   @protected
-  void readAgainOnRenewal() => _session.renewals.addListener(load);
+  void readAgainOnRenewal() => _session.renewals
+    ..removeListener(_followNumberOfRows)
+    ..addListener(load);
+
+  /// Has a list read a page at a time read again once the person's number of rows is another than it was read at, kept in Settings, on the web or on another phone, so
+  /// its pages are all of one size and it scrolls on to its end (redix-app #122 R10, D4, redix-api #235 R9, findings row 735).
+  @protected
+  void readAgainOnNumberOfRows() => _session.renewals.addListener(_followNumberOfRows);
+
+  /// Reads it again after a renewal, the only way the number of rows changes, only while a screen shows it, since a screen that opens reads it anyway.
+  void _followNumberOfRows() {
+    if (hasListeners && _session.numberOfRows != _numberOfRowsReadAt) {
+      unawaited(load());
+    }
+  }
 
   @override
   void dispose() {
     _session.removeListener(_forgetAtSignOut);
-    _session.renewals.removeListener(load);
+    _session.renewals
+      ..removeListener(_followNumberOfRows)
+      ..removeListener(load);
     super.dispose();
   }
 
@@ -128,6 +144,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return;
     }
     final path = _path;
+    _numberOfRowsReadAt = _session.numberOfRows;
     _isLoading = true;
     _message = '';
     notifyListeners();

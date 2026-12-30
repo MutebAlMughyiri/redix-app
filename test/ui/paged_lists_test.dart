@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
@@ -136,6 +138,68 @@ void main() {
       expect(beforeOfEach(api, paged.address), [null, rows[2]]);
     });
   }
+
+  /// Keeps [number] as the person's number of rows somewhere else, as the web does, and brings the app back to the screen, which renews its session.
+  Future<void> changeElsewhere(WidgetTester tester, FakeApi api, int number) async {
+    api.numberOfRows = number;
+    await sendToBackground(tester, api);
+    await bringBack(tester, api);
+  }
+
+  for (final paged in cases) {
+    testWidgets('redix-api #235 R9, findings row 735: ${paged.name} open while the number of rows changes elsewhere are read again once, at that number, and scroll on', (tester) async {
+      late List<String> rows;
+      final api = await openList(tester, paged.screen, (api) => rows = paged.fiveRows(api));
+
+      await changeElsewhere(tester, api, 4);
+      expect(beforeOfEach(api, paged.address), [null, null]);
+
+      await scrollToEnd(tester, api);
+      expect(beforeOfEach(api, paged.address), [null, null, rows[3]]);
+    });
+  }
+
+  testWidgets('redix-api #235 R9, findings row 735: a renewal that says the same number of rows reads no list again', (tester) async {
+    final api = await openList(tester, SuppliersScreen.pathOf('project-0'), cases.first.fiveRows);
+
+    await changeElsewhere(tester, api, 3);
+
+    expect(beforeOfEach(api, '/projects/project-0/suppliers'), [null]);
+  });
+
+  /// Brings the app back to the screen, its person's number of rows now [number], while the suppliers it shows wait for an answer.
+  Future<void> changeElsewhereWhileWaiting(WidgetTester tester, FakeApi api, int number) => actWhileWaiting(tester, api, () async {
+    api.numberOfRows = number;
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  });
+
+  testWidgets('findings row 735: a next page that arrives once the list was read again is dropped, so no row shows twice', (tester) async {
+    late List<String> rows;
+    final api = await openList(tester, SuppliersScreen.pathOf('project-0'), (api) => rows = cases.first.fiveRows(api));
+    final late = api.heldSuppliers = Completer<void>();
+    await actWhileWaiting(tester, api, () => tester.drag(listRows, const Offset(0, -2000)));
+    api.heldSuppliers = Completer<void>()..complete();
+
+    await changeElsewhereWhileWaiting(tester, api, 4);
+    await act(tester, api, () async => late.complete());
+
+    expect(beforeOfEach(api, '/projects/project-0/suppliers'), [null, rows[2], null]);
+    expect(find.byKey(SuppliersScreen.nameKey(rows[3])), findsOneWidget);
+    expect(find.byKey(SuppliersScreen.nameKey(rows[4])), findsNothing);
+  });
+
+  testWidgets('findings row 735: scrolling to the end while the list is read again asks no next page, so no row is skipped', (tester) async {
+    final api = await openList(tester, SuppliersScreen.pathOf('project-0'), cases.first.fiveRows);
+    api.heldSuppliers = Completer<void>();
+
+    await changeElsewhereWhileWaiting(tester, api, 1);
+    await actWhileWaiting(tester, api, () => tester.drag(listRows, const Offset(0, -2000)));
+    await act(tester, api, () async => api.heldSuppliers.complete());
+
+    expect(beforeOfEach(api, '/projects/project-0/suppliers'), [null, null]);
+  });
 
   testWidgets('redix-api #235 D6: a next page whose before the list no longer holds reads the list again from its first page', (tester) async {
     late List<String> rows;

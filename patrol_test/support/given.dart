@@ -242,6 +242,11 @@ class Given {
     await _post('${person.project}/default', {}, await _tokenOf(person));
   }
 
+  /// [person] keeps [number] as their number of rows somewhere other than this phone, as the web does (redix-api #235 R9).
+  static Future<void> numberOfRows(Person person, int number) async {
+    await _put('/me/number-of-rows', {'numberOfRows': number}, await _tokenOf(person));
+  }
+
   /// [manager] renames their project to [name].
   static Future<void> renamed(Person manager, String name) async {
     await _put(manager.project, {'name': name}, await _tokenOf(manager));
