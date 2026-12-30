@@ -10,16 +10,22 @@ String formatPlain(double number) => number.toStringAsFixed(2).replaceFirst(RegE
 
 /// A number as the app shows it: exactly two decimals and thousands separators, as 1,234.50, a quantity, a number column's value and a percent of completion
 /// among them (the owner, 28 Dec 2026). It rounds half up from the four decimals the API keeps (BR-13), so 2,955.385 shows 2,955.39, though the double nearest it
-/// lies just below.
+/// lies just below. Its sign is the rounded value's, so one that rounds to nothing, -0.004, shows 0.00, never a zero drawn as a negative (NFR-04,
+/// redix-api findings row 724).
 String formatNumber(double number) {
   final tenThousandths = BigInt.parse(number.abs().toStringAsFixed(4).replaceFirst('.', ''));
-  final digits = ((tenThousandths + BigInt.from(50)) ~/ BigInt.from(100)).toString().padLeft(3, '0');
+  final hundredths = (tenThousandths + BigInt.from(50)) ~/ BigInt.from(100);
+  final digits = hundredths.toString().padLeft(3, '0');
   final whole = digits.substring(0, digits.length - 2).replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
-  return '${number < 0 ? '-' : ''}$whole.${digits.substring(digits.length - 2)}';
+  return '${number < 0 && hundredths > BigInt.zero ? '-' : ''}$whole.${digits.substring(digits.length - 2)}';
 }
 
-/// An amount in riyals as the app shows it: a number as [formatNumber] writes it, and a negative in brackets, as 1,234.56 and (120.40) (NFR-04).
-String formatMoney(double amount) => amount < 0 ? '(${formatNumber(-amount)})' : formatNumber(amount);
+/// An amount in riyals as the app shows it: a number as [formatNumber] writes it, and one it writes with a minus in brackets, as 1,234.56 and (120.40)
+/// (NFR-04), so -0.004 shows 0.00 (redix-api findings row 724).
+String formatMoney(double amount) {
+  final written = formatNumber(amount);
+  return written.startsWith('-') ? '(${written.substring(1)})' : written;
+}
 
 /// A headline figure in riyals, ر.س after it: the home's surplus, a custody's balance, and a report's total. An amount in a list or a table stays a bare
 /// number (the owner, 24 Nov 2026, redix-api findings row 392).

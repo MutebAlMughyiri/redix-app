@@ -26,6 +26,14 @@ void main() {
     expect([formatMoney(380), formatMoney(-120.4), formatMoney(19000.126)], ['380.00', '(120.40)', '19,000.13']);
   });
 
+  test('NFR-04, redix-api findings row 724: a number below zero that rounds to nothing shows 0.00, and one that rounds to a cent keeps its sign', () {
+    expect([formatNumber(-0.004), formatNumber(-0.005), formatNumber(-0.0049)], ['0.00', '-0.01', '0.00']);
+  });
+
+  test('NFR-04, redix-api findings row 724: money below zero that rounds to nothing shows 0.00, never (0.00), and a cent below zero is in brackets', () {
+    expect([formatMoney(-0.004), formatMoney(-0.005), formatMoney(-0.0049)], ['0.00', '(0.01)', '0.00']);
+  });
+
   test("the owner, 28 Dec 2026: a partner's share or the profit rate keeps ten decimals, a whole one too", () {
     expect([formatShare(100), formatShare(33.33333333333), formatShare(-100)], ['100.0000000000%', '33.3333333333%', '-100.0000000000%']);
   });
