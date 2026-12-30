@@ -70,6 +70,8 @@ lib/
     contract.dart           A contract of a project, as the API answers it
     contract_card.dart      One contract: its name, item and unit, how it stands, its value, paid and remaining, with a bar of how much is paid and a menu of what can be done to it
     contract_dialog.dart    Asks for a contract's name, item and terms; no contractor (redix-api #197, #200)
+    contract_heading.dart   The top of a contract's card: its name, item and terms, notes, why it opens nothing, and how it stands as a chip
+    contract_progress.dart  How far a contract is paid, on its card: its value, paid and remaining, what waits for approval, and its bar
     contract_standings.dart  The contracts the signed-in user sees, each with what it paid and what remains, for Add entry's figures (redix-api #225 row 637)
     contracts.dart          A project's contracts, and the one way to change them
     contracts_screen.dart   A project's contracts: every member follows each one's value, paid and remaining, and each change works with its own permission
