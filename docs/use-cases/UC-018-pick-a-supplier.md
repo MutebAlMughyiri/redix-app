@@ -20,7 +20,7 @@
 
 The canvas (`SupplierPicker.dc.html`) heads the list "most used": the sheet leads with the caller's most used suppliers under that title while nothing is typed, AC-43.1 of UC-022 (`SupplierSearch.leadsWithMostUsed`, `MostUsedHeading`). The canvas's new-supplier form is UC-019's quick add.
 
-UC-020 opens the sheet from the contract's dialog, and UC-022 will open it from the expense.
+UC-020 opens the sheet from the contract's dialog, and UC-022 from Add entry's supplier field (`AddEntryScreen`, `SupplierPicker.show`).
 
 ## API calls
 
