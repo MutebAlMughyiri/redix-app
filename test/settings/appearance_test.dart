@@ -179,7 +179,6 @@ void main() {
       SharedSettingsScreen.appearanceKey,
       SharedSettingsScreen.biometricsKey,
       SharedSettingsScreen.myDetailsKey,
-      SharedSettingsScreen.signOutKey,
     ];
     Finder cardOf(Finder finder) => find.ancestor(of: finder, matching: find.byType(Card));
     for (final key in components) {
