@@ -160,8 +160,9 @@ void main() {
       await $.reach($(EntriesScreen.rowKey(inside)));
     });
 
-    phoneCase('redix-app #104, redix-api #235 R5: the entries come five at a time, as Settings chooses by default, and scrolling to the end reads the next', ($) async {
+    phoneCase('redix-app #104, redix-api #235 R5, R9: the entries come as many at a time as Settings keeps, five here, and scrolling to the end reads the next', ($) async {
       final manager = await Given.manager();
+      await Given.numberOfRows(manager, 5);
       final account = await Given.account(manager);
       final oldestFirst = [for (var entry = 1; entry <= 6; entry++) await Given.entry(manager, amount: entry, accountId: account)];
       await onEntries($, manager);
