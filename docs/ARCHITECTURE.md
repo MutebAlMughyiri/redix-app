@@ -202,6 +202,8 @@ lib/
     waiting_figures.dart    What waits for approval, as two figures: expenses, which lower the surplus once approved, and revenue, which raises it
     year_chips.dart         A year chosen as chips, from this year back to firstYear
   settings/
+    appearance_choice.dart  Appearance in Settings: its heading and System, Light or Dark for this phone (redix-app #87, #97)
+    biometrics_switch.dart  Fingerprint or face in Settings: its switch, and why it did not change when it did not (UC-011)
     default_project_sheet.dart The choice of the default project, from Settings: every project the user may open with a tick, the default one ticked
     email_choices.dart      Which of the bell's kinds also reach the person by email, and whether their address was ever proven (UC-077)
     emails_dialog.dart      Shared settings › «البريد الإلكتروني» (UC-077): what it is for and a switch for each kind
@@ -214,6 +216,7 @@ lib/
     payment_method_row.dart One payment method: its name, whether it is disabled and a menu of what can be done to it, each choice gray without its permission
     payment_methods.dart    A project's payment methods, and the one way to change them
     payment_methods_screen.dart A project's payment methods: whoever keeps its settings adds, renames, disables and deletes them; one an expense was paid with is only disabled
+    sign_out_button.dart    Sign out, in Settings' header beside its title: it asks first (UC-062)
     shared_settings_screen.dart    Settings (الإعدادات), one screen: who is signed in, Switch project, the default project, the registered projects for the admin, the language, fingerprint or face, «اسمي وجوالي», «بريدي», «سجلي» and signing out
   sharing/
     share_screen.dart       What opens when a picture or a PDF is shared to the app: put it on any entry the person may handle, found in القيود's list and its search, or start a new entry with it

@@ -13,14 +13,14 @@ import '../projects/projects.dart';
 import '../projects/projects_screen.dart';
 import '../projects/registered_projects_screen.dart';
 import '../ui/api_list_body.dart';
-import '../ui/app_color.dart';
-import '../ui/confirm_dialog.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../legal/legal_page.dart';
 import '../words/words.dart';
+import 'appearance_choice.dart';
+import 'biometrics_switch.dart';
 import 'default_project_sheet.dart';
 import 'email_choices.dart';
 import 'emails_dialog.dart';
@@ -28,9 +28,9 @@ import 'my_email_code_dialog.dart';
 import 'my_details_dialog.dart';
 import 'my_email_dialog.dart';
 import 'number_of_rows_dialog.dart';
+import 'sign_out_button.dart';
 import '../format/parts_line.dart';
 import '../users/person_rules.dart';
-import '../ui/refusal_text.dart';
 import '../ui/app_version.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
@@ -183,19 +183,6 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     }
   }
 
-  void _askToSignOut() {
-    final words = Words.of(context);
-    showDialog<void>(
-      context: context,
-      builder: (_) => ConfirmDialog(
-        title: words.myAccountSignOutQuestion,
-        explanation: words.myAccountSignOutExplain,
-        confirmLabel: words.myAccountSignOut,
-        onConfirm: widget.session.signOut,
-      ),
-    );
-  }
-
   /// One component of the screen, in its own border, as the rows of every list in the app.
   Widget _bordered(List<Widget> parts) => Card.outlined(
     margin: const EdgeInsets.only(bottom: 8),
@@ -218,17 +205,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
     final words = Words.of(context);
     final session = widget.session;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey),
-        actions: [
-          TextButton(
-            key: SharedSettingsScreen.signOutKey,
-            style: TextButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-            onPressed: _askToSignOut,
-            child: Text(words.myAccountSignOut, key: SharedSettingsScreen.signOutKey.title),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(words.sharedSettingsTitle, key: ScreenTitle.titleKey), actions: [SignOutButton(session: session)]),
       body: ListenableBuilder(
         listenable: Listenable.merge([session, widget.projects, widget.localConfig, widget.emailChoices]),
         builder: (context, _) => ListView(
@@ -257,45 +234,14 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               ),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: LanguageSwitch(language: widget.language)),
             ]),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.appearanceKey,
-                title: Text(words.sharedSettingsAppearance, key: SharedSettingsScreen.appearanceKey.title),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: SegmentedButton<ThemeMode>(
-                  key: SharedSettingsScreen.themeChoiceKey,
-                  segments: [
-                    ButtonSegment(value: ThemeMode.system, label: Text(words.sharedSettingsThemeSystem, key: SharedSettingsScreen.themeSystemKey)),
-                    ButtonSegment(value: ThemeMode.light, label: Text(words.sharedSettingsThemeLight, key: SharedSettingsScreen.themeLightKey)),
-                    ButtonSegment(value: ThemeMode.dark, label: Text(words.sharedSettingsThemeDark, key: SharedSettingsScreen.themeDarkKey)),
-                  ],
-                  selected: {widget.localConfig.themeMode},
-                  onSelectionChanged: (chosen) => widget.localConfig.chooseThemeMode(chosen.single),
-                ),
-              ),
-            ]),
+            _bordered([AppearanceChoice(localConfig: widget.localConfig)]),
             _row(
               SharedSettingsScreen.numberOfRowsKey,
               words.sharedSettingsNumberOfRows,
               () => showDialog<void>(context: context, builder: (_) => NumberOfRowsDialog(session: session)),
               subtitle: '${session.numberOfRows}',
             ),
-            _bordered([
-              SwitchListTile(
-                key: SharedSettingsScreen.biometricsKey,
-                title: Text(words.signInFingerprint, key: SharedSettingsScreen.biometricsKey.title),
-                subtitle: Text(words.biometricsHint, key: SharedSettingsScreen.biometricsKey.subtitle),
-                value: session.usesBiometrics,
-                onChanged: _setBiometrics,
-              ),
-              if (_biometricsMessage.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: refusalText(context, words.text(_biometricsMessage), SharedSettingsScreen.biometricsMessageKey),
-                ),
-            ]),
+            _bordered([BiometricsSwitch(usesBiometrics: session.usesBiometrics, message: _biometricsMessage, onChanged: _setBiometrics)]),
             _row(
               SharedSettingsScreen.emailsKey,
               words.emailsTitle,
