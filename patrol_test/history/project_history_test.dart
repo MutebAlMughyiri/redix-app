@@ -53,7 +53,8 @@ void main() {
       final nextPageFirst = (await Given.history(manager, 'history?before=${firstPage.last['id']}')).first['id'] as int;
       await $.fromTheHome(manager, HomeScreen.projectHistoryKey(manager.projectId));
       expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsNothing);
-      await $.goTo($(ProjectHistoryScreen.lineKey(nextPageFirst)));
+      // Dragged slowly, since a quick drag flings the list past lines it never builds (redix-api #232 R12).
+      await $(ProjectHistoryScreen.lineKey(nextPageFirst)).scrollTo(view: $.scrolledList, step: 300, maxScrolls: 30, dragDuration: const Duration(milliseconds: 600));
       expect($(ProjectHistoryScreen.lineKey(nextPageFirst)), findsOneWidget);
     });
 

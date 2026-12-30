@@ -21,7 +21,7 @@
 
 | Rule | Code | Test |
 | --- | --- | --- |
-| AC-22.1, R1, R2, R3, R15: the home lists the project's latest five by anyone under القيود, someone else's saying who entered it; it counts none of mine waiting or rejected (the owner, 7 Nov 2026) | `LatestEntries`, `EntryCard` | `entries_test.dart`: AC-22.1, R1, R2, R3, R15 |
+| AC-22.1, R1, R2, R3, R15: the home lists the project's latest by anyone under القيود, as many as the person's number of rows, ten at first (redix-api #235 R9, R11), someone else's saying who entered it; it counts none of mine waiting or rejected (the owner, 7 Nov 2026) | `LatestEntries`, `EntryCard` | `entries_test.dart`: AC-22.1, R1, R2, R3, R15 |
 | A row says where it stands by its frame's color alone, with no status words and no reason: teal a draft, orange waiting, red rejected, plain once approved; the entry's page says the status and the reason (the owner, 9 Nov 2026) | `EntryStatus.color`, `SwipeToRemove.side` | `entries_test.dart`: the owner, 9 Nov 2026: a row says where it stands by its frame alone |
 | While the entries are first read, the home shows a spinner under القيود, and the rows once they come | `LatestEntries`, `HomeScreen.entriesLoadingKey` | `entries_test.dart`: the home shows a spinner under القيود |
 | redix-app #105, redix-api findings row 383: the home and the Entries screen show as many entries at a time as chosen in Settings; the next page, read as the person scrolls to the end with no button (redix-api #235 R5), is only the page after the last entry shown, and a read of the list asks every page shown, so coming back keeps what showed, at the count chosen meanwhile | `NewestEntries`, `NextPageRow` | `home/newest_entries_test.dart`: R2, R5, R4; `entries_test.dart`: redix-app #104 |

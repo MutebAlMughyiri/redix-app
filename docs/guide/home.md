@@ -9,7 +9,7 @@
 **What it is for:** one project, and what your roles let you do there. Its start date, status, units and description are in **[More info](projects.md#more-info)**, one of its buttons.
 **Who sees it:** everyone with access to that project. Open it by tapping the project on the [project list](projects.md).
 
-Under **Entries** the home lists the project's latest five entries, by anyone, each saying whether it waits for approval or was rejected; an approved one says nothing. The search beside the heading finds any entry ([Entries](entries.md)). **[إضافة قيد](add-expense.md)** is at the bottom, while the project runs: one button for a purchase and a [contractor payment](contractor-payment.md) alike, gray for anyone who does not enter expenses.
+Under **Entries** the home lists the project's latest entries, by anyone, ten at first or your **Number of rows** in **Settings**, each saying whether it waits for approval or was rejected; an approved one says nothing. The search beside the heading finds any entry ([Entries](entries.md)). **[إضافة قيد](add-expense.md)** is at the bottom, while the project runs: one button for a purchase and a [contractor payment](contractor-payment.md) alike, gray for anyone who does not enter expenses.
 
 Everyone sees **[Accounts](accounts.md)**, **[Suppliers](suppliers.md)** and **[Contracts](contracts.md)** there. Whoever does the project's finance also sees **[Payment methods](payment-methods.md)**; main categories, items and columns are set up on REDIX's web site. The project's own buttons follow: **More info**, **My permissions**, which shows what you may do in the project, ticked, without changing it, **Users** for whoever manages them, and **[Load the project file](project-file.md)**, for the manager, until the project holds an entry.
 
@@ -34,7 +34,7 @@ Whoever does the project's finance renames the project, adds, renames and delete
 **الغرض:** مشروع واحد، وما تتيحه لك أدوارك فيه. وتاريخ بدئه وحالته ووحداته ووصفه في **[معلومات المشروع](projects.md#more-info)**، أحد أزراره.
 **من يراها:** كل من له وصول إلى ذلك المشروع. افتحها بالضغط على المشروع في [قائمة المشاريع](projects.md).
 
-وتحت **القيود** تعرض الرئيسية آخر خمسة قيود في المشروع، من أي شخص، ويقول كل قيد إن كان بانتظار الاعتماد أو مرفوضاً؛ والمعتمد لا يقول شيئاً. ويجد زر البحث بجانب العنوان أي قيد ([القيود](entries.md)). و**[إضافة قيد](add-expense.md)** في الأسفل ما دام المشروع جارياً، زراً واحداً للشراء و[دفعة المقاول](contractor-payment.md) معاً، ويظهر رمادياً لمن لا يُدخل المصروفات.
+وتحت **القيود** تعرض الرئيسية آخر القيود في المشروع، من أي شخص، عشرة في البداية أو بعدد **عدد الصفوف** في **الإعدادات**، ويقول كل قيد إن كان بانتظار الاعتماد أو مرفوضاً؛ والمعتمد لا يقول شيئاً. ويجد زر البحث بجانب العنوان أي قيد ([القيود](entries.md)). و**[إضافة قيد](add-expense.md)** في الأسفل ما دام المشروع جارياً، زراً واحداً للشراء و[دفعة المقاول](contractor-payment.md) معاً، ويظهر رمادياً لمن لا يُدخل المصروفات.
 
 ويرى فيها الجميع **[الحسابات](accounts.md)** و**[الموردين](suppliers.md)** و**[العقود](contracts.md)**. ويرى من يتولى مالية المشروع أيضاً **[طرق الدفع](payment-methods.md)**؛ أما التصنيفات الرئيسية والبنود والأعمدة فتُعدّ في موقع REDIX على الويب. وتليها أزرار المشروع نفسه: **معلومات المشروع**، و**صلاحياتي** التي تعرض ما تستطيعه في المشروع محدداً دون تغييره، و**المستخدمون** لمن يديرهم، و**[تحميل ملف المشروع](project-file.md)** للمدير ما دام المشروع بلا قيود.
 

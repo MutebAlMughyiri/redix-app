@@ -47,14 +47,16 @@ void main() {
       await $.reach($(AddEntryKeys.changeKey));
     });
 
-    phoneCase('AC-22.1: the home lists the project\'s latest five, by anyone', ($) async {
+    phoneCase('AC-22.1: the home lists the project\'s latest ten, by anyone', ($) async {
       final manager = await Given.manager();
       final account = await Given.account(manager);
-      final entries = [for (var i = 0; i < 6; i++) await Given.entry(manager, accountId: account)];
+      final entries = [for (var i = 0; i < 11; i++) await Given.entry(manager, accountId: account)];
       final member = await Given.member(manager);
       await $.onTheHome(member);
+      // Looked for without scrolling to each, since scrolling near the end reads the next ten (redix-api #235 R5).
+      await $.reach($(EntriesScreen.rowKey(entries.last)));
       for (final entry in entries.skip(1)) {
-        await $.goTo($(EntriesScreen.rowKey(entry)));
+        expect($(EntriesScreen.rowKey(entry)), findsOneWidget);
       }
       expect($(EntriesScreen.rowKey(entries.first)), findsNothing);
     });

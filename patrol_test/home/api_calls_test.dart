@@ -46,7 +46,7 @@ void main() {
       await $.openProject(manager.projectId);
       await $.reach($(HomeScreen.entriesHeadingKey(manager.projectId)));
       final calls = await Pc.callsOf(manager.id);
-      expect(calls..sort(), ['GET /notifications', 'GET /projects/{id}/accounts/offered', 'GET /projects/{id}/entries', 'GET /projects/{id}/sync']);
+      expect(calls..sort(), ['GET /notifications/unread', 'GET /projects/{id}/accounts/offered', 'GET /projects/{id}/entries', 'GET /projects/{id}/sync']);
     });
 
     phoneCase('R3: showing the details reads the summary and what waits then, once each, and its figures show', ($) async {
