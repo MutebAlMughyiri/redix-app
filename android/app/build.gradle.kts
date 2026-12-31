@@ -15,6 +15,14 @@ plugins {
 val uploadKeyFile = rootProject.file("key.properties")
 val uploadKey = Properties().apply { if (uploadKeyFile.exists()) uploadKeyFile.inputStream().use { load(it) } }
 
+// The --dart-define values the app is built with.
+val dartDefines = (project.findProperty("dart-defines") as String? ?: "").split(",").filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .associate { it.substringBefore("=") to it.substringAfter("=") }
+
+// Patrol's own coverage, only in a run asked to measure it (PATROL_BS_COVERAGE, the owner, 31 Dec 2026, redix-app #117).
+val measuresCoverage = dartDefines["PATROL_BS_COVERAGE"] == "true"
+
 android {
     namespace = "redix"
     compileSdk = 37
@@ -26,12 +34,9 @@ android {
     }
 
     defaultConfig {
-        // The environment's config file decides the app's id, its name and its link host (redix-app #95, #83): the --dart-define values the app is built
-        // with. Without one the app is com.techdetails.redix, REDIX and redix.test, the production names; the prefix is the company's, Tech Details, as every
-        // app it publishes carries it (redix-app #118 D2).
-        val dartDefines = (project.findProperty("dart-defines") as String? ?: "").split(",").filter { it.isNotEmpty() }
-            .map { String(Base64.getDecoder().decode(it)) }
-            .associate { it.substringBefore("=") to it.substringAfter("=") }
+        // The environment's config file decides the app's id, its name and its link host (redix-app #95, #83), among the --dart-define values. Without one
+        // the app is com.techdetails.redix, REDIX and redix.test, the production names; the prefix is the company's, Tech Details, as every app it publishes
+        // carries it (redix-app #118 D2).
         applicationId = "com.techdetails.redix" + (dartDefines["APP_ID_SUFFIX"] ?: "")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -48,6 +53,11 @@ android {
         manifestPlaceholders["huaweiApp"] = dartDefines["HUAWEI_APP"] ?: ""
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // Each case's app records what it ran and Patrol's runner appends it here, a file the shell can still write after each case clears the app's data.
+        if (measuresCoverage) {
+            testInstrumentationRunnerArguments["coverage"] = "true"
+            testInstrumentationRunnerArguments["coverageFile"] = "/sdcard/Download/coverage.ec"
+        }
     }
 
     // Which build the Patrol cases run on: profile is compiled as a release is, and keeps Patrol, which Flutter leaves out of a release.
@@ -69,6 +79,10 @@ android {
     }
 
     buildTypes {
+        // The JaCoCo runtime Patrol's runner needs to append its coverage, on the build the cases run on.
+        debug {
+            enableAndroidTestCoverage = measuresCoverage
+        }
         release {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }

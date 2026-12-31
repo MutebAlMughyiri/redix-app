@@ -8,6 +8,13 @@ on:
     # 02:23 in Riyadh, off the hour, which GitHub starts latest.
     - cron: '23 23 * * *'
   workflow_dispatch:
+    inputs:
+      coverage:
+        # The share of lib's lines the cases run, measured only when asked: a report to find what no case reaches, never a floor that passes or
+        # fails the run (the owner, 31 Dec 2026). Every other run collects nothing.
+        description: Measure the share of the app the cases run
+        type: boolean
+        default: false
 
 # The machine keeps Riyadh's time, as the PC and the phones do: the emulator takes its zone from it, so its "today" is the projects' own day, which turns at 21:00 UTC.
 env:
@@ -130,8 +137,9 @@ jobs:
           # The launcher can hang once while the emulator boots, before this script runs, and its "isn't responding" dialog then stays for the whole
           # run, taking the Back presses and covering the phone's screens (row 268). hide_error_dialogs keeps any later one away, and stopping the
           # launcher closes one already shown; it starts again by itself.
-          # Patrol measures no coverage (the owner, 31 Dec 2026): every case runs, and a failure is found and fixed. Its --coverage made each case wait at
-          # its end for the CLI to collect it, which held four jobs to their 75-minute limit (redix-api findings row 739).
+          # In a run asked to measure coverage, the app records its own (PATROL_BS_COVERAGE) into the file build.gradle.kts names, which is pulled from
+          # the phone once every case passed and turned into the group's lcov. Patrol's --coverage is never used: it made each case wait at its end for
+          # the CLI to collect it, which held four jobs to their 75-minute limit (redix-api findings row 739).
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell am force-stop com.google.android.apps.nexuslauncher
@@ -139,7 +147,15 @@ jobs:
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Records "$GITHUB_WORKSPACE/redix-app/reports/run/allure-results" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" -ApiLog "$RUNNER_TEMP/api.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
-            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }}
+            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }} --dart-define=PATROL_BS_COVERAGE=${{ inputs.coverage == true }} --dart-define=PATROL_BS_COVERAGE_PACKAGES=^package:redix/
+            if [ "${{ inputs.coverage == true }}" = true ]; then adb pull /sdcard/Download/coverage.ec "$RUNNER_TEMP/coverage.ec" && patrol coverage pull --input "$RUNNER_TEMP/coverage.ec" --output coverage; fi
+      - name: What this group ran of the app, for the coverage job
+        if: inputs.coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: lcov-${{ matrix.group.name }}-${{ matrix.phone.width }}
+          path: redix-app/coverage/patrol_lcov.info
+          if-no-files-found: error
       - name: Draw the run's page
         if: always()
         run: mvn -B -q -f redix-api-automation/pom.xml compile exec:java -Dexec.args="$GITHUB_WORKSPACE/redix-app/reports"
@@ -161,5 +177,33 @@ jobs:
             redix-app/build/app/reports/androidTests
             redix-app/patrol_test/screenshots
             ${{ runner.temp }}/api.log
+          if-no-files-found: ignore
+
+  coverage:
+    # In a run asked to measure it, once every group passed, since a partial run would show less: the share of lib's hand-written lines that
+    # Patrol's groups and the widget tests run together, as a report with no floor (the owner, 31 Dec 2026, redix-app #117).
+    needs: patrol
+    if: inputs.coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+      - run: flutter pub get
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: lcov-*
+          path: ${{ runner.temp }}/lcov
+      - name: The share of the app the tests ran
+        run: pwsh -NoProfile -File tool/coverage.ps1 -Patrol "$RUNNER_TEMP/lcov"
+      - if: always()
+        run: cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/report
           if-no-files-found: ignore
 
