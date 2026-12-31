@@ -10,6 +10,7 @@ import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../ui/amount_line.dart';
 import '../ui/api_object_body.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
 import '../ui/refusal_text.dart';
@@ -182,16 +183,16 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
               onYear: (year) => setState(() => _year = year),
               onQuarter: _show,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppGap.medium),
             PickerField(
               key: VatStatementScreen.fromKey,
               label: words.vatFrom,
               value: formatDate(_period.$1),
               onTap: () => _pick(_period.$1, DateTime(widget.project.startDate.year), (day) => (day, _period.$2.isBefore(day) ? day : _period.$2)),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppGap.small),
             PickerField(key: VatStatementScreen.toKey, label: words.vatTo, value: formatDate(_period.$2), onTap: () => _pick(_period.$2, _period.$1, (day) => (_period.$1, day))),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppGap.medium),
             ApiObjectBody(object: _statement, builder: (statement) => _statementOf(statement, words)),
           ],
         ],

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../naming.dart';
 import '../projects/member_picker.dart';
 import '../projects/members.dart';
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
@@ -81,7 +82,7 @@ class _AccountDialogState extends State<AccountDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppGap.small),
         ],
         TextField(
           key: AccountsScreen.accountNameKey,
@@ -89,7 +90,7 @@ class _AccountDialogState extends State<AccountDialog> {
           autofocus: _isNew,
           decoration: InputDecoration(labelText: words.accountsName),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         MemberPicker(
           key: AccountsScreen.custodianKey,
           members: widget.members,

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../projects/project.dart';
 import '../config/app_config.dart';
 import '../auth/permission.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
@@ -117,22 +118,22 @@ class _NewUserScreenState extends State<NewUserScreen> {
             children: [
               if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: NewUserScreen.messageKey),
               TextField(key: NewUserScreen.emailKey, controller: _email, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: field(words.usersEmail)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               TextField(
                 key: NewUserScreen.nameKey,
                 controller: _name,
                 decoration: field(words.usersName, helper: words.usersNameHint),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               TextField(
                 key: NewUserScreen.roleNameKey,
                 controller: _roleName,
                 enabled: widget.project.may(Permission.nameRoles),
                 decoration: field(words.usersRoleName, helper: widget.project.lacking(Permission.nameRoles, words)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               HoldingTicks(
                 project: widget.project,
                 keyOf: NewUserScreen.permissionKey,
@@ -142,7 +143,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 tables: widget.tables,
                 change: setState,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppGap.larger),
               ActOnce(
                 builder: (once) => FilledButton(
                   key: NewUserScreen.submitKey,

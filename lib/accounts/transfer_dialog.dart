@@ -9,6 +9,7 @@ import '../expenses/entry_date.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
@@ -117,16 +118,16 @@ class _TransferDialogState extends State<TransferDialog> {
           padding: const EdgeInsetsDirectional.only(top: 4, start: 12),
           child: Text(words.transfersBalanceNow.fill([formatMoney(_from.balance)]), key: TransferDialog.balanceNowKey, style: Theme.of(context).textTheme.bodySmall),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         _picker(TransferDialog.toKey, words.transfersTo, _to, _active.where((account) => account.id != _from.id), (to) => setState(() => _to = to)),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: TransferDialog.amountKey,
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: words.transfersAmount),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         PickerField(
           key: TransferDialog.dateKey,
           label: words.transfersDate,
@@ -136,7 +137,7 @@ class _TransferDialogState extends State<TransferDialog> {
             setState(() => _date = date);
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(key: TransferDialog.notesKey, controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: words.transfersNotes)),
       ],
     );

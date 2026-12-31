@@ -7,6 +7,7 @@ import '../auth/permission.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../ui/api_list_body.dart';
+import '../ui/app_gap.dart';
 import '../ui/messages.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
@@ -85,7 +86,7 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
               children: [
                 Text(user.displayName, key: UserPermissionsScreen.nameKey, style: theme.textTheme.titleMedium),
                 Text(partsLine([words.permissionsHint, granting, widget.project.refusal(Permission.removeUsers, words)]), key: UserPermissionsScreen.hintKey, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppGap.medium),
                 PermissionTicks(
                   keyOf: UserPermissionsScreen.permissionKey,
                   holds: user.holds,

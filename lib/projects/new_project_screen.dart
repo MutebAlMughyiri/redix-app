@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../config/app_config.dart';
 import '../format/date_format.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
@@ -111,7 +112,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 controller: _name,
                 decoration: InputDecoration(labelText: words.projectsName),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               TextField(
                 key: NewProjectScreen.descriptionKey,
                 controller: _description,
@@ -120,9 +121,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 maxLength: config.fieldLengthOf(Limit.projectDescription),
                 decoration: InputDecoration(labelText: words.projectsDescription),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               PickerField(key: NewProjectScreen.startDateKey, label: words.projectsStartDate, value: formatDate(_startDate), onTap: _pickStartDate),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppGap.larger),
               TypedNames(
                 names: _units,
                 heading: words.projectsUnits,
@@ -134,7 +135,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 rowKey: NewProjectScreen.unitKey,
                 onChanged: () => setState(() {}),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppGap.larger),
               ActOnce(builder: (once) => FilledButton(
                 key: NewProjectScreen.submitKey,
                 onPressed: once(_create),

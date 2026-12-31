@@ -8,6 +8,7 @@ import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../ui/api_object_body.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
 import '../words/words.dart';
@@ -103,7 +104,7 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(partsLine(['${words.reportsReportNumber} ${report.number}', formatDate(widget.project.clockOf(report.issuedAt))]), key: PeriodicReportScreen.titleKey, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: ReportFileButtons(

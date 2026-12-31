@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../config/app_config.dart';
 import '../format/parts_line.dart';
@@ -59,7 +60,7 @@ class HoldingTicks extends StatelessWidget {
       children: [
         Text(words.permissionsTitle, key: headingKey, style: Theme.of(context).textTheme.titleMedium),
         if (granting.isNotEmpty) Text(granting, key: headingKey.subtitle, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         PermissionTicks(
           keyOf: keyOf,
           holds: ticked.contains,

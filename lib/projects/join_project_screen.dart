@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../ui/act_once.dart';
+import '../ui/app_gap.dart';
 import '../ui/form_button_style.dart';
 import '../ui/form_error.dart';
 import '../ui/messages.dart';
@@ -87,9 +88,9 @@ class _JoinProjectScreenState extends State<JoinProjectScreen> {
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(labelText: words.joinProjectProjectId),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppGap.small),
               Text(words.joinProjectHint, key: JoinProjectScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppGap.larger),
               ActOnce(
                 builder: (once) => FilledButton(
                   key: JoinProjectScreen.sendKey,

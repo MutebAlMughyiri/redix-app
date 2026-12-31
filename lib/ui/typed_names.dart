@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'app_gap.dart';
 import 'part_keys.dart';
 import 'swipe_to_remove.dart';
 
@@ -81,7 +82,7 @@ class TypedNames extends StatelessWidget {
           },
           child: ListTile(key: rowKey(number), contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 16), title: Text(name, key: rowKey(number).title)),
         ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppGap.medium),
       TextField(
         key: fieldKey,
         controller: names.field,

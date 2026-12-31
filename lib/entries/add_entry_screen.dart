@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../ui/app_gap.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -370,7 +371,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             if (_reading && !_row.isNone) _standing(words),
             IgnorePointer(ignoring: _reading, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _entryFields(words))),
             if (_reading) ..._files(words),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppGap.large),
             if (!_reading) _formActions(words) else if (!_row.isNone)
               OpenedEntryActions(project: widget.project, approvals: widget.approvals, opened: _opened, restore: widget.restore, readAgain: widget.readAgain, description: _form.description, onEdit: () => setState(() => _reading = false)),
           ],

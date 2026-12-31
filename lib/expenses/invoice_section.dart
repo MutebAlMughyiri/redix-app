@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/permission.dart';
 import '../attachments/picked_file.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../words/words.dart';
 import '../entries/add_entry_keys.dart';
 import '../ui/part_keys.dart';
@@ -49,7 +50,7 @@ class InvoiceSection extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (!file.isNone) ...[Icon(Icons.picture_as_pdf_outlined, key: AddEntryKeys.invoiceNameKey.icon), const SizedBox(height: 4)],
+          if (!file.isNone) ...[Icon(Icons.picture_as_pdf_outlined, key: AddEntryKeys.invoiceNameKey.icon), const SizedBox(height: AppGap.tiny)],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(file.isNone ? emptyLabel : file.name, key: AddEntryKeys.invoiceNameKey, style: theme.textTheme.bodySmall, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
@@ -78,7 +79,7 @@ class InvoiceSection extends StatelessWidget {
                 child: ClipRRect(borderRadius: BorderRadius.circular(12), child: _preview(context, words)),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppGap.medium),
             if (isReading)
               const Spacer(flex: 2)
             else
@@ -88,7 +89,7 @@ class InvoiceSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     reasonedButton(OutlinedButton.new, AddEntryKeys.cameraKey, file.isNone ? words.attachmentsTakePhoto : words.attachmentsRetake, onCamera, reason: attaching),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppGap.small),
                     reasonedButton(OutlinedButton.new, AddEntryKeys.filesKey, words.attachmentsPickFile, onFiles, reason: attaching),
                   ],
                 ),
@@ -96,7 +97,7 @@ class InvoiceSection extends StatelessWidget {
           ],
         ),
         if (message.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppGap.small),
           refusalText(context, words.text(message), AddEntryKeys.invoiceMessageKey),
         ],
       ],

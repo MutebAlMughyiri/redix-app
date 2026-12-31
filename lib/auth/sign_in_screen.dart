@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../ui/app_gap.dart';
 import 'dart:async';
 
 import '../ui/form_error.dart';
@@ -140,7 +141,7 @@ class _SignInScreenState extends State<SignInScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitch(language: widget.language)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ClipRRect(
@@ -148,11 +149,11 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: Image.asset('assets/icon/icon.png', key: SignInScreen.logoKey, height: 72, cacheHeight: (72 * MediaQuery.devicePixelRatioOf(context)).round()),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               Text(words.appTitle, key: SignInScreen.titleKey, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppGap.small),
               Text(words.signInHint, key: SignInScreen.hintKey, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppGap.largest),
               ListenableBuilder(
                 listenable: widget.session,
                 builder: (context, _) {
@@ -161,14 +162,14 @@ class _SignInScreenState extends State<SignInScreen> {
                 },
               ),
               LoginField(login: _login, session: widget.session, onSubmitted: () => once(_sendCode)?.call(), onUnlock: _unlock),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppGap.larger),
               FilledButton(
                 key: SignInScreen.sendCodeKey,
                 onPressed: once(_sendCode),
                 style: formButtonStyle,
                 child: Text(words.signInSendCode, key: SignInScreen.sendCodeKey.label),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppGap.medium),
               const SignInAgreement(),
               GoogleSignInButton(signIn: widget.signIn),
             ],

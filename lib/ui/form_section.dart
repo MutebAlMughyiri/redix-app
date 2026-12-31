@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'app_gap.dart';
 import 'part_keys.dart';
 
 /// One section of a long form: its [children] on a card, evenly spaced.
@@ -22,7 +23,7 @@ class FormSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, child) in children.indexed) ...[if (index > 0) const SizedBox(height: 12), child],
+          for (final (index, child) in children.indexed) ...[if (index > 0) const SizedBox(height: AppGap.medium), child],
         ],
       ),
     ),

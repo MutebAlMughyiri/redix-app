@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/session.dart';
 import '../projects/default_project_toggle.dart';
 import '../projects/projects.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 
@@ -58,7 +59,7 @@ class _DefaultProjectSheetState extends State<DefaultProjectSheet> {
         children: [
           Text(words.sharedSettingsDefaultProject, key: DefaultProjectSheet.titleKey, style: theme.textTheme.titleLarge),
           Text(words.sharedSettingsDefaultProjectHint, key: DefaultProjectSheet.hintKey, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppGap.small),
           for (final project in widget.projects.all.where((project) => project.mayOpen))
             CheckboxListTile(
               key: DefaultProjectSheet.optionKey(project.id),

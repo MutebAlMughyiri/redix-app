@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/permission.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../ui/bottom_button.dart';
 import '../ui/messages.dart';
 import '../ui/one_field_dialog.dart';
@@ -98,7 +99,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Text(words.permissionRequestsHint, key: PermissionRequestScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppGap.medium),
           PermissionTicks(
             keyOf: PermissionRequestScreen.permissionKey,
             holds: _wanted.contains,

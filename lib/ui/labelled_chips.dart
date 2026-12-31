@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'app_gap.dart';
 import 'part_keys.dart';
 
 /// A choice among a few, drawn as chips under what is being chosen.
@@ -33,7 +34,7 @@ class LabelledChips<T> extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(label, key: key.label, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: 4),
+      const SizedBox(height: AppGap.tiny),
       Wrap(
         spacing: 8,
         children: [

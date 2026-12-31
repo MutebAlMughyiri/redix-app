@@ -254,6 +254,7 @@ lib/
     vat_number_field.dart   Asks for a supplier's VAT number, which may stay empty, and names the supplier already holding a number that was refused
   ui/
     app_color.dart          Every color the app shows, named for what it is for (a refusal, something quiet, a card's frame, an entry waiting) and taken from the theme; the one place a color is chosen
+    app_gap.dart            Every gap between two things one under or beside the other, by its size (redix-api #230)
     act_once.dart           One action at a time: a button stays gray until its action ends, so a double tap cannot act twice
     app_theme.dart          The app's look, light and dark, grown from AppColor.seed (redix-app #87)
     app_version.dart        The installed app's version, at the foot of the sign-in screen and of Shared settings (redix-app #124)
@@ -362,6 +363,7 @@ A screen reads what it shows when it shows it, and again only after a change the
 | --- | --- |
 | No word value in the code; words come from the API | `lib/words/` |
 | No color in a screen: every color is an `AppColor`, named for what it is for and read from the theme, so a design change or a dark mode is made in one file (the owner, 9 Nov 2026) | `lib/ui/app_color.dart`; `app_color_test` fails on any other file that picks a color |
+| No gap as a number in a screen: a `SizedBox` between two things takes its height or width from `AppGap` (tiny 4, small 8, medium 12, large 16, larger 24, largest 32), so a gap changes in one file (redix-api #230, the review of 31 Dec 2026) | `lib/ui/app_gap.dart` |
 | Every element a user sees or acts on has a `Key` constant on its screen, and every label, icon, title, subtitle, card and message has one too: a part inside a keyed element takes its element's key and the part's name (`HomeScreen.accountsKey(id).label`), and a message its word (`messageKeyOf('projects.pendingEntries')`). A test finds an element by its key, never by its text or its place | Each screen, `PartKeys`, `messageKeyOf` |
 | A button that sends something goes through `ActOnce`: the first tap runs its action and the button stays gray until the action ends, so a double tap cannot act twice; buttons that must not run together share one `ActOnce` (the owner, 10 Nov 2026). `BottomButton` has it built in. A button that only opens a screen needs none, because the new screen covers it from its first frame | `lib/ui/act_once.dart`, `BottomButton` |
 | Light and dark grow from one function, `appThemeOf`, from `AppColor.seed`; Appearance in Shared settings keeps `themeMode_state`, 0 light, 1 dark and 2 the phone's (the default), in `LocalConfig`, which tells `RedixApp` so every screen redraws at once, and on the phone's Flutter redraws with the phone (redix-app #87, #97) | `lib/ui/app_theme.dart`, `LocalConfig`, `SharedSettingsScreen` |

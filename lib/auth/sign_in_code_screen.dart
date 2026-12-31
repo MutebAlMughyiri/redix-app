@@ -1,6 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import '../ui/app_gap.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -114,9 +115,9 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
                 children: [
                   Text(way.sentLine(words, widget.login), key: SignInCodeScreen.sentKey),
                   if (way == CodeWay.telegram) TelegramFirstTime(signIn: widget.signIn),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppGap.small),
                   line,
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppGap.large),
                   if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: SignInCodeScreen.messageKey),
                   TextField(
                     key: SignInCodeScreen.codeKey,
@@ -127,14 +128,14 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
                     decoration: InputDecoration(labelText: words.authCode),
                     onSubmitted: (_) => open ? once(_signIn)?.call() : null,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppGap.larger),
                   FilledButton(
                     key: SignInCodeScreen.submitKey,
                     onPressed: open ? once(_signIn) : null,
                     style: formButtonStyle,
                     child: Text(words.signInSubmit, key: SignInCodeScreen.submitKey.label),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppGap.large),
                   TextButton(
                     key: SignInCodeScreen.anotherKey,
                     onPressed: once(_sendAnother),

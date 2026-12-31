@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../words/words.dart';
 import 'supplier.dart';
@@ -70,10 +71,10 @@ class _QuickAddSupplierDialogState extends State<QuickAddSupplierDialog> {
           autofocus: true,
           decoration: InputDecoration(labelText: words.suppliersName),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         VatNumberField(controller: _vatNumber),
         if (!widget.project.may(Permission.approveSuppliers)) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppGap.small),
           Text(words.suppliersPendingHint, key: SupplierPicker.pendingHintKey, style: Theme.of(context).textTheme.bodySmall),
         ],
       ],

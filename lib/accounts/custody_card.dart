@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../format/number_format.dart';
 import '../home/home_screen.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'offered_accounts.dart';
@@ -39,7 +40,7 @@ class CustodyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(partsLine([words.accountsMyCustody, account.name]), key: HomeScreen.custodyKey(account.id).title, style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppGap.tiny),
                     Text(formatHeadlineMoney(account.balance, words), key: HomeScreen.custodyBalanceKey(account.id), style: theme.textTheme.headlineSmall),
                   ],
                 ),
