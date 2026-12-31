@@ -1,4 +1,4 @@
-# Every Patrol class, in seven groups each on its own Android emulator, against the Go API built from redix-api's branch of the same name or else its main: nightly, and whenever someone starts it from
+# Every Patrol class, in ten groups each on its own Android emulator, against the Go API built from redix-api's branch of the same name or else its main: nightly, and whenever someone starts it from
 # Actions. It runs apart from CI, which checks every push in minutes, because it takes over an hour (the owner, 18 Nov 2026). The tests stay in
 # this repo beside the widget keys they use, so a renamed key fails the app's own analysis at once.
 name: Patrol
@@ -21,24 +21,43 @@ env:
   TZ: Asia/Riyadh
 
 jobs:
+  groups:
+    # The test files of patrol_test but support and channels, in path order, cut into nine groups of about the same number of cases, each file's
+    # counted by its phoneCase lines: twenty jobs with the two widths, the most the account runs at once, where seven groups of folders ran 109
+    # to 135 cases and up to 43 minutes each (the owner, 31 Dec 2026). Every file is in exactly one group with no list to keep, and a file is
+    # never split. A group is named by its first and last folder. channels is its own group, the only one whose server has Telegram switched on
+    # for a mobile's code (redix-api #215 D11).
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.cut.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: cut
+        run: |
+          find patrol_test -name '*_test.dart' -not -path 'patrol_test/support/*' -not -path 'patrol_test/channels/*' | LC_ALL=C sort |
+            while read -r file; do echo "$(grep -c 'phoneCase(' "$file") $file"; done |
+            awk -v groups=9 '{ count[NR] = $1; file[NR] = $2; total += $1 } END {
+              for (i = 1; i <= NR; i++) {
+                group = int((sum + count[i] / 2) * groups / total); sum += count[i]; split(file[i], path, "/")
+                if (!(group in targets)) first[group] = path[2]
+                last[group] = path[2]; targets[group] = targets[group] " " file[i]
+              }
+              printf "groups=["
+              for (group = 0; group < groups; group++) if (group in targets)
+                printf "{\"name\":\"%d-%s\",\"targets\":\"%s\",\"channels\":\"none\"},", group + 1, first[group] == last[group] ? first[group] : first[group] "-to-" last[group], substr(targets[group], 2)
+              print "{\"name\":\"channels\",\"targets\":\"patrol_test/channels\",\"channels\":\"telegram\"}]"
+            }' >> "$GITHUB_OUTPUT"
+
   patrol:
-    # Seven groups of folders, each on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts
-    # ended the run after 12 of 82). Every folder of patrol_test but support is in one group. Each failed group keeps the emulator's log, the
-    # PC helper's and Patrol's own report. channels is its own group, the only one whose server has Telegram switched on for a mobile's code
-    # (redix-api #215 D11).
+    # Each group on its own emulator, so a crash ends only its own group's classes (findings row 268: one crash in Contracts ended the run after
+    # 12 of 82). Each failed group keeps the emulator's log, the PC helper's and Patrol's own report.
     # Each group runs on a phone 411 points wide, the size of the ones REDIX runs on, and on one 360 wide with the real words, the narrowest
     # AC-N03 names (findings row 21): the same Pixel 6 screen, at the density that makes it that wide.
+    needs: groups
     strategy:
       fail-fast: false
       matrix:
-        group:
-          - { name: accounts-to-documents, folders: accounts approvals auth contracts documents, channels: none }
-          - { name: channels, folders: channels, channels: telegram }
-          - { name: entries, folders: entries, channels: none }
-          - { name: history-to-sharing, folders: history home launcher notifications offline search sharing, channels: none }
-          - { name: money-reports, folders: money reports, channels: none }
-          - { name: projects, folders: projects, channels: none }
-          - { name: settings-to-users, folders: settings suppliers update users, channels: none }
+        group: ${{ fromJSON(needs.groups.outputs.groups) }}
         phone:
           - { width: 411, density: 420 }
           - { width: 360, density: 480 }
@@ -147,7 +166,7 @@ jobs:
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Records "$GITHUB_WORKSPACE/redix-app/reports/run/allure-results" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" -ApiLog "$RUNNER_TEMP/api.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
-            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }} --dart-define=PATROL_BS_COVERAGE=${{ inputs.coverage == true }} --dart-define=PATROL_BS_COVERAGE_PACKAGES=^package:redix/
+            patrol test $(for target in ${{ matrix.group.targets }}; do printf -- '--target %s ' "$target"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }} --dart-define=PATROL_BS_COVERAGE=${{ inputs.coverage == true }} --dart-define=PATROL_BS_COVERAGE_PACKAGES=^package:redix/
             if [ "${{ inputs.coverage == true }}" = true ]; then adb pull /sdcard/Download/coverage.ec "$RUNNER_TEMP/coverage.ec" && patrol coverage pull --input "$RUNNER_TEMP/coverage.ec" --output coverage; fi
       - name: What this group ran of the app, for the coverage job
         if: inputs.coverage
