@@ -56,7 +56,9 @@ class ColumnValueField extends StatelessWidget {
         onTap: () => onChooseDate(value.isEmpty ? DateTime.now() : DateTime.parse(value), (date) => onChanged(apiDate(date))),
       ),
       ColumnHolds.number || ColumnHolds.money => TextFormField(key: fieldKey, initialValue: column.holds.toSend(value), keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: decoration, onChanged: onChanged),
-      _ => TextFormField(key: fieldKey, initialValue: value, decoration: decoration, onChanged: onChanged),
+      ColumnHolds.text || ColumnHolds.toggle || ColumnHolds.entryDate || ColumnHolds.movement || ColumnHolds.entryAmount || ColumnHolds.description || ColumnHolds.supplier ||
+          ColumnHolds.account || ColumnHolds.paymentMethod || ColumnHolds.agreement || ColumnHolds.file =>
+        TextFormField(key: fieldKey, initialValue: value, decoration: decoration, onChanged: onChanged),
     };
   }
 }
