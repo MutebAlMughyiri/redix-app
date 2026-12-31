@@ -16,6 +16,7 @@ import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/screen_title.dart';
 import '../ui/messages.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'approval_card.dart';
 import 'approvals.dart';
@@ -119,9 +120,9 @@ class ApprovalsScreen extends StatefulWidget {
 }
 
 enum _Filter {
-  all(ApprovalsScreen.allKey, 'approvals.all'),
-  purchases(ApprovalsScreen.purchasesKey, 'approvals.purchases'),
-  contractorPayments(ApprovalsScreen.contractorPaymentsKey, 'approvals.contractorPayments');
+  all(ApprovalsScreen.allKey, WordKey.approvalsAll),
+  purchases(ApprovalsScreen.purchasesKey, WordKey.approvalsPurchases),
+  contractorPayments(ApprovalsScreen.contractorPaymentsKey, WordKey.approvalsContractorPayments);
 
   const _Filter(this.key, this.wordKey);
 

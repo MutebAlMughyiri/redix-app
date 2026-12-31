@@ -16,6 +16,7 @@ import '../ui/search_line.dart';
 import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import '../ui/bottom_button.dart';
 import '../ui/messages.dart';
@@ -100,7 +101,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
                 onPressed: once(() async {
                   final messenger = ScaffoldMessenger.of(context);
                   if ((await showRefusalOf(context, widget.mine.withdraw())).isEmpty) {
-                    showMessage(messenger, words, 'permissionRequests.withdrawn');
+                    showMessage(messenger, words, WordKey.permissionRequestsWithdrawn);
                   }
                 }),
                 child: Text(words.permissionRequestsWithdraw, key: MyPermissionsScreen.withdrawKey.label),

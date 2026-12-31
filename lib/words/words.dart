@@ -22,7 +22,7 @@ class Words with WordGetters {
   /// The languages the app supports, Arabic first so it is the fallback for any other phone language.
   static const languages = ['ar', 'en'];
 
-  static const _languageNames = {'ar': 'myAccount.arabic', 'en': 'myAccount.english'};
+  static const _languageNames = {'ar': WordKey.myAccountArabic, 'en': WordKey.myAccountEnglish};
   static const _keptKey = 'words';
 
   /// True when the phone has no words yet: a first start without a network.

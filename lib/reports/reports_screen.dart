@@ -16,6 +16,7 @@ import '../ui/messages.dart';
 import '../ui/next_page.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'periodic_report_screen.dart';
 import 'periodic_reports.dart';
@@ -91,7 +92,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         onConfirm: () async {
           final refusal = await widget.periodicReports.issue(next.number);
           await widget.nextReport.load();
-          showMessage(messenger, words, refusal.isEmpty ? 'reports.issued' : refusal);
+          showMessage(messenger, words, refusal.isEmpty ? WordKey.reportsIssued : refusal);
         },
       ),
     );

@@ -7,6 +7,7 @@ import '../format/number_format.dart';
 import '../naming.dart';
 import '../paged_list.dart';
 import '../users/person_rules.dart';
+import '../words/word_getters.g.dart';
 import 'supplier.dart';
 import 'supplier_search.dart';
 
@@ -54,12 +55,12 @@ class Suppliers extends PagedList<Supplier> {
   static String _refusalOf(SupplierFields fields) {
     final vatNumber = westernDigits(fields.vatNumber.trim());
     if (!isNamed(fields.name)) {
-      return 'suppliers.invalidName';
+      return WordKey.suppliersInvalidName;
     }
     if (!RegExp(r'^[0-9]*$').hasMatch(vatNumber) || config.isTooLong(vatNumber, Limit.vatNumber)) {
-      return 'suppliers.invalidVatNumber';
+      return WordKey.suppliersInvalidVatNumber;
     }
-    return isAcceptableMobile(fields.mobile) ? '' : 'suppliers.invalidMobile';
+    return isAcceptableMobile(fields.mobile) ? '' : WordKey.suppliersInvalidMobile;
   }
 
   /// Takes [supplier] out of entry; it stays in the reports.

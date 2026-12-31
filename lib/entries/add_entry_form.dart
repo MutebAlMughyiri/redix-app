@@ -13,6 +13,7 @@ import '../settings/payment_methods.dart';
 import '../structure/project_column.dart';
 import '../structure/project_columns.dart';
 import '../suppliers/supplier.dart';
+import '../words/word_getters.g.dart';
 import 'entry_tables.dart';
 import 'movement_type.dart';
 import 'saved_entry.dart';
@@ -157,26 +158,26 @@ class AddEntryForm {
   ({String refusal, String columnKey}) whatIsWrong(bool submit) {
     String keyOf(Iterable<ProjectColumn> columns) => columns.map((column) => column.key).firstOrNull ?? '';
     if (table.isNone) {
-      return (refusal: 'expenses.unknownTable', columnKey: '');
+      return (refusal: WordKey.expensesUnknownTable, columnKey: '');
     }
     if (amount.text.trim().isNotEmpty && !isMoney(amount.text)) {
-      return (refusal: 'expenses.invalidAmount', columnKey: '');
+      return (refusal: WordKey.expensesInvalidAmount, columnKey: '');
     }
     if (noAccountForMethod) {
-      return (refusal: 'expenses.accountNotOffered', columnKey: '');
+      return (refusal: WordKey.expensesAccountNotOffered, columnKey: '');
     }
     if (config.isTooLong(description.text, Limit.entryDescription)) {
-      return (refusal: 'expenses.invalidDescription', columnKey: '');
+      return (refusal: WordKey.expensesInvalidDescription, columnKey: '');
     }
     if (_typedAmount <= 0) {
-      return (refusal: 'expenses.invalidAmount', columnKey: '');
+      return (refusal: WordKey.expensesInvalidAmount, columnKey: '');
     }
     final unfit = keyOf(asked.where((column) => column.holds.isValue && !_isEmpty(column) && !column.holds.accepts(valueOf(column).trim())));
     if (unfit.isNotEmpty) {
-      return (refusal: 'expenses.invalidColumnValue', columnKey: unfit);
+      return (refusal: WordKey.expensesInvalidColumnValue, columnKey: unfit);
     }
     final empty = keyOf(asked.where((column) => submit && table.requires(column) && _isEmpty(column)));
-    return (refusal: empty.isEmpty ? '' : 'expenses.requiredColumnMissing', columnKey: empty);
+    return (refusal: empty.isEmpty ? '' : WordKey.expensesRequiredColumnMissing, columnKey: empty);
   }
 
   /// Lets go of the fields' text.

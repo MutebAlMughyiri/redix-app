@@ -9,16 +9,17 @@ import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../history/history_list.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import '../projects/project.dart';
 
 /// What a line of the approval history says was decided, each knowing its word and its icon (the owner, 12 Nov 2026).
 enum ApprovalHistoryKind {
   /// An entry was approved.
-  approved('history.entryApproved', Icons.done_all),
+  approved(WordKey.historyEntryApproved, Icons.done_all),
 
   /// An entry was rejected, with a reason.
-  rejected('history.entryRejected', Icons.close);
+  rejected(WordKey.historyEntryRejected, Icons.close);
 
   const ApprovalHistoryKind(this.wordKey, this.icon);
 

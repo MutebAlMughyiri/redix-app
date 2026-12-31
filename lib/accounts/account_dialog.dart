@@ -9,6 +9,7 @@ import '../projects/members.dart';
 import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../ui/part_keys.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'account.dart';
 import 'accounts.dart';
@@ -50,9 +51,9 @@ class _AccountDialogState extends State<AccountDialog> {
   /// nobody holds (UC-015, redix-api #107 R2); empty when nothing does.
   String get _whatIsWrong {
     if (!isNamed(_name.text)) {
-      return 'accounts.invalidName';
+      return WordKey.accountsInvalidName;
     }
-    return _type == AccountType.cashCustody && _custodianId.isEmpty ? 'accounts.custodianRequired' : '';
+    return _type == AccountType.cashCustody && _custodianId.isEmpty ? WordKey.accountsCustodianRequired : '';
   }
 
   Future<String> _save() async {

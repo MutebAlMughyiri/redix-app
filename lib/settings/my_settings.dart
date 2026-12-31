@@ -8,6 +8,7 @@ import '../auth/email_code.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../users/person_rules.dart';
+import '../words/word_getters.g.dart';
 
 /// What the signed-in person keeps of their own, as their session last said it: their name, email and mobile, how many rows each list reads and the project sign-in
 /// opens, and the way to change each, every change renewing the session so it says it (redix-api #127, #190, #235 R9, AC-37.1). All empty while nobody is signed in.
@@ -73,7 +74,7 @@ class MySettings {
   Future<String> keepNumberOfRows(String typed) async {
     final number = int.tryParse(westernDigits(typed.trim())) ?? 0;
     if (number <= 0) {
-      return 'users.invalidNumberOfRows';
+      return WordKey.usersInvalidNumberOfRows;
     }
     return _changeThenRenew(() => _session.requests.putUncounted('/me/number-of-rows', {'numberOfRows': number}), 'users');
   }

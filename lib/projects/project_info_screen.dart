@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../auth/permission.dart';
 import '../attachments/phone_files.dart';
 import '../reports/report_files.dart';
+import '../words/word_getters.g.dart';
 import 'description_section.dart';
 import 'location_line.dart';
 import 'project_file_buttons.dart';
@@ -255,7 +256,7 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final refusal = await widget.projects.describe(project, _description.text);
-    showMessage(messenger, words, refusal.isEmpty ? 'projectInfo.saved' : refusal);
+    showMessage(messenger, words, refusal.isEmpty ? WordKey.projectInfoSaved : refusal);
   }
 
   void _askToClose(Project project) {

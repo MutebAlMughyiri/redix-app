@@ -4,6 +4,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'word_getters.g.dart';
 import 'words.dart';
 
 /// The language the user chose, on the sign-in screen or in Settings (UC-004), kept on the phone; empty while the app follows the phone's language.
@@ -22,7 +23,7 @@ class AppLanguage extends ChangeNotifier {
   /// switched, otherwise the word key of why not: `myAccount.languageNeedsNetwork`.
   Future<String> choose(String language) async {
     if ((await Words.load(language)).isEmpty) {
-      return 'myAccount.languageNeedsNetwork';
+      return WordKey.myAccountLanguageNeedsNetwork;
     }
     _chosen = language;
     await (await SharedPreferences.getInstance()).setString(_preferenceKey, language);

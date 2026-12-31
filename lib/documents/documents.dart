@@ -7,6 +7,7 @@ import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../format/date_format.dart';
 import '../paged_list.dart';
+import '../words/word_getters.g.dart';
 
 /// A document kept for the project (UC-064): any file under a name, in a group when one was given.
 class Document {
@@ -67,13 +68,13 @@ class Documents extends PagedList<Document> {
   /// #107 R2): a name empty once trimmed or longer than documentNameMaxLength, a group longer than documentGroupMaxLength, a file larger than fileLimitBytes.
   Future<String> add(PickedFile file, String name, String group) async {
     if (name.trim().isEmpty || config.isTooLong(name, Limit.documentName)) {
-      return 'documents.invalidName';
+      return WordKey.documentsInvalidName;
     }
     if (config.isTooLong(group, Limit.documentGroup)) {
-      return 'documents.invalidGroup';
+      return WordKey.documentsInvalidGroup;
     }
     if (config.isTooLargeAFile(file.bytes.length)) {
-      return 'documents.fileTooLarge';
+      return WordKey.documentsFileTooLarge;
     }
     return sendFile('/projects/$projectId/documents', file.name, file.bytes, fields: {'name': name, 'group': group});
   }

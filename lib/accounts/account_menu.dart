@@ -8,6 +8,7 @@ import '../projects/members.dart';
 import '../projects/project.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'account.dart';
 import 'account_dialog.dart';
@@ -47,7 +48,7 @@ class AccountMenu extends StatelessWidget {
         confirmLabel: words.accountsDelete,
         onConfirm: () async {
           final refusal = await accounts.delete(account);
-          showMessage(messenger, words, refusal.isEmpty ? 'accounts.deleted' : refusal);
+          showMessage(messenger, words, refusal.isEmpty ? WordKey.accountsDeleted : refusal);
         },
       ),
     );

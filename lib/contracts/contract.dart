@@ -4,6 +4,7 @@
 import 'dart:math';
 
 import '../attachments/attachment.dart';
+import '../words/word_getters.g.dart';
 
 /// A contract of a project, as the API answers it. The API reckons what remains; the app only draws it.
 class Contract {
@@ -103,13 +104,13 @@ class Contract {
 /// Which contracts the screen shows, each knowing its word and which contracts it keeps.
 enum ContractFilter {
   /// Every contract.
-  all('contracts.filterAll'),
+  all(WordKey.contractsFilterAll),
 
   /// Those overrun.
-  overrun('contracts.filterOverrun'),
+  overrun(WordKey.contractsFilterOverrun),
 
   /// Those with no value set yet.
-  noValue('contracts.filterNoValue');
+  noValue(WordKey.contractsFilterNoValue);
 
   const ContractFilter(this.wordKey);
 

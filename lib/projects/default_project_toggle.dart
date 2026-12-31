@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
 import '../ui/messages.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'project.dart';
 
@@ -16,6 +17,6 @@ Future<void> toggleDefaultProject(BuildContext context, Session session, Project
   final isDefault = session.mine.defaultProjectId == project.id;
   final refusal = await showRefusalOf(context, isDefault ? session.mine.removeDefaultProject() : session.mine.setDefaultProject(project.id));
   if (refusal.isEmpty && !isDefault) {
-    showMessage(messenger, words, 'projects.defaultSet', values: [project.name]);
+    showMessage(messenger, words, WordKey.projectsDefaultSet, values: [project.name]);
   }
 }

@@ -6,6 +6,7 @@ import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
+import '../words/word_getters.g.dart';
 import 'account.dart';
 
 /// A project's accounts and cash custodies (UC-015), and the one way to change them and move money between them (redix-app #89). Each change returns an empty string
@@ -43,10 +44,10 @@ class Accounts extends ApiList<Account> {
   Future<String> transfer(String id, Account from, Account to, String typedAmount, DateTime date, String notes) async {
     final amount = parseNumber(typedAmount);
     if (!isMoney(typedAmount) || amount <= 0) {
-      return 'transfers.invalidAmount';
+      return WordKey.transfersInvalidAmount;
     }
     if (config.isTooLong(notes, Limit.transferNotes)) {
-      return 'transfers.invalidNotes';
+      return WordKey.transfersInvalidNotes;
     }
     return change(
       '/projects/$projectId/transfers',

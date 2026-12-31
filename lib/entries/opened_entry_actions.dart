@@ -13,6 +13,7 @@ import '../ui/app_color.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
 import '../ui/swipe_to_remove.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'add_entry_keys.dart';
 import 'entry_description_dialog.dart';
@@ -165,10 +166,10 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     }
     context.pop(true);
     if (!mayRestore) {
-      showMessage(messenger, words, 'swipe.removed');
+      showMessage(messenger, words, WordKey.swipeRemoved);
       return;
     }
-    showMessage(messenger, words, 'swipe.removed', actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
+    showMessage(messenger, words, WordKey.swipeRemoved, actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
       final undone = await restore(entry);
       if (undone.isNotEmpty) {
         showMessage(messenger, words, undone);

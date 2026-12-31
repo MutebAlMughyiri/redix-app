@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../config/app_config.dart';
 import '../users/person_rules.dart';
+import '../words/word_getters.g.dart';
 import 'email_code.dart';
 import 'session.dart';
 
@@ -31,7 +32,7 @@ class SignIn {
   /// `signIn.invalidLogin` or `signIn.noConnection`. What is neither is refused here first, as the API refuses it (redix-api #107 R2).
   Future<String> askForCode(String login, String language) async {
     if (!isLogin(login)) {
-      return 'signIn.invalidLogin';
+      return WordKey.signInInvalidLogin;
     }
     return _session.requests.sent('Code not asked', 'signIn', () => _session.requests.postSignedOut('/auth/sign-in-code', {'login': loginAsSent(login)}, language),
         (response) async {
@@ -82,7 +83,7 @@ class SignIn {
 
   Future<String> _tradeGoogleCode(String code, String verifier, String install, String language) async {
     if (verifier.isEmpty || code.isEmpty) {
-      return 'signIn.googleFailed';
+      return WordKey.signInGoogleFailed;
     }
     return _session.requests.sent('Google sign-in not finished', 'signIn',
         () => _session.requests.postSignedOut('/auth/google/finish', {'code': code, 'verifier': verifier, 'install': install}, language), _session.openFrom);

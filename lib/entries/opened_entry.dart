@@ -4,6 +4,7 @@
 import '../api_object.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../words/word_getters.g.dart';
 import 'entry_row.dart';
 
 /// The entry a screen opened, as the lists show it, read by its id (findings row 201): where it stands and what can be done to it, whichever list opened it and whether that
@@ -32,7 +33,7 @@ class OpenedEntry extends ApiObject<EntryRow> {
   /// kept, otherwise the word key of the refusal under expenses, as the entry's form words it, one longer than an entry keeps refused here first
   /// (redix-api findings row 725).
   Future<String> describe(String description) async => config.isTooLong(description, Limit.entryDescription)
-      ? 'expenses.invalidDescription'
+      ? WordKey.expensesInvalidDescription
       : await put('/projects/$projectId/entries/${value.id}/description', {'description': description}, wordPrefix: 'expenses');
 
   static EntryRow _rowOf(Object? json) => EntryRow.fromJson(json! as Map<String, dynamic>);

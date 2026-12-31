@@ -14,6 +14,7 @@ import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'join_request_screen.dart';
 import 'joiners.dart';
@@ -63,7 +64,7 @@ class JoinRequestsScreen extends StatefulWidget {
         onSend: (reason) async {
           final refusal = await joiners.reject(joiner, reason);
           if (refusal.isEmpty) {
-            showMessage(messenger, words, 'joinRequest.rejected', values: [joiner.displayName]);
+            showMessage(messenger, words, WordKey.joinRequestRejected, values: [joiner.displayName]);
           }
           return refusal;
         },

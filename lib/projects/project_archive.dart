@@ -12,6 +12,7 @@ import '../ui/busy.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'projects.dart';
@@ -128,7 +129,7 @@ Future<void> _retrieve(BuildContext context, Project project, Projects projects,
   final answer = await whileBusy(context, projects.retrieve(project, file));
   final retrieved = answer.retrieval;
   if (answer.refusal.isEmpty) {
-    showMessage(messenger, words, 'projects.retrieveDone', values: [retrieved.whenIn(project), '${retrieved.after[ArchivePart.entries]}']);
+    showMessage(messenger, words, WordKey.projectsRetrieveDone, values: [retrieved.whenIn(project), '${retrieved.after[ArchivePart.entries]}']);
   } else {
     showMessage(messenger, words, answer.refusal, values: [retrieved.project]);
   }

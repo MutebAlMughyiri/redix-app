@@ -4,6 +4,7 @@
 import '../api_list.dart';
 import '../auth/session.dart';
 import '../naming.dart';
+import '../words/word_getters.g.dart';
 import 'payment_method.dart';
 
 /// A project's payment methods (UC-014), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
@@ -35,9 +36,9 @@ class PaymentMethods extends ApiList<PaymentMethod> {
   /// [holdsAccounts] (redix-app #109 R10); empty when it can.
   static String _refusalOf(String name, Set<String> accountIds, bool holdsAccounts) {
     if (!isNamed(name)) {
-      return 'paymentMethods.invalidName';
+      return WordKey.paymentMethodsInvalidName;
     }
-    return accountIds.isEmpty && holdsAccounts ? 'paymentMethods.paysFromNothing' : '';
+    return accountIds.isEmpty && holdsAccounts ? WordKey.paymentMethodsPaysFromNothing : '';
   }
 
   /// Takes [method] out of entry; it stays on the entries that used it.

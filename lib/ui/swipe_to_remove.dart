@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'act_once.dart';
 import 'app_color.dart';
@@ -103,7 +104,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> {
       return;
     }
     if (undo != SwipeToRemove.noUndo) {
-      showMessage(messenger, words, 'swipe.removed', actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
+      showMessage(messenger, words, WordKey.swipeRemoved, actionLabel: words.commonUndo, duration: SwipeToRemove.undoTime, onAction: () async {
         final undone = await undo();
         if (undone.isNotEmpty) {
           showMessage(messenger, words, undone);

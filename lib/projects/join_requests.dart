@@ -4,6 +4,7 @@
 import '../auth/session.dart';
 import '../paged_list.dart';
 import '../users/permission_requests.dart';
+import '../words/word_getters.g.dart';
 
 /// A person's request to join a project they know only by its UUID (UC-075, redix-api #202 D4): waiting, or rejected and why. It names no project
 /// before approval; approved, the project itself takes its place in their list (G5).
@@ -46,7 +47,7 @@ class JoinRequests extends PagedList<JoinRequest> {
 
   /// Asks to join the project whose UUID is [typed] (R1), replacing a request waiting there (R12). Returns an empty string once asked, otherwise the
   /// word key of the refusal, a UUID out of shape refused here first (R16).
-  Future<String> ask(String typed) async => isProjectId(typed) ? await change('/join-requests', {'projectId': typed.trim()}) : 'joinProject.invalidProjectId';
+  Future<String> ask(String typed) async => isProjectId(typed) ? await change('/join-requests', {'projectId': typed.trim()}) : WordKey.joinProjectInvalidProjectId;
 
   /// Withdraws [request] while it waits, or dismisses it once rejected (D4); answers as [ask] does.
   Future<String> remove(JoinRequest request) => deleteAt('/join-requests/${request.id}');

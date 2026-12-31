@@ -5,6 +5,7 @@ import '../api_list.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../auth/permission.dart';
+import '../words/word_getters.g.dart';
 import 'holding_ticks.dart';
 import 'person_rules.dart';
 import 'user.dart';
@@ -21,7 +22,7 @@ class Users extends ApiList<User> {
   /// [unseenTableIds] (redix-api #106), called [roleName] there; [displayName] and [mobile] are kept for a new person, neither required.
   /// What the API would refuse is refused here first, in its order: the role name, then the details and the email (redix-api #107 R2).
   Future<String> create(String email, String displayName, String roleName, String mobile, Set<Permission> permissions, Set<String> unseenTableIds) async {
-    final refusal = email.trim().isEmpty ? 'users.emailRequired' : _firstOf([refusalOfRoleName(roleName), refusalOfDetails(displayName, mobile), refusalOfEmail(email)]);
+    final refusal = email.trim().isEmpty ? WordKey.usersEmailRequired : _firstOf([refusalOfRoleName(roleName), refusalOfDetails(displayName, mobile), refusalOfEmail(email)]);
     return refusal.isNotEmpty ? refusal : await change('/projects/$projectId/users', {
         'email': email,
         'displayName': displayName,

@@ -12,6 +12,7 @@ import '../config/local_config.dart';
 import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'google_sign_in_button.dart';
 import 'login_field.dart';
@@ -111,7 +112,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _unlock() async {
     final passed = await widget.session.unlock(Words.of(context));
     if (!passed && mounted) {
-      setState(() => _message = widget.session.canUnlock ? 'biometrics.failed' : 'biometrics.useCode');
+      setState(() => _message = widget.session.canUnlock ? WordKey.biometricsFailed : WordKey.biometricsUseCode);
     }
   }
 

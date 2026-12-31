@@ -12,6 +12,7 @@ import '../api.dart';
 import '../api_requests.dart';
 import '../offline/folder_store.dart';
 import '../offline/local_store.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'biometrics.dart';
 import 'permission.dart';
@@ -110,7 +111,7 @@ class Session extends ChangeNotifier {
   /// on its way at the same moment would send a replaced token and end the session (redix-api #232 R4).
   Future<String> setBiometrics({required bool on, required Words words}) async {
     if (on && !await _biometrics.turnOn(words)) {
-      return 'biometrics.notAvailable';
+      return WordKey.biometricsNotAvailable;
     }
     final changed = _renewal.then((_) => _changeBiometrics(on));
     _renewal = changed;
@@ -123,13 +124,13 @@ class Session extends ChangeNotifier {
     try {
       final response = await requests.postRenewingBy('/auth/biometrics', {'on': on}, (_) => _renewOnce());
       if (response.statusCode != 200) {
-        return 'biometrics.notChanged';
+        return WordKey.biometricsNotChanged;
       }
       await _keep(response);
       return '';
     } on Exception catch (error) {
       debugPrint('Biometrics not changed: $error');
-      return 'biometrics.notChanged';
+      return WordKey.biometricsNotChanged;
     }
   }
 
@@ -202,7 +203,7 @@ class Session extends ChangeNotifier {
         await _keep(response);
         return true;
       } else if (response.statusCode == 401) {
-        await _end('signIn.sessionExpired');
+        await _end(WordKey.signInSessionExpired);
       }
     } on Exception catch (error) {
       debugPrint('Session not renewed: $error');

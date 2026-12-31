@@ -14,6 +14,7 @@ import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'permission_requests.dart';
 
@@ -67,7 +68,7 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     if ((await showRefusalOf(context, widget.requests.approve(request))).isEmpty) {
-      showMessage(messenger, words, 'permissionRequests.approvedDone', values: [request.displayName]);
+      showMessage(messenger, words, WordKey.permissionRequestsApprovedDone, values: [request.displayName]);
     }
   }
 
@@ -84,7 +85,7 @@ class _PermissionRequestsScreenState extends State<PermissionRequestsScreen> {
         onSend: (reason) async {
           final refusal = await widget.requests.reject(request, reason);
           if (refusal.isEmpty) {
-            showMessage(messenger, words, 'permissionRequests.rejectedDone', values: [request.displayName]);
+            showMessage(messenger, words, WordKey.permissionRequestsRejectedDone, values: [request.displayName]);
           }
           return refusal;
         },

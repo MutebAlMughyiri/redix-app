@@ -5,6 +5,7 @@ import '../ui/app_gap.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../words/word_getters.g.dart';
 import 'opened_entry.dart';
 import 'package:go_router/go_router.dart';
 
@@ -273,7 +274,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Future<Recorded> _record(bool submit) async {
     final title = _form.table.label;
     final refusal = _form.asks(ColumnHolds.file) ? await whileBusy(context, _form.file.keep(widget.attachments)) : '';
-    if (refusal == 'attachments.noConnection') {
+    if (refusal == WordKey.attachmentsNoConnection) {
       return widget.recording.keep(_form.body(submit), _form.file.picked, editing: widget.editingId, title: title, details: _form.supplier.name);
     }
     if (refusal.isNotEmpty) {
@@ -297,9 +298,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       return;
     }
     if (recorded.refusal.isEmpty) {
-      final sent = recorded.wasOverrun ? 'contractorPayments.savedOverrun' : (submit ? 'expenses.sent' : 'expenses.saved');
+      final sent = recorded.wasOverrun ? WordKey.contractorPaymentsSavedOverrun : (submit ? WordKey.expensesSent : WordKey.expensesSaved);
       if (recorded.wasKept) {
-        showMessage(messenger, words, 'expenses.keptOnPhone');
+        showMessage(messenger, words, WordKey.expensesKeptOnPhone);
       } else {
         _offerShare(messenger, words, sent, _form.entryId);
       }

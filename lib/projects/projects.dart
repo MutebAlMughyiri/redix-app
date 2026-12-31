@@ -8,6 +8,7 @@ import '../attachments/picked_file.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../naming.dart';
+import '../words/word_getters.g.dart';
 import 'project.dart';
 import 'project_rules.dart';
 import 'project_file_import.dart';
@@ -48,17 +49,17 @@ class Projects extends ApiList<Project> {
   }
 
   /// Names [project] [name]. Returns an empty string once named, otherwise the word key of the refusal, a name the naming rule refuses refused here first.
-  Future<String> rename(Project project, String name) async => isNamed(name) ? await put('/projects/${project.id}', {'name': name}) : 'projects.invalidName';
+  Future<String> rename(Project project, String name) async => isNamed(name) ? await put('/projects/${project.id}', {'name': name}) : WordKey.projectsInvalidName;
 
   /// Keeps [description] as what [project] is; empty clears it. Returns an empty string once kept, otherwise the word key of the refusal, one longer than a project
   /// keeps refused here first.
   Future<String> describe(Project project, String description) async =>
-      config.isTooLong(description, Limit.projectDescription) ? 'projects.invalidDescription' : await put('/projects/${project.id}/description', {'description': description});
+      config.isTooLong(description, Limit.projectDescription) ? WordKey.projectsInvalidDescription : await put('/projects/${project.id}/description', {'description': description});
 
   /// Keeps [link] as where [project]'s real estate is; empty clears it (redix-api #194). Returns an empty string once kept, otherwise the word key of the
   /// refusal, a link the API would refuse refused here first.
   Future<String> locate(Project project, String link) async =>
-      isMapLink(link) ? await put('/projects/${project.id}/location', {'location': link}) : 'projects.invalidLocation';
+      isMapLink(link) ? await put('/projects/${project.id}/location', {'location': link}) : WordKey.projectsInvalidLocation;
 
   /// Turns «تفعيل البيع» of [project] to [sells], which shows or hides «البيع والربح» on its home and changes no figure (redix-api #229 D4). Returns an empty string once
   /// kept, otherwise the word key of the refusal.
@@ -69,14 +70,14 @@ class Projects extends ApiList<Project> {
 
   /// Names the [unit] of [project] [name]. Returns an empty string once named, otherwise the word key of the refusal, a name the naming rule refuses refused here first;
   /// one another unit holds only the API knows.
-  Future<String> renameUnit(Project project, Unit unit, String name) async => isNamed(name) ? await put('/projects/${project.id}/units/${unit.id}', {'name': name}) : 'projects.invalidName';
+  Future<String> renameUnit(Project project, Unit unit, String name) async => isNamed(name) ? await put('/projects/${project.id}/units/${unit.id}', {'name': name}) : WordKey.projectsInvalidName;
 
   /// Deletes the [unit] of [project], which nothing may use. Returns an empty string once deleted, otherwise the word key of the refusal.
   Future<String> deleteUnit(Project project, Unit unit) => deleteAt('/projects/${project.id}/units/${unit.id}');
 
   /// Adds a unit named [name] to [project]. Returns an empty string once added, otherwise the word key of the refusal, a name the naming rule refuses refused here first;
   /// one another unit holds only the API knows.
-  Future<String> addUnit(Project project, String name) async => isNamed(name) ? await change('/projects/${project.id}/units', {'name': name}) : 'projects.invalidName';
+  Future<String> addUnit(Project project, String name) async => isNamed(name) ? await change('/projects/${project.id}/units', {'name': name}) : WordKey.projectsInvalidName;
 
   /// Closes [project], which is read-only from then on. Returns an empty string once closed, otherwise the word key of the refusal.
   Future<String> close(Project project) => change('/projects/${project.id}/close', {});
@@ -97,10 +98,10 @@ class Projects extends ApiList<Project> {
   }
 
   /// Asks what retrieving the archive [file] over [project] would do, saving nothing (UC-073 AC-58.2), and answers what it came to.
-  Future<RetrievalAnswer> previewRetrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve?preview=true', file.name, file.bytes, wordPrefix: 'projects.retrieve'));
+  Future<RetrievalAnswer> previewRetrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve?preview=true', file.name, file.bytes, wordPrefix: WordKey.projectsRetrieve));
 
   /// Retrieves the archive [file] over [project] (UC-073 AC-58.3), sent as every file is, and reads the projects again; answers as [previewRetrieve] does.
-  Future<RetrievalAnswer> retrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve', file.name, file.bytes, wordPrefix: 'projects.retrieve'));
+  Future<RetrievalAnswer> retrieve(Project project, PickedFile file) => _retrieved(sendFileAnswered('/projects/${project.id}/retrieve', file.name, file.bytes, wordPrefix: WordKey.projectsRetrieve));
 
   Future<RetrievalAnswer> _retrieved(Future<ChangeAnswer> sending) async {
     final answer = await sending;

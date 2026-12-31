@@ -5,6 +5,7 @@ import '../api.dart';
 import '../api_object.dart';
 import '../auth/session.dart';
 import '../structure/category.dart';
+import '../words/word_getters.g.dart';
 
 /// One item's total (BR-02).
 class ItemTotal {
@@ -65,10 +66,10 @@ class CategoryTotal {
 /// A side of a project's figures: what came in or what went out (deep review, 9 Nov 2026).
 enum SummarySide {
   /// The revenue.
-  revenue('summary.revenue', side: Side.revenue, categoriesOf: _revenueCategories, totalOf: _revenue),
+  revenue(WordKey.summaryRevenue, side: Side.revenue, categoriesOf: _revenueCategories, totalOf: _revenue),
 
   /// The expenses.
-  expenses('summary.expenses', side: Side.expenses, categoriesOf: _expenseCategories, totalOf: _expenses);
+  expenses(WordKey.summaryExpenses, side: Side.expenses, categoriesOf: _expenseCategories, totalOf: _expenses);
 
   const SummarySide(this.wordKey, {required this.side, required this.categoriesOf, required this.totalOf});
 

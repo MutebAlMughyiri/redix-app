@@ -11,6 +11,7 @@ import '../ui/busy.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'project_file_refusals_screen.dart';
@@ -67,7 +68,7 @@ Future<ProjectFileAnswer> _answered(BuildContext context, Project project, Futur
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final answer = await whileBusy(context, answering);
-  if (answer.refusal == 'projects.loadFile.rowsRefused' && context.mounted) {
+  if (answer.refusal == WordKey.projectsLoadFileRowsRefused && context.mounted) {
     await context.push(ProjectFileRefusalsScreen.pathOf(project.id), extra: answer.refusals);
   } else if (answer.refusal.isNotEmpty) {
     showMessage(messenger, words, answer.refusal);

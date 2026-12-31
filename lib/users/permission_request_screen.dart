@@ -12,6 +12,7 @@ import '../ui/messages.dart';
 import '../ui/one_field_dialog.dart';
 import '../ui/screen_title.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'permission_requests.dart';
 import 'permission_ticks.dart';
@@ -80,7 +81,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
       ),
     );
     if (sent && mounted) {
-      showMessage(messenger, words, 'permissionRequests.sent');
+      showMessage(messenger, words, WordKey.permissionRequestsSent);
       context.pop();
     }
   }

@@ -6,6 +6,7 @@ import '../config/app_config.dart';
 import '../counts.dart';
 import '../format/number_format.dart';
 import '../paged_list.dart';
+import '../words/word_getters.g.dart';
 import 'contract.dart';
 
 /// What can change on a contract, as typed: its [name], its table's, empty for its item's own, its [value], empty while none is set, its [unitPrice] and [quantity],
@@ -59,17 +60,17 @@ class Contracts extends PagedList<Contract> {
   /// when nothing does.
   static String _refusalOf(ContractTerms terms) {
     if (!_isOptionalMoney(terms.value)) {
-      return 'contracts.invalidValue';
+      return WordKey.contractsInvalidValue;
     }
     if (!_isOptionalMoney(terms.unitPrice)) {
-      return 'contracts.invalidUnitPrice';
+      return WordKey.contractsInvalidUnitPrice;
     }
     if (!_isOptionalMoney(terms.quantity)) {
-      return 'contracts.invalidQuantity';
+      return WordKey.contractsInvalidQuantity;
     }
     return config.isTooLong(terms.name, Limit.name)
-        ? 'contracts.invalidName'
-        : (config.isTooLong(terms.notes, Limit.contractNotes) ? 'contracts.invalidNotes' : '');
+        ? WordKey.contractsInvalidName
+        : (config.isTooLong(terms.notes, Limit.contractNotes) ? WordKey.contractsInvalidNotes : '');
   }
 
   /// [typed] as the API keeps it, 0 for one left empty, which is none set (redix-api #197 R2).

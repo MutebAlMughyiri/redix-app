@@ -13,6 +13,7 @@ import '../ui/form_error.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'holding_ticks.dart';
 import 'join_requests_screen.dart';
@@ -98,7 +99,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
       return;
     }
     if (refusal.isEmpty) {
-      showMessage(messenger, words, 'joinRequest.approved', values: [joiner.displayName]);
+      showMessage(messenger, words, WordKey.joinRequestApproved, values: [joiner.displayName]);
       context.pop();
       return;
     }

@@ -10,6 +10,7 @@ import '../ui/change_dialog.dart';
 import '../ui/entry_field.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'documents.dart';
 import 'documents_screen.dart';
@@ -61,11 +62,11 @@ class _DocumentDialogState extends State<DocumentDialog> {
     final messenger = ScaffoldMessenger.of(context);
     final words = Words.of(context);
     if (_file.isNone) {
-      return 'documents.fileRequired';
+      return WordKey.documentsFileRequired;
     }
     final refusal = await whileBusy(context, widget.documents.add(_file, _name.text, _group));
     if (refusal.isEmpty) {
-      showMessage(messenger, words, 'documents.saved');
+      showMessage(messenger, words, WordKey.documentsSaved);
     }
     return refusal;
   }

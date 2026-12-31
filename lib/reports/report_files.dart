@@ -10,12 +10,13 @@ import '../auth/server_clock.dart';
 import '../ui/busy.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'report_file_buttons.dart';
 
 Future<String> _save(PhoneFiles capture, Uint8List bytes, String name, String mimeType) async {
   await capture.saveFile(bytes, name, mimeType);
-  return 'reports.downloaded';
+  return WordKey.reportsDownloaded;
 }
 
 Future<String> _share(PhoneFiles capture, Uint8List bytes, String name, String mimeType) async {
@@ -31,13 +32,13 @@ Future<String> _print(PhoneFiles capture, Uint8List bytes, String name, String m
 /// What can be done with a report's file on the phone (FR-48).
 enum FileHandling {
   /// Kept in the phone's Download folder, to be copied to a computer.
-  save('reports.save', _save),
+  save(WordKey.reportsSave, _save),
 
   /// Handed to the share sheet, for WhatsApp or email.
-  share('reports.share', _share),
+  share(WordKey.reportsShare, _share),
 
   /// Sent to the phone's printer, with a preview.
-  print('reports.print', _print);
+  print(WordKey.reportsPrint, _print);
 
   const FileHandling(this.wordKey, this.handTo);
 
@@ -51,22 +52,22 @@ enum FileHandling {
 /// A kind of file a report comes as, and what can be done with it.
 enum ReportFileKind {
   /// The PDF.
-  pdf('pdf', 'application/pdf', 'reports.pdf', Icons.picture_as_pdf_outlined, [FileHandling.save, FileHandling.share]),
+  pdf('pdf', 'application/pdf', WordKey.reportsPdf, Icons.picture_as_pdf_outlined, [FileHandling.save, FileHandling.share]),
 
   /// The workbook.
-  excel('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'reports.excel', Icons.table_chart_outlined, [FileHandling.save, FileHandling.share]),
+  excel('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', WordKey.reportsExcel, Icons.table_chart_outlined, [FileHandling.save, FileHandling.share]),
 
   /// The PDF, printed.
-  print('pdf', 'application/pdf', 'reports.print', Icons.print_outlined, [FileHandling.print]),
+  print('pdf', 'application/pdf', WordKey.reportsPrint, Icons.print_outlined, [FileHandling.print]),
 
   /// A project's tables, as a project workbook (UC-071, redix-api #199).
-  tables('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'projects.exportTables', Icons.table_rows_outlined, [FileHandling.save, FileHandling.share]),
+  tables('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', WordKey.projectsExportTables, Icons.table_rows_outlined, [FileHandling.save, FileHandling.share]),
 
   /// A project's archive (UC-073).
-  archive('json', 'application/json', 'projects.archive', Icons.archive_outlined, [FileHandling.save, FileHandling.share]),
+  archive('json', 'application/json', WordKey.projectsArchive, Icons.archive_outlined, [FileHandling.save, FileHandling.share]),
 
   /// Every file of the VAT statement's expenses, as one ZIP (the owner, 28 Dec 2026, redix-app #113).
-  vatFiles('zip', 'application/zip', 'vat.files', Icons.folder_zip_outlined, [FileHandling.save, FileHandling.share]);
+  vatFiles('zip', 'application/zip', WordKey.vatFiles, Icons.folder_zip_outlined, [FileHandling.save, FileHandling.share]);
 
   const ReportFileKind(this.extension, this.mimeType, this.wordKey, this.icon, this.handings);
 
@@ -106,12 +107,12 @@ class ReportFiles {
     try {
       final response = await _session.requests.read(path, file: true);
       if (response.statusCode != 200) {
-        return 'reports.fileFailed';
+        return WordKey.reportsFileFailed;
       }
       return await handing.handTo(_capture, response.bodyBytes, name, mimeType);
     } on Exception catch (error) {
       debugPrint('$path not handed: $error');
-      return 'reports.fileFailed';
+      return WordKey.reportsFileFailed;
     }
   }
 }

@@ -6,6 +6,8 @@ import 'dart:io' show HttpDate;
 
 import 'package:http/http.dart' as http;
 
+import 'words/word_getters.g.dart';
+
 /// The API's address, from the environment's config file: `--dart-define-from-file=config/dev.json` for automated runs, `config/qa.json` for
 /// The owner's own testing, `config/prod.json` for a release (redix-api #118). Empty when the app was built without one.
 const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
@@ -83,6 +85,6 @@ String refusalIn(http.Response response, String prefix) => response.statusCode <
 /// The word key, under [prefix], of the refusal [code]: a finished project's one sentence whatever area refused (redix-api findings row 529),
 /// `prefix.refused` for a bare status's code, which names no reason of its own, otherwise `prefix.code`.
 String refusalKeyOf(String code, String prefix) {
-  if (code == 'projectFinished') return 'projects.projectFinished';
+  if (code == 'projectFinished') return WordKey.projectsProjectFinished;
   return '$prefix.${statusCodes.contains(code) ? 'refused' : code}';
 }

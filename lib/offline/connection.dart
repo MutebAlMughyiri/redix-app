@@ -3,6 +3,8 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../words/word_getters.g.dart';
+
 /// Whether the API answers, as the last request found, and the oldest copy shown since it stopped answering, which the line over every screen says (redix-app #93 R5,
 /// R6, R11). Kept in memory only: a new start finds out again.
 class Connection extends ChangeNotifier {
@@ -21,7 +23,7 @@ class Connection extends ChangeNotifier {
   bool get hasShownACopy => _oldestCopy != _none;
 
   /// The word key said when the API answered but what it answered could not be read: a body that is not JSON, or one in a shape this version does not read.
-  static const answerNotReadKey = 'common.answerNotRead';
+  static const answerNotReadKey = WordKey.commonAnswerNotRead;
 
   /// The word key of why a call to the API failed: [unreached], the caller's word asking to check the network, while the last request got no answer at all, and
   /// [answerNotReadKey] once it answered, since then the network is not what failed (R10; the owner, 29 Dec 2026). The one place the two are told apart.

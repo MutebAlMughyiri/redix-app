@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../words/word_getters.g.dart';
 import 'picked_file.dart';
 import '../config/app_config.dart';
 import 'picture_compression.dart';
@@ -31,7 +32,7 @@ class PhoneFiles {
       return await _kept(PickedFile.read(file.uri.pathSegments.last, file.path, await file.readAsBytes()));
     } on Exception catch (error) {
       debugPrint('Camera not opened: $error');
-      return PickedFile.failed('attachments.cameraFailed');
+      return PickedFile.failed(WordKey.attachmentsCameraFailed);
     }
   }
 
@@ -99,7 +100,7 @@ class PhoneFiles {
       return PickedFile.read(picked.name, picked.path ?? '', await picked.readAsBytes());
     } on Exception catch (error) {
       debugPrint('File not read: $error');
-      return PickedFile.failed('attachments.unreadable');
+      return PickedFile.failed(WordKey.attachmentsUnreadable);
     }
   }
 
@@ -113,7 +114,7 @@ class PhoneFiles {
       return await _kept(PickedFile.read(picked.name, picked.path ?? '', await picked.readAsBytes()));
     } on Exception catch (error) {
       debugPrint('File not read: $error');
-      return PickedFile.failed('attachments.unreadable');
+      return PickedFile.failed(WordKey.attachmentsUnreadable);
     }
   }
 }

@@ -5,15 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
+import '../words/word_getters.g.dart';
 
 /// The two pages the API serves to anyone, in Arabic and English (redix-api #143 R3, R4, R7): opened in the phone's browser, so the app shows
 /// the one copy the stores link to and never keeps a second.
 enum LegalPage {
   /// The privacy policy: what REDIX keeps about a person, why, where, how long, who sees it, and how to ask for its removal.
-  privacy('/privacy', 'legal.privacy'),
+  privacy('/privacy', WordKey.legalPrivacy),
 
   /// The terms of use of the app as installed.
-  terms('/terms', 'legal.terms');
+  terms('/terms', WordKey.legalTerms);
 
   const LegalPage(this.path, this.wordKey);
 

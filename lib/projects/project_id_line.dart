@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'project.dart';
 import 'project_info_screen.dart';
@@ -23,7 +24,7 @@ class ProjectIdLine extends StatelessWidget {
     final words = Words.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: project.id));
-    showMessage(messenger, words, 'projectInfo.idCopied');
+    showMessage(messenger, words, WordKey.projectInfoIdCopied);
   }
 
   @override

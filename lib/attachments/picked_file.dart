@@ -3,6 +3,7 @@
 
 import 'dart:typed_data';
 
+import '../words/word_getters.g.dart';
 import 'file_kind.dart';
 
 /// What the camera or the files gave: a file, nothing when the person went back, or why neither.
@@ -21,7 +22,7 @@ class PickedFile {
   PickedFile.failed(this.failure) : name = '', path = '', bytes = Uint8List(0), kind = FileKind.other;
 
   /// The file named [name] at [path] as it was read, holding [bytes]: one that holds nothing says it is empty, rather than counting as nothing picked (findings row 193).
-  factory PickedFile.read(String name, String path, Uint8List bytes) => bytes.isEmpty ? PickedFile.failed('attachments.fileEmpty') : PickedFile(name, path, bytes);
+  factory PickedFile.read(String name, String path, Uint8List bytes) => bytes.isEmpty ? PickedFile.failed(WordKey.attachmentsFileEmpty) : PickedFile(name, path, bytes);
 
   /// The file's name.
   final String name;

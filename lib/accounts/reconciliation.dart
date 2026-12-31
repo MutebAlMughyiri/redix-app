@@ -5,6 +5,7 @@ import '../api_object.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
+import '../words/word_getters.g.dart';
 
 /// One account against the books.
 class ReconciliationBalance {
@@ -89,7 +90,7 @@ class Reconciliations extends ApiObject<ReconciliationFigures> {
   /// number or has more than two decimals is refused here first, as the API refuses it (FR-24, redix-api #107 R2).
   Future<String> enter(Map<String, String> typed) async {
     if (typed.values.any((figure) => !isMoney(figure))) {
-      return 'reconciliations.invalidAmount';
+      return WordKey.reconciliationsInvalidAmount;
     }
     return change('/projects/$projectId/reconciliations', {
       'balances': [for (final MapEntry(key: accountId, value: figure) in typed.entries) {'accountId': accountId, 'actualBalance': parseNumber(figure)}],

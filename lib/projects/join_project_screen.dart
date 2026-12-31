@@ -11,6 +11,7 @@ import '../ui/form_error.dart';
 import '../ui/messages.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'join_requests.dart';
 
@@ -61,7 +62,7 @@ class _JoinProjectScreenState extends State<JoinProjectScreen> {
       return;
     }
     if (refusal.isEmpty) {
-      showMessage(messenger, words, 'joinProject.sent');
+      showMessage(messenger, words, WordKey.joinProjectSent);
       context.pop();
       return;
     }

@@ -10,40 +10,41 @@ import '../format/date_format.dart';
 import '../format/number_format.dart';
 import '../history/history_list.dart';
 import '../words/word_fill.dart';
+import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import '../projects/project.dart';
 
 /// What a line of the account history says was done, each knowing its word, its icon and what fills the word (redix-app #89).
 enum AccountHistoryKind {
   /// An account was added.
-  accountCreated('history.accountCreated', Icons.add, _account),
+  accountCreated(WordKey.historyAccountCreated, Icons.add, _account),
 
   /// An account's name changed.
-  accountChanged('history.accountChanged', Icons.edit_outlined, _change),
+  accountChanged(WordKey.historyAccountChanged, Icons.edit_outlined, _change),
 
   /// An account was disabled.
-  accountDisabled('history.accountDisabled', Icons.block, _account),
+  accountDisabled(WordKey.historyAccountDisabled, Icons.block, _account),
 
   /// A disabled account was enabled.
-  accountEnabled('history.accountEnabled', Icons.check_circle_outline, _account),
+  accountEnabled(WordKey.historyAccountEnabled, Icons.check_circle_outline, _account),
 
   /// An account nothing named was deleted.
-  accountDeleted('history.accountDeleted', Icons.delete_outline, _account),
+  accountDeleted(WordKey.historyAccountDeleted, Icons.delete_outline, _account),
 
   /// Someone else now holds an account, or nobody does.
-  custodianChanged('history.custodianChanged', Icons.person_outline, _custodian),
+  custodianChanged(WordKey.historyCustodianChanged, Icons.person_outline, _custodian),
 
   /// Money moved between two accounts.
-  transfer('history.transfer', Icons.sync_alt, _transfer),
+  transfer(WordKey.historyTransfer, Icons.sync_alt, _transfer),
 
   /// An approved entry brought money into an account.
-  entryIn('history.entryIn', Icons.done_all, _entry),
+  entryIn(WordKey.historyEntryIn, Icons.done_all, _entry),
 
   /// An approved entry took money out of an account.
-  entryOut('history.entryOut', Icons.done_all, _entry),
+  entryOut(WordKey.historyEntryOut, Icons.done_all, _entry),
 
   /// The actual balances were counted.
-  check('history.check', Icons.balance_outlined, _check);
+  check(WordKey.historyCheck, Icons.balance_outlined, _check);
 
   const AccountHistoryKind(this.wordKey, this.icon, this._values);
 
