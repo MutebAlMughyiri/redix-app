@@ -17,6 +17,8 @@ const _phoneScreenTimeout = Duration(seconds: 30);
 const _notepadPackage = 'com.huawei.notepad';
 const _noteBody = '$_notepadPackage:id/notetext_textview';
 const _pickerRow = 'android:id/title';
+const _pickersPlaces = AndroidSelector(contentDescription: 'Show roots');
+const _downloads = AndroidSelector(resourceName: _pickerRow, text: 'Downloads');
 
 /// Keeps [bytes] as [name] in the app's own folder on the phone, the one place both the app and the PC can reach, and answers its path.
 Future<String> keptInTheAppsFolder(String name, List<int> bytes) async {
@@ -44,8 +46,7 @@ extension PhoneScreens on PatrolIntegrationTester {
     final shown = AndroidSelector(textContains: part);
     await _android.waitUntilVisible(shown, timeout: _phoneScreenTimeout);
     final text = (await _android.getNativeViews(shown)).roots.first.text ?? '';
-    await _android.pressBack();
-    await pumpAndSettle();
+    await _backOutOf(shown);
     return text;
   }
 
@@ -65,25 +66,24 @@ extension PhoneScreens on PatrolIntegrationTester {
   /// The phone's share sheet opens on a file whose name holds [namePart], and the person backs out of it. The name is found as text, which every
   /// phone's share sheet shows, whichever app draws the sheet (findings row 268: Android 15's is not the system's own).
   Future<void> shareSheetOffers(String namePart) async {
-    await _android.waitUntilVisible(AndroidSelector(textContains: namePart), timeout: _phoneScreenTimeout);
-    await _android.pressBack();
-    await pumpAndSettle();
+    final shown = AndroidSelector(textContains: namePart);
+    await _android.waitUntilVisible(shown, timeout: _phoneScreenTimeout);
+    await _backOutOf(shown);
   }
 
   /// The phone's print screen opens, and the person backs out of it. Its printer choice is found by the word printer, which every Android
   /// version's says: "Select printer" on Android 10, "Select a printer" on Android 15 (findings row 268).
   Future<void> printScreenOpens() async {
-    await _android.waitUntilVisible(const AndroidSelector(textContains: 'printer', applicationPackage: 'com.android.printspooler'), timeout: _phoneScreenTimeout);
-    await _android.pressBack();
-    await pumpAndSettle();
+    const shown = AndroidSelector(textContains: 'printer', applicationPackage: 'com.android.printspooler');
+    await _android.waitUntilVisible(shown, timeout: _phoneScreenTimeout);
+    await _backOutOf(shown);
   }
 
   /// The person taps [key] and backs out of the phone's own file picker, choosing nothing.
   Future<void> picksNothingFromThePhone(Key key) async {
     await tapToThePhone(key);
-    await _android.waitUntilVisible(const AndroidSelector(contentDescription: 'Show roots'), timeout: _phoneScreenTimeout);
-    await _android.pressBack();
-    await pumpAndSettle();
+    await _android.waitUntilVisible(_pickersPlaces, timeout: _phoneScreenTimeout);
+    await _backOutOf(_pickersPlaces);
   }
 
   /// The person taps [key] and, in the phone's own file picker, picks the file [name] holding [bytes] from Downloads.
@@ -91,8 +91,8 @@ extension PhoneScreens on PatrolIntegrationTester {
     await keptInTheAppsFolder(name, bytes);
     await Pc.copyToDownloads(name);
     await tapToThePhone(key);
-    await _android.tap(const AndroidSelector(contentDescription: 'Show roots'), timeout: _phoneScreenTimeout);
-    await _android.tap(const AndroidSelector(resourceName: _pickerRow, text: 'Downloads'), timeout: _phoneScreenTimeout);
+    await _untilThePhoneAnswers(() => _android.tap(_pickersPlaces, timeout: _phoneScreenTimeout), () => _shows(_downloads));
+    await _android.tap(_downloads, timeout: _phoneScreenTimeout);
     await _android.tap(AndroidSelector(resourceName: _pickerRow, text: name), timeout: _phoneScreenTimeout);
     await pumpAndSettle();
   }
@@ -109,6 +109,30 @@ extension PhoneScreens on PatrolIntegrationTester {
     expect(tester.binding.lifecycleState, AppLifecycleState.resumed, reason: 'the app comes back in front');
     await pumpAndSettle();
   }
+
+  /// Backs out of the phone's screen that shows [shown], back in the app.
+  Future<void> _backOutOf(AndroidSelector shown) async {
+    await _untilThePhoneAnswers(_android.pressBack, () async => !await _shows(shown));
+    await pumpAndSettle();
+  }
+
+  /// Does [act] on one of the phone's own screens until it has [answered], at most three times. A screen is in the phone's tree before its
+  /// window takes a touch or a key, and one that comes then is dropped ("No new touched window", "Dropping KEY event because there is no
+  /// focused window"), so the person does it again once five seconds have passed with nothing changed (redix-api findings row 745).
+  Future<void> _untilThePhoneAnswers(Future<void> Function() act, Future<bool> Function() answered) async {
+    for (var tries = 0; tries < 3; tries++) {
+      await act();
+      for (var wait = 0; wait < 10; wait++) {
+        if (await answered()) {
+          return;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+  }
+
+  /// Whether the phone's screen in front shows [selector].
+  Future<bool> _shows(AndroidSelector selector) async => (await _android.getNativeViews(selector)).roots.isNotEmpty;
 
   /// Waits, at most 15 seconds, while the app is in front when [resumed], or away when not.
   Future<void> _whileTheAppIs({required bool resumed}) async {

@@ -326,6 +326,7 @@ extension Steps on PatrolIntegrationTester {
   Future<void> fillAndPressDone(Key key, String text) async {
     await goTo(this(key));
     await this(key).enterText(text, hideKeyboard: false);
+    await untilTheAppHasFocus();
     await platform.mobile.sendKeyboardEnter();
     await pumpAndSettle();
     CaseRecord.current.stepOn('Type "$text" and press done in', key);
@@ -513,10 +514,18 @@ extension Steps on PatrolIntegrationTester {
     await reach(this(HomeScreen.titleKey));
   }
 
+  /// Waits, at most 30 seconds, until the app's window has the phone's focus, which a key the phone sends it needs: one sent before is dropped
+  /// (redix-api findings row 745). Flutter's Android embedding tells that focus as the app's lifecycle, resumed with it and inactive without.
+  Future<void> untilTheAppHasFocus() async {
+    await until(() => tester.binding.lifecycleState == AppLifecycleState.resumed);
+    expect(tester.binding.lifecycleState, AppLifecycleState.resumed, reason: 'the app has the phone\'s focus before the phone sends it a key');
+  }
+
   /// Goes back a screen with the phone's own back, the keyboard closed first, since while it is open back only closes it.
   Future<void> back() async {
     await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
     await pumpAndSettle();
+    await untilTheAppHasFocus();
     await platform.android.pressBack();
     await pumpAndSettle();
     CaseRecord.current.step('Back');
