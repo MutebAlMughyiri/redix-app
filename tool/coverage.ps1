@@ -26,9 +26,9 @@ try {
 }
 if ($failed) { exit $failed }
 if ($Patrol) { Copy-Item (Join-Path $Patrol '*') coverage -Recurse }
-# Each run names a file by its own machine's folders, and one file must be one line of the report.
+# Each run names a file by its own machine's folders, Patrol's by the package the phone knows it as, and one file must be one line of the report.
 $reports = Get-ChildItem coverage -Recurse -Filter *.info
-foreach ($report in $reports) { (Get-Content $report) -replace '^SF:(.*[\\/])?lib[\\/]', 'SF:lib/' | Set-Content $report }
+foreach ($report in $reports) { (Get-Content $report) -replace '^SF:((.*[\\/])?lib[\\/]|package:redix/)', 'SF:lib/' | Set-Content $report }
 dotnet tool restore | Out-Null
 dotnet tool run reportgenerator "-reports:$($reports.FullName -join ';')" "-sourcedirs:$root" '-targetdir:coverage/report' '-reporttypes:Html;TextSummary;MarkdownSummaryGithub' '-title:REDIX app' '-filefilters:-*.g.dart' | Out-Null
 $summary = Get-Content coverage/report/Summary.txt | Select-Object -First 12

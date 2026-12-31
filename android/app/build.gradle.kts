@@ -48,6 +48,10 @@ android {
         manifestPlaceholders["huaweiApp"] = dartDefines["HUAWEI_APP"] ?: ""
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // Patrol's own coverage (redix-app #117): each case's app records what it ran and Patrol's runner appends it here, a file the shell can still write
+        // after each case clears the app's data. No case waits at its end for the Patrol CLI to collect it, the wait that hung CI (redix-api findings row 739).
+        testInstrumentationRunnerArguments["coverage"] = "true"
+        testInstrumentationRunnerArguments["coverageFile"] = "/sdcard/Download/coverage.ec"
     }
 
     // Which build the Patrol cases run on: profile is compiled as a release is, and keeps Patrol, which Flutter leaves out of a release.
@@ -69,6 +73,10 @@ android {
     }
 
     buildTypes {
+        // The JaCoCo runtime Patrol's runner needs to append its coverage, on the build the cases run on.
+        debug {
+            enableAndroidTestCoverage = true
+        }
         release {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }

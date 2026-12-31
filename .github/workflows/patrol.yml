@@ -127,6 +127,8 @@ jobs:
           # The launcher can hang once while the emulator boots, before this script runs, and its "isn't responding" dialog then stays for the whole
           # run, taking the Back presses and covering the phone's screens (row 268). hide_error_dialogs keeps any later one away, and stopping the
           # launcher closes one already shown; it starts again by itself.
+          # The app records its own coverage (PATROL_BS_COVERAGE) into the file build.gradle.kts names, which is pulled from the phone once the cases end
+          # and turned into the group's lcov. Patrol's --coverage made each case wait at its end for the CLI to collect it, and hung CI (redix-api findings row 739).
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell am force-stop com.google.android.apps.nexuslauncher
@@ -134,7 +136,9 @@ jobs:
             adb reverse tcp:5010 tcp:5010 && adb reverse tcp:5011 tcp:5011
             nohup adb -s emulator-5554 logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             nohup pwsh -NoProfile -File tool/patrol_pc_helper.ps1 -Device emulator-5554 -Results "$RUNNER_TEMP/patrol-results.log" -Records "$GITHUB_WORKSPACE/redix-app/reports/run/allure-results" -Emails "$RUNNER_TEMP/emails" -Server "$RUNNER_TEMP/redix-server" -Database "$RUNNER_TEMP/RedixDev.db" -ApiLog "$RUNNER_TEMP/api.log" > "$RUNNER_TEMP/pc-helper.log" 2>&1 &
-            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --coverage --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }}
+            patrol test $(for folder in ${{ matrix.group.folders }}; do printf -- '--target patrol_test/%s ' "$folder"; done) --device emulator-5554 --dart-define-from-file=config/dev.json --dart-define=TEST_ADMIN_EMAIL=${{ env.REDIX_ADMIN_EMAIL }} --dart-define=PATROL_BS_COVERAGE=true --dart-define=PATROL_BS_COVERAGE_PACKAGES=^package:redix/
+            adb pull /sdcard/Download/coverage.ec "$RUNNER_TEMP/coverage.ec"
+            patrol coverage pull --input "$RUNNER_TEMP/coverage.ec" --output coverage
       - name: What this group ran of the app, for the coverage job
         uses: actions/upload-artifact@v7
         with:
