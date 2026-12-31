@@ -8,11 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/local_config.dart';
-import '../legal/legal_page.dart';
 import '../ui/part_keys.dart';
 import '../words/app_language.dart';
 import '../words/language_switch.dart';
 import '../words/words.dart';
+import 'google_sign_in_button.dart';
+import 'login_field.dart';
+import 'sign_in_agreement.dart';
 import 'sign_in_code_screen.dart';
 import 'session.dart';
 import 'sign_in.dart';
@@ -20,7 +22,6 @@ import '../ui/form_button_style.dart';
 import '../ui/act_once.dart';
 import '../ui/app_version.dart';
 import '../config/app_config.dart';
-import '../ui/app_color.dart';
 
 /// The sign-in screen (UC-002, تسجيل الدخول): an email or a mobile, to which a code is sent (redix-api #190 R1, R16), with a fingerprint or face beside it on a phone that uses them (UC-011, R10), and Google's smaller button under it, the second way in, where the instance offers it (R20). The language choice is at the top, so it can be read before signing in (UC-004). A refusal shows as one line.
 class SignInScreen extends StatefulWidget {
@@ -126,58 +127,6 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
-  /// The agreement line: its word cut at its places, the terms of use in {0} and the privacy policy in {1}, each a link that opens its page.
-  Widget _agreement(Words words, ThemeData theme) {
-    final pieces = words.signInAgreement.split(RegExp(r'\{\d\}'));
-    const pages = [LegalPage.terms, LegalPage.privacy];
-    return Text.rich(
-      key: SignInScreen.agreementKey,
-      style: theme.textTheme.bodySmall,
-      TextSpan(
-        children: [
-          for (final (index, piece) in pieces.indexed) ...[
-            TextSpan(text: piece),
-            if (index < pieces.length - 1 && index < pages.length)
-              WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: _link(words, theme, pages[index])),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _link(Words words, ThemeData theme, LegalPage page) => InkWell(
-    key: page.key,
-    onTap: page.open,
-    child: Text(words.text(page.wordKey), key: page.key.label, style: theme.textTheme.bodySmall?.copyWith(color: AppColor.link.of(context))),
-  );
-
-  /// «أو» and Google's button, where the instance offers it.
-  List<Widget> _google(Words words, ThemeData theme) => [
-    const SizedBox(height: 16),
-    Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(words.signInOr, key: SignInScreen.orKey, style: theme.textTheme.bodySmall),
-        ),
-        const Expanded(child: Divider()),
-      ],
-    ),
-    const SizedBox(height: 16),
-    OutlinedButton.icon(
-      key: SignInScreen.googleKey,
-      onPressed: () => widget.signIn.beginGoogleSignIn(Localizations.localeOf(context).languageCode),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: AppColor.googleSurface.of(context),
-        foregroundColor: AppColor.onGoogleSurface.of(context),
-        side: BorderSide(color: AppColor.googleEdge.of(context)),
-      ),
-      icon: Image.asset('assets/google/g.png', width: 18, height: 18),
-      label: Text(words.signInGoogle, key: SignInScreen.googleKey.label),
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
@@ -211,27 +160,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   return message.isEmpty ? const SizedBox.shrink() : FormError(text: words.text(message), textKey: SignInScreen.messageKey);
                 },
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: SignInScreen.loginKey,
-                      controller: _login,
-                      autocorrect: false,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.username],
-                      decoration: InputDecoration(labelText: words.signInEmailOrMobile),
-                      onSubmitted: (_) => once(_sendCode)?.call(),
-                    ),
-                  ),
-                  ListenableBuilder(
-                    listenable: widget.session,
-                    builder: (context, _) => widget.session.canUnlock
-                        ? IconButton(key: SignInScreen.unlockKey, icon: Icon(Icons.fingerprint, key: SignInScreen.unlockKey.icon), tooltip: words.signInFingerprint, onPressed: _unlock)
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
+              LoginField(login: _login, session: widget.session, onSubmitted: () => once(_sendCode)?.call(), onUnlock: _unlock),
               const SizedBox(height: 24),
               FilledButton(
                 key: SignInScreen.sendCodeKey,
@@ -240,11 +169,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Text(words.signInSendCode, key: SignInScreen.sendCodeKey.label),
               ),
               const SizedBox(height: 12),
-              _agreement(words, theme),
-              ListenableBuilder(
-                listenable: config,
-                builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (config.offersGoogleSignIn) ..._google(words, theme)]),
-              ),
+              const SignInAgreement(),
+              GoogleSignInButton(signIn: widget.signIn),
             ],
           ),
         ),

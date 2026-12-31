@@ -36,7 +36,4 @@ class GzippedClient extends http.BaseClient {
     }
     return _sending.send(sent);
   }
-
-  @override
-  void close() => _sending.close();
 }

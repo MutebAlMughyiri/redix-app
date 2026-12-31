@@ -17,7 +17,6 @@ import '../reports/vat_statement_screen.dart';
 import '../settings/payment_methods_screen.dart';
 import '../structure/category.dart';
 import '../suppliers/suppliers_screen.dart';
-import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
 import '../ui/reasoned_button.dart';
 import '../users/my_permissions_screen.dart';
@@ -28,6 +27,7 @@ import '../words/words.dart';
 import 'project.dart';
 import 'project_info_screen.dart';
 import 'screen_needs.dart';
+import 'settings_page_dots.dart';
 import '../format/parts_line.dart';
 
 /// Every button of the open project, each one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
@@ -102,12 +102,11 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     return MediaQuery.textScalerOf(context).scale(label.fontSize!) * label.height! * 2 + 16;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final words = Words.of(context);
+  /// Every button of the project, in their order: the four used most first.
+  List<Widget> _buttons(Words words) {
     final project = widget.project;
     final id = project.id;
-    final buttons = [
+    return [
       _button(HomeScreen.contractsKey(id), words.contractsTitle, ContractsScreen.pathOf(id), ContractsScreen.path),
       _button(HomeScreen.reportsKey(id), words.reportsTitle, ReportsScreen.pathOf(id), ReportsScreen.path),
       _button(HomeScreen.itemReportsKey(id, SummarySide.expenses), words.summaryExpenses, ItemReportsScreen.pathOf(id, SummarySide.expenses), ItemReportsScreen.path),
@@ -131,6 +130,14 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
       _button(HomeScreen.joinRequestsKey(id), words.joinRequestsTitle, JoinRequestsScreen.pathOf(id), JoinRequestsScreen.path),
       _button(HomeScreen.paymentMethodsKey(id), words.paymentMethodsTitle, PaymentMethodsScreen.pathOf(id), PaymentMethodsScreen.path),
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Words.of(context);
+    final project = widget.project;
+    final id = project.id;
+    final buttons = _buttons(words);
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(
       margin: const EdgeInsets.only(bottom: 12),
@@ -156,20 +163,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6,
-              children: [
-                for (var index = 0; index < pages.length; index++)
-                  AnimatedContainer(
-                    key: HomeScreen.settingsDotKey(id, index),
-                    duration: kThemeAnimationDuration,
-                    width: index == _page % pages.length ? 16 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(color: (index == _page % pages.length ? AppColor.brand : AppColor.frame).of(context), borderRadius: BorderRadius.circular(3)),
-                  ),
-              ],
-            ),
+            child: SettingsPageDots(projectId: id, count: pages.length, shown: _page % pages.length),
           ),
         ],
       ),

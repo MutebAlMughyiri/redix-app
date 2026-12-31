@@ -18,9 +18,9 @@
 | That it is pending approval, and its VAT number or that it has none | `SupplierPicker.detailsKey(id)` | |
 | The list's states | `ApiListBody.messageKey`, `emptyKey` | Could not read; nothing matches |
 
-The canvas (`SupplierPicker.dc.html`) heads the list "most used"; the API cannot say that until the ledger exists, so the sheet does not claim it. The canvas's new-supplier form is UC-019's quick add.
+The canvas (`SupplierPicker.dc.html`) heads the list "most used": the sheet leads with the caller's most used suppliers under that title while nothing is typed, AC-43.1 of UC-022 (`SupplierSearch.leadsWithMostUsed`, `MostUsedHeading`). The canvas's new-supplier form is UC-019's quick add.
 
-UC-020 opens the sheet from the contract's dialog, and UC-022 will open it from the expense.
+UC-020 opens the sheet from the contract's dialog, and UC-022 from Add entry's supplier field (`AddEntryScreen`, `SupplierPicker.show`).
 
 ## API calls
 
@@ -43,9 +43,3 @@ UC-020 opens the sheet from the contract's dialog, and UC-022 will open it from 
 | It fits 360 points wide in both languages (AC-N03) | `SupplierPicker` | `AC-N03` in `test/settings/account_test.dart` |
 
 The real app runs on a real phone against the real API in `patrol_test/suppliers/pick_supplier_test.dart`, one case per rule.
-
-## Left to later use cases
-
-| What | Use case |
-| --- | --- |
-| The caller's most used suppliers first, and the title that says so | UC-022 "Record a purchase expense", once entries name suppliers |
