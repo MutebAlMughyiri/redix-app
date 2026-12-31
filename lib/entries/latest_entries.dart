@@ -1,6 +1,8 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../home/home_screen.dart';
@@ -15,7 +17,8 @@ import '../ui/next_page.dart';
 import 'swipeable_entry_card.dart';
 
 /// The project's entries on its home (UC-037, redix-app #84): the newest by anyone, as many at a time as this phone shows, a spinner while they are first read, a search beside the
-/// heading, and Show more for as many again (redix-app #105). It counts nothing: each row says where it stands (the owner, 7 Nov 2026).
+/// heading, and Show more for as many again (redix-app #105), the home's one way to its next page: scrolling the home reads none, so what stands under the entries
+/// can be reached (the owner, 31 Dec 2026). It counts nothing: each row says where it stands (the owner, 7 Nov 2026).
 class LatestEntries extends StatelessWidget {
   /// The entries of [project], in [entries], calling [onOpen] with the route of what is tapped, so the home reads its figures again on coming back, and [onRemoved] once a swipe removes one (findings row 189).
   const LatestEntries({super.key, required this.project, required this.entries, required this.onOpen, required this.onRemoved});
@@ -65,6 +68,15 @@ class LatestEntries extends StatelessWidget {
             for (final (index, entry) in entries.all.indexed)
               RowStripe(index: index, child: SwipeableEntryCard(project: project, entries: entries, entry: entry, onOpen: onOpen, onRemoved: onRemoved)),
             NextPageRow(list: entries),
+            if (entries.mayHaveMore && !entries.isReadingMore && entries.moreMessage.isEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  key: HomeScreen.moreEntriesKey(project.id),
+                  onPressed: () => unawaited(entries.more()),
+                  child: Text(words.entriesShowMore, key: HomeScreen.moreEntriesKey(project.id).label),
+                ),
+              ),
           ],
         );
       },

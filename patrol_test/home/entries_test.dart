@@ -53,7 +53,6 @@ void main() {
       final entries = [for (var i = 0; i < 11; i++) await Given.entry(manager, accountId: account)];
       final member = await Given.member(manager);
       await $.onTheHome(member);
-      // Looked for without scrolling to each, since scrolling near the end reads the next ten (redix-api #235 R5).
       await $.reach($(EntriesScreen.rowKey(entries.last)));
       for (final entry in entries.skip(1)) {
         expect($(EntriesScreen.rowKey(entry)), findsOneWidget);

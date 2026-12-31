@@ -11,7 +11,7 @@ import 'entry_row.dart';
 import 'project_entries.dart';
 
 /// The newest of a project's entries, as many at a time as the person's number of rows (redix-app #105, redix-api #235 R9): the home reads only these, never the whole
-/// list, and each next page, read as the person scrolls to the end (redix-api #235 R5), is the page after the last entry shown, and no other (redix-api findings row
+/// list, and each next page, read by the home's Show more (the owner, 31 Dec 2026), is the page after the last entry shown, and no other (redix-api findings row
 /// 383). A read of the list asks for the pages shown at the number kept now, so coming back keeps what showed and a number kept in Settings applies at the next read. The one owner of reading entries a page at a time: the Entries screen's search adds its own [query]
 /// (redix-app #104).
 class NewestEntries extends ProjectEntries {
@@ -50,7 +50,7 @@ class NewestEntries extends ProjectEntries {
   }
 
   /// The most pages one read asks for: as many as the API's pageMost holds, at least one, since it answers no more, so a list read past it comes back to the most
-  /// and reads on as the person scrolls (redix-api #212 R8); as many as show before pageMost is first read.
+  /// and keeps Show more (redix-api #212 R8); as many as show before pageMost is first read.
   int get _mostPages => config.pageMost == 0 ? _pages : max(1, config.pageMost ~/ max(1, _session.mine.numberOfRows));
 
   String _pathOf(Map<String, String> page) => Uri(path: '/projects/$projectId/entries', queryParameters: {...query, ...page}).toString();

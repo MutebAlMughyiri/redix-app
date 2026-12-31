@@ -33,7 +33,7 @@ abstract class ApiList<T> extends ApiObject<List<T>> {
   @protected
   bool get lastPageFull => false;
 
-  /// True while another page may follow the items shown, which [more] reads as the person scrolls to the end (redix-api #235 R5): the last page read came full, and no
+  /// True while another page may follow the items shown, which [more] reads as the person scrolls to the end (redix-api #235 R5), or from the home's Show more: the last page read came full, and no
   /// page read after it came back empty.
   bool get mayHaveMore => lastPageFull && !_reachedEnd;
 

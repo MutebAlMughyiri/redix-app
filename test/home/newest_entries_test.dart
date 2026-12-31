@@ -14,8 +14,8 @@ import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';
 
-/// redix-app #105: the home shows the newest entries as many at a time as the person's number of rows (redix-api #235 R9), and reads as many again as the person
-/// scrolls to the end (redix-api #235 R5).
+/// redix-app #105: the home shows the newest entries as many at a time as the person's number of rows (redix-api #235 R9), and reads as many again from Show more
+/// under them, never as the home scrolls (the owner, 31 Dec 2026).
 void main() {
   /// The home of a project holding [entries] entries, for a person whose number of rows is [numberOfRows].
   Future<FakeApi> openHome(WidgetTester tester, int entries, {int numberOfRows = 10}) async {
@@ -31,6 +31,9 @@ void main() {
 
   /// How many of the entries [api] holds the home shows.
   int shown(WidgetTester tester, FakeApi api) => api.entryRows.where((entry) => find.byKey(EntriesScreen.rowKey(entry['id']! as String)).evaluate().isNotEmpty).length;
+
+  /// Taps Show more under the home's entries.
+  Future<void> showMore(WidgetTester tester, FakeApi api) => scrollAndTap(tester, api, HomeScreen.moreEntriesKey('project-0'));
 
   /// Keeps [number] as the person's number of rows, in Settings › Number of rows.
   Future<void> keepNumberOfRows(WidgetTester tester, FakeApi api, int number) async {
@@ -55,21 +58,32 @@ void main() {
     expect(api.entryReads, everyElement(7));
   });
 
-  testWidgets('R2, R5, redix-api findings row 383, #235 R5: scrolling to the end adds as many again, reading only the page after the last entry shown, until no older entry is left', (tester) async {
+  testWidgets('R2, R5, redix-api findings row 383, the owner 31 Dec 2026: Show more adds as many again, reading only the page after the last entry shown, and is gone once no older entry is left', (tester) async {
     final api = await openHome(tester, 12, numberOfRows: 5);
 
-    await scrollToEnd(tester, api);
-    await scrollToEnd(tester, api);
-    await scrollToEnd(tester, api);
+    await showMore(tester, api);
+    await showMore(tester, api);
 
     expect(shown(tester, api), 12);
     expect(api.entryReads, [5, 5, 5]);
     expect([for (final query in api.entryQueries) query['before']], [null, ['entry-7'], ['entry-2']]);
+    expect(find.byKey(HomeScreen.moreEntriesKey('project-0')), findsNothing);
+  });
+
+  testWidgets('the owner 31 Dec 2026: scrolling the home to its end reads no next page, so Show more stays under the entries and the Project settings under them', (tester) async {
+    final api = await openHome(tester, 12, numberOfRows: 5);
+
+    await scrollToEnd(tester, api);
+
+    expect(shown(tester, api), 5);
+    expect(api.entryReads, [5]);
+    expect(find.byKey(HomeScreen.moreEntriesKey('project-0')), findsOneWidget);
+    expect(find.byKey(HomeScreen.cardKey('project-0')), findsOneWidget);
   });
 
   testWidgets('R4, redix-api #235 R9: coming back to the home keeps what showed, at the number of rows kept meanwhile in Settings', (tester) async {
     final api = await openHome(tester, 30, numberOfRows: 5);
-    await scrollToEnd(tester, api);
+    await showMore(tester, api);
     expect(shown(tester, api), 10);
 
     await openSettings(tester, api);
@@ -96,7 +110,7 @@ void main() {
     final api = await openHome(tester, 12, numberOfRows: 5);
     api.online = false;
 
-    await scrollToEnd(tester, api);
+    await showMore(tester, api);
 
     expect(find.byKey(ApiListBody.retryKey), findsOneWidget);
     expect(shown(tester, api), 5);

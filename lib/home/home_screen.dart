@@ -32,7 +32,6 @@ import '../projects/screen_needs.dart';
 import '../settings/shared_settings_screen.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
-import '../ui/next_page.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import '../config/local_config.dart';
@@ -136,6 +135,9 @@ class HomeScreen extends StatefulWidget {
 
   /// The button beside the entries that searches them, in the project [id].
   static Key searchEntriesKey(String id) => Key('home.searchEntries.$id');
+
+  /// Show more, under the entries of the project [id]: as many again as show at a time (redix-app #105), the home's one way to its next page (the owner, 31 Dec 2026).
+  static Key moreEntriesKey(String id) => Key('home.moreEntries.$id');
 
   /// The pages of the Project settings of the project [id], four buttons each, swiped sideways.
   static Key settingsPagesKey(String id) => Key('home.settingsPages.$id');
@@ -302,34 +304,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () => _open(AddEntryScreen.pathOf(widget.projectId), project),
                   reason: HomeScreen._mayEnterEntries(project) ? '' : project.refusal(Permission.recordEntries, words),
                 ),
-          body: NextPageOnScroll(
-            list: widget.entries,
-            child: ApiListBody(
-              list: widget.projects,
-              emptyText: '',
-              alsoRefresh: _readAgain,
-              keeps: (project) => project.id == widget.projectId,
-              itemBuilder: (project) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  OutboxCard(outbox: widget.outbox, projectId: project.id),
-                  if (showsDetails) SummaryCard(
+          body: ApiListBody(
+            list: widget.projects,
+            emptyText: '',
+            alsoRefresh: _readAgain,
+            keeps: (project) => project.id == widget.projectId,
+            itemBuilder: (project) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutboxCard(outbox: widget.outbox, projectId: project.id),
+                if (showsDetails) SummaryCard(
+                  project: project,
+                  summary: widget.summary,
+                  waiting: widget.waiting,
+                  onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
+                  onOpen: (path) => _open(path, project),
+                ),
+                CustodyCard(accounts: widget.accounts),
+                LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
+                if (showsDetails)
+                  ProjectSettingsCard(
+                    key: HomeScreen.cardKey(project.id),
                     project: project,
-                    summary: widget.summary,
-                    waiting: widget.waiting,
-                    onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
                     onOpen: (path) => _open(path, project),
                   ),
-                  CustodyCard(accounts: widget.accounts),
-                  LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
-                  if (showsDetails)
-                    ProjectSettingsCard(
-                      key: HomeScreen.cardKey(project.id),
-                      project: project,
-                      onOpen: (path) => _open(path, project),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         );
