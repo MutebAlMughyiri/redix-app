@@ -16,7 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.4
+          flutter-version: 3.47.9
       - name: "The lock says what is built: a lock resolved by a newer Flutter fails here, before its merge (redix-api #76 row 581)"
         run: flutter pub get --enforce-lockfile
       - run: flutter analyze
@@ -31,6 +31,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.4
+          flutter-version: 3.47.9
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --release --no-codesign --dart-define-from-file=config/prod.json
