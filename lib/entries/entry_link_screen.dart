@@ -65,12 +65,13 @@ class _EntryLinkScreenState extends State<EntryLinkScreen> {
     SchedulerBinding.instance.addPostFrameCallback((_) => _land());
   }
 
-  /// Reads the projects and the entry at once (redix-api #232): the entry of a project the person may not open is never shown, since the project is
-  /// asked first below.
   Future<void> _land() async {
-    final opened = widget.openedOf(widget.projectId);
-    await Future.wait([widget.projects.load(), opened.open(widget.entryId)]);
+    await widget.projects.load();
     final project = widget.projects.byId(widget.projectId);
+    final opened = widget.openedOf(widget.projectId);
+    if (!project.isNone) {
+      await opened.open(widget.entryId);
+    }
     if (!mounted) {
       return;
     }
