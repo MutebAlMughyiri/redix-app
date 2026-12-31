@@ -4,12 +4,13 @@
 import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../counts.dart';
+import '../format/number_format.dart';
 import '../paged_list.dart';
 import 'contract.dart';
 
-/// What can change on a contract: its [name], its table's, empty for its item's own, its [value], 0 while none is set, its [unitPrice] and [quantity], 0 when not
-/// used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does (redix-api #197).
-typedef ContractTerms = ({String name, double value, double unitPrice, double quantity, String notes, List<String> attachmentIds});
+/// What can change on a contract, as typed: its [name], its table's, empty for its item's own, its [value], empty while none is set, its [unitPrice] and [quantity],
+/// empty when not used, its [notes], and the ids of the [attachmentIds] it is to carry besides those it does (redix-api #197).
+typedef ContractTerms = ({String name, String value, String unitPrice, String quantity, String notes, List<String> attachmentIds});
 
 /// A project's contracts (UC-020), and the one way to change them. Each change returns an empty string once made, otherwise the word key of the refusal.
 class Contracts extends PagedList<Contract> {
@@ -32,9 +33,9 @@ class Contracts extends PagedList<Contract> {
 
   Map<String, Object> _bodyOf(ContractTerms terms) => {
     'name': terms.name.trim(),
-    'value': terms.value,
-    'unitPrice': terms.unitPrice,
-    'quantity': terms.quantity,
+    'value': _optional(terms.value),
+    'unitPrice': _optional(terms.unitPrice),
+    'quantity': _optional(terms.quantity),
     'notes': terms.notes,
     if (terms.attachmentIds.isNotEmpty) 'attachmentIds': terms.attachmentIds,
   };
@@ -53,11 +54,29 @@ class Contracts extends PagedList<Contract> {
     return refusal.isNotEmpty ? refusal : await put('/projects/$projectId/contracts/${contract.id}', {'itemId': itemId, ..._bodyOf(terms)});
   }
 
-  /// invalidName when [terms]' name is longer than the API's nameMaxLength, invalidNotes when their notes, once trimmed, are longer than its
-  /// contractNotesMaxLength (UC-020, redix-api #197 R4); empty when neither is.
-  static String _refusalOf(ContractTerms terms) => config.isTooLong(terms.name, Limit.name)
-      ? 'contracts.invalidName'
-      : (config.isTooLong(terms.notes, Limit.contractNotes) ? 'contracts.invalidNotes' : '');
+  /// What stops [terms] as they stand, as the API's refusal answers it, in its order: a value, a unit price or a quantity below zero or with more than two decimals
+  /// (UC-020, redix-api #197 R6), a name longer than the API's nameMaxLength, notes, once trimmed, longer than its contractNotesMaxLength (redix-api #197 R4); empty
+  /// when nothing does.
+  static String _refusalOf(ContractTerms terms) {
+    if (!_isOptionalMoney(terms.value)) {
+      return 'contracts.invalidValue';
+    }
+    if (!_isOptionalMoney(terms.unitPrice)) {
+      return 'contracts.invalidUnitPrice';
+    }
+    if (!_isOptionalMoney(terms.quantity)) {
+      return 'contracts.invalidQuantity';
+    }
+    return config.isTooLong(terms.name, Limit.name)
+        ? 'contracts.invalidName'
+        : (config.isTooLong(terms.notes, Limit.contractNotes) ? 'contracts.invalidNotes' : '');
+  }
+
+  /// [typed] as the API keeps it, 0 for one left empty, which is none set (redix-api #197 R2).
+  static double _optional(String typed) => typed.trim().isEmpty ? 0 : parseNumber(typed);
+
+  /// Whether [typed], left empty for none, is an amount not below zero with at most two decimals, as a contract's unit price and quantity are kept.
+  static bool _isOptionalMoney(String typed) => typed.trim().isEmpty || (isMoney(typed) && parseNumber(typed) >= 0);
 
   /// Disables [contract]; it stays in the reports.
   Future<String> disable(Contract contract) => change('/projects/$projectId/contracts/${contract.id}/disable', {});

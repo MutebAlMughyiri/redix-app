@@ -75,19 +75,14 @@ class _ReconcileScreenState extends State<ReconcileScreen> {
   };
 
   /// The accounts typed, each with its figure: one left empty is left out of the count and shows unchecked (the owner, 24 Nov 2026, redix-api #107 D1).
-  Map<String, double> get _typedBalances => {
+  Map<String, String> get _typedBalances => {
     for (final MapEntry(key: accountId, value: field) in _fields.entries)
-      if (field.text.trim().isNotEmpty) accountId: parseNumber(field.text),
+      if (field.text.trim().isNotEmpty) accountId: field.text,
   };
 
-  /// Sends the balances typed; one that is no number or has more than two decimals is refused here first, as the API refuses it (FR-24, redix-api #107 R2).
+  /// Sends the balances typed, as [Reconciliations.enter] keeps or refuses them (FR-24).
   Future<void> _save() async {
-    final balances = _typedBalances;
-    if (_fields.values.any((field) => field.text.trim().isNotEmpty && !isMoney(field.text))) {
-      setState(() => _message = 'reconciliations.invalidAmount');
-      return;
-    }
-    final refusal = await widget.reconciliations.enter(balances);
+    final refusal = await widget.reconciliations.enter(_typedBalances);
     if (!mounted) {
       return;
     }

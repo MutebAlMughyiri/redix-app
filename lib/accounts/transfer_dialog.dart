@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-import '../config/app_config.dart';
 import '../expenses/entry_date.dart';
 import '../format/date_format.dart';
 import '../format/number_format.dart';
@@ -78,18 +77,8 @@ class _TransferDialogState extends State<TransferDialog> {
     }
   });
 
-  /// The transfer as typed, or the word key of what stops it as it stands, as the API refuses it: an amount that is no number, not above zero or with more than two
-  /// decimals, or notes longer than a transfer keeps (FR-23, redix-api #107 R2).
-  Future<String> _save() async {
-    final amount = parseNumber(_amount.text);
-    if (!isMoney(_amount.text) || amount <= 0) {
-      return 'transfers.invalidAmount';
-    }
-    if (config.isTooLong(_notes.text, Limit.transferNotes)) {
-      return 'transfers.invalidNotes';
-    }
-    return widget.accounts.transfer(_transferId, _from, _to, amount, _date, _notes.text.trim());
-  }
+  /// The transfer as typed, or the word key of what stops it, as [Accounts.transfer] says (FR-23).
+  Future<String> _save() => widget.accounts.transfer(_transferId, _from, _to, _amount.text, _date, _notes.text);
 
   Widget _picker(Key key, String label, Account chosen, Iterable<Account> offered, ValueChanged<Account> onChanged) => InputDecorator(
     decoration: InputDecoration(labelText: label),

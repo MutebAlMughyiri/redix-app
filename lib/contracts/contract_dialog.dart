@@ -74,27 +74,9 @@ class _ContractDialogState extends State<ContractDialog> {
     super.dispose();
   }
 
-  double _optional(String typed) => typed.trim().isEmpty ? 0 : parseNumber(typed);
-
-  /// Whether [typed], left empty for none, is an amount not below zero with at most two decimals, as a contract's unit price and quantity are kept.
-  static bool _isOptionalMoney(String typed) => typed.trim().isEmpty || (isMoney(typed) && parseNumber(typed) >= 0);
-
-  /// The contract as typed, or the word key of what stops it as it stands, as the API's refusal answers it, in its order (UC-020, redix-api #107 R2, #197 R6): a
-  /// value, a unit price or a quantity below zero or with more than two decimals; a value left empty is none set yet.
-  Future<String> _save() async {
-    final value = _optional(_value.text);
-    final unitPrice = _optional(_unitPrice.text);
-    final quantity = _optional(_quantity.text);
-    if (!_isOptionalMoney(_value.text)) {
-      return 'contracts.invalidValue';
-    }
-    if (!_isOptionalMoney(_unitPrice.text)) {
-      return 'contracts.invalidUnitPrice';
-    }
-    if (!_isOptionalMoney(_quantity.text)) {
-      return 'contracts.invalidQuantity';
-    }
-    final terms = (name: _name.text, value: value, unitPrice: unitPrice, quantity: quantity, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);
+  /// The contract as typed, or the word key of what stops it as it stands, as [Contracts.add] and [Contracts.amend] refuse it (UC-020, redix-api #107 R2).
+  Future<String> _save() {
+    final terms = (name: _name.text, value: _value.text, unitPrice: _unitPrice.text, quantity: _quantity.text, notes: _notes.text, attachmentIds: [for (final document in _addedDocuments) document.id]);
     return _isNew ? widget.contracts.add(_itemId, terms) : widget.contracts.amend(widget.contract, terms, _itemId);
   }
 

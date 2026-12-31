@@ -3,7 +3,9 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
+import '../config/app_config.dart';
 import '../format/date_format.dart';
+import '../format/number_format.dart';
 import 'account.dart';
 
 /// A project's accounts and cash custodies (UC-015), and the one way to change them and move money between them (redix-app #89). Each change returns an empty string
@@ -35,11 +37,21 @@ class Accounts extends ApiList<Account> {
   /// Deletes [account], which nothing names yet (BR-15).
   Future<String> delete(Account account) => deleteAt('/projects/$projectId/accounts/${account.id}');
 
-  /// Moves [amount] from [from] to [to] on [date], with [notes]: it counts in both balances at once (FR-23), and its refusals are the transfer's words. [id] is the
-  /// transfer's, made when its dialog opens, so a second press after a lost answer moves the money once (findings row 685).
-  Future<String> transfer(String id, Account from, Account to, double amount, DateTime date, String notes) => change(
-    '/projects/$projectId/transfers',
-    {'id': id, 'fromAccountId': from.id, 'toAccountId': to.id, 'amount': amount, 'date': apiDate(date), 'notes': notes},
-    wordPrefix: 'transfers',
-  );
+  /// Moves [typedAmount] from [from] to [to] on [date], with [notes]: it counts in both balances at once (FR-23), and its refusals are the transfer's words. An amount
+  /// that is no number, not above zero or with more than two decimals, or notes longer than a transfer keeps, is refused here first, as the API refuses it (redix-api
+  /// #107 R2). [id] is the transfer's, made when its dialog opens, so a second press after a lost answer moves the money once (findings row 685).
+  Future<String> transfer(String id, Account from, Account to, String typedAmount, DateTime date, String notes) async {
+    final amount = parseNumber(typedAmount);
+    if (!isMoney(typedAmount) || amount <= 0) {
+      return 'transfers.invalidAmount';
+    }
+    if (config.isTooLong(notes, Limit.transferNotes)) {
+      return 'transfers.invalidNotes';
+    }
+    return change(
+      '/projects/$projectId/transfers',
+      {'id': id, 'fromAccountId': from.id, 'toAccountId': to.id, 'amount': amount, 'date': apiDate(date), 'notes': notes.trim()},
+      wordPrefix: 'transfers',
+    );
+  }
 }
