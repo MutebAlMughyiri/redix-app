@@ -90,6 +90,23 @@ void main() {
     expect(find.byKey(HomeScreen.titleKey), findsNothing);
   });
 
+  testWidgets('the owner, 31 Dec 2026: Switch project from a project opened directly opens the chosen project\'s home, its entries read for it, not left empty', (tester) async {
+    final api = FakeApi()
+      ..defaultProjectId = 'project-0'
+      ..addProject('مشروع A')
+      ..addProject('مشروع B');
+    final entry = api.addEntry()['id']! as String;
+    await pumpRedix(tester, api, stored: {'session': keptDirect});
+
+    await openSettings(tester, api);
+    await act(tester, api, () => tester.tap(find.byKey(SharedSettingsScreen.switchProjectKey)));
+    await act(tester, api, () => tester.tap(find.byKey(ProjectsScreen.cardKey('project-1'))));
+
+    expect(text(tester, HomeScreen.titleKey), 'مشروع B');
+    expect(find.byKey(EntriesScreen.rowKey(entry)), findsOneWidget);
+    expect(find.byKey(HomeScreen.entriesEmptyKey('project-1')), findsNothing);
+  });
+
   testWidgets('redix-app #122 D14: a project taken away while it is open returns to the list at the next read of the projects', (tester) async {
     final api = FakeApi()..addProject('مشروع A');
     await openHome(tester, api);

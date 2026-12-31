@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/settings/default_project_sheet.dart';
@@ -20,6 +21,21 @@ IconData starOf(PatrolIntegrationTester $, String projectId) => $.tester.widget<
 
 /// Whether the project [projectId] is ticked in Default project.
 bool isTicked(PatrolIntegrationTester $, String projectId) => $.tester.widget<CheckboxListTile>(find.byKey(DefaultProjectSheet.optionKey(projectId))).value!;
+
+/// Signs in a person whose default project shows one entry and who is in another project too, and stands on Switch project's list, reached from the default's Settings.
+Future<({Person other, String defaultEntry})> switchFromTheDefault(PatrolIntegrationTester $) async {
+  final mine = await Given.manager();
+  final other = await Given.manager();
+  await Given.joined(mine, by: other);
+  await Given.defaultProject(mine);
+  final defaultEntry = await Given.entry(mine);
+  await $.startApp();
+  await $.signIn(mine.email);
+  await $.reach($(EntriesScreen.rowKey(defaultEntry)));
+  await $(HomeScreen.sharedSettingsKey(mine.projectId)).tap();
+  await $.tapOn(SharedSettingsScreen.switchProjectKey);
+  return (other: other, defaultEntry: defaultEntry);
+}
 
 /// Opens Default project from the list, standing on the sheet.
 Future<void> openSheet(PatrolIntegrationTester $, String projectId) async {
@@ -132,6 +148,20 @@ void main() {
       expect($.canGoBack, isTrue);
       await $.back();
       await $.reach($(SharedSettingsScreen.whoKey));
+    });
+
+    phoneCase('the owner, 31 Dec 2026: Switch project from a default opens the chosen project\'s home with its own entries', ($) async {
+      final (other: other, defaultEntry: _) = await switchFromTheDefault($);
+      final entry = await Given.entry(other);
+      await $.openProject(other.projectId);
+      await $.reach($(EntriesScreen.rowKey(entry)));
+    });
+
+    phoneCase('the owner, 31 Dec 2026: Switch project from a default to a project with no entries shows its empty line, none of the default\'s entries', ($) async {
+      final (other: other, defaultEntry: defaultEntry) = await switchFromTheDefault($);
+      await $.openProject(other.projectId);
+      await $.reach($(HomeScreen.entriesEmptyKey(other.projectId)));
+      expect($(EntriesScreen.rowKey(defaultEntry)), findsNothing);
     });
 
     phoneCase('waiting and rejected projects are not offered in Default project', ($) async {

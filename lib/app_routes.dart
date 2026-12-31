@@ -182,7 +182,9 @@ class AppRoutes {
       GoRoute(path: JoinProjectScreen.path, builder: (context, state) => JoinProjectScreen(joins: _joinRequests)),
       GoRoute(
         path: HomeScreen.path,
+        // Keyed by its project: go_router keeps a page by its pattern, so Switch project would otherwise keep the last project's home, read for it (the owner, 31 Dec 2026).
         builder: (context, state) => HomeScreen(
+          key: ValueKey(state.projectId),
           projectId: state.projectId,
           projects: _projects,
           accounts: _cache.offeredAccountsOf(state.projectId),
