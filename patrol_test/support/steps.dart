@@ -397,14 +397,14 @@ extension Steps on PatrolIntegrationTester {
   /// reaches, so with a sheet open it is the sheet's list, not the one behind it (findings row 480).
   Finder get scrolledList => find.byWidgetPredicate((widget) => widget is Scrollable && axisDirectionToAxis(widget.axisDirection) == Axis.vertical).hitTestable().first;
 
-  /// Brings [finder] into view, above or below what shows now: one not built yet is further down the list, or on another page of the Project settings. A list
-  /// is read down a screen at a time, as far as the Permissions screen's tables at its bottom, past what Patrol's 15 steps of 64 reach.
+  /// Brings [finder] into view, above or below what shows now: one not built yet is further down the list, still being read, or on another page of the
+  /// Project settings. A list is read down a screen at a time until [finder] is built, as far as the Permissions screen's tables at its bottom, and then
+  /// brought into view wherever it stands, so a form that fills once its lists answer, read only, is reached too (findings row 782).
   Future<void> goTo(PatrolFinder finder) async {
     await pumpAndSettle();
     await _swipeTo(finder);
     if (finder.evaluate().isEmpty) {
-      await finder.scrollTo(view: scrolledList, step: 300, maxScrolls: 30);
-      return;
+      await scrollUntilExists(finder: finder, view: scrolledList, delta: 300, maxScrolls: 30);
     }
     for (var attempt = 0; attempt < 10 && finder.hitTestable().evaluate().isEmpty; attempt++) {
       await tester.ensureVisible(_scrolledFor(finder));
