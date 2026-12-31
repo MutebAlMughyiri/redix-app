@@ -16,4 +16,4 @@
 | Adding, opening, changing, dragging and removing a column, a list's choices, the facts not offered twice, what a removal takes, and a finished project's gray button (redix-api #107 R2, #196 R2, D3, D4, D6, G2 to G4): **retired** 6 Dec 2026 on the phone (redix-app #126 D1); the web does them, redix-web-automation's `ColumnsTest` | | |
 | Column sets, a set's columns, the project's lists and a table's own columns (redix-api #193 R9, R11, R46, R51 to R59, AC-41.2, AC-41.3, AC-41.5): **retired** 6 Dec 2026 (redix-api #196), read the rows above | | |
 
-Add entry draws the columns on a real phone in `patrol_test/entries/add_purchase_test.dart`.
+Add entry draws the columns in the real app on CI in `patrol_test/entries/add_purchase_test.dart`.

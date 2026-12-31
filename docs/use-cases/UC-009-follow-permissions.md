@@ -55,12 +55,12 @@
 | Every permission a project can give is ticked one by one, at once (redix-api #89) | `user_permissions_test.dart` |
 | A refusal shows its word, and nothing changes | `user_permissions_test.dart` |
 | redix-api #131: a report's button without its permission shows gray, never hidden, and works once it is held | `permission_gates_test.dart`, `project_settings_test.dart`, `report_files_test.dart`, `patrol_test/home/buttons_test.dart`, `patrol_test/reports/periodic_report_test.dart` |
-| Each permission on a real phone, against the real API | `patrol_test/users/user_permissions_test.dart`, `patrol_test/users/my_permissions_test.dart` |
+| Each permission in the real app on CI, against the real API | `patrol_test/users/user_permissions_test.dart`, `patrol_test/users/my_permissions_test.dart` |
 | redix-api #106 R5, D8: every table is ticked until unticked, each category folded under «الجداول» | `table_ticks_test.dart` |
 | redix-api #106 R4: unticking a table sends it and half-ticks its item; ticking it again sends it back | `table_ticks_test.dart` |
 | redix-api #106 D8: an item's tick unticks all its tables at once | `table_ticks_test.dart` |
 | redix-api #106 R3: a new person is added with the tables the form left unticked | `table_ticks_test.dart` |
 | redix-api #106 D9: صلاحياتي shows the tables one sees, read only | `table_ticks_test.dart` |
 | Findings row 498: someone who sees only some tables opens Reports with `seeReports`, and reads the whole periodic report | `users/table_sight_test.dart` |
-| redix-api #106 on a real phone: a manager unticks a table and its entry leaves the person's القيود; صلاحياتي shows what one sees | `patrol_test/users/table_sight_test.dart` |
+| redix-api #106 in the real app: a manager unticks a table and its entry leaves the person's القيود; صلاحياتي shows what one sees | `patrol_test/users/table_sight_test.dart` |
 | redix-api #235 R1, R5: the permission requests come a page at a time, the person's number of rows (R9), and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the permission requests |

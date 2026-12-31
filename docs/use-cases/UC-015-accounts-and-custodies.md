@@ -91,7 +91,7 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | Each control shows to whoever holds its permission, and is gray or absent without it | The screen | `permission_gates_test.dart`: Add an account, تحديث on Accounts, Transfer on Accounts |
 | It fits 360 points wide in both languages (AC-N03) | `AccountsScreen`, `CustodyCard` | `AC-N03` in `test/settings/account_test.dart` |
 
-The real app runs on a real phone against the real API in `patrol_test/accounts/accounts_test.dart`, `actual_balances_test.dart`, `transfers_history_test.dart`, `patrol_test/home/custody_test.dart` and `patrol_test/money/account_balance_figures_test.dart`, one case per rule.
+The real app runs on CI's Android emulators against the real API in `patrol_test/accounts/accounts_test.dart`, `actual_balances_test.dart`, `transfers_history_test.dart`, `patrol_test/home/custody_test.dart` and `patrol_test/money/account_balance_figures_test.dart`, one case per rule.
 
 ## Left to later use cases
 

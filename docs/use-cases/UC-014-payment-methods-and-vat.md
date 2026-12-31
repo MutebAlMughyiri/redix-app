@@ -54,4 +54,4 @@ The home of a project, `HomeScreen`:
 | Without `seePaymentMethods` their button stands gray (redix-api #208 R1) | `ProjectSettingsCard` | `redix-api #208 R1: without seeing the payment methods their button stands gray` |
 | It fits 360 points wide in both languages (AC-N03) | `PaymentMethodsScreen` | `AC-N03` in `test/settings/account_test.dart` |
 
-The real app runs on a real phone against the real API in `patrol_test/settings/payment_methods_test.dart`, one case per rule.
+The real app runs on CI's Android emulators against the real API in `patrol_test/settings/payment_methods_test.dart`, one case per rule.

@@ -41,6 +41,6 @@
 
 A contract's document opens the same way, from its dialog.
 
-## On a real phone
+## In the real app
 
-`patrol_test/approvals/what_waits_test.dart`, `approve_entries_test.dart` and `reject_entries_test.dart` run this screen on the HUAWEI against the real API. A PDF is handed to the phone's own share sheet by its name, and a double tap on Approve sends one approval.
+`patrol_test/approvals/what_waits_test.dart`, `approve_entries_test.dart` and `reject_entries_test.dart` run this screen on CI's Android emulators against the real API. A PDF is handed to the phone's own share sheet by its name, and a double tap on Approve sends one approval.

@@ -66,7 +66,7 @@ The project's home, `HomeScreen`:
 | redix-api #235 D7: a search asks the API, which finds a row of a page not read yet; one it finds nothing for says there is none | `PagedList.search` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: a search asks the API; a search the API finds nothing for |
 | redix-api #235 D7: with no network, a list opened again shows the first page it kept, and no row of a page after it | `KeptCopies.keepsCopyOf` | `test/ui/paged_lists_test.dart`: redix-api #235 D7: with no network, two tests |
 
-The real app runs on a real phone against the real API in `patrol_test/suppliers/suppliers_test.dart`, one case per rule.
+The real app runs on CI's Android emulators against the real API in `patrol_test/suppliers/suppliers_test.dart`, one case per rule.
 
 ## Left to later use cases
 

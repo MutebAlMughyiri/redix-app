@@ -15,7 +15,7 @@
 | Adding, renaming, dragging, disabling, enabling and deleting a main category; adding an item, its side, main category, table percentages and order; an item's tables, their order, their dialog, a contract among them, and a finished project's gray buttons (AC-39.1, FR-38, AC-46.8, AC-46.9, AC-04.1, redix-api #102, #107 R2, #119, #193 R19 to R32, D29, D30, G16, G25, #196 R1, R3, R7, R8, G1, G10 to G12): **retired** 6 Dec 2026 on the phone (redix-app #126 D1); the web does them, redix-web-automation's `StructureTest` | | |
 | A category opening to its items, Add item in a category, the tables asked in Add item and a table's own columns (redix-api #193 R22, R23, AC-41.3): **retired** 6 Dec 2026 (redix-api #196 R1, R4), read the rows above | | |
 
-The real app and API run AC-05.3 together on a real phone in `patrol_test/entries/add_purchase_test.dart`.
+The real app and API run AC-05.3 together on CI in `patrol_test/entries/add_purchase_test.dart`.
 
 ## Left to later use cases
 
