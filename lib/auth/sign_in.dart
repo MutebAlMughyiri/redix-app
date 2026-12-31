@@ -35,12 +35,12 @@ class SignIn {
       return 'signIn.invalidLogin';
     }
     try {
-      final response = await _session.postSignedOut('/auth/sign-in-code', {'login': loginAsSent(login)}, language);
+      final response = await _session.requests.postSignedOut('/auth/sign-in-code', {'login': loginAsSent(login)}, language);
       await config.holdCodeLifetime();
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
     } on Exception catch (error) {
       debugPrint('Code not asked: $error');
-      return _session.connection.whyFailed('signIn.noConnection');
+      return _session.requests.connection.whyFailed('signIn.noConnection');
     }
   }
 
@@ -53,10 +53,10 @@ class SignIn {
       return refusalOfCode(code);
     }
     try {
-      return await _session.openFrom(await _session.postSignedOut('/auth/sign-in-code/finish', {'login': loginAsSent(login), 'install': install, 'code': code}, language));
+      return await _session.openFrom(await _session.requests.postSignedOut('/auth/sign-in-code/finish', {'login': loginAsSent(login), 'install': install, 'code': code}, language));
     } on Exception catch (error) {
       debugPrint('Sign-in failed: $error');
-      return _session.connection.whyFailed('signIn.noConnection');
+      return _session.requests.connection.whyFailed('signIn.noConnection');
     }
   }
 
@@ -93,10 +93,10 @@ class SignIn {
       return 'signIn.googleFailed';
     }
     try {
-      return await _session.openFrom(await _session.postSignedOut('/auth/google/finish', {'code': code, 'verifier': verifier, 'install': install}, language));
+      return await _session.openFrom(await _session.requests.postSignedOut('/auth/google/finish', {'code': code, 'verifier': verifier, 'install': install}, language));
     } on Exception catch (error) {
       debugPrint('Google sign-in not finished: $error');
-      return _session.connection.whyFailed('signIn.noConnection');
+      return _session.requests.connection.whyFailed('signIn.noConnection');
     }
   }
 }

@@ -15,7 +15,7 @@ import 'auth/server_clock.dart';
 /// reached: for a change whose answer says more than a code (redix-api #230).
 typedef ChangeAnswer = ({String refusal, Map<String, dynamic> body});
 
-/// Something the API owns, as it last answered, and the way to change it. What it reads is kept on the phone by [Session.get], which answers with that copy while there
+/// Something the API owns, as it last answered, and the way to change it. What it reads is kept on the phone by [ApiRequests.get], which answers with that copy while there
 /// is no network (FR-16), until sign-out.
 abstract class ApiObject<T> extends ChangeNotifier {
   /// What the API at [_path] answers, made from JSON by [_fromJson], whose word keys start with [_wordPrefix]; [_empty] until it answers.
@@ -27,7 +27,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
   String _path;
 
   /// The server's clock, as the session this reads through knows it (redix-app #107).
-  ServerClock get clock => _session.clock;
+  ServerClock get clock => _session.requests.clock;
   final String _wordPrefix;
   final T Function(Object? json) _fromJson;
   final T _empty;
@@ -48,7 +48,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// The word key saying it could not be read: its own, asking to check the network, when the API could not be reached, otherwise that its answer could not be
   /// read (Connection.whyFailed).
   @protected
-  String get loadFailedKey => _session.connection.whyFailed('$_wordPrefix.loadFailed');
+  String get loadFailedKey => _session.requests.connection.whyFailed('$_wordPrefix.loadFailed');
 
   /// The word key of why it could not be read; empty when it could.
   String get message => _message;
@@ -62,7 +62,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
 
   /// True when the last read could not be made because the API could not be reached at all, not because it refused: what a search on the API says it needs the network
   /// for, keeping what it showed (redix-app #93 R9).
-  bool get cannotReachApi => _message.isNotEmpty && _session.connection.isCut;
+  bool get cannotReachApi => _message.isNotEmpty && _session.requests.connection.isCut;
 
   /// True while its first read runs, nothing answered yet, so what shows it waits rather than draws the empty value as an answer (findings row
   /// 397).
@@ -171,7 +171,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
   /// One that cannot be read throws an [Exception], a copy kept in a shape this version no longer reads included ([madeFrom], redix-api #126).
   @protected
   Future<T> readAt(String path) async {
-    final response = await _session.get(path);
+    final response = await _session.requests.get(path);
     if (response.statusCode == 404) {
       throw NotFound(path);
     }
@@ -181,26 +181,26 @@ abstract class ApiObject<T> extends ChangeNotifier {
     if (response.statusCode != 200) {
       throw http.ClientException('$path answered ${response.statusCode}');
     }
-    _answeredAt = Session.answeredAt(response);
+    _answeredAt = answeredAtOf(response);
     return madeFrom(response, _fromJson);
   }
 
   /// Sends a change to the API [path] and, once it has answered, reads this again, so what someone else changed shows as it is now.
   /// Returns an empty string once changed, otherwise the word key of the refusal, under [wordPrefix] when that is not empty, for a change other screens also make.
   @protected
-  Future<String> change(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.post(path, body), wordPrefix)).refusal;
+  Future<String> change(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.requests.post(path, body), wordPrefix)).refusal;
 
   /// Sends a change as [change] does, and answers with what the API answered beside its refusal.
   @protected
-  Future<ChangeAnswer> changeAnswered(String path, Map<String, Object> body) => _send(path, () => _session.post(path, body), '');
+  Future<ChangeAnswer> changeAnswered(String path, Map<String, Object> body) => _send(path, () => _session.requests.post(path, body), '');
 
   /// Sends a plain edit of what the API [path] names (redix-api #98), and answers as [change] does, its refusal under [wordPrefix] when that is not empty.
   @protected
-  Future<String> put(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.put(path, body), wordPrefix)).refusal;
+  Future<String> put(String path, Map<String, Object> body, {String wordPrefix = ''}) async => (await _send(path, () => _session.requests.put(path, body), wordPrefix)).refusal;
 
   /// Deletes what the API [path] names (redix-api #98), and answers as [change] does.
   @protected
-  Future<String> deleteAt(String path, {String wordPrefix = ''}) async => (await _send(path, () => _session.delete(path), wordPrefix)).refusal;
+  Future<String> deleteAt(String path, {String wordPrefix = ''}) async => (await _send(path, () => _session.requests.delete(path), wordPrefix)).refusal;
 
   /// Sends the file [bytes], named [name], with the form [fields] beside it, to the API [path], and answers as [change] does, its refusal under [wordPrefix] when that is not empty.
   @protected
@@ -208,7 +208,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
 
   /// Sends a file as [sendFile] does, and answers with what the API answered beside its refusal.
   @protected
-  Future<ChangeAnswer> sendFileAnswered(String path, String name, List<int> bytes, {Map<String, String> fields = const {}, String wordPrefix = ''}) => _send(path, () => _session.postFile(path, name, bytes, fields: fields), wordPrefix);
+  Future<ChangeAnswer> sendFileAnswered(String path, String name, List<int> bytes, {Map<String, String> fields = const {}, String wordPrefix = ''}) => _send(path, () => _session.requests.postFile(path, name, bytes, fields: fields), wordPrefix);
 
   Future<ChangeAnswer> _send(String path, Future<http.Response> Function() send, String wordPrefix) async {
     final prefix = wordPrefix.isEmpty ? _wordPrefix : wordPrefix;
@@ -219,7 +219,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return (refusal: response.statusCode < 300 ? '' : refusalOf(body, prefix), body: body);
     } on Exception catch (error) {
       debugPrint('$path not changed: $error');
-      return (refusal: _session.connection.whyFailed('$prefix.noConnection'), body: const <String, dynamic>{});
+      return (refusal: _session.requests.connection.whyFailed('$prefix.noConnection'), body: const <String, dynamic>{});
     }
   }
 }

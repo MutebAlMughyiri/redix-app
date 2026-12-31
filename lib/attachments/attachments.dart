@@ -28,7 +28,7 @@ class Attachments {
   /// be read.
   Future<PickedFile> read(String attachmentId) async {
     try {
-      final response = await _session.read('/projects/$projectId/attachments/$attachmentId', file: true);
+      final response = await _session.requests.read('/projects/$projectId/attachments/$attachmentId', file: true);
       final contentType = response.headers['content-type'] ?? '';
       final fallback = FileKind.of(contentType) == FileKind.pdf ? 'file.pdf' : 'file.jpg';
       return response.statusCode == 200 ? PickedFile.kept(_nameOf(response.headers, fallback), response.bodyBytes, contentType) : PickedFile.none();
@@ -56,18 +56,18 @@ class Attachments {
   /// otherwise the word key of the refusal, a share screen's word.
   Future<String> attach(String entryId, String attachmentId) async {
     try {
-      final response = await _session.post('/projects/$projectId/entries/$entryId/invoice', {'attachmentId': attachmentId});
+      final response = await _session.requests.post('/projects/$projectId/entries/$entryId/invoice', {'attachmentId': attachmentId});
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'share');
     } on Exception catch (error) {
       debugPrint('File not attached: $error');
-      return _session.connection.whyFailed('share.noConnection');
+      return _session.requests.connection.whyFailed('share.noConnection');
     }
   }
 
   Future<String> _keep(String path, PickedFile file) async {
     _kept = Attachment.none();
     try {
-      final response = await _session.postFile(path, file.name, file.bytes);
+      final response = await _session.requests.postFile(path, file.name, file.bytes);
       final answer = answerOf(response);
       if (response.statusCode >= 300) {
         return refusalOf(answer, 'attachments');
@@ -76,7 +76,7 @@ class Attachments {
       return '';
     } on Exception catch (error) {
       debugPrint('File not kept: $error');
-      return _session.connection.whyFailed('attachments.noConnection');
+      return _session.requests.connection.whyFailed('attachments.noConnection');
     }
   }
 }

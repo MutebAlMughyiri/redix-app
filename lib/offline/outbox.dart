@@ -54,7 +54,7 @@ class Outbox extends ChangeNotifier {
   /// Sends [body] to the entry [route] of the project [projectId] now: `entries` records a new entry, `entries/{id}` changes that one, so it is put (redix-api #98).
   Future<http.Response> deliver(String projectId, String route, Map<String, Object> body) {
     final path = '/projects/$projectId/$route';
-    return route == 'entries' ? _session.post(path, body) : _session.put(path, body);
+    return route == 'entries' ? _session.requests.post(path, body) : _session.requests.put(path, body);
   }
 
   /// Keeps an entry of the project [projectId] for the API [route], with [file] if it has one still to send. A second edit of the same entry takes the first's place,
@@ -115,7 +115,7 @@ class Outbox extends ChangeNotifier {
   Future<void> _sendOne(PendingEntry entry) async {
     if (entry.fileName.isNotEmpty) {
       final bytes = await _store.readBytes(_files, entry.id);
-      final kept = await _session.postFile('/projects/${entry.projectId}/attachments', entry.fileName, bytes);
+      final kept = await _session.requests.postFile('/projects/${entry.projectId}/attachments', entry.fileName, bytes);
       if (_undecided(kept.statusCode)) {
         return;
       }

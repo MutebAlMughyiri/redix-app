@@ -24,7 +24,7 @@ Change password, `ChangePasswordScreen` at `/change-password`:
 
 | Call | When |
 | --- | --- |
-| `POST /auth/change-password`, with the access token | The user taps Save; through `Session.post`, which renews an expired access token once and sends again |
+| `POST /auth/change-password`, with the access token | The user taps Save; through `ApiRequests.post`, which renews an expired access token once and sends again |
 
 ## Rules and where they live
 
@@ -36,7 +36,7 @@ Change password, `ChangePasswordScreen` at `/change-password`:
 | New passwords that differ are caught before anything is sent | `ChangePasswordScreen` | `change_password_test.dart`: new passwords that differ |
 | redix-api #107 R2: a new password the policy refuses, or the current one again, is refused before anything is sent, with the API's word; a wrong current one only the API knows | `Session.changePassword`, `keepsPasswordPolicy` | `change_password_test.dart`: redix-api #107 R2 |
 | A refusal shows its own line: wrong current password, locked, or a weak new password | `Session.changePassword`, the API's `code` | `change_password_test.dart`: a refusal from the API |
-| An expired access token is renewed once and the request sent again | `Session.post` | `change_password_test.dart`: an expired access token |
+| An expired access token is renewed once and the request sent again | `ApiRequests.post` | `change_password_test.dart`: an expired access token |
 | Without a network the change says so | `Session.changePassword` | `change_password_test.dart`: without a network |
 | A server answer that names no refusal says the server could not change it, never that there is no connection | `refusalOf`, `answerOf` in `lib/api.dart` | `change_password_test.dart`: a server answer that names no refusal |
 | Opened by choice from Settings, the screen has a way back | `ChangePasswordScreen` (`AppBar`) | `settings/account_test.dart`: the password change opens from Settings |

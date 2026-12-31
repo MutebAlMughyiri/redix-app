@@ -105,7 +105,7 @@ class Pushes {
       return;
     }
     try {
-      await session.put('/me/push', {'service': _service, 'token': _token}, language: _language);
+      await session.requests.put('/me/push', {'service': _service, 'token': _token}, language: _language);
     } on Exception catch (error) {
       debugPrint('The push token was not kept: $error');
     }

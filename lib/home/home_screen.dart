@@ -255,7 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Opens the screen at [path] of [project], and on coming back, once the API accepted a change there, reads again the project and what the home shows besides it
   /// (redix-app #122 R8, D2).
   Future<void> _open(String path, Project project) async {
-    if (await widget.session.changedWhile(context.push(path, extra: project))) {
+    if (await widget.session.requests.changedWhile(context.push(path, extra: project))) {
       await Future.wait([widget.projects.load(), _readAgain()]);
     }
   }

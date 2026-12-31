@@ -10,7 +10,7 @@
 
 | What | Where | For how long |
 | --- | --- | --- |
-| Every list the app read, by its address (`Session.get`) | `copies` in `FolderStore`, the app's private folder | Until sign-out, or until a different person signs in over a locked session, because the next user must not see it (redix-api #232 R5) |
+| Every list the app read, by its address (`ApiRequests.get`) | `copies` in `FolderStore`, the app's private folder | Until sign-out, or until a different person signs in over a locked session, because the next user must not see it (redix-api #232 R5) |
 | Every list an entry needs, at opening a project (`ProjectSync`, `GET /projects/{id}/sync`) | The same | The same |
 | Entries waiting, and their files (`Outbox`) | `outbox`, `outbox-files` | Until they land. They survive a sign-out and go only with whoever entered them |
 
@@ -34,10 +34,10 @@ Android's backup of the app's data is off, so none of this leaves the phone that
 | Rule | Code | Test |
 | --- | --- | --- |
 | AC-16.1: five expenses with photos go within a minute of the network returning | `Outbox.tryEvery`, `Outbox.send` | `add_entry_test.dart`: AC-16.1 |
-| NFR-07: with no network an expense is kept on the phone and the screen says so, and a list read once answers from what was kept | `Outbox`, `Session.get` | `add_entry_test.dart`, `offline_test.dart`: NFR-07 |
+| NFR-07: with no network an expense is kept on the phone and the screen says so, and a list read once answers from what was kept | `Outbox`, `ApiRequests.get` | `add_entry_test.dart`, `offline_test.dart`: NFR-07 |
 | AC-16.3: an upload cut after its file went keeps the file's id, and the entry lands once | `Outbox._sendOne`, with the API's UC-029 | `add_entry_test.dart`: AC-16.3 |
 | Without a network an entry is kept, whatever its table, and the person is told | `EntryRecording.record`, `EntryRecording._keep` | `add_entry_test.dart`: without a network the expense is kept; `one_entry_test.dart`: R8, D12 |
-| A list read once answers with no network | `Session.get` | `offline_test.dart`: a list read once |
+| A list read once answers with no network | `ApiRequests.get` | `offline_test.dart`: a list read once |
 | redix-api findings row 403 (the owner, 24 Nov 2026): only a screen's own read is kept - its query asking nothing but how many and the first page - never a search, so the phone keeps the size of the project; a search with no network says it needs the network over the rows it showed (redix-app #93 R9), while Add entry keeps working offline for whoever may add entries, its every read a screen's own | `Session.keepsCopyOf` | `offline_test.dart`: redix-api findings row 403 |
 | redix-api #126: a copy an earlier version kept in a shape this one no longer reads answers as nothing kept, a list, its next page or an entry opened to change alike, saying it could not be read, and the next read comes from the API; a field of another type and a name an enum does not hold alike; a copy in today's shape still answers | `madeFrom` in `lib/api.dart`, which `ApiObject.readAt` (`load`, `ApiList.more`) and `EntryRecording.read` all read through | `offline_test.dart`: a project list an earlier version kept; a project list kept with a status this version does not know; a project list kept in the shape this version reads; `transfers_history_test.dart`: a next page an earlier version kept; a next page kept in the shape this version reads; `entries_test.dart`: an entry an earlier version kept; an entry kept on the phone in the shape this version reads |
 | redix-app #93 R5, R7: from a request that got no answer until the next that gets one, one line over every screen says «بدون شبكة», with the time of the oldest copy shown since: «بدون شبكة — آخر تحديث: …» | `Connection`, `NoConnectionLine` | `offline_entries_test.dart`: redix-app #93 R5, R6, R7 |

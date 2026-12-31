@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'dart:convert';
+import 'dart:io' show HttpDate;
 
 import 'package:http/http.dart' as http;
 
@@ -44,6 +45,9 @@ T madeFrom<T>(http.Response response, T Function(Object? json) make) {
     throw FormatException('An answer in a shape this version does not read: $error');
   }
 }
+
+/// When the API answered [response], by its own clock, as its Date header says, a kept copy's when it was read; the phone's clock for an answer that says none.
+DateTime answeredAtOf(http.Response response) => HttpDate.parse(response.headers['date'] ?? HttpDate.format(DateTime.now()));
 
 /// The JSON object [response] carries; empty when its body is empty or holds something else.
 Map<String, dynamic> answerOf(http.Response response) {

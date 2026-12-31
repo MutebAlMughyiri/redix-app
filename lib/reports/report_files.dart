@@ -94,7 +94,7 @@ class ReportFiles {
   final Session _session;
 
   /// The server's clock, as the session these are read through knows it (redix-app #107).
-  ServerClock get clock => _session.clock;
+  ServerClock get clock => _session.requests.clock;
   final PhoneFiles _capture;
 
   /// Gets the file at [address] of [kind], named [name], and does [handing] with it. Returns the word key of what to tell the person: why it could not, or that it was saved; empty when there is nothing to say.
@@ -104,7 +104,7 @@ class ReportFiles {
   /// Gets the file at [path], named [name] and holding [mimeType], and does [handing] with it; answers as [hand] does.
   Future<String> handFile(String path, String name, String mimeType, FileHandling handing) async {
     try {
-      final response = await _session.read(path, file: true);
+      final response = await _session.requests.read(path, file: true);
       if (response.statusCode != 200) {
         return 'reports.fileFailed';
       }

@@ -130,7 +130,7 @@ All go through `Session`, which renews an expired access token once and sends ag
 | A refused name shows its own line, and nothing typed is lost | `ApiList.change`, `NewProjectScreen` | `new_project_test.dart`: a refused name; `project_info_test.dart`: a refused name stays in the dialog |
 | Without a network the form and the close say so, and nothing changes | `ApiList.change` | `new_project_test.dart`: without a network; `project_info_test.dart`: closing without a network |
 | A refusal with no code shows the general word | `ApiList.change` | `project_info_test.dart`: a refusal with no code |
-| A read waits for the changes sent before it, so going back while a permission is being saved still shows it on the home | `Session.get`, `Session._remember` | `user_permissions_test.dart`: going back while a permission is being saved |
+| A read waits for the changes sent before it, so going back while a permission is being saved still shows it on the home | `ApiRequests.get`, `Session._remember` | `user_permissions_test.dart`: going back while a permission is being saved |
 | An expired access token is renewed once for each read, one renewal after another, so reads at once keep the session open | `Session._send`, `Session.renew` | `projects_test.dart`: an expired access token |
 | A unit is swiped off the list until the project is created (redix-api #102) | `NewProjectScreen` | `new_project_test.dart`: redix-api #102: a unit is swiped off the list until the project is created |
 | The start date is today until changed, and shows as dd.MM.yyyy (NFR-04) | `NewProjectScreen`, `formatDate` | `new_project_test.dart`: the start date; `date_format_test.dart` |

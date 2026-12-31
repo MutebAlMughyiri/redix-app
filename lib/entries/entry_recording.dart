@@ -45,7 +45,7 @@ class EntryRecording {
   /// no longer reads ([madeFrom], redix-api #126) included.
   Future<SavedEntry> read(String id) async {
     try {
-      final response = await _session.get('/projects/$projectId/entries/$id');
+      final response = await _session.requests.get('/projects/$projectId/entries/$id');
       if (response.statusCode != 200) {
         return SavedEntry.none();
       }
@@ -69,7 +69,7 @@ class EntryRecording {
 
   /// [body] as it is kept: a new entry with the moment it was typed, by the server's clock as the phone knows it, which the API enters it at, «وقت الإدخال», rather than
   /// when the network let it arrive (findings row 417); a change as it is, since a change never moves when its entry was entered.
-  Map<String, Object> _keptBody(String route, Map<String, Object> body) => route == _routeOf('') ? {...body, 'enteredAt': _session.clock.now().toUtc().toIso8601String()} : body;
+  Map<String, Object> _keptBody(String route, Map<String, Object> body) => route == _routeOf('') ? {...body, 'enteredAt': _session.requests.clock.now().toUtc().toIso8601String()} : body;
 
   /// Sends [body] to the API, as a new entry or a change of the entry [editing]; kept on the phone with no network, its row saying [title] and [details], and never once the
   /// API answered, even with an answer that could not be read, since it may hold the entry already (Connection.whyFailed). Answers what it came to.
@@ -84,7 +84,7 @@ class EntryRecording {
       return Recorded(refusal: refusalOf(answer, 'expenses'), refusedColumnKey: answer.text('columnKey'));
     } on Exception catch (error) {
       debugPrint('Entry not recorded: $error');
-      return _session.connection.isCut ? _keep(route, body, PickedFile.none(), title, details) : const Recorded(refusal: Connection.answerNotReadKey);
+      return _session.requests.connection.isCut ? _keep(route, body, PickedFile.none(), title, details) : const Recorded(refusal: Connection.answerNotReadKey);
     }
   }
 }

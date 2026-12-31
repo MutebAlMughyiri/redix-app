@@ -101,7 +101,7 @@ class _RedixAppState extends State<RedixApp> {
   /// redix-app #129 R3).
   late final AppLifecycleListener _lifecycle;
   late final _projects = Projects(widget.session);
-  late final _outbox = Outbox(widget.session, widget.session.store);
+  late final _outbox = Outbox(widget.session, widget.session.requests.store);
   late final _notifications = Notifications(widget.session);
   late final _routes = AppRoutes(
     session: widget.session,
@@ -136,7 +136,7 @@ class _RedixAppState extends State<RedixApp> {
   /// which answers in it (redix-api findings row 660).
   void _tellOutside(String language, Words words) {
     unawaited(LauncherAddEntry.showWords(words));
-    widget.session.speak(language);
+    widget.session.requests.speak(language);
     _pushes.speak(language);
   }
 
@@ -192,7 +192,7 @@ class _RedixAppState extends State<RedixApp> {
         builder: (context, child) => withInspectorButton(
           Words.of(context).isEmpty
               ? NoWordsScreen(onRetry: _reloadWords)
-              : NoConnectionLine(connection: widget.session.connection, child: child ?? const SizedBox.shrink()),
+              : NoConnectionLine(connection: widget.session.requests.connection, child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

@@ -36,10 +36,10 @@ class MySettings {
   String get defaultProjectId => _defaultProjectId;
 
   /// Makes [projectId] the default project, which sign-in opens directly. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> setDefaultProject(String projectId) => _changeThenRenew(() => _session.post('/projects/$projectId/default', {}), 'projects');
+  Future<String> setDefaultProject(String projectId) => _changeThenRenew(() => _session.requests.post('/projects/$projectId/default', {}), 'projects');
 
   /// Clears the default project. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> removeDefaultProject() => _changeThenRenew(() => _session.delete('/projects/default'), 'projects');
+  Future<String> removeDefaultProject() => _changeThenRenew(() => _session.requests.delete('/projects/default'), 'projects');
 
   /// Sends a change the session itself says, then renews the session so it says it: an empty string once made, otherwise the word key of the refusal,
   /// starting with [wordPrefix], or its noConnection when nothing answered.
@@ -53,7 +53,7 @@ class MySettings {
       return '';
     } on Exception catch (error) {
       debugPrint('Not changed: $error');
-      return _session.connection.whyFailed('$wordPrefix.noConnection');
+      return _session.requests.connection.whyFailed('$wordPrefix.noConnection');
     }
   }
 
@@ -73,13 +73,13 @@ class MySettings {
   /// Keeps the user's own number of rows (redix-api #235 R9 to R11), 50 for any larger as the API keeps it, then renews the session, which says it. Returns an empty
   /// string once kept, otherwise the word key of the refusal: `users.invalidNumberOfRows` for what is no whole number above zero, refused here first as the API refuses
   /// it (redix-api #107 R2), or `users.noConnection`. It changes nothing a screen shows but how many rows, which the newest entries follow by the renewal, so
-  /// [Session.changedWhile] does not count it and the home reads them once (redix-app #122 R10).
+  /// [ApiRequests.changedWhile] does not count it and the home reads them once (redix-app #122 R10).
   Future<String> keepNumberOfRows(String typed) async {
     final number = int.tryParse(westernDigits(typed.trim())) ?? 0;
     if (number <= 0) {
       return 'users.invalidNumberOfRows';
     }
-    return _changeThenRenew(() => _session.putUncounted('/me/number-of-rows', {'numberOfRows': number}), 'users');
+    return _changeThenRenew(() => _session.requests.putUncounted('/me/number-of-rows', {'numberOfRows': number}), 'users');
   }
 
   /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
@@ -91,11 +91,11 @@ class MySettings {
       return 'users.${refusalOfEmail(email)}';
     }
     try {
-      final response = await _session.post('/me/email', {'email': email}, language: language);
+      final response = await _session.requests.post('/me/email', {'email': email}, language: language);
       return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'users');
     } on Exception catch (error) {
       debugPrint('Email code not asked: $error');
-      return _session.connection.whyFailed('users.noConnection');
+      return _session.requests.connection.whyFailed('users.noConnection');
     }
   }
 
@@ -108,7 +108,7 @@ class MySettings {
       return refusalOfCode(code);
     }
     try {
-      final response = await _session.post('/me/email/confirm', {'email': email, 'code': code});
+      final response = await _session.requests.post('/me/email/confirm', {'email': email, 'code': code});
       if (response.statusCode >= 300) {
         return refusalOf(answerOf(response), response.statusCode == 409 ? 'users' : 'signIn');
       }
@@ -116,7 +116,7 @@ class MySettings {
       return '';
     } on Exception catch (error) {
       debugPrint('Email not confirmed: $error');
-      return _session.connection.whyFailed('users.noConnection');
+      return _session.requests.connection.whyFailed('users.noConnection');
     }
   }
 
@@ -128,6 +128,6 @@ class MySettings {
     if (wrong.isNotEmpty) {
       return 'users.$wrong';
     }
-    return _changeThenRenew(() => _session.put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)}), 'users');
+    return _changeThenRenew(() => _session.requests.put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)}), 'users');
   }
 }

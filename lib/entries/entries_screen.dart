@@ -140,7 +140,7 @@ class _EntriesScreenState extends State<EntriesScreen> {
 
   /// Opens [path] and, on coming back, reads the entries again once the API accepted a change there, as the home does (redix-app #122 R8, D2).
   Future<void> _open(String path) async {
-    if (await widget.session.changedWhile(context.push(path, extra: widget.project))) {
+    if (await widget.session.requests.changedWhile(context.push(path, extra: widget.project))) {
       await widget.entries.load();
     }
   }
