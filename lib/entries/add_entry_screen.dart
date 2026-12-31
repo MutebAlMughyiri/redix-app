@@ -17,7 +17,6 @@ import '../attachments/picked_file.dart';
 import '../contracts/contract_standings.dart';
 import '../expenses/entry_date.dart';
 import '../format/date_format.dart';
-import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../settings/payment_methods.dart';
@@ -206,7 +205,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   /// Fills the form from the entry being changed (UC-033), in its table, whatever its kind, reading the lists it needs once - not first on opening
-  /// as a new entry does (findings row 402). Its amount shows as typed, above zero, under its movement type (redix-api UC-013).
+  /// as a new entry does (findings row 402).
   Future<void> _openEntry() async {
     final saved = await widget.recording.read(widget.editingId);
     final chosen = widget.suppliers.toPick.chosen(saved.supplierId);
@@ -216,20 +215,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       return;
     }
     final table = widget.tables.tableOf(saved.tableId);
-    setState(() {
-      _form.saved = saved;
-      _form.supplier = supplier.id.isEmpty ? Supplier.kept(saved.supplierId, _row.supplierName) : supplier;
-      _form.isOutside = saved.isOutsideContract;
-      _form.description.text = saved.description;
-      _form.payment
-        ..accountId = saved.accountId
-        ..paymentMethodId = saved.paymentMethodId;
-      _form.date = saved.date;
-      _form.movement = saved.movement;
-      _form.amount.text = formatPlain(saved.amount.abs());
-      _form.file.attachmentId = saved.attachmentId;
-      _form.columnValues.addAll(saved.columnValues);
-    });
+    setState(() => _form.fill(saved, supplier.id.isEmpty ? Supplier.kept(saved.supplierId, _row.supplierName) : supplier));
     if (saved.attachmentId.isNotEmpty) {
       final kept = await whileBusy(context, widget.attachments.read(saved.attachmentId));
       if (mounted) {

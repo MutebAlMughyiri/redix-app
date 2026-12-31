@@ -68,6 +68,23 @@ class AddEntryForm {
   /// The entry being changed, as it was read, whose last change a change sends back (the owner, 28 Dec 2026); none for a new one.
   var saved = SavedEntry.none();
 
+  /// Fills the form from [saved], the entry being changed (UC-033), its supplier [supplier]. Its amount shows as typed, above zero, under its movement type
+  /// (redix-api UC-013).
+  void fill(SavedEntry saved, Supplier supplier) {
+    this.saved = saved;
+    this.supplier = supplier;
+    isOutside = saved.isOutsideContract;
+    description.text = saved.description;
+    payment
+      ..accountId = saved.accountId
+      ..paymentMethodId = saved.paymentMethodId;
+    date = saved.date;
+    movement = saved.movement;
+    amount.text = formatPlain(saved.amount.abs());
+    file.attachmentId = saved.attachmentId;
+    columnValues.addAll(saved.columnValues);
+  }
+
   /// The project's columns the table asks of an entry in it, in the project's one order (redix-api #196 D3).
   Iterable<ProjectColumn> get asked => _columns.all.where((column) => table.asks(column.key));
 
