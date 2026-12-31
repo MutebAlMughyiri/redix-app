@@ -80,7 +80,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       # Fourteen jobs downloading the same Gradle and Maven packages at once were refused by Maven Central ("Too Many Requests") on 19 and 21 Dec,
       # which ended a group before its first case; kept between runs, they are downloaded once. The key is Patrol's own: setup-java's Gradle cache
       # shares its key with test-builds.yml, whose packages hold no test's, and a cache found under its key is never saved again.
@@ -95,7 +95,7 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.47.9
-      - run: dart pub global activate patrol_cli 4.8.0
+      - run: dart pub global activate patrol_cli 4.10.0
       - run: flutter pub get
         working-directory: redix-app
       - name: Free disk space for the emulator
@@ -112,7 +112,9 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 75
         with:
-          api-level: 35
+          # Android 17, the Android the app targets (targetSdk 37), at its newest stable image: its images are named by their minor SDK, 37.2,
+          # quoted so it stays that name.
+          api-level: '37.2'
           arch: x86_64
           target: google_apis
           # A phone the size of the ones REDIX runs on, 411 x 914: with no profile the emulator is 320 x 640, where dialogs sit under the keyboard and
