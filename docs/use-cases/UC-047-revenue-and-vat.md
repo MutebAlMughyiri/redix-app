@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | A row of years, from the project's start to this year | `YearChips.yearKey(year)` | Chooses whose quarters the buttons fill; the period stays as it is |
 | Quarters 1 to 4 | `QuarterPicker.quarterKey(1..4)` | Fills the days with the quarter's first and last day, chosen while it is the period |
-| From and to | `VatStatementScreen.fromKey`, `toKey` | Pick a day; a first day after the last moves the last to it. No longest period |
+| From and to | `VatStatementScreen.fromKey`, `toKey` | Pick a day; a first day after the last moves the last to it, and one more than two years before it moves the last to two years less a day after it, where the last day's picker ends (the owner, 31 Dec 2026, redix-api #225 row 689) |
 | The workbook | `ReportFileButtons.buttonKey('vat-<from>-<to>', ReportFileKind.excel)` | Saves or shares the period's workbook |
 | The files | `ReportFileButtons.buttonKey('vat-<from>-<to>', ReportFileKind.vatFiles)` | Saves or shares every file of the listed expenses as one ZIP |
 | Each expense | `VatStatementScreen.rowKey(number)` | Its description, then its entry number, date, company and VAT number, and its total |
@@ -32,7 +32,8 @@ API calls: `GET /projects/{id}/vat-statement?from&to` for the list, `GET .../vat
 | redix-app #113: an empty period grays both downloads, saying it holds no approved expense | `VatStatementScreen._statementOf` | `an empty period lists nothing and grays both downloads, saying it holds no approved expense` |
 | AC-32.2: a quarter button fills the period with its first and last day, and the workbook is that period's | `QuarterPicker`, `quarterOf`, `VatStatementScreen.fileNameOf` | `AC-32.2: a quarter button fills the period with its first and its last day, and the workbook is of that period` |
 | redix-app #113: a year chosen only changes whose quarters the buttons fill | `QuarterPicker`, `YearChips` | `a year chosen only changes whose quarters the buttons fill: the period and its statement stay as they were` |
-| AC-32.2: a period never ends before it starts | `VatStatementScreen._pick` | `AC-32.2: a period never ends before it starts: a first day after the last moves the last day to it` |
+| AC-32.2: a period never ends before it starts | `VatStatementScreen.periodOf` | `AC-32.2: a period never ends before it starts: a first day after the last moves the last day to it` |
+| The owner, 31 Dec 2026, redix-api #225 row 689: a period runs two years at most, two years less a day from its first day, as the API refuses a longer one | `VatStatementScreen.lastDayFrom`, `VatStatementScreen.periodOf` | `the owner, 31 Dec 2026, redix-api #225 row 689: a period runs two years at most: a first day more than two years before the last moves the last day to two years less a day after it`; Patrol `a period of two years less a day is kept as picked, the last day picker ending there` |
 | redix-app #113: the files of the period are taken as one ZIP | `ReportFileKind.vatFiles`, `ReportFiles.hand` | `the files of the period shown are taken as one ZIP` |
 | redix-app #113: while a file is missing the ZIP is gray naming its entry, as the ZIP itself refuses, and the workbook is still taken | `VatStatementFigures.entryMissingAFile`, `VatStatementScreen._statementOf` | `while a file is missing the ZIP is gray naming its entry, as the ZIP refuses, and the workbook is still taken` |
 | redix-api #131, #208 R3: without `downloadVatStatement` both downloads show gray, never hidden | `Project.wholeLacking`, `ReportFileButtons` | `without downloadVatStatement the list shows and both downloads show gray, never hidden` |

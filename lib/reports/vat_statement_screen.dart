@@ -47,6 +47,13 @@ class VatStatementScreen extends StatefulWidget {
   /// The name the statement gives its files for [period], from its first to its last day (AC-32.2).
   static String fileNameOf((DateTime, DateTime) period) => 'vat-${apiDate(period.$1)}-${apiDate(period.$2)}';
 
+  /// The last day a period starting on [from] may cover: two years on, less a day, as the API's `reports.LastVatDay` refuses a later one (the owner, 31 Dec 2026,
+  /// redix-api #225 row 689).
+  static DateTime lastDayFrom(DateTime from) => DateTime(from.year + 2, from.month, from.day - 1);
+
+  /// The period from [from] to [to], its last day held between its first (AC-32.2) and [lastDayFrom] (redix-api #225 row 689): moved to the nearer of them when outside.
+  static (DateTime, DateTime) periodOf(DateTime from, DateTime to) => (from, to.isBefore(from) ? from : (to.isAfter(lastDayFrom(from)) ? lastDayFrom(from) : to));
+
   /// The first day of the period.
   static const fromKey = Key('vat.from');
 
@@ -81,6 +88,9 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
   late var _year = _today.year;
   late var _period = quarterOf(_today);
 
+  /// The latest day either picker offers: the end of next year.
+  late final _latest = DateTime(DateTime.now().year + 1, 12, 31);
+
   @override
   void initState() {
     super.initState();
@@ -106,9 +116,9 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
     _read();
   }
 
-  /// Asks for a day from [first] on, starting at [current], and shows the period [periodOf] makes of it.
-  Future<void> _pick(DateTime current, DateTime first, (DateTime, DateTime) Function(DateTime day) periodOf) async {
-    final chosen = await showDatePicker(context: context, initialDate: current, firstDate: first, lastDate: DateTime(DateTime.now().year + 1, 12, 31));
+  /// Asks for a day from [first] to [last], starting at [current], and shows the period [periodOf] makes of it.
+  Future<void> _pick(DateTime current, DateTime first, DateTime last, (DateTime, DateTime) Function(DateTime day) periodOf) async {
+    final chosen = await showDatePicker(context: context, initialDate: current, firstDate: first, lastDate: last);
     if (chosen != null && mounted) {
       _show(periodOf(chosen));
     }
@@ -187,10 +197,15 @@ class _VatStatementScreenState extends State<VatStatementScreen> {
               key: VatStatementScreen.fromKey,
               label: words.vatFrom,
               value: formatDate(_period.$1),
-              onTap: () => _pick(_period.$1, DateTime(widget.project.startDate.year), (day) => (day, _period.$2.isBefore(day) ? day : _period.$2)),
+              onTap: () => _pick(_period.$1, DateTime(widget.project.startDate.year), _latest, (day) => VatStatementScreen.periodOf(day, _period.$2)),
             ),
             const SizedBox(height: 8),
-            PickerField(key: VatStatementScreen.toKey, label: words.vatTo, value: formatDate(_period.$2), onTap: () => _pick(_period.$2, _period.$1, (day) => (_period.$1, day))),
+            PickerField(
+              key: VatStatementScreen.toKey,
+              label: words.vatTo,
+              value: formatDate(_period.$2),
+              onTap: () => _pick(_period.$2, _period.$1, VatStatementScreen.periodOf(_period.$1, _latest).$2, (day) => (_period.$1, day)),
+            ),
             const SizedBox(height: 12),
             ApiObjectBody(object: _statement, builder: (statement) => _statementOf(statement, words)),
           ],
