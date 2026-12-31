@@ -14,6 +14,7 @@ import '../ui/screen_title.dart';
 import '../words/words.dart';
 import 'periodic_reports.dart';
 import 'report_files.dart';
+import 'report_file_kind.dart';
 import 'report_file_buttons.dart';
 import '../ui/amount_line.dart';
 import '../format/parts_line.dart';

@@ -2,10 +2,10 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../accounts/reconciliation.dart';
-import '../api_object.dart';
+import '../api/api_object.dart';
 import '../auth/session.dart';
 import '../format/date_format.dart';
-import '../paged_list.dart';
+import '../api/paged_list.dart';
 import 'waiting_figures.dart';
 
 /// A periodic report issued.

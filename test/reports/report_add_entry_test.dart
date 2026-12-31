@@ -9,8 +9,9 @@ import 'package:redix/entries/table_picker.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/item_reports_screen.dart';
-import 'package:redix/reports/summary.dart';
-import 'package:redix/structure/category.dart';
+import 'package:redix/reports/summary_side.dart';
+import 'package:redix/structure/built_in.dart';
+import 'package:redix/structure/side.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/picker_field.dart';
 

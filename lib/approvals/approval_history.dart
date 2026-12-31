@@ -9,26 +9,9 @@ import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../history/history_list.dart';
 import '../words/word_fill.dart';
-import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import '../projects/project.dart';
-
-/// What a line of the approval history says was decided, each knowing its word and its icon (the owner, 12 Nov 2026).
-enum ApprovalHistoryKind {
-  /// An entry was approved.
-  approved(WordKey.historyEntryApproved, Icons.done_all),
-
-  /// An entry was rejected, with a reason.
-  rejected(WordKey.historyEntryRejected, Icons.close);
-
-  const ApprovalHistoryKind(this.wordKey, this.icon);
-
-  /// The key of the word that says it.
-  final String wordKey;
-
-  /// What shows beside it.
-  final IconData icon;
-}
+import 'approval_history_kind.dart';
 
 /// One line of the approval history, as the API answers it.
 class ApprovalHistoryLine implements HistoryLine {

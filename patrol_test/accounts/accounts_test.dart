@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/accounts/account.dart';
+import 'package:redix/accounts/account_type.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/member_picker.dart';

@@ -2,8 +2,8 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../auth/session.dart';
-import '../config/app_config.dart';
-import '../paged_list.dart';
+import '../config/limit.dart';
+import '../api/paged_list.dart';
 import '../ui/reason_sheet.dart';
 import 'registered_project.dart';
 

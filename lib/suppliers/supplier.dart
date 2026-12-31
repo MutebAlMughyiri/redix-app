@@ -3,15 +3,7 @@
 
 import '../format/parts_line.dart';
 import '../words/words.dart';
-
-/// Where a supplier stands, as the API names it.
-enum SupplierStatus {
-  /// In the register, for anyone to use.
-  approved,
-
-  /// Added from the field: it waits for the first expense on it to be approved.
-  pendingApproval,
-}
+import 'supplier_status.dart';
 
 /// A supplier in a project's register, as the API answers it. The rules live in the API; the app only draws what it is told.
 class Supplier {

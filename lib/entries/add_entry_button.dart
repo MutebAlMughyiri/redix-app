@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../projects/project.dart';
-import '../structure/category.dart';
+import '../structure/side.dart';
 import '../ui/act_once.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';

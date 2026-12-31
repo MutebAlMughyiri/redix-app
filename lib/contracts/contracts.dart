@@ -3,9 +3,10 @@
 
 import '../auth/session.dart';
 import '../config/app_config.dart';
-import '../counts.dart';
+import '../config/limit.dart';
+import '../api/counts.dart';
 import '../format/number_format.dart';
-import '../paged_list.dart';
+import '../api/paged_list.dart';
 import '../words/word_getters.g.dart';
 import 'contract.dart';
 

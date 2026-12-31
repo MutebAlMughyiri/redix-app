@@ -6,6 +6,8 @@ import '../ui/part_keys.dart';
 import '../words/words.dart';
 import '../ui/act_once.dart';
 import 'report_files.dart';
+import 'report_file_kind.dart';
+import 'file_handling.dart';
 
 /// The buttons that get a report's files: the PDF, the workbook, printing, and any [kinds] given; gray, never hidden, for whoever may not take them (redix-api #131).
 class ReportFileButtons extends StatelessWidget {

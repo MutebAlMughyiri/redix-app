@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
-import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/summary_side.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';

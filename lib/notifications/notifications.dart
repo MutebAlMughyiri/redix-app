@@ -2,8 +2,8 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../auth/session.dart';
-import '../counts.dart';
-import '../paged_list.dart';
+import '../api/counts.dart';
+import '../api/paged_list.dart';
 import 'notification_row.dart';
 
 /// What the signed-in person was told (UC-036), read again after each renewal of the session, as the projects are, so the bell counts what came

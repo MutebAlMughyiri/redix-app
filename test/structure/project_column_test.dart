@@ -3,9 +3,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/config/app_config.dart';
-import 'package:redix/structure/category.dart';
+import 'package:redix/structure/built_in.dart';
+import 'package:redix/structure/side.dart';
 import 'package:redix/entries/entry_tables.dart';
 import 'package:redix/structure/project_column.dart';
+import 'package:redix/structure/column_holds.dart';
 
 import '../app_harness.dart';
 

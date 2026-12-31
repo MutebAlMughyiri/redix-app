@@ -3,7 +3,7 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../auth/session.dart';
 import 'attachment.dart';
 import 'picked_file.dart';

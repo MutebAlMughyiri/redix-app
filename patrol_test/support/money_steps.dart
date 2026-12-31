@@ -3,7 +3,7 @@
 
 import 'package:patrol/patrol.dart';
 import 'package:redix/ui/search_icons.dart';
-import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/summary_side.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/contracts/contracts_screen.dart';

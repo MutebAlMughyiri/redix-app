@@ -8,14 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 
-import 'api.dart';
+import 'api/api.dart';
 import 'app_routes.dart';
-import 'project_cache.dart';
+import 'projects/project_cache.dart';
 import 'attachments/phone_files.dart';
 import 'attachments/picked_file.dart';
 import 'auth/session.dart';
 import 'config/network_inspector.dart';
-import 'gzipped_client.dart';
+import 'api/gzipped_client.dart';
 import 'notifications/notifications.dart';
 import 'offline/no_connection_line.dart';
 import 'offline/outbox.dart';

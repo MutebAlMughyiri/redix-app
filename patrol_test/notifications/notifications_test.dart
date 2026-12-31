@@ -13,7 +13,7 @@ import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:redix/users/join_requests_screen.dart';
+import 'package:redix/join_requests/join_requests_screen.dart';
 import 'package:redix/users/my_permissions_screen.dart';
 
 import '../support/given.dart';

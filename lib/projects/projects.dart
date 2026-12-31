@@ -1,20 +1,21 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api.dart';
-import '../api_list.dart';
-import '../api_object.dart';
+import '../api/api.dart';
+import '../api/api_list.dart';
+import '../api/api_object.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
-import '../naming.dart';
+import '../config/limit.dart';
+import '../naming/naming.dart';
 import '../words/word_getters.g.dart';
 import 'project.dart';
 import 'project_rules.dart';
-import 'project_file_import.dart';
-import 'project_file_refusal.dart';
+import '../project_files/project_file_import.dart';
+import '../project_files/project_file_refusal.dart';
 import '../format/date_format.dart';
-import 'project_archive.dart';
+import '../project_files/project_archive.dart';
 
 /// What loading a project file came to (UC-071): the word key of its refusal under `projects.loadFile`, empty once answered; what the file brings, or brought; and every
 /// refusal it listed, a row's or a part's, in the order the API found them (AC-57.5, D14).

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:redix/config/app_config.dart';
+import 'package:redix/config/limit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

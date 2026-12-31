@@ -12,9 +12,9 @@ import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/ui/app_color.dart';
-import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/summary_side.dart';
 import 'package:redix/reports/item_reports_screen.dart';
-import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_kind.dart';
 import 'package:redix/reports/report_file_buttons.dart';
 
 import 'package:redix/ui/screen_title.dart';

@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../api_object.dart';
+import '../api/api_object.dart';
 import 'load_failure.dart';
 
 /// What shows something the API owns: why it could not load with a way to try again, a spinner while its first answer is on its way, or what

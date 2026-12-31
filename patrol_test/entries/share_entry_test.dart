@@ -3,7 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:redix/api.dart';
+import 'package:redix/api/api.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/entries/add_entry_keys.dart';

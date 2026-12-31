@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../words/words.dart';
 import 'history_view.dart';
 import 'my_history.dart';
-import 'project_history.dart';
+import 'history_area.dart';
 import '../projects/project.dart';
 
 /// «سجلي», from Shared settings (redix-api #86, R9): every line of one's own login, whoever wrote it, newest first, a page at a time; every kind or one, and everything

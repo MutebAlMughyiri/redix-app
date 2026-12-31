@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:redix/api.dart';
+import 'package:redix/api/api.dart';
 import 'package:redix/auth/sign_in_code_screen.dart';
 import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/config/app_config.dart';

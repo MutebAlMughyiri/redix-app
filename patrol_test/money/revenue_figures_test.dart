@@ -4,7 +4,7 @@
 import 'package:patrol/patrol.dart';
 import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/table_picker.dart';
-import 'package:redix/expenses/account_field.dart';
+import 'package:redix/entries/account_field.dart';
 
 import '../support/entry_steps.dart';
 import '../support/given.dart';

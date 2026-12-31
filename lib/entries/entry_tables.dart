@@ -1,9 +1,10 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
+import '../api/api_list.dart';
 import '../auth/session.dart';
-import '../structure/category.dart';
+import '../structure/built_in.dart';
+import '../structure/side.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 

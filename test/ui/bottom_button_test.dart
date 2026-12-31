@@ -13,7 +13,7 @@ import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
-import 'package:redix/settings/payment_methods_screen.dart';
+import 'package:redix/payment_methods/payment_methods_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/bottom_button.dart';

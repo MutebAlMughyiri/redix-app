@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/reports/item_report_screen.dart';
-import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/summary_side.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/approvals/approvals_screen.dart';
 import 'package:redix/auth/permission.dart';
@@ -16,7 +16,7 @@ import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
-import 'package:redix/settings/payment_methods_screen.dart';
+import 'package:redix/payment_methods/payment_methods_screen.dart';
 import 'package:redix/users/users_screen.dart';
 
 import '../support/given.dart';

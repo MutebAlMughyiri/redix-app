@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import 'word_getters.g.dart';
 import '../config/app_config.dart';
 

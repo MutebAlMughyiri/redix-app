@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/approvals/approvals_screen.dart';
-import 'package:redix/contracts/contract.dart';
+import 'package:redix/contracts/contract_filter.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';
 import 'package:redix/notifications/notifications_bell.dart';
@@ -16,7 +16,7 @@ import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:redix/users/join_requests_screen.dart';
+import 'package:redix/join_requests/join_requests_screen.dart';
 import 'package:redix/users/permission_requests_screen.dart';
 
 import '../app_harness.dart';

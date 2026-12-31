@@ -63,7 +63,7 @@
 | An email no account holds gets its account as its code is typed, and a list to start a project from (R19) | The API; `ProjectsScreen` | `patrol_test/auth/sign_in_test.dart`: redix-api #190 R19 |
 | The Google button stands under the code's, under «أو», only where the instance offers it; its link trades the code once, with the verifier this phone kept (R20, redix-api #188 R7, R8) | `GoogleSignInButton`, `SignIn.finishGoogleSignIn` | `google_sign_in_test.dart`, five tests |
 | Without a network, sign-in says so | `SignIn.askForCode`, `SignIn.withCode` | `sign_in_test.dart`: without a network sign-in says there is no connection |
-| A server answer that names no refusal says the server could not sign in, never that there is no connection | `refusalOf`, `answerOf` in `lib/api.dart` | `sign_in_test.dart`: a server answer that names no refusal |
+| A server answer that names no refusal says the server could not sign in, never that there is no connection | `refusalOf`, `answerOf` in `lib/api/api.dart` | `sign_in_test.dart`: a server answer that names no refusal |
 | A kept session opens home directly and is renewed in the background | `Session.restore` | `sign_in_test.dart`: a kept session |
 | Without a network a kept session stays open, so work goes on offline (FR-16) | `Session.restore` | `sign_in_test.dart`: without a network a kept session; `patrol_test/auth/sign_in_test.dart`: FR-16 |
 | A session the API refuses ends on sign-in with a notice (AC-01.3, NFR-09) | `Session.restore` | `sign_in_test.dart`: a kept session the API refuses |

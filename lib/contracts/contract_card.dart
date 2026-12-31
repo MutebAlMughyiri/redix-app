@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../reports/item_report_screen.dart';
 import '../reports/report_files.dart';
+import '../reports/report_file_kind.dart';
 import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';

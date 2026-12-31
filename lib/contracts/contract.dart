@@ -4,7 +4,6 @@
 import 'dart:math';
 
 import '../attachments/attachment.dart';
-import '../words/word_getters.g.dart';
 
 /// A contract of a project, as the API answers it. The API reckons what remains; the app only draws it.
 class Contract {
@@ -99,21 +98,4 @@ class Contract {
   /// How much of the bar is filled once the [payment] being typed is added to what was paid and what waits, from 0 to 1, as [remainingAfter] counts it; all of it for
   /// an open-value contract.
   double progressAfter(double payment) => hasNoValue || value == 0 ? 1 : ((paid + pending + payment) / value).clamp(0.0, 1.0);
-}
-
-/// Which contracts the screen shows, each knowing its word and which contracts it keeps.
-enum ContractFilter {
-  /// Every contract.
-  all(WordKey.contractsFilterAll),
-
-  /// Those overrun.
-  overrun(WordKey.contractsFilterOverrun),
-
-  /// Those with no value set yet.
-  noValue(WordKey.contractsFilterNoValue);
-
-  const ContractFilter(this.wordKey);
-
-  /// The key of the word that names this filter.
-  final String wordKey;
 }

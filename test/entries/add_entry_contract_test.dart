@@ -10,7 +10,7 @@ import 'package:redix/attachments/picked_file.dart';
 import 'package:redix/entries/table_picker.dart';
 import 'package:redix/entries/add_entry_keys.dart';
 import 'package:redix/entries/movement_type.dart';
-import 'package:redix/expenses/payment_method_field.dart';
+import 'package:redix/entries/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/messages.dart';
 import 'package:redix/ui/part_keys.dart';

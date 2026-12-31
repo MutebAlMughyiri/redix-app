@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/api.dart';
+import 'package:redix/api/api.dart';
 
 void main() {
   test('a refusal with a reason of its own shows its word, and a finished project its one word whatever area refused (redix-api findings row 529)', () {

@@ -15,6 +15,7 @@ import 'package:redix/users/my_permissions_screen.dart';
 import 'package:redix/users/permission_ticks.dart';
 import 'package:redix/users/table_ticks.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/auth/permission_group.dart';
 
 import '../app_harness.dart';
 import '../app_harness.dart' as harness;

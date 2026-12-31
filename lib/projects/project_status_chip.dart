@@ -7,6 +7,7 @@ import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'project.dart';
+import 'project_status.dart';
 
 /// Where [project] stands, as a chip keyed [key], green while it is active and the signed-in user is not inactive in it, gray otherwise (redix-api #126 D2): the
 /// project list and More info draw the same one (redix-api #108).

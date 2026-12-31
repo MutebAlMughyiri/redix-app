@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -21,6 +20,7 @@ import '../offline/outbox.dart';
 import '../offline/outbox_card.dart';
 import '../offline/project_sync.dart';
 import '../reports/summary.dart';
+import '../reports/summary_side.dart';
 import '../reports/waiting_figures.dart';
 import 'home_title.dart';
 import 'summary_card.dart';

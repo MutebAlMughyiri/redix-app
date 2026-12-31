@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../auth/permission.dart';
+import '../auth/permission_group.dart';
 import '../words/words.dart';
 import 'permission_tick.dart';
 

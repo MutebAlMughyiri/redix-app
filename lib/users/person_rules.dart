@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../config/app_config.dart';
+import '../config/limit.dart';
 import '../format/number_format.dart';
 
 /// A person's details as the API's users rules keep them (users.refusalOfDetails, IsMobile and IsEmail; UC-007, redix-api #107 R2), so a form refuses before it sends

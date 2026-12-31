@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:quick_actions/quick_actions.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../entries/entry_card.dart';
 import '../entries/entry_row.dart';
 import '../entries/entry_share.dart';

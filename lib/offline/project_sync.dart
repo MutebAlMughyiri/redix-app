@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../auth/session.dart';
 
 /// Keeps on the phone what a project's screens read, so that an entry can be entered with no network (UC-030, FR-16).
