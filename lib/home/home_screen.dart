@@ -221,10 +221,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Hands the home-screen widget the newest entries each time they are read, as many as show at a time, so it lists what «آخر القيود» lists (redix-app #86 R9, D8). A
-  /// read that failed leaves the widget as it was (G6).
+  /// read that failed leaves the widget as it was (G6), and a page read after them, which leaves the newest as they were, is not handed again until it is in
+  /// (redix-api #232).
   void _showOnTheWidget() {
     final entries = widget.entries;
-    if (!entries.isLoading && entries.message.isEmpty) {
+    if (!entries.isLoading && !entries.isReadingMore && entries.message.isEmpty) {
       unawaited(LauncherAddEntry.showEntries(widget.projects.byId(widget.projectId), entries.firstPage, entries.answeredAt, Words.of(context)));
     }
   }

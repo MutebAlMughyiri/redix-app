@@ -39,6 +39,11 @@ class JoinRequests extends PagedList<JoinRequest> {
     readAgainOnRenewal();
   }
 
+  /// Read only while the projects screen shows it, which reads it as it opens: the home a default project lands on never shows it, so a renewal there reads
+  /// nothing for it (redix-api #232).
+  @override
+  bool get readsOnlyWhileShown => true;
+
   /// Asks to join the project whose UUID is [typed] (R1), replacing a request waiting there (R12). Returns an empty string once asked, otherwise the
   /// word key of the refusal, a UUID out of shape refused here first (R16).
   Future<String> ask(String typed) async => isProjectId(typed) ? await change('/join-requests', {'projectId': typed.trim()}) : 'joinProject.invalidProjectId';

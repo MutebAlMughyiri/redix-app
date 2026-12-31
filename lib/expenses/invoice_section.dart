@@ -43,7 +43,8 @@ class InvoiceSection extends StatelessWidget {
   Widget _preview(BuildContext context, Words words) {
     final theme = Theme.of(context);
     if (!file.isNone && !file.isPdf) {
-      return Image.memory(file.bytes, key: AddEntryKeys.invoicePictureKey, fit: BoxFit.cover);
+      // Decoded no wider than the screen, not at the camera's size, for a preview a third of its width (redix-api #232).
+      return Image.memory(file.bytes, key: AddEntryKeys.invoicePictureKey, fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round());
     }
     return ColoredBox(
       color: AppColor.mutedSurface.of(context),

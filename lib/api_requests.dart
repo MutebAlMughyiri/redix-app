@@ -20,7 +20,8 @@ import 'offline/local_store.dart';
 /// [connection] whether the API answered (redix-app #93 D2); a list read is kept in [copies] for when the network is gone (FR-16). The session
 /// it sends as hands it its access token and its renewal, which stay the session's own.
 class ApiRequests {
-  /// The requests sent with the access token [_accessToken] holds now, renewed by [_renewAfterRefusal] after a refused one, keeping what they read in [store].
+  /// The requests sent with the access token [_accessToken] holds now, renewed by [_renewAfterRefusal] after a refused one, told the token refused, keeping what they read
+  /// in [store].
   ApiRequests(this.store, this._accessToken, this._renewAfterRefusal);
 
   /// What this phone keeps of what it read, and of what waits to be sent.
@@ -36,7 +37,7 @@ class ApiRequests {
   final connection = Connection();
 
   final String Function() _accessToken;
-  final Future<Object?> Function() _renewAfterRefusal;
+  final Future<Object?> Function(String refused) _renewAfterRefusal;
 
   /// The language the app shows, which every request asks the API to answer in: a built-in item named by its word in it (redix-api findings row 660).
   var _language = '';
@@ -80,7 +81,7 @@ class ApiRequests {
 
   /// Sends [body] as [post] does, but renewed by [renewing] after a refused access token: a change that takes its turn among the session's renewals renews inside that
   /// turn, since a renewal queued behind it would wait for it (redix-api #232 R4).
-  Future<http.Response> postRenewingBy(String path, Map<String, Object> body, Future<Object?> Function() renewing, [String language = '']) =>
+  Future<http.Response> postRenewingBy(String path, Map<String, Object> body, Future<Object?> Function(String refused) renewing, [String language = '']) =>
       _remember(_sendRenewingBy(() => timed(apiClient.post(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body))), renewing));
 
   /// Sends an empty body to the API [path] as the signed-in user once, neither renewed, waited for nor counted: what signing out tells the API with the token the
@@ -155,14 +156,16 @@ class ApiRequests {
 
   Future<http.Response> _send(Future<http.Response> Function() request) => _sendRenewingBy(request, _renewAfterRefusal);
 
-  /// What the API answers [request], sent once more after [renewing] when its access token had expired, while a session stays open to send it with.
-  Future<http.Response> _sendRenewingBy(Future<http.Response> Function() request, Future<Object?> Function() renewing) async {
+  /// What the API answers [request], sent once more after [renewing] when its access token had expired, told the token the API refused, while a session stays open to
+  /// send it with. [request] reads the access token as it starts, so the one read just before it is the one sent.
+  Future<http.Response> _sendRenewingBy(Future<http.Response> Function() request, Future<Object?> Function(String refused) renewing) async {
+    final sentWith = _accessToken();
     final response = await _answerTo(request);
     await clock.learn(response);
     if (response.statusCode != 401) {
       return response;
     }
-    await renewing();
+    await renewing(sentWith);
     return _accessToken().isNotEmpty ? _answerTo(request) : response;
   }
 

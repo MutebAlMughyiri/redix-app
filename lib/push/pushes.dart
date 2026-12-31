@@ -99,13 +99,14 @@ class Pushes {
     }
   }
 
-  /// Keeps this phone's token on its session, its pushes in the app's language (R12).
+  /// Keeps this phone's token on its session, its pushes in the app's language (R12): a change no screen shows, so no read waits for it and no screen reads again for it
+  /// (redix-api #232).
   Future<void> _keep() async {
     if (!session.isOpen || _token.isEmpty || _language.isEmpty) {
       return;
     }
     try {
-      await session.requests.put('/me/push', {'service': _service, 'token': _token}, language: _language);
+      await session.requests.putUncounted('/me/push', {'service': _service, 'token': _token}, _language);
     } on Exception catch (error) {
       debugPrint('The push token was not kept: $error');
     }

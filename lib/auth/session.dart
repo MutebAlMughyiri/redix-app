@@ -121,7 +121,7 @@ class Session extends ChangeNotifier {
   /// renewed inside the same turn, since a renewal queued behind it would wait for it.
   Future<String> _changeBiometrics(bool on) async {
     try {
-      final response = await requests.postRenewingBy('/auth/biometrics', {'on': on}, _renewOnce);
+      final response = await requests.postRenewingBy('/auth/biometrics', {'on': on}, (_) => _renewOnce());
       if (response.statusCode != 200) {
         return 'biometrics.notChanged';
       }
@@ -182,9 +182,14 @@ class Session extends ChangeNotifier {
     }
   });
 
-  /// Renews the session after a refused request, in turn like [renew], telling [renewals] nothing: what [renewals] reads again could be refused too, and renewing for
-  /// that refusal would read again without end (redix-api #126 R6).
-  Future<void> _renewAfterRefusal() => _renewal = _renewal.then((_) => _renewOnce());
+  /// Renews the session after a request refused with the access token [refused], in turn like [renew], telling [renewals] nothing: what [renewals] reads again could be
+  /// refused too, and renewing for that refusal would read again without end (redix-api #126 R6). Once a renewal before it replaced that token, it renews nothing and the
+  /// request goes again with the new one, so the home's reads refused together as the app opens renew once, not once each (redix-api #232).
+  Future<void> _renewAfterRefusal(String refused) => _renewal = _renewal.then((_) async {
+    if (_accessToken == refused) {
+      await _renewOnce();
+    }
+  });
 
   /// Sends the refresh token once; true once renewed. A refresh token the API refuses ends the session.
   Future<bool> _renewOnce() async {

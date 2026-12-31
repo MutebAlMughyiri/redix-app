@@ -205,12 +205,11 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   }
 
   /// Fills the form from the entry being changed (UC-033), in its table, whatever its kind, reading the lists it needs once - not first on opening
-  /// as a new entry does (findings row 402).
+  /// as a new entry does (findings row 402) - at the same time as the entry, whose supplier alone waits for it (redix-api #232).
   Future<void> _openEntry() async {
-    final saved = await widget.recording.read(widget.editingId);
-    final chosen = widget.suppliers.toPick.chosen(saved.supplierId);
-    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), chosen, _opened.open(widget.editingId)]);
-    final supplier = await chosen;
+    final entry = widget.recording.read(widget.editingId).then((saved) async => (saved: saved, supplier: await widget.suppliers.toPick.chosen(saved.supplierId)));
+    await Future.wait([widget.tables.load(), widget.contracts.load(), widget.accounts.load(), widget.revenueAccounts.load(), _opened.open(widget.editingId), entry]);
+    final (:saved, :supplier) = await entry;
     if (!mounted || saved.isNone) {
       return;
     }

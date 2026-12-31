@@ -57,9 +57,8 @@ Future<void> _start() async {
   final localConfig = LocalConfig();
   await config.restore();
   unawaited(config.refresh());
-  await session.restore();
-  await language.restore();
-  await localConfig.restore();
+  // The session, the language and the phone's choices each read a store of their own, so they are read at once (redix-api #232).
+  await Future.wait([session.restore(), language.restore(), localConfig.restore()]);
   runApp(RedixApp(session: session, language: language, localConfig: localConfig));
 }
 
