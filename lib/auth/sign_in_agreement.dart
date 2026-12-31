@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../legal/legal_page.dart';
 import '../ui/app_color.dart';
 import '../ui/part_keys.dart';
+import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'sign_in_screen.dart';
 
@@ -26,7 +27,7 @@ class SignInAgreement extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Words.of(context);
     final theme = Theme.of(context);
-    final pieces = words.signInAgreement.split(RegExp(r'\{\d\}'));
+    final pieces = words.signInAgreement.pieces;
     const pages = [LegalPage.terms, LegalPage.privacy];
     return Text.rich(
       key: SignInScreen.agreementKey,

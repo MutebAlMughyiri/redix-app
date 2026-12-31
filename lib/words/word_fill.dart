@@ -11,4 +11,7 @@ extension WordFill on String {
     }
     return filled;
   }
+
+  /// This word cut at its places: the text before `{0}`, between it and `{1}`, and so on, for a screen that puts a widget in each place.
+  List<String> get pieces => split(RegExp(r'\{\d\}'));
 }
