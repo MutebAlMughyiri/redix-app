@@ -27,7 +27,6 @@ class ContractFigures extends StatelessWidget {
     final theme = Theme.of(context);
     final error = AppColor.refusal.of(context);
     final isOverrun = contract.isOverrunBy(counted);
-    final reached = contract.paid + contract.pending + counted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -42,7 +41,7 @@ class ContractFigures extends StatelessWidget {
           ],
         ),
         if (contract.pending != 0) Text('${words.contractsPending} ${formatMoney(contract.pending)}', key: AddEntryKeys.pendingKey, style: theme.textTheme.bodySmall),
-        if (!contract.hasNoValue) LinearProgressIndicator(key: AddEntryKeys.progressKey, value: contract.value == 0 ? 1 : (reached / contract.value).clamp(0, 1), color: isOverrun ? error : null),
+        if (!contract.hasNoValue) LinearProgressIndicator(key: AddEntryKeys.progressKey, value: contract.progressAfter(counted), color: isOverrun ? error : null),
         if (isOverrun) Text(words.contractorPaymentsOverrun, key: AddEntryKeys.overrunKey, style: TextStyle(color: error)),
       ],
     );

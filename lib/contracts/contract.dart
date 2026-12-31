@@ -94,6 +94,10 @@ class Contract {
 
   /// How much of the bar is filled, from 0 to 1: all of it for an open-value contract, which has nothing to reach.
   double get progress => hasNoValue || value == 0 ? 1 : min(1, paid / value);
+
+  /// How much of the bar is filled once the [payment] being typed is added to what was paid and what waits, from 0 to 1, as [remainingAfter] counts it; all of it for
+  /// an open-value contract.
+  double progressAfter(double payment) => hasNoValue || value == 0 ? 1 : ((paid + pending + payment) / value).clamp(0.0, 1.0);
 }
 
 /// Which contracts the screen shows, each knowing its word and which contracts it keeps.
