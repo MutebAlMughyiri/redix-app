@@ -47,7 +47,7 @@ class _MyEmailCodeDialogState extends State<MyEmailCodeDialog> {
       builder: (line, open) => ChangeDialog(
         title: words.settingsMyEmail,
         saveLabel: words.usersSave,
-        onSave: () => widget.session.confirmEmail(widget.email, _code.text),
+        onSave: () => widget.session.mine.confirmEmail(widget.email, _code.text),
         canSave: open,
         children: [
           Text(words.settingsEmailConfirm.fill([widget.email]), key: SharedSettingsScreen.myEmailSentToKey),

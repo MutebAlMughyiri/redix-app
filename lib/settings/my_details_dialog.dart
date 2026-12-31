@@ -22,8 +22,8 @@ class MyDetailsDialog extends StatefulWidget {
 }
 
 class _MyDetailsDialogState extends State<MyDetailsDialog> {
-  late final _name = TextEditingController(text: widget.session.displayName);
-  late final _mobile = TextEditingController(text: widget.session.mobile);
+  late final _name = TextEditingController(text: widget.session.mine.displayName);
+  late final _mobile = TextEditingController(text: widget.session.mine.mobile);
 
   @override
   void dispose() {
@@ -38,7 +38,7 @@ class _MyDetailsDialogState extends State<MyDetailsDialog> {
     return ChangeDialog(
       title: words.settingsMyDetails,
       saveLabel: words.usersSave,
-      onSave: () => widget.session.keepDetails(_name.text, _mobile.text),
+      onSave: () => widget.session.mine.keepDetails(_name.text, _mobile.text),
       children: [
         TextField(
           key: SharedSettingsScreen.myNameKey,

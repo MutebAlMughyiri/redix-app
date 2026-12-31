@@ -13,8 +13,8 @@ import 'project.dart';
 Future<void> toggleDefaultProject(BuildContext context, Session session, Project project) async {
   final words = Words.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final isDefault = session.defaultProjectId == project.id;
-  final refusal = await showRefusalOf(context, isDefault ? session.removeDefaultProject() : session.setDefaultProject(project.id));
+  final isDefault = session.mine.defaultProjectId == project.id;
+  final refusal = await showRefusalOf(context, isDefault ? session.mine.removeDefaultProject() : session.mine.setDefaultProject(project.id));
   if (refusal.isEmpty && !isDefault) {
     showMessage(messenger, words, 'projects.defaultSet', values: [project.name]);
   }

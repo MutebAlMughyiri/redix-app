@@ -216,8 +216,8 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
             _bordered([
               ListTile(
                 key: SharedSettingsScreen.whoKey,
-                title: Text(session.displayName, key: SharedSettingsScreen.whoKey.title),
-                subtitle: Text(partsLine([emailBeside(session.displayName, session.email), widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
+                title: Text(session.mine.displayName, key: SharedSettingsScreen.whoKey.title),
+                subtitle: Text(partsLine([emailBeside(session.mine.displayName, session.mine.email), widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
               ),
             ]),
             _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
@@ -240,7 +240,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               SharedSettingsScreen.numberOfRowsKey,
               words.sharedSettingsNumberOfRows,
               () => showDialog<void>(context: context, builder: (_) => NumberOfRowsDialog(session: session)),
-              subtitle: '${session.numberOfRows}',
+              subtitle: '${session.mine.numberOfRows}',
             ),
             _bordered([BiometricsSwitch(usesBiometrics: session.usesBiometrics, message: _biometricsMessage, onChanged: _setBiometrics)]),
             _row(
@@ -253,9 +253,9 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
               SharedSettingsScreen.myDetailsKey,
               words.settingsMyDetails,
               () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
-              subtitle: partsLine([session.displayName, session.mobile]),
+              subtitle: partsLine([session.mine.displayName, session.mine.mobile]),
             ),
-            _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.email),
+            _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.mine.email),
             _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
             _row(LegalPage.privacy.key, words.text(LegalPage.privacy.wordKey), LegalPage.privacy.open),
             _row(LegalPage.terms.key, words.text(LegalPage.terms.wordKey), LegalPage.terms.open),

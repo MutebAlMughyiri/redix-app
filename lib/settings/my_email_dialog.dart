@@ -25,7 +25,7 @@ class MyEmailDialog extends StatefulWidget {
 }
 
 class _MyEmailDialogState extends State<MyEmailDialog> {
-  late final _email = TextEditingController(text: widget.session.email);
+  late final _email = TextEditingController(text: widget.session.mine.email);
 
   @override
   void dispose() {
@@ -35,7 +35,7 @@ class _MyEmailDialogState extends State<MyEmailDialog> {
 
   Future<String> _send() async {
     final email = _email.text.trim();
-    final refusal = await widget.session.askEmailCode(email, Localizations.localeOf(context).languageCode);
+    final refusal = await widget.session.mine.askEmailCode(email, Localizations.localeOf(context).languageCode);
     if (refusal.isEmpty) {
       widget.onSent(email);
     }

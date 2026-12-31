@@ -132,7 +132,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 alsoRefresh: widget.joins.load,
                 itemBuilder: (project) => ProjectChoice(
                   project: project,
-                  isDefault: session.defaultProjectId == project.id,
+                  isDefault: session.mine.defaultProjectId == project.id,
                   onOpen: () => context.canPop() ? context.go(HomeScreen.pathOf(project.id)) : context.push(HomeScreen.pathOf(project.id)),
                   onStar: () => toggleDefaultProject(context, session, project),
                 ),

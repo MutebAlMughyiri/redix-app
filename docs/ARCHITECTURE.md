@@ -58,7 +58,7 @@ lib/
     login_field.dart        The email or mobile a code is sent to, with the fingerprint or face beside it on a phone that can unlock
     permission.dart         What the API says a user may do, named as the API names it
     server_clock.dart       The server's clock as the phone knows it, so a phone whose clock is wrong still dates an entry by the server's day (redix-app #107)
-    session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
+    session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, the one way to call the API as the user, and the fingerprint or face lock; the person's own settings are its MySettings
     sign_in.dart            The ways into the session: a code by email or Telegram, and a Google account; each sends through Session, which opens from the answer and keeps the tokens
     sign_in_agreement.dart  The line under Send code: signing in agrees to the terms of use and the privacy policy, each a link (redix-api findings row 441)
     sign_in_code_screen.dart The sign-in code, by email or Telegram: where it went, its four digits, another code after a minute
@@ -223,6 +223,7 @@ lib/
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email
     my_details_dialog.dart  «اسمي وجوالي»: the person's own name and mobile (redix-api #190)
+    my_settings.dart        What the signed-in person keeps of their own, as their session says it: name, email, mobile, number of rows and default project, and the way to change each, through Session (redix-api #230)
     number_of_rows_dialog.dart Settings › Number of rows: how many rows each of the person's lists reads at a time, in the app and on the web (redix-api #235 R9)
     payment_method.dart     A way a project pays, such as شبكة, as the API answers it
     payment_method_dialog.dart A payment method's name and a tick for each account it pays from (redix-app #109)

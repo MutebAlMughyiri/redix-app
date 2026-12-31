@@ -65,7 +65,7 @@ class _DefaultProjectSheetState extends State<DefaultProjectSheet> {
               key: DefaultProjectSheet.optionKey(project.id),
               contentPadding: EdgeInsets.zero,
               title: Text(project.name, key: DefaultProjectSheet.optionKey(project.id).title),
-              value: widget.session.defaultProjectId == project.id,
+              value: widget.session.mine.defaultProjectId == project.id,
               onChanged: (_) => toggleDefaultProject(context, widget.session, project),
             ),
         ],

@@ -283,7 +283,7 @@ class AppRoutes {
         path: ProjectHistoryScreen.path,
         builder: (context, state) => ProjectHistoryScreen(project: _projectOf(state), history: _cache.projectHistoryOf(state.projectId), members: _cache.membersOf(state.projectId)),
       ),
-      GoRoute(path: MyHistoryScreen.path, builder: (context, state) => MyHistoryScreen(history: _myHistory, name: _session.displayName, project: _projectOf(state))),
+      GoRoute(path: MyHistoryScreen.path, builder: (context, state) => MyHistoryScreen(history: _myHistory, name: _session.mine.displayName, project: _projectOf(state))),
       GoRoute(
         path: ReportsScreen.path,
         builder: (context, state) => ReportsScreen(
