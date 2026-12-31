@@ -8,6 +8,7 @@ import '../projects/project.dart';
 import '../words/words.dart';
 import 'history_view.dart';
 import 'project_history.dart';
+import 'history_area.dart';
 
 /// «سجل المشروع», from Project settings (redix-api #86): every action in the project, one line each, newest first, a page at a time, each only for whoever may see its
 /// record; every kind or one, everyone's lines or one person's. Every history looks the same (redix-app #101).

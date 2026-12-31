@@ -4,6 +4,7 @@
 import '../api_object.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../config/limit.dart';
 import '../words/word_getters.g.dart';
 import 'entry_row.dart';
 

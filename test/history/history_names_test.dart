@@ -4,8 +4,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/history/my_history.dart';
-import 'package:redix/history/project_history.dart';
+import 'package:redix/history/login_history_kind.dart';
+import 'package:redix/history/history_thing.dart';
+import 'package:redix/history/history_action.dart';
+import 'package:redix/history/history_area.dart';
 
 /// The names under [prefix] the API holds words for, as tool/sync_translations.dart last wrote its database's word keys into WordKey: every name a line of
 /// «سجل المشروع» or «سجلي» can send, since the web and the app say each in its words.

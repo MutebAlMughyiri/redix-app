@@ -22,7 +22,7 @@ import 'reports/summary.dart';
 import 'reports/waiting_figures.dart';
 import 'reports/periodic_reports.dart';
 import 'settings/payment_methods.dart';
-import 'structure/category.dart';
+import 'structure/side.dart';
 import 'structure/offered_items.dart';
 import 'structure/project_columns.dart';
 import 'suppliers/suppliers.dart';

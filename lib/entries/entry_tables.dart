@@ -3,7 +3,8 @@
 
 import '../api_list.dart';
 import '../auth/session.dart';
-import '../structure/category.dart';
+import '../structure/built_in.dart';
+import '../structure/side.dart';
 import '../structure/item_table_kind.dart';
 import '../structure/project_column.dart';
 

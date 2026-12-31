@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../reports/report_files.dart';
+import '../reports/report_file_kind.dart';
 import '../ui/busy.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';

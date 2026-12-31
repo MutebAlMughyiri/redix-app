@@ -22,6 +22,7 @@ import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../settings/payment_methods.dart';
 import '../structure/project_column.dart';
+import '../structure/column_holds.dart';
 import '../structure/project_columns.dart';
 import '../suppliers/supplier.dart';
 import '../suppliers/supplier_picker.dart';

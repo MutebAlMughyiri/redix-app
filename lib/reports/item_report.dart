@@ -5,9 +5,10 @@ import '../api_object.dart';
 import '../auth/session.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
-import '../structure/category.dart';
+import '../structure/built_in.dart';
+import '../structure/side.dart';
 import '../structure/item_table_kind.dart';
-import '../structure/project_column.dart';
+import '../structure/column_holds.dart';
 import '../words/words.dart';
 
 /// A column a table of an item's report prints, its name and what it holds (redix-api #129, R1).

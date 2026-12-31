@@ -21,6 +21,7 @@ import '../ui/search_line.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 import 'summary.dart';
+import 'summary_side.dart';
 import 'item_report_screen.dart';
 import 'category_share.dart';
 import '../ui/row_stripe.dart';

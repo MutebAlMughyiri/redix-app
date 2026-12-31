@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../reports/summary.dart';
+import '../reports/summary_side.dart';
 import '../reports/waiting_figures.dart';
 import '../ui/api_object_body.dart';
 import '../ui/part_keys.dart';
@@ -19,7 +20,7 @@ import '../format/parts_line.dart';
 import '../ui/amount_line.dart';
 import '../projects/screen_needs.dart';
 import '../reports/item_report_screen.dart';
-import '../structure/category.dart';
+import '../structure/built_in.dart';
 import '../ui/app_gap.dart';
 
 /// The project's figures at a glance (UC-049), in the owner's order (28 Dec 2026, redix-api #229): what waits for approval, for whoever sees the approvals with See summary
@@ -45,7 +46,6 @@ class SummaryCard extends StatefulWidget {
 
   /// رأس المال, in a box of its own (redix-api #229).
   static const capitalKey = Key('summary.capital');
-
 
   /// «البيع والربح», shown while «تفعيل البيع» is on (redix-api #229 D4).
   static const salesKey = Key('summary.sales');

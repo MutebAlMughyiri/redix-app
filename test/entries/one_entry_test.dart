@@ -14,7 +14,7 @@ import 'package:redix/expenses/payment_method_field.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/entries/entries_screen.dart';
 import 'package:redix/sharing/share_screen.dart';
-import 'package:redix/structure/category.dart';
+import 'package:redix/structure/side.dart';
 import 'package:redix/ui/part_keys.dart';
 
 import '../app_harness.dart';

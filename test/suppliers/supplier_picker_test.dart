@@ -12,6 +12,7 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/projects/project.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/suppliers/supplier.dart';
+import 'package:redix/suppliers/supplier_status.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers.dart';
 import 'package:redix/suppliers/suppliers_screen.dart';

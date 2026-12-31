@@ -2,7 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_kind.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/contracts/contracts_screen.dart';
 import 'package:redix/documents/documents_screen.dart';

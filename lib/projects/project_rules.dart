@@ -2,6 +2,7 @@
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
 import '../config/app_config.dart';
+import '../config/limit.dart';
 import '../naming.dart';
 
 /// Whether [link] may be a project's location, as the API's LocateProject keeps it (redix-api #194 R9): empty, which clears it, or an https link

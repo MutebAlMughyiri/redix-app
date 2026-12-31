@@ -16,7 +16,6 @@ import '../ui/part_keys.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/screen_title.dart';
 import '../ui/messages.dart';
-import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'approval_card.dart';
 import 'approvals.dart';
@@ -28,6 +27,7 @@ import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
 import 'approval_history_screen.dart';
+import 'approvals_filter.dart';
 
 /// Finance's inbox (UC-031, UC-032): what waits, oldest first, to approve one at a time or many at once, or to reject saying why.
 class ApprovalsScreen extends StatefulWidget {
@@ -119,23 +119,9 @@ class ApprovalsScreen extends StatefulWidget {
   State<ApprovalsScreen> createState() => _ApprovalsScreenState();
 }
 
-enum _Filter {
-  all(ApprovalsScreen.allKey, WordKey.approvalsAll),
-  purchases(ApprovalsScreen.purchasesKey, WordKey.approvalsPurchases),
-  contractorPayments(ApprovalsScreen.contractorPaymentsKey, WordKey.approvalsContractorPayments);
-
-  const _Filter(this.key, this.wordKey);
-
-  /// Its segment's key.
-  final Key key;
-
-  /// The key of the word that names it.
-  final String wordKey;
-}
-
 class _ApprovalsScreenState extends State<ApprovalsScreen> {
   final _selected = <String>{};
-  var _filter = _Filter.all;
+  var _filter = ApprovalsFilter.all;
   late var _focus = widget.focusEntryId;
 
   @override
@@ -168,7 +154,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     filters: [
       FilterLine.segmented(
         key: ApprovalsScreen.filterChoiceKey,
-        values: _Filter.values,
+        values: ApprovalsFilter.values,
         selected: _filter,
         labelOf: (filter) => partsLine([words.text(filter.wordKey), '${widget.approvals.counts.of(filter.name)}']),
         keyOf: (filter) => filter.key,
@@ -233,7 +219,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         appBar: AppBar(
           title: ScreenTitle(words.approvalsTitle, subject: widget.project.name),
           actions: [
-            SearchIcons.andFilters(filtersInUse: _filter != _Filter.all),
+            SearchIcons.andFilters(filtersInUse: _filter != ApprovalsFilter.all),
             IconButton(
               key: ApprovalsScreen.historyKey,
               tooltip: partsLine([words.approvalsHistory, widget.project.lacking(Permission.seeApprovalHistory, words)]),

@@ -24,13 +24,15 @@ import 'package:redix/auth/sign_in_screen.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/main.dart';
 import 'package:redix/projects/member_picker.dart';
-import 'package:redix/structure/category.dart';
+import 'package:redix/structure/built_in.dart';
+import 'package:redix/structure/side.dart';
 import 'package:redix/ui/api_list_body.dart';
 import 'package:redix/ui/search_line.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/format/number_format.dart';
 import 'package:redix/ui/arabic_spelling.dart';
 import 'package:redix/auth/permission.dart';
+import 'package:redix/auth/permission_group.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/words/app_language.dart';
@@ -555,14 +557,11 @@ class FakeApi {
   /// Each project's categories, as the API answers them.
   final categories = <String, List<Map<String, Object>>>{};
 
-
-
   /// The columns some tables tick, by the address [columnsPathOf] names for them, all among their project's (redix-api #196 R3).
   final columns = <String, List<Map<String, Object>>>{};
 
   /// Each project's columns, in their one order (redix-api #196 R2).
   final projectColumns = <String, List<Map<String, Object>>>{};
-
 
   /// Each project's payment methods, as the API answers them.
   final paymentMethods = <String, List<Map<String, Object>>>{};
@@ -572,7 +571,6 @@ class FakeApi {
 
   /// Each project's supplier register, as the API answers it.
   final suppliers = <String, List<Map<String, Object>>>{};
-
 
   /// What the app asked the supplier search, in order.
   final supplierSearches = <String>[];
@@ -612,8 +610,6 @@ class FakeApi {
 
   /// The changes of a project's settings the app sent, as `path` and body.
   final sentSettingsChanges = <(String, Map<String, dynamic>)>[];
-
-
 
   var _nextStructureId = 0;
 

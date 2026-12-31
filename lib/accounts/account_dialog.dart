@@ -12,6 +12,7 @@ import '../ui/part_keys.dart';
 import '../words/word_getters.g.dart';
 import '../words/words.dart';
 import 'account.dart';
+import 'account_type.dart';
 import 'accounts.dart';
 import 'accounts_screen.dart';
 

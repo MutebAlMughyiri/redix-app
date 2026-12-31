@@ -6,11 +6,12 @@ import 'package:patrol/patrol.dart';
 import 'package:redix/ui/search_icons.dart';
 import 'package:redix/auth/permission.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/reports/summary.dart';
+import 'package:redix/reports/summary_side.dart';
 import 'package:redix/reports/item_report_screen.dart';
 import 'package:redix/ui/screen_title.dart';
 import 'package:redix/reports/item_reports_screen.dart';
-import 'package:redix/reports/report_files.dart';
+import 'package:redix/reports/report_file_kind.dart';
+import 'package:redix/reports/file_handling.dart';
 import 'package:redix/reports/report_file_buttons.dart';
 import 'package:redix/ui/part_keys.dart';
 

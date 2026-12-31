@@ -1,11 +1,10 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/ui/part_keys.dart';
-import 'package:redix/accounts/account.dart';
+import 'package:redix/accounts/account_type.dart';
 import 'package:redix/accounts/accounts_screen.dart';
 import 'package:redix/accounts/reconcile_screen.dart';
 import 'package:redix/accounts/reconciliation_card.dart';
@@ -13,7 +12,6 @@ import 'package:redix/home/home_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
 
 import '../app_harness.dart';
-
 
 void main() {
   Future<({FakeApi api, FakeCapture capture})> openHome(WidgetTester tester, void Function(FakeApi api) arrange, {List<String> permissions = managerAndFinance}) async {

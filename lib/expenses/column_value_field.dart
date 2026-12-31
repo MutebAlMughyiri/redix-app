@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../entries/add_entry_keys.dart';
 import '../format/date_format.dart';
 import '../structure/project_column.dart';
+import '../structure/column_holds.dart';
 import '../ui/part_keys.dart';
 import '../ui/picker_field.dart';
 

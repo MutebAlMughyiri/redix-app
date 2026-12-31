@@ -8,6 +8,7 @@ import '../attachments/phone_files.dart';
 import '../attachments/picked_file.dart';
 import '../format/date_format.dart';
 import '../reports/report_files.dart';
+import '../reports/report_file_kind.dart';
 import '../ui/busy.dart';
 import '../ui/confirm_dialog.dart';
 import '../ui/messages.dart';
@@ -17,30 +18,7 @@ import '../words/words.dart';
 import 'project.dart';
 import 'projects.dart';
 import '../format/parts_line.dart';
-
-/// What a retrieve's preview counts, now and after, each as the API names it (UC-073 D8).
-enum ArchivePart {
-  /// القيود.
-  entries,
-
-  /// العقود.
-  contracts,
-
-  /// الحسابات.
-  accounts,
-
-  /// الموردون.
-  suppliers,
-
-  /// البنود.
-  items,
-
-  /// الملفات: the attachments and documents' files.
-  attachments;
-
-  /// The word that names it.
-  String get wordKey => 'projects.retrieve.part.$name';
-}
+import 'archive_part.dart';
 
 /// What the API answered a retrieve or its preview (UC-073 AC-58.2): when the archive was taken and by whom, how many of each part the project holds now and
 /// after; and, when it was refused as another project's archive, that project's name.

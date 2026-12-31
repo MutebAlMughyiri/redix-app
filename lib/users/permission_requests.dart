@@ -4,22 +4,11 @@
 import '../api_list.dart';
 import '../auth/permission.dart';
 import '../auth/session.dart';
-import '../config/app_config.dart';
+import '../config/limit.dart';
 import '../format/date_format.dart';
 import '../paged_list.dart';
 import '../ui/reason_sheet.dart';
-
-/// Where a permission request stands (redix-api #112).
-enum PermissionRequestStatus {
-  /// Asked, not decided.
-  waiting,
-
-  /// Applied as ticking is.
-  approved,
-
-  /// Refused, with its reason.
-  rejected,
-}
+import 'permission_request_status.dart';
 
 /// A person's request to change their own permissions in a project (redix-api #112): what they ask given and taken away, why, when, and where it
 /// stands.

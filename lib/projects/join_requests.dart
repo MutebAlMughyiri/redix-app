@@ -3,7 +3,7 @@
 
 import '../auth/session.dart';
 import '../paged_list.dart';
-import '../users/permission_requests.dart';
+import '../users/permission_request_status.dart';
 import '../words/word_getters.g.dart';
 
 /// A person's request to join a project they know only by its UUID (UC-075, redix-api #202 D4): waiting, or rejected and why. It names no project
