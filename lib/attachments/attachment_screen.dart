@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../auth/session.dart';
 import '../ui/part_keys.dart';
 import '../ui/screen_title.dart';
+import 'attachments.dart';
 import 'file_kind.dart';
 import 'phone_files.dart';
 import '../words/words.dart';
@@ -63,12 +64,7 @@ class AttachmentScreen extends StatefulWidget {
 }
 
 class _AttachmentScreenState extends State<AttachmentScreen> {
-  late final _file = _read();
-
-  Future<Uint8List> _read() async {
-    final response = await widget.session.read(AttachmentScreen.pathOf(widget.projectId, widget.attachmentId), file: true);
-    return response.statusCode == 200 ? response.bodyBytes : Uint8List(0);
-  }
+  late final _file = Attachments(widget.session, widget.projectId).read(widget.attachmentId).then((file) => file.bytes);
 
   @override
   Widget build(BuildContext context) {
