@@ -26,6 +26,19 @@ Future<void> onStatement(PatrolIntegrationTester $, Person person) async {
 /// The button of [kind] of the quarter the page opens on.
 PatrolFinder fileButton(PatrolIntegrationTester $, ReportFileKind kind) => $(ReportFileButtons.buttonKey(VatStatementScreen.fileNameOf(quarterOf(DateTime.now())), kind));
 
+/// Picks [day] in the date picker [field] opens, typing it into the picker's own text entry.
+Future<void> pickDay(PatrolIntegrationTester $, Key field, DateTime day) async {
+  await $.tapOn(field);
+  await $.pumpAndSettle();
+  await $.tester.tap(find.byIcon(Icons.edit_outlined));
+  await $.pumpAndSettle();
+  final typed = find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField));
+  await $(typed).enterText('${day.month.toString().padLeft(2, '0')}/${day.day.toString().padLeft(2, '0')}/${day.year}');
+  await $.pumpAndSettle();
+  await $.tester.tap(find.text(MaterialLocalizations.of($.tester.element(find.byType(DatePickerDialog))).okButtonLabel));
+  await $.pumpAndSettle();
+}
+
 /// An approved purchase of [amount] that [manager] recorded today.
 Future<void> approvedToday(Person manager, {num amount = 115}) async => Given.entriesApproved(manager, [await Given.entry(manager, amount: amount)]);
 
@@ -85,17 +98,20 @@ void main() {
       final manager = await Given.manager();
       await onStatement($, manager);
       final day = DateTime.now().add(const Duration(days: 120));
-      await $.tapOn(VatStatementScreen.fromKey);
-      await $.pumpAndSettle();
-      await $.tester.tap(find.byIcon(Icons.edit_outlined));
-      await $.pumpAndSettle();
-      final typed = find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField));
-      await $(typed).enterText('${day.month.toString().padLeft(2, '0')}/${day.day.toString().padLeft(2, '0')}/${day.year}');
-      await $.pumpAndSettle();
-      await $.tester.tap(find.text(MaterialLocalizations.of($.tester.element(find.byType(DatePickerDialog))).okButtonLabel));
-      await $.pumpAndSettle();
+      await pickDay($, VatStatementScreen.fromKey, day);
       await $.says(VatStatementScreen.fromKey.label, formatDate(day));
       await $.says(VatStatementScreen.toKey.label, formatDate(day));
+    });
+
+    phoneCase('the owner, 31 Dec 2026, redix-api #225 row 689: a period of two years less a day is kept as picked, the last day picker ending there', ($) async {
+      final manager = await Given.manager();
+      await onStatement($, manager);
+      final first = DateTime(DateTime.now().year);
+      final last = VatStatementScreen.lastDayFrom(first);
+      await pickDay($, VatStatementScreen.toKey, last);
+      await pickDay($, VatStatementScreen.fromKey, first);
+      await $.says(VatStatementScreen.fromKey.label, formatDate(first));
+      await $.says(VatStatementScreen.toKey.label, formatDate(last));
     });
 
     phoneCase('redix-api #131, #208 R3: without downloadVatStatement the list shows and both downloads show gray, never hidden', ($) async {

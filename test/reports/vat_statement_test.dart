@@ -94,6 +94,23 @@ void main() {
       expect(api.vatReads.last, addressOf((day, day)));
     });
 
+    testWidgets('the owner, 31 Dec 2026, redix-api #225 row 689: a period runs two years at most: a first day more than two years before the last moves the last day '
+        'to two years less a day after it', (tester) async {
+      final api = await openVat(tester, (api) => api.vatAnswer = vatStatementOf([1]));
+      final latest = DateTime(DateTime.now().year + 1, 12, 31);
+
+      await act(tester, api, () => tester.tap(find.byKey(VatStatementScreen.toKey)));
+      await act(tester, api, () => tester.tap(find.byIcon(Icons.edit_outlined)));
+      await tester.enterText(find.byType(TextField).last, '12/31/${latest.year}');
+      await act(tester, api, () => tester.tap(find.text('OK')));
+      await act(tester, api, () => tester.tap(find.byKey(VatStatementScreen.fromKey)));
+      await act(tester, api, () => tester.tap(find.byIcon(Icons.edit_outlined)));
+      await tester.enterText(find.byType(TextField).last, '01/01/2025');
+      await act(tester, api, () => tester.tap(find.text('OK')));
+
+      expect(api.vatReads.last, addressOf((DateTime(2025), DateTime(2026, 12, 31))));
+    });
+
     testWidgets('redix-app #113: the files of the period shown are taken as one ZIP', (tester) async {
       final api = await openVat(tester, (api) => api.vatAnswer = vatStatementOf([1]));
       final name = VatStatementScreen.fileNameOf(thisQuarter);
