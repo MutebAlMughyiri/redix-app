@@ -100,23 +100,9 @@ class HomeScreen extends StatefulWidget {
   /// The route of the home of the project [projectId].
   static String pathOf(String projectId) => '/projects/$projectId';
 
-  /// Where [session] lands at app start and at sign-in, and nowhere else, so Switch project is never bounced (AC-37.1).
-  static String landingOf(Session session) => session.mine.defaultProjectId.isEmpty ? ProjectsScreen.path : pathOf(session.mine.defaultProjectId);
-
-  /// Where «إضافة قيد» from outside the app lands, the icon's menu and the home-screen widget alike (redix-app #86, the rule, D3): Add entry in the default project of
-  /// [session] when the person may record there, its home when not, where the button is gray (R6, AC-59.6), and the project list when [projects] holds no default project
-  /// the person may open (R3, AC-59.3). Signed out, the router opens sign-in first (AC-59.5).
-  static String addEntryLandingOf(Session session, Projects projects) {
-    final project = projects.byId(session.mine.defaultProjectId);
-    if (!project.mayOpen) {
-      return ProjectsScreen.path;
-    }
-    return _mayEnterEntries(project) ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);
-  }
-
   /// Whether the signed-in user may record an expense, revenue or the partners' equity in [project] now, which opens Add entry: one of the
   /// permissions Add entry's route asks, as [screenNeeds] says (redix-api #208 D16, #226 D9).
-  static bool _mayEnterEntries(Project project) => screenNeeds('$path/${AddEntryScreen.path}').any(project.mayChange);
+  static bool mayEnterEntries(Project project) => screenNeeds('$path/${AddEntryScreen.path}').any(project.mayChange);
 
   /// The card of the project [id].
   static Key cardKey(String id) => Key('home.card.$id');
@@ -285,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   buttonKey: HomeScreen.addEntryKey(widget.projectId),
                   label: words.entriesNew,
                   onPressed: () => _open(AddEntryScreen.pathOf(widget.projectId), project),
-                  reason: HomeScreen._mayEnterEntries(project) ? '' : project.refusal(Permission.recordEntries, words),
+                  reason: HomeScreen.mayEnterEntries(project) ? '' : project.refusal(Permission.recordEntries, words),
                 ),
           body: ApiListBody(
             list: widget.projects,

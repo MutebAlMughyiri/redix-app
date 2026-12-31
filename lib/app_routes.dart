@@ -118,10 +118,10 @@ class AppRoutes {
   late final _myHistory = MyHistory(_session);
   late final _reportFiles = ReportFiles(_session, _capture);
 
-  /// The router the app goes through, beginning where [HomeScreen.landingOf] says.
+  /// The router the app goes through, beginning where [_landing] says.
   late final router = GoRouter(
     navigatorKey: inspectorNavigatorKey,
-    initialLocation: HomeScreen.landingOf(_session),
+    initialLocation: _landing,
     refreshListenable: Listenable.merge([_session.access, config.mustUpdateTurns]),
     redirect: (context, state) => _redirect(state.matchedLocation) ?? _refusal(state),
     routes: [
@@ -403,11 +403,19 @@ class AppRoutes {
     contractId: state.part('contractId'),
   );
 
-  /// Where «إضافة قيد» from the icon or the widget lands (redix-app #86, the rule), once the projects are read, so a start from the launcher knows whether the person may still
-  /// open the default project and record in it.
+  /// Where the session lands at app start and at sign-in, and nowhere else, so Switch project is never bounced (AC-37.1): the default project's home, or the project list.
+  String get _landing => _session.mine.defaultProjectId.isEmpty ? ProjectsScreen.path : HomeScreen.pathOf(_session.mine.defaultProjectId);
+
+  /// Where «إضافة قيد» from outside the app lands, the icon's menu and the home-screen widget alike (redix-app #86, the rule, D3), once the projects are read, so a start from
+  /// the launcher knows whether the person may still open the default project and record in it: Add entry in it when they may record there, its home when not, where the
+  /// button is gray (R6, AC-59.6), and the project list when they may open no default project (R3, AC-59.3). Signed out, the router opens sign-in first (AC-59.5).
   Future<String> _addEntryLanding() async {
     await _projects.load();
-    return HomeScreen.addEntryLandingOf(_session, _projects);
+    final project = _projects.byId(_session.mine.defaultProjectId);
+    if (!project.mayOpen) {
+      return ProjectsScreen.path;
+    }
+    return HomeScreen.mayEnterEntries(project) ? AddEntryScreen.pathOf(project.id) : HomeScreen.pathOf(project.id);
   }
 
   /// The project a route is about: the one it was opened with, or the one its address names in the project list - [Project.none] for one not
@@ -441,7 +449,7 @@ class AppRoutes {
     }
     final session = _session;
     if (onUpdate) {
-      return HomeScreen.landingOf(session);
+      return _landing;
     }
     if (!session.isOpen) {
       if (location == SignInScreen.path || location == SignInCodeScreen.path || location == GoogleSignedInScreen.path) {
@@ -455,7 +463,7 @@ class AppRoutes {
     }
     final asked = _afterSignIn;
     _afterSignIn = '';
-    return _shared.isNone ? (EntryLinkScreen.isLink(asked) ? asked : HomeScreen.landingOf(session)) : ShareScreen.path;
+    return _shared.isNone ? (EntryLinkScreen.isLink(asked) ? asked : _landing) : ShareScreen.path;
   }
 
   /// Opens the share screen with [file], shared from another app (UC-038, AC-49.1); nothing for none.
@@ -468,7 +476,7 @@ class AppRoutes {
 
   void _letGoOfShared() {
     _shared = PickedFile.none();
-    router.go(HomeScreen.landingOf(_session));
+    router.go(_landing);
   }
 
   /// Lets go of the router.
