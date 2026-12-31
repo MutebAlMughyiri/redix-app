@@ -11,11 +11,11 @@ import '../structure/project_column.dart';
 /// Add entry's address as scope.side, scope.item and scope.table, as the web's is. A scope naming none keeps every table, as the home's «إضافة قيد» does. A side's keeps
 /// no built-in item's: «المبيعات» has its own page, never الإيرادات's (redix-api #229 G7).
 class EntryScope {
-  /// The tables on the side named [side], of the item [itemId], and the one [tableId]; each empty keeps any.
-  const EntryScope({this.side = '', this.itemId = '', this.tableId = ''});
+  /// The tables on the side in [sides], of the item [itemId], and the one [tableId]; each empty keeps any.
+  const EntryScope({this.sides = const [], this.itemId = '', this.tableId = ''});
 
-  /// The name of the side it keeps; empty for any.
-  final String side;
+  /// The side it keeps; none for any.
+  final List<Side> sides;
 
   /// The item it keeps; empty for any.
   final String itemId;
@@ -24,15 +24,15 @@ class EntryScope {
   final String tableId;
 
   /// Whether it names nothing, and so keeps every table.
-  bool get keepsEvery => side.isEmpty && itemId.isEmpty && tableId.isEmpty;
+  bool get keepsEvery => sides.isEmpty && itemId.isEmpty && tableId.isEmpty;
 
   /// Whether it keeps [table]: its item's, and of them the one table it names; else its side's that no built-in item holds; as the web's entryScope does.
   bool holds(EntryTable table) => itemId.isEmpty
-      ? side.isEmpty || (table.side.name == side && table.builtIn == BuiltIn.none)
+      ? sides.isEmpty || (sides.contains(table.side) && table.builtIn == BuiltIn.none)
       : table.itemId == itemId && (tableId.isEmpty || table.id == tableId);
 
   /// The scope as Add entry's address carries it.
-  Map<String, String> get query => {'scope.side': side, if (itemId.isNotEmpty) 'scope.item': itemId, if (tableId.isNotEmpty) 'scope.table': tableId};
+  Map<String, String> get query => {'scope.side': sides.map((side) => side.name).join(), if (itemId.isNotEmpty) 'scope.item': itemId, if (tableId.isNotEmpty) 'scope.table': tableId};
 }
 
 /// One table an entry may go into (redix-app #84, redix-api #110, #193). The table says what the entry is: an expense item's takes a purchase, a contract's a contractor payment,

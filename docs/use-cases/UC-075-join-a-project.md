@@ -29,7 +29,7 @@
 | R8: approved, the project takes the request's place on the person's list | `patrol_test/projects/join_project_test.dart`: R6, D2, G2, R8 |
 | D4: a rejection's reason shows on the person's row until Dismiss; Withdraw takes a waiting request back | `patrol_test/projects/join_project_test.dart`: D4 |
 | R4, R9, D5: More info shows the UUID and copies it, for anyone in the project | `patrol_test/projects/join_project_test.dart`: R4, R9, D5 |
-| G6: a rejection's notification names no project and opens the project list; a request opens Join requests, an approval the project's home | `NotificationsScreen`'s `_screens` |
+| G6: a rejection's notification names no project and opens the project list; a request opens Join requests, an approval the project's home | `NotificationKind.opens`, `NotificationKind.outside` |
 | redix-api #208 D32, R1: someone who sees the join requests but holds neither approving nor rejecting finds Approve and Reject gray | `patrol_test/projects/join_project_test.dart`: redix-api #208 D32 |
 | redix-api #208 D20: approving without `grantPermissions` or `nameRoles` leaves the seven every member holds tickable and grays every tick past them and the role name | `patrol_test/projects/join_project_test.dart`: redix-api #208 D20 |
 | redix-api #235 R1, R5: the join requests come a page at a time, the person's number of rows (R9), and the page after the last row reads as the person scrolls to the end, with no button; a spinner while it reads, and why it could not with Retry | `test/ui/paged_lists_test.dart`: redix-api #235 R1, R5: the join requests |

@@ -3,6 +3,7 @@
 
 import '../api_object.dart';
 import '../auth/session.dart';
+import '../notifications/notification_kind.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
 
@@ -14,7 +15,7 @@ class EmailChoicesSetting {
   /// The setting as the API answers it.
   EmailChoicesSetting.fromJson(Map<String, dynamic> json)
     : isProven = json['isProven'] as bool,
-      kinds = {for (final choice in json['kinds'] as List<dynamic>) (choice as Map<String, dynamic>)['kind'] as String: choice['byEmail'] as bool};
+      kinds = {for (final choice in json['kinds'] as List<dynamic>) NotificationKind.values.byName((choice as Map<String, dynamic>)['kind'] as String): choice['byEmail'] as bool};
 
   /// Before the API answers: no kind listed, so nothing is drawn as chosen.
   static const unread = EmailChoicesSetting(isProven: true, kinds: {});
@@ -22,8 +23,8 @@ class EmailChoicesSetting {
   /// True once a code to the address or Google signed the person in, or they confirmed it in My email: until then only the welcome is mailed (UC-077 R4).
   final bool isProven;
 
-  /// Each kind the bell tells, by its name, with whether it is mailed.
-  final Map<String, bool> kinds;
+  /// Each kind the bell tells, with whether it is mailed.
+  final Map<NotificationKind, bool> kinds;
 
   /// What the line under Shared settings' «البريد الإلكتروني» says: how many kinds are mailed.
   String lineIn(Words words) => words.emailsLine.fill(['${kinds.values.where((byEmail) => byEmail).length}']);
@@ -38,8 +39,8 @@ class EmailChoices extends ApiObject<EmailChoicesSetting> {
   static const path = '/me/emails';
 
   /// Keeps [kinds], then reads them again; an empty string once kept, otherwise the word key of the refusal.
-  Future<String> keep(Map<String, bool> kinds) => put(path, {
-    'kinds': [for (final choice in kinds.entries) {'kind': choice.key, 'byEmail': choice.value}],
+  Future<String> keep(Map<NotificationKind, bool> kinds) => put(path, {
+    'kinds': [for (final choice in kinds.entries) {'kind': choice.key.name, 'byEmail': choice.value}],
   });
 
   static EmailChoicesSetting _settingOf(Object? json) => EmailChoicesSetting.fromJson(json! as Map<String, dynamic>);

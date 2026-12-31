@@ -3,13 +3,14 @@
 
 import '../api.dart';
 import '../format/date_format.dart';
+import 'notification_kind.dart';
 
 /// Something a person was told (UC-036): its words come from [kind], in their language.
 class NotificationRow {
   /// A notification as the API sends it.
   NotificationRow.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
-      kind = json['kind'] as String,
+      kind = NotificationKind.values.byName(json['kind'] as String),
       projectId = json['projectId'] as String,
       projectName = json['projectName'] as String,
       entryId = json['entryId'] as String,
@@ -20,8 +21,8 @@ class NotificationRow {
   /// The notification's id.
   final String id;
 
-  /// What happened, the end of its word key.
-  final String kind;
+  /// What happened.
+  final NotificationKind kind;
 
   /// The project it is about.
   final String projectId;
@@ -40,8 +41,4 @@ class NotificationRow {
 
   /// True once seen.
   final bool isRead;
-
-  /// True when it opens no screen of its project: one about the project itself, not one of its entries, or a removal from it, the project
-  /// the person's no more (UC-036, the owner, 28 Dec 2026).
-  bool get isAboutProject => kind.startsWith('project') || kind == 'removedFromProject';
 }

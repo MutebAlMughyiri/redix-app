@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../auth/session.dart';
 import '../config/local_config.dart';
 import '../history/my_history_screen.dart';
+import '../notifications/notification_kind.dart';
 import '../projects/project.dart';
 import '../projects/projects.dart';
 import '../projects/projects_screen.dart';
@@ -120,7 +121,7 @@ class SharedSettingsScreen extends StatefulWidget {
   static const emailsNotProvenKey = Key('sharedSettings.emailsNotProven');
 
   /// The switch of the bell's [kind], named as the bell names it, in the email choices' dialog.
-  static Key emailKindKey(String kind) => Key('sharedSettings.emails.$kind');
+  static Key emailKindKey(NotificationKind kind) => Key('sharedSettings.emails.${kind.name}');
 
   /// «اسمي وجوالي»: the user's name and mobile, and the way to change them (redix-api #190 R2, D12).
   static const myDetailsKey = Key('sharedSettings.myDetails');

@@ -51,7 +51,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   /// What [row] says in [words]: one about an entry names the entry by its number, never its amount, which a lock screen would show, as the
   /// API's Kind.TextIn says it on the phone and in the email (the owner, 28 Dec 2026).
   String _textOf(Words words, NotificationRow row) =>
-      row.entryNumber == 0 ? words.text('notifications.${row.kind}') : words.text('notifications.${row.kind}Numbered').fill(['${row.entryNumber}']);
+      row.entryNumber == 0 ? words.text(row.kind.wordKey) : words.text(row.kind.numberedWordKey).fill(['${row.entryNumber}']);
 
   @override
   Widget build(BuildContext context) {

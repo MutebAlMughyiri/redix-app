@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/home/home_screen.dart';
+import 'package:redix/notifications/notification_kind.dart';
 import 'package:redix/notifications/notifications_bell.dart';
 import 'package:redix/notifications/notifications_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
@@ -26,10 +27,10 @@ void main() {
 
       await $.tapOn(SharedSettingsScreen.emailsKey);
       await $.says(SharedSettingsScreen.emailsExplainKey, $.words.emailsExplain);
-      await $.says(SharedSettingsScreen.emailKindKey('entrySubmitted').title, $.words.notificationsEntrySubmitted);
-      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey('addedToProject'))).value, isTrue);
-      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey('entrySubmitted'))).value, isTrue);
-      await $.tapOn(SharedSettingsScreen.emailKindKey('entrySubmitted'));
+      await $.says(SharedSettingsScreen.emailKindKey(NotificationKind.entrySubmitted).title, $.words.notificationsEntrySubmitted);
+      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey(NotificationKind.addedToProject))).value, isTrue);
+      expect($.tester.widget<SwitchListTile>(find.byKey(SharedSettingsScreen.emailKindKey(NotificationKind.entrySubmitted))).value, isTrue);
+      await $.tapOn(SharedSettingsScreen.emailKindKey(NotificationKind.entrySubmitted));
       await $.tapOn(ChangeDialog.saveKey);
 
       await $.says(SharedSettingsScreen.emailsKey.subtitle, $.words.emailsLine.fill(['1']));

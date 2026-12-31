@@ -62,6 +62,7 @@ import 'settings/email_choices.dart';
 import 'settings/payment_methods_screen.dart';
 import 'settings/shared_settings_screen.dart';
 import 'sharing/share_screen.dart';
+import 'structure/category.dart';
 import 'suppliers/suppliers_screen.dart';
 import 'users/new_user_screen.dart';
 import 'users/user_permissions_screen.dart';
@@ -376,7 +377,7 @@ class AppRoutes {
     editingId: state.query('entry'),
     isReading: state.uri.queryParameters.containsKey('read'),
     rejectionReason: state.query('reason'),
-    scope: EntryScope(side: state.query('scope.side'), itemId: state.query('scope.item'), tableId: state.query('scope.table')),
+    scope: EntryScope(sides: [...Side.values.where((side) => side.name == state.query('scope.side'))], itemId: state.query('scope.item'), tableId: state.query('scope.table')),
     project: project,
     recording: _cache.recordingOf(projectId),
     tables: _cache.entryTablesOf(projectId),

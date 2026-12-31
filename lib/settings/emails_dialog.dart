@@ -39,7 +39,7 @@ class _EmailsDialogState extends State<EmailsDialog> {
           SwitchListTile(
             key: SharedSettingsScreen.emailKindKey(choice.key),
             contentPadding: EdgeInsets.zero,
-            title: Text(words.text('notifications.${choice.key}'), key: SharedSettingsScreen.emailKindKey(choice.key).title),
+            title: Text(words.text(choice.key.wordKey), key: SharedSettingsScreen.emailKindKey(choice.key).title),
             value: choice.value,
             onChanged: (byEmail) => setState(() => _kinds[choice.key] = byEmail),
           ),

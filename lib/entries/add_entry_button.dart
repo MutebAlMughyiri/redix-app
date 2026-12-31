@@ -59,7 +59,7 @@ class _AddEntryButtonState extends State<AddEntryButton> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.tables,
     builder: (context, _) {
-      final scope = EntryScope(side: widget.side.name, itemId: widget.itemId, tableId: widget.tableId);
+      final scope = EntryScope(sides: [widget.side], itemId: widget.itemId, tableId: widget.tableId);
       final table = widget.tables.firstOf(scope.holds);
       final reason = widget.tables.waitsForItsFirstAnswer ? '' : _reasonFor(table, Words.of(context));
       final key = widget.buttonKey;
