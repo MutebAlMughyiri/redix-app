@@ -15,7 +15,7 @@ import 'payment_methods.dart';
 void askForPaymentMethod(BuildContext context, {required PaymentMethods paymentMethods, required Accounts accounts, required PaymentMethod method}) {
   final words = Words.of(context);
   final isNew = method.id.isEmpty;
-  final ticked = ValueNotifier<Set<String>>(isNew ? {for (final account in accounts.all.where((account) => account.isActive)) account.id} : {...method.accountIds});
+  final ticked = ValueNotifier<Set<String>>(isNew ? {for (final account in accounts.bankAndCash) account.id} : {...method.accountIds});
   showDialog<void>(
     context: context,
     builder: (_) => OneFieldDialog(

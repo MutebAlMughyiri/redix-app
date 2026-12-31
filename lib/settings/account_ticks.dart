@@ -32,7 +32,7 @@ class AccountTicks extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12),
             child: Text(words.paymentMethodsPaysFrom, key: PaymentMethodsScreen.paysFromHeadingKey, style: Theme.of(context).textTheme.titleSmall),
           ),
-          for (final Account account in accounts.all.where((account) => account.isActive))
+          for (final Account account in accounts.bankAndCash)
             CheckboxListTile(
               key: PaymentMethodsScreen.accountTickKey(account.id),
               contentPadding: EdgeInsets.zero,
