@@ -21,8 +21,8 @@ class _PhoneCase {
 
 var _cases = <_PhoneCase>[];
 
-/// The longest one case may run, so a case that hangs fails as broken with its steps so far, and the cases after it still run (redix-api findings row 739). Without it
-/// a hung case held its job until CI's 75-minute step limit, which named no case. On CI on 31 Dec 2026 the longest case alone in its class took 71 s, and the
+/// The longest one case may run, so a case that hangs fails as broken with its steps so far, and the cases after it still run. Without it
+/// a hung case would hold its job until CI's 75-minute step limit, which names no case. On CI on 31 Dec 2026 the longest case alone in its class took 71 s, and the
 /// longest class, 29 cases, 375 s.
 const _caseLimit = Duration(minutes: 5);
 
@@ -58,10 +58,10 @@ void phoneClass(String name, void Function() register) {
           }
           await Pc.note('PASS ${clock.elapsed.inSeconds}s ${phoneCase.name}');
           await Pc.keepCase(CaseRecord.current.result('passed', ''));
-        } catch (error) {
+        } catch (error, stack) {
           failed.add(phoneCase.name);
           await Pc.restoreNetwork();
-          await Pc.note('FAIL ${clock.elapsed.inSeconds}s ${phoneCase.name}: $error');
+          await Pc.note('FAIL ${clock.elapsed.inSeconds}s ${phoneCase.name}: $error\n$stack');
           await Pc.keepCase(CaseRecord.current.result(error is TestFailure ? 'failed' : 'broken', '$error'));
           await $.backToTheApp();
         }

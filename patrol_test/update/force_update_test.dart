@@ -74,7 +74,8 @@ void main() {
       await $.platform.mobile.pressHome();
       await Pc.keepSetting('appMinimumBuild', '$newerBuild');
       await $.platform.mobile.openApp();
-      await $.reach($(UpdateScreen.titleKey));
+      // Waits without reach's swipe of the home: the update screen replaces the home mid-swipe once the config read on coming back answers.
+      await $.says(UpdateScreen.titleKey, $.words.updateTitle);
 
       await $.platform.mobile.pressHome();
       await Pc.keepSetting('appMinimumBuild', '0');

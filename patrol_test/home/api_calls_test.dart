@@ -28,11 +28,17 @@ int timesOf(List<String> calls, String call) => calls.where((made) => made == ca
 /// The reads among [calls], in order.
 List<String> readsIn(List<String> calls) => calls.where((call) => call.startsWith('GET ')).toList();
 
-/// Signs [person] in and stands on their project's home with its details folded.
+/// Signs [person] in and stands on their project's home with its details folded, once the sync the home starts without waiting for it has been answered, so the
+/// calls a case counts from here are its own: a late sync was once counted among R3's.
 Future<void> onAFoldedHome(PatrolIntegrationTester $, Person person) async {
+  await Pc.markCalls();
   await $.onTheHome(person);
   await $.tapOn(HomeScreen.collapseKey);
   await $.gone($(SummaryCard.cardKey));
+  var calls = <String>[];
+  for (var tries = 0; tries < 30 && !calls.contains('GET /projects/{id}/sync'); tries++) {
+    calls = await Pc.callsOf(person.id);
+  }
 }
 
 void main() {
