@@ -146,6 +146,13 @@ class EntryRow {
   /// Why the signed-in user may not remove it from [project] now, empty while they may, as the API decides it (redix-api #119, #208 R6, R7).
   String removalRefusal(Project project, WordGetters words) => _refusalIn(project, removedWith, removeRefusal, words);
 
+  /// Why the signed-in user may not change it now, empty while they may, in the API's words (UC-033).
+  String changingRefusal(WordGetters words) => mayChange ? '' : words.text(refusalKeyOf(changeRefusal, 'expenses'));
+
+  /// Why the signed-in user may not send it for approval from [project] now, empty while they may: the project finished or «إرسال القيود» missing, then why it may
+  /// not change.
+  String sendingRefusal(Project project, WordGetters words) => _refusalIn(project, Permission.sendEntries, changeRefusal, words);
+
   /// Why the signed-in user may not act on it with [permission] in [project]: the project finished or the permission missing, then [code], its own refusal the API
   /// sent, in its words; the web says the same (redix-api #225 row 595).
   String _refusalIn(Project project, Permission permission, String code, WordGetters words) {

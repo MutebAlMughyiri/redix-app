@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../api.dart';
 import '../auth/permission.dart';
 import '../approvals/approvals.dart';
 import '../projects/project.dart';
@@ -63,9 +62,8 @@ class _OpenedEntryActionsState extends State<OpenedEntryActions> {
     final row = widget.opened.value;
     final project = widget.project;
     final approving = project.refusal(Permission.approveEntries, words);
-    final changing = row.mayChange ? '' : words.text(refusalKeyOf(row.changeRefusal, 'expenses'));
-    final unsent = project.refusal(Permission.sendEntries, words);
-    final sending = unsent.isNotEmpty ? unsent : changing;
+    final changing = row.changingRefusal(words);
+    final sending = row.sendingRefusal(project, words);
     final removing = row.removalRefusal(project, words);
     final describing = row.descriptionRefusal(project, words);
     return Column(
