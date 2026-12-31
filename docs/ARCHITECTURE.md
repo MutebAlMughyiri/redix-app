@@ -6,7 +6,8 @@ One Flutter app for Android and iOS, built from Flutter's own pieces: a `Localiz
 
 ```
 lib/
-  app_routes.dart           Where the app goes: every screen's route and what it is built from, and where an address leads instead
+  app_routes.dart           Where the app goes: the router over every feature's routes, the sign-in's and the share screen's among them, and where an address leads instead
+  route_parts.dart          What a route's address carries, its parts, its query and its project, read the one way every feature's routes read it
   main.dart                 The app: its start, its theme, its languages, and what it reaches while closed
   accounts/
     account.dart            Where a project's money sits, as the API answers it
@@ -24,6 +25,7 @@ lib/
     reconciliation.dart     One account against the books
     reconciliation_card.dart What the accounts should hold, what they really held, and the difference, red while it is not zero
     account_type.dart       What kind of account holds a project's money (FR-22), as the API names it, each knowing its word
+    account_routes.dart     The routes of a project's money: its accounts, their reconciliation, and the payment methods paying from them
   api/
     api.dart                The API's address, from the environment's config file: `config/dev.json` for automated runs, `config/qa.json` for the owner's own testing, `config/prod.json` for a release (redix-api #118); and the one place an answer is read: `jsonOf`, `answerOf`, `refusalOf`, `madeFrom`
     api_list.dart           A list the API owns, as it last answered, and the way to change it; for one read a page at a time, the next page after the last item shown, read once as the person scrolls to its end (redix-api #235), or on the home from Show more
@@ -84,6 +86,7 @@ lib/
     contracts.dart          A project's contracts, and the one way to change them
     contracts_screen.dart   A project's contracts: every member follows each one's value, paid and remaining, and each change works with its own permission
     contract_filter.dart    Which contracts the screen shows, each knowing its word and which contracts it keeps
+    contract_routes.dart    The routes of a project's suppliers and the contracts made with them
   documents/
     documents.dart          A document kept for the project: any file under a name, in a group when one was given
     documents_screen.dart   A project's documents: each group under its name, those in none first
@@ -125,6 +128,7 @@ lib/
     payment_choice.dart     What a person chose to pay an entry from, and how
     payment_method_field.dart How an entry was paid, where a column holds it: the active payment methods
     account_field.dart      The account an entry moves money through, where a column holds it: an expense offers only what the signed-in user may pay from, and its method pays from
+    entry_routes.dart       The routes of a project's entries: the home with Add entry under it, the entries, an entry's link, a kept file, what waits to be sent, and the approvals
   history/
     history_list.dart       A history, newest first, a page at a time: of every thing it covers or one, everyone's lines or one person's, and those holding what was typed
     history_view.dart       The one look of every history: the search line, its filters (a thing and a person: everyone, «أنا», each member), the lines and المزيد
@@ -136,6 +140,7 @@ lib/
     history_area.dart       What a line of «سجل المشروع» or «سجلي» is filtered under, each knowing its word (redix-api #86)
     history_thing.dart      What a line of «سجل المشروع» says it was done to, each knowing its word (redix-api #86, D5)
     login_history_kind.dart What a line of «سجلي» says happened to one's login, each knowing its word and its icon (redix-api #86, R9)
+    history_routes.dart     The routes of the histories: an account's, the approvals', the project's, and the signed-in user's own
   format/
     date_format.dart        A date as the app shows it, in both languages: Gregorian dd.MM.yyyy; a moment the API sends, kept in UTC (momentOf) and shown on its project's clock (Project.clockOf), as the web shows it (findings row 418); with no project open, as from the project list, on the phone's own (Project.none, the owner, 29 Dec 2026)
     number_format.dart      A number as a person types it: no separators, and as few decimals as it needs, at most two, so 15 is 15 and 7.5 is 7.5
@@ -224,6 +229,7 @@ lib/
     unit_row.dart           One unit on More info: its name and, for whoever manages the open project, a menu to rename it and a swipe that removes it
     time_zones.dart         The time zones a project may be in, as the API offers them, Saudi Arabia first (redix-app #107)
     project_status.dart     Where a project stands, as the API says it (FR-04), each knowing its word so no reader needs to tell them apart
+    project_routes.dart     A project's own screens' routes: the shared settings, its information and documents, opening, joining or registering one, a project file's refusals, and why a screen cannot open
   reports/
     summary.dart            One item's total, one category's, and the project's figures
     item_report.dart        An item's report: its tables' columns and each purchase or payment under them, as the API prints them (redix-api #129)
@@ -243,6 +249,7 @@ lib/
     file_handling.dart      What can be done with a report's file on the phone (FR-48)
     report_file_kind.dart   A kind of file a report comes as, and what can be done with it
     summary_side.dart       A side of a project's figures: what came in or what went out (deep review, 9 Nov 2026)
+    report_routes.dart      The reports' routes: the list of reports, a side's items, a periodic report, an item's or a contract's report, and the VAT statement
   settings/
     appearance_choice.dart  Appearance in Settings: its heading and System, Light or Dark for this phone (redix-app #87, #97)
     biometrics_switch.dart  Fingerprint or face in Settings: its switch, and why it did not change when it did not (UC-011)
@@ -343,6 +350,7 @@ lib/
     users.dart              The people of one project, and the one way to change them
     users_screen.dart       The people of one project, for its manager: one row per user, with a menu to edit, tick permissions, and make them inactive in this project or active again
     permission_request_status.dart Where a permission request stands (redix-api #112)
+    user_routes.dart        The routes of a project's people: its users and their permissions, the signed-in user's own permissions and request, and the requests to join it
   words/
     app_language.dart       The language the user chose, on the sign-in screen or in Settings, kept on the phone; empty while the app follows the phone's language
     language_switch.dart    The choice between Arabic and English, the same on the sign-in screen and in Settings, with the line that says why it could not switch
