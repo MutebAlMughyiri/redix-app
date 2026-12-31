@@ -16,6 +16,7 @@ import 'history_list.dart';
 import '../projects/project.dart';
 import '../format/date_format.dart';
 import '../format/parts_line.dart';
+import '../ui/app_gap.dart';
 
 /// The one history screen (redix-app #101, #104, redix-api #86): its title over the subject it is of, the search icon with the filters', the shared search line, which
 /// the API searches, with its filters folded under the arrow, a chip choosing every thing it covers or one and a chip choosing everyone, «أنا» or one person; the lines
@@ -111,7 +112,7 @@ class HistoryView extends StatelessWidget {
 
   Widget _line(HistoryLine line, Words words) => Card.outlined(
     key: lineKey(line.id),
-    margin: const EdgeInsets.only(bottom: 8),
+    margin: const EdgeInsets.only(bottom: AppGap.small),
     child: ListTile(
       leading: Icon(line.icon, key: lineKey(line.id).icon),
       title: Text(line.textIn(words, project), key: lineKey(line.id).title),

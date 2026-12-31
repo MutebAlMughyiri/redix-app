@@ -16,6 +16,7 @@ import '../words/words.dart';
 import 'approval_details.dart';
 import 'approvals_screen.dart';
 import 'pending_approval.dart';
+import '../ui/app_gap.dart';
 
 /// An entry waiting for approval in Finance's inbox (UC-031, UC-032): its box to tick it among those approved together, its details, its file, and its Reject
 /// and Approve, each gray with why for whoever may not (AC-19.1).
@@ -48,7 +49,7 @@ class ApprovalCard extends StatelessWidget {
     final approving = project.refusal(Permission.approveEntries, words);
     return Card.outlined(
       key: ApprovalsScreen.cardKey(entry.id),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: EntryStatus.pendingApproval.sideIn(context)),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),

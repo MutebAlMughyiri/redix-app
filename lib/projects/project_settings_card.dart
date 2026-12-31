@@ -29,6 +29,7 @@ import 'project_info_screen.dart';
 import 'screen_needs.dart';
 import 'settings_page_dots.dart';
 import '../format/parts_line.dart';
+import '../ui/app_gap.dart';
 
 /// Every button of the open project, each one shown and gray with its reason without its permission (redix-api #208), four to a page, two by two, swiped
 /// sideways page by page with dots under them (the owner, 11 Nov 2026), going round: on from the last page comes the first, and back from the first the
@@ -140,7 +141,7 @@ class _ProjectSettingsCardState extends State<ProjectSettingsCard> {
     final buttons = _buttons(words);
     final pages = [for (var start = 0; start < buttons.length; start += ProjectSettingsCard.perPage) buttons.skip(start).take(ProjectSettingsCard.perPage).toList()];
     return Card.outlined(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppGap.medium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

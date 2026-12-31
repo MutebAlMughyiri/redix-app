@@ -32,6 +32,7 @@ import 'sign_out_button.dart';
 import '../format/parts_line.dart';
 import '../users/person_rules.dart';
 import '../ui/app_version.dart';
+import '../ui/app_gap.dart';
 
 /// Settings (الإعدادات), all on one screen (the owner, 9 Nov 2026): who is signed in, the way back to the project list, the default project, the registered projects for the
 /// admin, the language (UC-004), the appearance (redix-app #87, #97), the number of rows each list reads at a time (redix-api #235 R9), signing in with fingerprint or face (UC-011),
@@ -186,7 +187,7 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
 
   /// One component of the screen, in its own border, as the rows of every list in the app.
   Widget _bordered(List<Widget> parts) => Card.outlined(
-    margin: const EdgeInsets.only(bottom: 8),
+    margin: const EdgeInsets.only(bottom: AppGap.small),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: parts),
   );
 

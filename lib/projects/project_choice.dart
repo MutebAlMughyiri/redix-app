@@ -11,6 +11,7 @@ import 'projects_screen.dart';
 import '../ui/app_color.dart';
 import 'project_status_chip.dart';
 import '../ui/act_once.dart';
+import '../ui/app_gap.dart';
 
 /// One project on the list: its name, units and its status. One the user may open opens when tapped, and has a star that marks the default; one he was made
 /// inactive in shows gray and disabled, saying so under its name, and does nothing when tapped (redix-api #126 D2).
@@ -38,7 +39,7 @@ class ProjectChoice extends StatelessWidget {
     final details = project.isInactive ? words.projectsInactive : project.isFinished ? words.projectsReadOnly : units;
     return Card.outlined(
       key: ProjectsScreen.cardKey(project.id),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppGap.medium),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ProjectsScreen.cardKey(project.id).body,

@@ -20,6 +20,7 @@ import '../ui/amount_line.dart';
 import '../projects/screen_needs.dart';
 import '../reports/item_report_screen.dart';
 import '../structure/category.dart';
+import '../ui/app_gap.dart';
 
 /// The project's figures at a glance (UC-049), in the owner's order (28 Dec 2026, redix-api #229): what waits for approval, for whoever sees the approvals with See summary
 /// or without it, as the web's home draws it (redix-api findings row 638); the surplus, the completion (UC-063) and the reconciliation difference; «رأس المال», opening its
@@ -248,7 +249,7 @@ class _SummaryCardState extends State<SummaryCard> {
   @override
   Widget build(BuildContext context) => Card.outlined(
     key: SummaryCard.cardKey,
-    margin: const EdgeInsets.only(bottom: 12),
+    margin: const EdgeInsets.only(bottom: AppGap.medium),
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(

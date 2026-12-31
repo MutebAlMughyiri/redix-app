@@ -12,6 +12,7 @@ import 'users_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 
 /// One user on the list: their name, email, role name, mobile and how many permissions they hold, a badge when inactive in this project (redix-api #126 D1), and a menu of
 /// what can be done to them.
@@ -42,7 +43,7 @@ class UserRow extends StatelessWidget {
     final words = Words.of(context);
     return Card.outlined(
       key: UsersScreen.rowKey(user.id),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       child: ListTile(
         key: UsersScreen.rowKey(user.id).body,
         leading: CircleAvatar(

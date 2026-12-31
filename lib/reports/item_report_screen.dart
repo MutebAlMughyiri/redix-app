@@ -149,7 +149,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
 
   Widget _table(ItemReportFigures report, TableReport table, List<ItemEntryRow> rows, Words words) => Card.outlined(
     key: ItemReportScreen.tableKey(table.id),
-    margin: const EdgeInsets.only(bottom: 12),
+    margin: const EdgeInsets.only(bottom: AppGap.medium),
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(

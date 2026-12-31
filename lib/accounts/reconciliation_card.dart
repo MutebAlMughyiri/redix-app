@@ -12,6 +12,7 @@ import 'difference_band.dart';
 import '../ui/amount_line.dart';
 import '../projects/project.dart';
 import '../format/parts_line.dart';
+import '../ui/app_gap.dart';
 
 /// What the accounts should hold, what they really held, and the difference, red while it is not zero (BR-08).
 class ReconciliationCard extends StatelessWidget {
@@ -69,7 +70,7 @@ class ReconciliationCard extends StatelessWidget {
     final words = Words.of(context);
     return Card.outlined(
       key: cardKey,
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppGap.medium),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: ApiObjectBody(

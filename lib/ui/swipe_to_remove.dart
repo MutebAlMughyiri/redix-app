@@ -8,6 +8,7 @@ import 'act_once.dart';
 import 'app_color.dart';
 import 'part_keys.dart';
 import 'messages.dart';
+import 'app_gap.dart';
 
 /// The one way a row is removed (the owner, 8 Nov 2026, redix-api #102), and the one frame of a row that can be: an outlined card. Where [mayRemove] is true a red bar lies inside
 /// the card along its end edge (redix-app #88), and the row is swiped from that edge toward its start, which turns with the language, past 40% of its width; red with a bin and
@@ -139,7 +140,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> {
     final swipe = rowKey.swipe;
     final framed = Card.outlined(
       key: rowKey.card,
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: widget.side == BorderSide.none ? BorderSide(color: AppColor.frame.of(context)) : widget.side),
       child: Stack(

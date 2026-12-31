@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/permission.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
+import '../ui/app_gap.dart';
 
 /// One permission as a tick: its name and what it allows. A tick with no [onChanged] cannot be changed.
 class PermissionTick extends StatelessWidget {
@@ -27,7 +28,7 @@ class PermissionTick extends StatelessWidget {
     final change = onChanged;
     return Card.outlined(
       key: key.card,
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       child: CheckboxListTile(
         key: key.body,
         controlAffinity: ListTileControlAffinity.leading,

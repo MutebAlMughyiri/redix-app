@@ -53,7 +53,7 @@ class ContractCard extends StatelessWidget {
     final reportRefusal = project.lacking(Permission.seeContractReports, words);
     return Card.outlined(
       key: ContractsScreen.nameKey(contract.id).card,
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       clipBehavior: Clip.antiAlias,
       shape: contract.isOverrun ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColor.refusal.of(context))) : null,
       child: InkWell(

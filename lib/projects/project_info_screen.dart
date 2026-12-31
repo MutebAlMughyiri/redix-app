@@ -29,6 +29,7 @@ import 'project.dart';
 import 'projects.dart';
 import '../ui/app_color.dart';
 import 'project_status_chip.dart';
+import '../ui/app_gap.dart';
 
 /// More info (معلومات المشروع, redix-api 93): the project's own record on one page, its name, start date, status, units and description. Everyone in the project reads it;
 /// whoever manages it renames it, adds, renames and deletes units, keeps its description and closes it, while it is open (AC-04.1). Whoever handles its files exports
@@ -306,18 +307,18 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
               TimeZoneLine(project: project, timeZones: widget.timeZones, reason: editing, onChange: () => _askForTimeZone(project)),
               LocationLine(project: project, reason: editing, onChange: () => _askForLocation(project)),
               SellsSwitch(project: project, projects: widget.projects, reason: editing),
-              const Divider(height: 24),
+              const Divider(height: AppGap.larger),
               UnitsSection(
                 project: project,
                 onAdd: () => _askForUnit(project),
                 onRename: (unit) => _askToRenameUnit(project, unit),
                 onRemove: (unit) => widget.projects.deleteUnit(project, unit),
               ),
-              const Divider(height: 24),
+              const Divider(height: AppGap.larger),
               DescriptionSection(description: _description, reason: editing, onSave: () => _saveDescription(widget.projects.latest(widget.project))),
-              const Divider(height: 32),
+              const Divider(height: AppGap.largest),
               reasonedButton(OutlinedButton.new, ProjectInfoScreen.closeKey, words.projectsClose, () => _askToClose(project), reason: project.refusal(Permission.closeProject, words), style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
-              const Divider(height: 32),
+              const Divider(height: AppGap.largest),
               ProjectFileButtons(project: project, projects: widget.projects, capture: widget.capture, files: widget.files),
             ],
           );

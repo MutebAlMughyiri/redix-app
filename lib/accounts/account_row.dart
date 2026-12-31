@@ -11,6 +11,7 @@ import '../ui/app_color.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import 'account_menu.dart';
+import '../ui/app_gap.dart';
 
 /// One account: its type and who holds it, or that it is disabled, what was counted at the last check, what it holds and a menu of what can be done to it.
 class AccountRow extends StatelessWidget {
@@ -33,7 +34,7 @@ class AccountRow extends StatelessWidget {
     final words = Words.of(context);
     return Card.outlined(
       key: AccountsScreen.rowKey(account.id),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       child: ListTile(
         key: AccountsScreen.rowKey(account.id).body,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),

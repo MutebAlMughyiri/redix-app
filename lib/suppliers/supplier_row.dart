@@ -14,6 +14,7 @@ import 'suppliers.dart';
 import 'suppliers_screen.dart';
 import '../ui/app_color.dart';
 import '../ui/row_menu.dart';
+import '../ui/app_gap.dart';
 
 /// One supplier: its name, what the register says about it and a menu of what can be done to it, each entry gray without its own permission (redix-api #208 R12).
 class SupplierRow extends StatelessWidget {
@@ -35,7 +36,7 @@ class SupplierRow extends StatelessWidget {
     final words = Words.of(context);
     return Card.outlined(
       key: SuppliersScreen.rowKey(supplier.id),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppGap.small),
       child: ListTile(
         key: SuppliersScreen.rowKey(supplier.id).body,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),

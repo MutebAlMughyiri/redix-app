@@ -32,7 +32,7 @@ class CustodyCard extends StatelessWidget {
           for (final account in accounts.mine)
             Card.filled(
               key: HomeScreen.custodyKey(account.id),
-              margin: const EdgeInsets.only(bottom: 12),
+              margin: const EdgeInsets.only(bottom: AppGap.medium),
               color: AppColor.activeSurface.of(context),
               child: Padding(
                 padding: const EdgeInsets.all(16),

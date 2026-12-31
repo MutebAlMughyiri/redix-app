@@ -16,6 +16,7 @@ import '../ui/app_color.dart';
 import '../format/parts_line.dart';
 import '../ui/reason_sheet.dart';
 import '../ui/act_once.dart';
+import '../ui/app_gap.dart';
 
 /// Registered projects (UC-066): what is waiting for the admin, with the manager's details and a decision. This is all the admin can do (BR-29).
 class RegisteredProjectsScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _RegisteredProjectsScreenState extends State<RegisteredProjectsScreen> {
     final manager = partsLine([project.managerName, emailBeside(project.managerName, project.managerEmail), project.managerMobile]);
     return Card.outlined(
       key: RegisteredProjectsScreen.cardKey(project.id),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppGap.medium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

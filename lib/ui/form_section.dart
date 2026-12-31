@@ -17,7 +17,7 @@ class FormSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card.outlined(
     key: key.card,
-    margin: const EdgeInsets.only(top: 16),
+    margin: const EdgeInsets.only(top: AppGap.large),
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
