@@ -164,7 +164,4 @@ class Project {
   /// Why the signed-in user may not change what [permission] allows over the whole project now, empty while they may: every table first, then the
   /// project finished, then [permission] ([refusal]), as the web's `wholeRefusal` says it.
   String wholeRefusal(Permission permission, WordGetters words) => seesEveryTable ? refusal(permission, words) : words.permissionsNeedsEveryTable;
-
-  /// Whether the signed-in user may record an expense, revenue or the partners' equity here now, which opens Add entry (redix-api #208 D16, #226 D9).
-  bool get mayEnterEntries => mayChange(Permission.recordEntries) || mayChange(Permission.recordRevenue) || mayChange(Permission.recordPartnersEquity);
 }

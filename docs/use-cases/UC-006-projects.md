@@ -123,7 +123,7 @@ All go through `Session`, which renews an expired access token once and sends ag
 | Whoever holds `editProject` keeps one map link as the project's location, and More info offers to open it (redix-api #194 R2, R7) | `Projects.locate`, `ProjectInfoScreen`, `LocationLine` | Patrol `more_info_test.dart`: redix-api #194 R2, R7 |
 | A location is empty, which removes it, or an https link with no space of at most `projectLocationMaxLength` characters; any other is refused in the dialog with the API's word, nothing sent (redix-api #194 R9) | `isMapLink`, `Limit.projectLocation` | Patrol `more_info_test.dart`: redix-api #194 R9 |
 | Everyone in the project reads the location; only `editProject` changes it (redix-api #194 R6) | `ProjectInfoScreen`, `LocationLine` | Patrol `more_info_test.dart`: redix-api #194 R6 |
-| A project is created with its units, at once | `Projects.create`; `ProjectsEndpoints.Create` in the API | `new_project_test.dart`: a project is created with its units; Patrol |
+| A project is created with its units, at once | `Projects.create`; `projects.Create` in the API | `new_project_test.dart`: a project is created with its units; Patrol |
 | A unit typed but not yet added goes with the project | `NewProjectScreen` | `new_project_test.dart`: a unit typed but not yet added |
 | A project needs no units | `NewProjectScreen` | `new_project_test.dart`: a project needs no units |
 | Add unit waits for a name | `NewProjectScreen` | `new_project_test.dart`: Add unit waits for a name |
