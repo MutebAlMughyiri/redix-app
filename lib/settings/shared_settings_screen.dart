@@ -214,58 +214,70 @@ class _SharedSettingsScreenState extends State<SharedSettingsScreen> {
         builder: (context, _) => ListView(
           key: SharedSettingsScreen.bodyKey,
           padding: ApiListBody.padding,
-          children: [
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.whoKey,
-                title: Text(session.mine.displayName, key: SharedSettingsScreen.whoKey.title),
-                subtitle: Text(partsLine([emailBeside(session.mine.displayName, session.mine.email), widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
-              ),
-            ]),
-            _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
-            _row(SharedSettingsScreen.defaultProjectKey, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
-            _row(
-              SharedSettingsScreen.registeredKey,
-              words.registeredTitle,
-              () => context.push(RegisteredProjectsScreen.path),
-              reason: session.may(Permission.approveProjects) ? '' : Permission.approveProjects.lackedIn(words),
-            ),
-            _bordered([
-              ListTile(
-                key: SharedSettingsScreen.languageKey,
-                title: Text(words.myAccountLanguage, key: SharedSettingsScreen.languageKey.title),
-              ),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: LanguageSwitch(language: widget.language)),
-            ]),
-            _bordered([AppearanceChoice(localConfig: widget.localConfig)]),
-            _row(
-              SharedSettingsScreen.numberOfRowsKey,
-              words.sharedSettingsNumberOfRows,
-              () => showDialog<void>(context: context, builder: (_) => NumberOfRowsDialog(session: session)),
-              subtitle: '${session.mine.numberOfRows}',
-            ),
-            _bordered([BiometricsSwitch(usesBiometrics: session.usesBiometrics, message: _biometricsMessage, onChanged: _setBiometrics)]),
-            _row(
-              SharedSettingsScreen.emailsKey,
-              words.emailsTitle,
-              () => showDialog<void>(context: context, builder: (_) => EmailsDialog(choices: widget.emailChoices)),
-              subtitle: widget.emailChoices.waitsForItsFirstAnswer ? '' : widget.emailChoices.value.lineIn(words),
-            ),
-            _row(
-              SharedSettingsScreen.myDetailsKey,
-              words.settingsMyDetails,
-              () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
-              subtitle: partsLine([session.mine.displayName, session.mine.mobile]),
-            ),
-            _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.mine.email),
-            _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
-            _row(LegalPage.privacy.key, words.text(LegalPage.privacy.wordKey), LegalPage.privacy.open),
-            _row(LegalPage.terms.key, words.text(LegalPage.terms.wordKey), LegalPage.terms.open),
-            _row(SharedSettingsScreen.licensesKey, words.legalLicenses, () => showLicensePage(context: context)),
-            const AppVersion(),
-          ],
+          children: _rows(context, words),
         ),
       ),
     );
+  }
+
+  /// Every row of the shared settings, in their order: who is signed in, the projects, this phone's choices, the person's own, the legal pages and the version.
+  List<Widget> _rows(BuildContext context, Words words) {
+    final session = widget.session;
+    return [
+      _who(),
+      _row(SharedSettingsScreen.switchProjectKey, words.sharedSettingsSwitchProject, () => context.push(ProjectsScreen.path)),
+      _row(SharedSettingsScreen.defaultProjectKey, words.sharedSettingsDefaultProject, () => DefaultProjectSheet.show(context, session, widget.projects)),
+      _row(
+        SharedSettingsScreen.registeredKey,
+        words.registeredTitle,
+        () => context.push(RegisteredProjectsScreen.path),
+        reason: session.may(Permission.approveProjects) ? '' : Permission.approveProjects.lackedIn(words),
+      ),
+      _bordered([
+        ListTile(
+          key: SharedSettingsScreen.languageKey,
+          title: Text(words.myAccountLanguage, key: SharedSettingsScreen.languageKey.title),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: LanguageSwitch(language: widget.language)),
+      ]),
+      _bordered([AppearanceChoice(localConfig: widget.localConfig)]),
+      _row(
+        SharedSettingsScreen.numberOfRowsKey,
+        words.sharedSettingsNumberOfRows,
+        () => showDialog<void>(context: context, builder: (_) => NumberOfRowsDialog(session: session)),
+        subtitle: '${session.mine.numberOfRows}',
+      ),
+      _bordered([BiometricsSwitch(usesBiometrics: session.usesBiometrics, message: _biometricsMessage, onChanged: _setBiometrics)]),
+      _row(
+        SharedSettingsScreen.emailsKey,
+        words.emailsTitle,
+        () => showDialog<void>(context: context, builder: (_) => EmailsDialog(choices: widget.emailChoices)),
+        subtitle: widget.emailChoices.waitsForItsFirstAnswer ? '' : widget.emailChoices.value.lineIn(words),
+      ),
+      _row(
+        SharedSettingsScreen.myDetailsKey,
+        words.settingsMyDetails,
+        () => showDialog<void>(context: context, builder: (_) => MyDetailsDialog(session: session)),
+        subtitle: partsLine([session.mine.displayName, session.mine.mobile]),
+      ),
+      _row(SharedSettingsScreen.myEmailKey, words.settingsMyEmail, _changeMyEmail, subtitle: session.mine.email),
+      _row(SharedSettingsScreen.myHistoryKey, words.historyMyTitle, () => context.push(MyHistoryScreen.path, extra: widget.project)),
+      _row(LegalPage.privacy.key, words.text(LegalPage.privacy.wordKey), LegalPage.privacy.open),
+      _row(LegalPage.terms.key, words.text(LegalPage.terms.wordKey), LegalPage.terms.open),
+      _row(SharedSettingsScreen.licensesKey, words.legalLicenses, () => showLicensePage(context: context)),
+      const AppVersion(),
+    ];
+  }
+
+  /// Who is signed in: their name, their email beside it unless it is their name, and their role in the project.
+  Widget _who() {
+    final session = widget.session;
+    return _bordered([
+      ListTile(
+        key: SharedSettingsScreen.whoKey,
+        title: Text(session.mine.displayName, key: SharedSettingsScreen.whoKey.title),
+        subtitle: Text(partsLine([emailBeside(session.mine.displayName, session.mine.email), widget.projects.latest(widget.project).roleName]), key: SharedSettingsScreen.whoKey.subtitle),
+      ),
+    ]);
   }
 }

@@ -97,15 +97,7 @@ class _SupplierPickerState extends State<SupplierPicker> {
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(child: Text(words.suppliersPick, key: SupplierPicker.titleKey, style: Theme.of(context).textTheme.titleLarge)),
-                  const CloseButton(key: SupplierPicker.closeKey),
-                ],
-              ),
-            ),
+            _titleRow(words),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
@@ -141,4 +133,15 @@ class _SupplierPickerState extends State<SupplierPicker> {
       ),
     );
   }
+
+  /// The sheet's title and the button that closes it.
+  Widget _titleRow(Words words) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(words.suppliersPick, key: SupplierPicker.titleKey, style: Theme.of(context).textTheme.titleLarge)),
+        const CloseButton(key: SupplierPicker.closeKey),
+      ],
+    ),
+  );
 }

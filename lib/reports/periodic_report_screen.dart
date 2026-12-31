@@ -125,35 +125,41 @@ class _PeriodicReportScreenState extends State<PeriodicReportScreen> {
           _line(PeriodicReportScreen.lineKey('expenses', 'current'), words.reportsCurrent, report.expenses),
           _line(PeriodicReportScreen.differenceKey, words.reportsDifference, report.expensesDifference, isStrong: true),
         ]),
-        _section('revenue', words.summaryRevenue, [
-          for (final (number, category) in report.revenueCategories.indexed) _line(PeriodicReportScreen.lineKey('revenue', '$number'), category.label, category.amount),
-          _line(PeriodicReportScreen.lineKey('revenue', 'total'), words.summaryRevenue, report.revenue, isStrong: true),
-          _line(PeriodicReportScreen.lineKey('revenue', 'netCost'), words.summaryNetCost, report.netCost),
-          _line(PeriodicReportScreen.lineKey('revenue', 'sales'), words.itemsSales, report.sales),
-          _line(PeriodicReportScreen.lineKey('revenue', 'netProfit'), words.summaryNetProfit, report.netProfit),
-          _figure(PeriodicReportScreen.lineKey('revenue', 'profitPercent'), words.summaryProfitPercent, formatShare(report.profitPercent)),
-          if (report.holdsPartners) ...[
-            _line(PeriodicReportScreen.lineKey('partners', 'capital'), words.itemsCapital, report.capital),
-            _line(PeriodicReportScreen.lineKey('partners', 'distributions'), words.itemsDistributions, report.distributions),
-          ],
-        ]),
+        _revenueSection(words, report),
         _section('categories', words.summaryByCategory, [
           for (final (number, category) in report.categories.indexed) _line(PeriodicReportScreen.lineKey('categories', '$number'), category.label, category.amount),
           _line(PeriodicReportScreen.lineKey('categories', 'total'), words.summaryExpenses, report.expenses, isStrong: true),
         ]),
-        _section('surplus', words.reportsSurplus, [
-          _line(PeriodicReportScreen.surplusKey, words.reportsSurplus, report.surplus, isStrong: true),
-          _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), _reconciled(words, report), report.reconciliationDifference),
-          if (report.waiting.expensesCount > 0)
-            _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), counted(words.reportsPendingExpenses, report.waiting.expensesCount), report.waiting.expensesAmount),
-          if (report.waiting.revenueCount > 0)
-            _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), counted(words.reportsPendingRevenue, report.waiting.revenueCount), report.waiting.revenueAmount),
-          if (report.waiting.partnersCount > 0)
-            _line(PeriodicReportScreen.lineKey('surplus', 'pendingPartners'), counted(words.reportsPendingPartnersEquity, report.waiting.partnersCount), report.waiting.partnersAmount),
-        ]),
+        _surplusSection(words, report),
       ],
     );
   }
+
+  /// The revenue by category and its total, with the net cost, the sales, the profit and its percent under it, then the partners' capital and\n/// distributions of a report holding them.
+  Widget _revenueSection(Words words, PeriodicReportFigures report) => _section('revenue', words.summaryRevenue, [
+    for (final (number, category) in report.revenueCategories.indexed) _line(PeriodicReportScreen.lineKey('revenue', '$number'), category.label, category.amount),
+    _line(PeriodicReportScreen.lineKey('revenue', 'total'), words.summaryRevenue, report.revenue, isStrong: true),
+    _line(PeriodicReportScreen.lineKey('revenue', 'netCost'), words.summaryNetCost, report.netCost),
+    _line(PeriodicReportScreen.lineKey('revenue', 'sales'), words.itemsSales, report.sales),
+    _line(PeriodicReportScreen.lineKey('revenue', 'netProfit'), words.summaryNetProfit, report.netProfit),
+    _figure(PeriodicReportScreen.lineKey('revenue', 'profitPercent'), words.summaryProfitPercent, formatShare(report.profitPercent)),
+    if (report.holdsPartners) ...[
+      _line(PeriodicReportScreen.lineKey('partners', 'capital'), words.itemsCapital, report.capital),
+      _line(PeriodicReportScreen.lineKey('partners', 'distributions'), words.itemsDistributions, report.distributions),
+    ],
+  ]);
+
+  /// The surplus, the reconciliation's difference, and what waits for approval, of each kind that has any.
+  Widget _surplusSection(Words words, PeriodicReportFigures report) => _section('surplus', words.reportsSurplus, [
+    _line(PeriodicReportScreen.surplusKey, words.reportsSurplus, report.surplus, isStrong: true),
+    _line(PeriodicReportScreen.lineKey('surplus', 'reconciliation'), _reconciled(words, report), report.reconciliationDifference),
+    if (report.waiting.expensesCount > 0)
+      _line(PeriodicReportScreen.lineKey('surplus', 'pendingExpenses'), counted(words.reportsPendingExpenses, report.waiting.expensesCount), report.waiting.expensesAmount),
+    if (report.waiting.revenueCount > 0)
+      _line(PeriodicReportScreen.lineKey('surplus', 'pendingRevenue'), counted(words.reportsPendingRevenue, report.waiting.revenueCount), report.waiting.revenueAmount),
+    if (report.waiting.partnersCount > 0)
+      _line(PeriodicReportScreen.lineKey('surplus', 'pendingPartners'), counted(words.reportsPendingPartnersEquity, report.waiting.partnersCount), report.waiting.partnersAmount),
+  ]);
 
   @override
   Widget build(BuildContext context) {

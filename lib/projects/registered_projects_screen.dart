@@ -87,32 +87,35 @@ class _RegisteredProjectsScreenState extends State<RegisteredProjectsScreen> {
             ),
           ),
           const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: ActOnce(builder: (once) => OverflowBar(
-              alignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton(
-                  key: RegisteredProjectsScreen.approveKey(project.id),
-                  onPressed: once(() => showRefusalOf(context, widget.projects.approve(project))),
-                  child: Text(words.registeredApprove, key: RegisteredProjectsScreen.approveKey(project.id).label),
-                ),
-                TextButton(
-                  key: RegisteredProjectsScreen.rejectKey(project.id),
-                  style: TextButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
-                  onPressed: once(() => ReasonSheet.show(
-                    context,
-                    ReasonSheet(title: words.registeredReject, about: project.name, reasonLabel: words.registeredReason, sendLabel: words.registeredReject, onSend: (reason) => widget.projects.reject(project, reason)),
-                  )),
-                  child: Text(words.registeredReject, key: RegisteredProjectsScreen.rejectKey(project.id).label),
-                ),
-              ],
-            )),
-          ),
+          _decision(words, project),
         ],
       ),
     );
   }
+
+  /// Approve and Reject, each sent once however often it is tapped, Reject asking why.
+  Widget _decision(Words words, RegisteredProject project) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: ActOnce(builder: (once) => OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      children: [
+        TextButton(
+          key: RegisteredProjectsScreen.approveKey(project.id),
+          onPressed: once(() => showRefusalOf(context, widget.projects.approve(project))),
+          child: Text(words.registeredApprove, key: RegisteredProjectsScreen.approveKey(project.id).label),
+        ),
+        TextButton(
+          key: RegisteredProjectsScreen.rejectKey(project.id),
+          style: TextButton.styleFrom(foregroundColor: AppColor.refusal.of(context)),
+          onPressed: once(() => ReasonSheet.show(
+            context,
+            ReasonSheet(title: words.registeredReject, about: project.name, reasonLabel: words.registeredReason, sendLabel: words.registeredReject, onSend: (reason) => widget.projects.reject(project, reason)),
+          )),
+          child: Text(words.registeredReject, key: RegisteredProjectsScreen.rejectKey(project.id).label),
+        ),
+      ],
+    )),
+  );
 
   @override
   Widget build(BuildContext context) {

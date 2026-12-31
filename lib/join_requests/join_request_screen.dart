@@ -121,18 +121,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
     final naming = widget.project.lacking(Permission.nameRoles, words);
     return Scaffold(
       appBar: AppBar(title: ScreenTitle(words.joinRequestTitle, subject: widget.project.name)),
-      bottomNavigationBar: BottomButton(
-        buttonKey: JoinRequestScreen.approveKey,
-        label: words.permissionRequestsApprove,
-        onPressed: _approve,
-        reason: widget.project.lacking(Permission.approveJoinRequests, words),
-        second: BottomAction(
-          key: JoinRequestScreen.rejectKey,
-          label: words.permissionRequestsReject,
-          onPressed: _reject,
-          reason: widget.project.lacking(Permission.rejectJoinRequests, words),
-        ),
-      ),
+      bottomNavigationBar: _decision(words),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -169,4 +158,18 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
       ),
     );
   }
+
+  /// Approve and Reject, each gray without its own permission (redix-api #208 R7).
+  Widget _decision(Words words) => BottomButton(
+    buttonKey: JoinRequestScreen.approveKey,
+    label: words.permissionRequestsApprove,
+    onPressed: _approve,
+    reason: widget.project.lacking(Permission.approveJoinRequests, words),
+    second: BottomAction(
+      key: JoinRequestScreen.rejectKey,
+      label: words.permissionRequestsReject,
+      onPressed: _reject,
+      reason: widget.project.lacking(Permission.rejectJoinRequests, words),
+    ),
+  );
 }

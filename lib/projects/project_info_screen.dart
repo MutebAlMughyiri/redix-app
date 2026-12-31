@@ -282,49 +282,53 @@ class _ProjectInfoScreenState extends State<ProjectInfoScreen> {
       appBar: AppBar(title: Text(words.projectInfoTitle, key: ScreenTitle.titleKey)),
       body: ListenableBuilder(
         listenable: widget.projects,
-        builder: (context, _) {
-          final project = widget.projects.latest(widget.project);
-          final editing = project.refusal(Permission.editProject, words);
-          final startDate = '${words.projectsStartDate} ${formatDate(project.startDate)}';
-          return ListView(
-            key: ProjectInfoScreen.bodyKey,
-            padding: const EdgeInsets.all(16),
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(project.name, key: ProjectInfoScreen.nameKey, style: theme.textTheme.titleLarge)),
-                  rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project), reason: editing)]),
-                ],
-              ),
-              ProjectIdLine(project: project),
-              OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                overflowSpacing: 4,
-                children: [
-                  Text(partsLine([startDate, if (project.isFinished) words.projectsReadOnly]), key: ProjectInfoScreen.detailsKey, style: theme.textTheme.bodySmall),
-                  projectStatusChip(context, project, ProjectInfoScreen.statusKey),
-                ],
-              ),
-              TimeZoneLine(project: project, timeZones: widget.timeZones, reason: editing, onChange: () => _askForTimeZone(project)),
-              LocationLine(project: project, reason: editing, onChange: () => _askForLocation(project)),
-              SellsSwitch(project: project, projects: widget.projects, reason: editing),
-              const Divider(height: AppGap.larger),
-              UnitsSection(
-                project: project,
-                onAdd: () => _askForUnit(project),
-                onRename: (unit) => _askToRenameUnit(project, unit),
-                onRemove: (unit) => widget.projects.deleteUnit(project, unit),
-              ),
-              const Divider(height: AppGap.larger),
-              DescriptionSection(description: _description, reason: editing, onSave: () => _saveDescription(widget.projects.latest(widget.project))),
-              const Divider(height: AppGap.largest),
-              reasonedButton(OutlinedButton.new, ProjectInfoScreen.closeKey, words.projectsClose, () => _askToClose(project), reason: project.refusal(Permission.closeProject, words), style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
-              const Divider(height: AppGap.largest),
-              ProjectFileButtons(project: project, projects: widget.projects, capture: widget.capture, files: widget.files),
-            ],
-          );
-        },
+        builder: (context, _) => _lines(context, words, theme),
       ),
+    );
+  }
+
+  /// More info's lines, from the project as it now stands: its name, UUID, start date and status, time zone, location, sale, units, description,
+  /// Close project and its file, each change gray without its permission.
+  Widget _lines(BuildContext context, Words words, ThemeData theme) {
+    final project = widget.projects.latest(widget.project);
+    final editing = project.refusal(Permission.editProject, words);
+    final startDate = '${words.projectsStartDate} ${formatDate(project.startDate)}';
+    return ListView(
+      key: ProjectInfoScreen.bodyKey,
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(project.name, key: ProjectInfoScreen.nameKey, style: theme.textTheme.titleLarge)),
+            rowMenu(ProjectInfoScreen.nameMenuKey, [rowMenuItem(ProjectInfoScreen.renameKey, words.projectsRename, () => _askToRename(project), reason: editing)]),
+          ],
+        ),
+        ProjectIdLine(project: project),
+        OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowSpacing: 4,
+          children: [
+            Text(partsLine([startDate, if (project.isFinished) words.projectsReadOnly]), key: ProjectInfoScreen.detailsKey, style: theme.textTheme.bodySmall),
+            projectStatusChip(context, project, ProjectInfoScreen.statusKey),
+          ],
+        ),
+        TimeZoneLine(project: project, timeZones: widget.timeZones, reason: editing, onChange: () => _askForTimeZone(project)),
+        LocationLine(project: project, reason: editing, onChange: () => _askForLocation(project)),
+        SellsSwitch(project: project, projects: widget.projects, reason: editing),
+        const Divider(height: AppGap.larger),
+        UnitsSection(
+          project: project,
+          onAdd: () => _askForUnit(project),
+          onRename: (unit) => _askToRenameUnit(project, unit),
+          onRemove: (unit) => widget.projects.deleteUnit(project, unit),
+        ),
+        const Divider(height: AppGap.larger),
+        DescriptionSection(description: _description, reason: editing, onSave: () => _saveDescription(widget.projects.latest(widget.project))),
+        const Divider(height: AppGap.largest),
+        reasonedButton(OutlinedButton.new, ProjectInfoScreen.closeKey, words.projectsClose, () => _askToClose(project), reason: project.refusal(Permission.closeProject, words), style: OutlinedButton.styleFrom(foregroundColor: AppColor.refusal.of(context))),
+        const Divider(height: AppGap.largest),
+        ProjectFileButtons(project: project, projects: widget.projects, capture: widget.capture, files: widget.files),
+      ],
     );
   }
 }
