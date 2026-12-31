@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../auth/session.dart';
 import '../entries/entry_kind.dart';
 import '../format/date_format.dart';

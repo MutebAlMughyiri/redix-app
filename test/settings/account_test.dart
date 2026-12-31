@@ -26,7 +26,7 @@ import 'package:redix/projects/project.dart';
 import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/projects_screen.dart';
 import 'package:redix/projects/registered_projects_screen.dart';
-import 'package:redix/settings/payment_methods_screen.dart';
+import 'package:redix/payment_methods/payment_methods_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/suppliers/supplier_picker.dart';
 import 'package:redix/suppliers/suppliers.dart';

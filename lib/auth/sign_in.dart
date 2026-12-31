@@ -8,7 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../config/app_config.dart';
 import '../users/person_rules.dart';
 import '../words/word_getters.g.dart';

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show appBuildNumber;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../auth/permission.dart';
 import 'limit.dart';
 

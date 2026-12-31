@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../naming.dart';
+import '../naming/naming.dart';
 import '../projects/member_picker.dart';
 import '../projects/members.dart';
 import '../ui/app_gap.dart';

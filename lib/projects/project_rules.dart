@@ -3,7 +3,7 @@
 
 import '../config/app_config.dart';
 import '../config/limit.dart';
-import '../naming.dart';
+import '../naming/naming.dart';
 
 /// Whether [link] may be a project's location, as the API's LocateProject keeps it (redix-api #194 R9): empty, which clears it, or an https link
 /// with no space of at most the longest the API keeps.

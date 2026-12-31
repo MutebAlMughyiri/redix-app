@@ -8,7 +8,7 @@ import '../reports/report_files.dart';
 import '../words/word_getters.g.dart';
 import 'description_section.dart';
 import 'location_line.dart';
-import 'project_file_buttons.dart';
+import '../project_files/project_file_buttons.dart';
 import 'project_id_line.dart';
 import 'sells_switch.dart';
 import 'time_zone_line.dart';

@@ -3,7 +3,7 @@
 
 import '../auth/session.dart';
 import '../config/limit.dart';
-import '../paged_list.dart';
+import '../api/paged_list.dart';
 import '../ui/reason_sheet.dart';
 import 'registered_project.dart';
 

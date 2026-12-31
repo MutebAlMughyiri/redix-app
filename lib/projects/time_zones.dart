@@ -1,7 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_list.dart';
+import '../api/api_list.dart';
 import '../auth/session.dart';
 
 /// A time zone a project may be in, as the API offers it (redix-app #107, D3): its IANA name, the word naming its city, and how far it is ahead of UTC now.

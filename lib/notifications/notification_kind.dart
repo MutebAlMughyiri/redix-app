@@ -6,7 +6,7 @@ import '../entries/entry_link_screen.dart';
 import '../home/home_screen.dart';
 import '../projects/projects_screen.dart';
 import '../projects/registered_projects_screen.dart';
-import '../users/join_requests_screen.dart';
+import '../join_requests/join_requests_screen.dart';
 import '../users/my_permissions_screen.dart';
 import '../users/permission_requests_screen.dart';
 import 'notification_row.dart';

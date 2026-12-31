@@ -16,7 +16,7 @@ import 'package:redix/projects/project_info_screen.dart';
 import 'package:redix/projects/refused_screen.dart';
 import 'package:redix/reports/reports_screen.dart';
 import 'package:redix/ui/search_icons.dart';
-import 'package:redix/settings/payment_methods_screen.dart';
+import 'package:redix/payment_methods/payment_methods_screen.dart';
 import 'package:redix/users/users_screen.dart';
 
 import '../support/given.dart';

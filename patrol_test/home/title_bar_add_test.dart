@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/documents/documents_screen.dart';
 import 'package:redix/home/home_screen.dart';
-import 'package:redix/settings/payment_methods_screen.dart';
+import 'package:redix/payment_methods/payment_methods_screen.dart';
 import 'package:redix/ui/bottom_button.dart';
 import 'package:redix/ui/part_keys.dart';
 import 'package:redix/users/users_screen.dart';

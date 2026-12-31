@@ -1,7 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_object.dart';
+import '../api/api_object.dart';
 import '../auth/session.dart';
 
 /// How many entries a search keeps of those the signed-in user sees, and how many they see: «عدد القيود: 12 من 48» (redix-api findings row 337).

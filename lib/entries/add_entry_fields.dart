@@ -3,16 +3,16 @@
 
 import 'package:flutter/material.dart';
 
-import '../contractor_payments/contract_figures.dart';
+import '../contracts/contract_figures.dart';
 import '../contracts/contract.dart';
 import '../contracts/contract_standings.dart';
-import '../expenses/account_field.dart';
-import '../expenses/column_value_field.dart';
-import '../expenses/invoice_section.dart';
-import '../expenses/payment_method_field.dart';
+import 'account_field.dart';
+import 'column_value_field.dart';
+import 'invoice_section.dart';
+import 'payment_method_field.dart';
 import '../format/date_format.dart';
 import '../projects/project.dart';
-import '../settings/payment_methods.dart';
+import '../payment_methods/payment_methods.dart';
 import '../structure/project_column.dart';
 import '../structure/column_holds.dart';
 import '../structure/project_columns.dart';

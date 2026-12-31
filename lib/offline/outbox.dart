@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../api.dart';
+import '../api/api.dart';
 import '../attachments/picked_file.dart';
 import '../auth/session.dart';
 import 'local_store.dart';

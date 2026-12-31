@@ -1,11 +1,11 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api.dart';
+import '../api/api.dart';
 import '../auth/session.dart';
 import '../config/limit.dart';
-import '../counts.dart';
-import '../paged_list.dart';
+import '../api/counts.dart';
+import '../api/paged_list.dart';
 import '../ui/reason_sheet.dart';
 import 'pending_approval.dart';
 

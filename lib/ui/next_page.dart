@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../api_list.dart';
+import '../api/api_list.dart';
 import 'load_failure.dart';
 
 /// Reads the next page of [list] as the person scrolls its screen toward the end, within half a screen of it (redix-api #235 R5): no Show more button (the owner, 30 Dec

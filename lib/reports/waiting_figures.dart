@@ -1,7 +1,7 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import '../api_object.dart';
+import '../api/api_object.dart';
 import '../auth/session.dart';
 
 /// What waits for approval, as three figures (findings row 147, redix-api #226 A10): expenses, which lower the surplus once approved, revenue, which raises it,

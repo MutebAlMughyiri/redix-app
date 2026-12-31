@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../api.dart';
+import '../api/api.dart';
 import '../words/word_getters.g.dart';
 
 /// The two pages the API serves to anyone, in Arabic and English (redix-api #143 R3, R4, R7): opened in the phone's browser, so the app shows
