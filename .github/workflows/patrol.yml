@@ -83,7 +83,9 @@ jobs:
           java-version: 25
       # Fourteen jobs downloading the same Gradle and Maven packages at once were refused by Maven Central ("Too Many Requests") on 19 and 21 Dec,
       # which ended a group before its first case; kept between runs, they are downloaded once. The key is Patrol's own: setup-java's Gradle cache
-      # shares its key with test-builds.yml, whose packages hold no test's, and a cache found under its key is never saved again.
+      # shares its key with test-builds.yml, whose packages hold no test's, and a cache found under its key is never saved again. A changed lock or
+      # build file starts from the newest cache before it, so only what changed is downloaded: with no fallback all fourteen missed together and
+      # Maven Central refused projects 411 its Kotlin packages on 30 Dec (redix-api findings row 744).
       - uses: actions/cache@v6
         with:
           path: |
@@ -91,6 +93,7 @@ jobs:
             ~/.gradle/wrapper
             ~/.m2/repository
           key: patrol-packages-${{ hashFiles('redix-app/pubspec.lock', 'redix-app/android/**/*.gradle*', 'redix-api-automation/pom.xml') }}
+          restore-keys: patrol-packages-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
