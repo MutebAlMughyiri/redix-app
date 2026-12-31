@@ -967,12 +967,12 @@ class FakeApi {
   final notificationRows = <Map<String, Object>>[];
 
   /// Adds something the user was told.
-  void addNotification({String kind = 'entrySubmitted', String entryId = 'entry-0', int entryNumber = 0, bool isRead = false}) {
+  void addNotification({String kind = 'entrySubmitted', String entryId = 'entry-0', int entryNumber = 0, bool isRead = false, String projectId = 'project-0', String projectName = 'مشروع A'}) {
     notificationRows.insert(0, {
       'id': 'notification-${notificationRows.length}',
       'kind': kind,
-      'projectId': 'project-0',
-      'projectName': 'مشروع A',
+      'projectId': projectId,
+      'projectName': projectName,
       'entryId': entryId,
       'entryNumber': entryNumber,
       'at': '2026-11-05T10:00:00Z',

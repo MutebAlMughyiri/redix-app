@@ -88,6 +88,20 @@ void main() {
     expect(tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').subtitle)).data, contains('مشروع A'));
   });
 
+  testWidgets('UC-036, the owner 31 Dec 2026: with one project open, the bell counts what another of the person\'s projects told them, and the list names that project, not the open one', (tester) async {
+    final api = FakeApi()
+      ..addProject('مشروع A')
+      ..addProject('مشروع B')
+      ..addNotification(kind: 'entryRejected', projectId: 'project-1', projectName: 'مشروع B');
+    await openProject(tester, api);
+
+    final badge = tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label));
+    expect((find.byKey(HomeScreen.titleKey), badge.isLabelVisible, (badge.label! as Text).data), (findsOneWidget, true, '1'));
+    await act(tester, api, () => tester.tap(find.byKey(NotificationsBell.buttonKey)));
+    final where = tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').subtitle)).data!;
+    expect((where.contains('مشروع B'), where.contains('مشروع A')), (true, false));
+  });
+
   testWidgets('UC-036: a notification about an entry names the entry by its number (the owner, 28 Dec 2026)', (tester) async {
     await openList(tester, (api) => api.addNotification(kind: 'entryRejected', entryNumber: 12));
 

@@ -61,6 +61,21 @@ void main() {
       await $.saysContaining(NotificationsScreen.rowKey(await toldOf(made.author, 'entryRejected')).subtitle, made.author.projectName);
     });
 
+    phoneCase('UC-036, the owner 31 Dec 2026: with one project open, the bell counts what another of the person\'s projects told them, and the list names that project, not the open one', ($) async {
+      final made = await withDecision();
+      final open = await Given.manager();
+      await Given.joined(made.author, by: open);
+      final unseen = (await Given.notifications(made.author)).where((notification) => notification['isRead'] != true).length;
+      await $.onTheList(made.author);
+      await $.openProject(open.projectId);
+      await $.until(() => bellCount($) == unseen);
+      expect(bellCount($), unseen);
+      await $(NotificationsBell.buttonKey).tap();
+      final decision = NotificationsScreen.rowKey(await toldOf(made.author, 'entryRejected')).subtitle;
+      await $.saysContaining(decision, made.author.projectName);
+      expect($.tester.widget<Text>(find.byKey(decision)).data, isNot(contains(open.projectName)));
+    });
+
     phoneCase('AC-20.1: tapping a decision opens the entry, and marks it seen', ($) async {
       final made = await withDecision();
       await $.onTheList(made.author);
