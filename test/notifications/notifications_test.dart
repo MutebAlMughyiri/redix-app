@@ -96,7 +96,8 @@ void main() {
     await openProject(tester, api);
 
     final badge = tester.widget<Badge>(find.byKey(NotificationsBell.buttonKey.label));
-    expect((find.byKey(HomeScreen.titleKey), badge.isLabelVisible, (badge.label! as Text).data), (findsOneWidget, true, '1'));
+    expect(find.byKey(HomeScreen.titleKey), findsOneWidget);
+    expect((badge.isLabelVisible, (badge.label! as Text).data), (true, '1'));
     await act(tester, api, () => tester.tap(find.byKey(NotificationsBell.buttonKey)));
     final where = tester.widget<Text>(find.byKey(NotificationsScreen.rowKey('notification-0').subtitle)).data!;
     expect((where.contains('مشروع B'), where.contains('مشروع A')), (true, false));
