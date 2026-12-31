@@ -77,6 +77,9 @@ const statusCodes = {'badRequest', 'signInRequired', 'forbidden', 'notFound', 'u
 /// The word key, under [prefix], of the refusal [answer] names, as [refusalKeyOf] says it; `prefix.refused` when it names no code.
 String refusalOf(Map<String, dynamic> answer, String prefix) => refusalKeyOf(answer['code'] as String? ?? 'refused', prefix);
 
+/// The word key, under [prefix], of the refusal [response] answers, as [refusalOf] says it; empty once the API took what was sent.
+String refusalIn(http.Response response, String prefix) => response.statusCode < 300 ? '' : refusalOf(answerOf(response), prefix);
+
 /// The word key, under [prefix], of the refusal [code]: a finished project's one sentence whatever area refused (redix-api findings row 529),
 /// `prefix.refused` for a bare status's code, which names no reason of its own, otherwise `prefix.code`.
 String refusalKeyOf(String code, String prefix) {

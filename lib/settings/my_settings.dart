@@ -1,7 +1,6 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../api.dart';
@@ -43,18 +42,15 @@ class MySettings {
 
   /// Sends a change the session itself says, then renews the session so it says it: an empty string once made, otherwise the word key of the refusal,
   /// starting with [wordPrefix], or its noConnection when nothing answered.
-  Future<String> _changeThenRenew(Future<http.Response> Function() send, String wordPrefix) async {
-    try {
-      final response = await send();
-      if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), wordPrefix);
-      }
+  Future<String> _changeThenRenew(Future<http.Response> Function() send, String wordPrefix) =>
+      _session.requests.sent('Not changed', wordPrefix, send, (response) => _renewedUnless(refusalIn(response, wordPrefix)));
+
+  /// Renews the session unless [refusal] says the change was refused, and answers [refusal].
+  Future<String> _renewedUnless(String refusal) async {
+    if (refusal.isEmpty) {
       await _session.renew();
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Not changed: $error');
-      return _session.requests.connection.whyFailed('$wordPrefix.noConnection');
     }
+    return refusal;
   }
 
   /// Their name as it shows on entries, their email until they type one (redix-api #190 D12); empty when nobody is.
@@ -90,13 +86,8 @@ class MySettings {
     if (refusalOfEmail(email).isNotEmpty) {
       return 'users.${refusalOfEmail(email)}';
     }
-    try {
-      final response = await _session.requests.post('/me/email', {'email': email}, language: language);
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'users');
-    } on Exception catch (error) {
-      debugPrint('Email code not asked: $error');
-      return _session.requests.connection.whyFailed('users.noConnection');
-    }
+    return _session.requests.sent('Email code not asked', 'users', () => _session.requests.post('/me/email', {'email': email}, language: language),
+        (response) async => refusalIn(response, 'users'));
   }
 
   /// Makes [email], the address the last code went to, the user's once [typedCode] is right (redix-api #127, AC-56.1), then renews the session, which says it. Returns an
@@ -107,17 +98,8 @@ class MySettings {
     if (refusalOfCode(code).isNotEmpty) {
       return refusalOfCode(code);
     }
-    try {
-      final response = await _session.requests.post('/me/email/confirm', {'email': email, 'code': code});
-      if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), response.statusCode == 409 ? 'users' : 'signIn');
-      }
-      await _session.renew();
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Email not confirmed: $error');
-      return _session.requests.connection.whyFailed('users.noConnection');
-    }
+    return _session.requests.sent('Email not confirmed', 'users', () => _session.requests.post('/me/email/confirm', {'email': email, 'code': code}),
+        (response) => _renewedUnless(refusalIn(response, response.statusCode == 409 ? 'users' : 'signIn')));
   }
 
   /// Keeps the user's own name and mobile, which Settings shows under «اسمي وجوالي» (redix-api #190 R2, D12), then renews the session, which says them; a name left empty

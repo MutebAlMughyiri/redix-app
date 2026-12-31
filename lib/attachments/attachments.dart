@@ -54,29 +54,17 @@ class Attachments {
 
   /// Puts the file [attachmentId] on the entry [entryId], beside any it has, and changes nothing else (redix-app #115 D1, D15). Returns an empty string once attached,
   /// otherwise the word key of the refusal, a share screen's word.
-  Future<String> attach(String entryId, String attachmentId) async {
-    try {
-      final response = await _session.requests.post('/projects/$projectId/entries/$entryId/invoice', {'attachmentId': attachmentId});
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'share');
-    } on Exception catch (error) {
-      debugPrint('File not attached: $error');
-      return _session.requests.connection.whyFailed('share.noConnection');
-    }
-  }
+  Future<String> attach(String entryId, String attachmentId) => _session.requests.sent('File not attached', 'share',
+      () => _session.requests.post('/projects/$projectId/entries/$entryId/invoice', {'attachmentId': attachmentId}), (response) async => refusalIn(response, 'share'));
 
-  Future<String> _keep(String path, PickedFile file) async {
+  Future<String> _keep(String path, PickedFile file) {
     _kept = Attachment.none();
-    try {
-      final response = await _session.requests.postFile(path, file.name, file.bytes);
-      final answer = answerOf(response);
-      if (response.statusCode >= 300) {
-        return refusalOf(answer, 'attachments');
+    return _session.requests.sent('File not kept', 'attachments', () => _session.requests.postFile(path, file.name, file.bytes), (response) async {
+      final refusal = refusalIn(response, 'attachments');
+      if (refusal.isEmpty) {
+        _kept = Attachment.fromJson(answerOf(response));
       }
-      _kept = Attachment.fromJson(answer);
-      return '';
-    } on Exception catch (error) {
-      debugPrint('File not kept: $error');
-      return _session.requests.connection.whyFailed('attachments.noConnection');
-    }
+      return refusal;
+    });
   }
 }

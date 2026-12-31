@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,14 +33,11 @@ class SignIn {
     if (!isLogin(login)) {
       return 'signIn.invalidLogin';
     }
-    try {
-      final response = await _session.requests.postSignedOut('/auth/sign-in-code', {'login': loginAsSent(login)}, language);
+    return _session.requests.sent('Code not asked', 'signIn', () => _session.requests.postSignedOut('/auth/sign-in-code', {'login': loginAsSent(login)}, language),
+        (response) async {
       await config.holdCodeLifetime();
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'signIn');
-    } on Exception catch (error) {
-      debugPrint('Code not asked: $error');
-      return _session.requests.connection.whyFailed('signIn.noConnection');
-    }
+      return refusalIn(response, 'signIn');
+    });
   }
 
   /// Signs in with the code the last [askForCode] for [login] sent (FR-01), as [typedCode] was typed, in [language], the one the person's notices are emailed in
@@ -52,12 +48,8 @@ class SignIn {
     if (refusalOfCode(code).isNotEmpty) {
       return refusalOfCode(code);
     }
-    try {
-      return await _session.openFrom(await _session.requests.postSignedOut('/auth/sign-in-code/finish', {'login': loginAsSent(login), 'install': install, 'code': code}, language));
-    } on Exception catch (error) {
-      debugPrint('Sign-in failed: $error');
-      return _session.requests.connection.whyFailed('signIn.noConnection');
-    }
+    return _session.requests.sent('Sign-in failed', 'signIn',
+        () => _session.requests.postSignedOut('/auth/sign-in-code/finish', {'login': loginAsSent(login), 'install': install, 'code': code}, language), _session.openFrom);
   }
 
   /// Opens REDIX's Telegram bot in Telegram, for the first-time steps: start, then share the number (redix-api #215 R1, D13).
@@ -92,11 +84,7 @@ class SignIn {
     if (verifier.isEmpty || code.isEmpty) {
       return 'signIn.googleFailed';
     }
-    try {
-      return await _session.openFrom(await _session.requests.postSignedOut('/auth/google/finish', {'code': code, 'verifier': verifier, 'install': install}, language));
-    } on Exception catch (error) {
-      debugPrint('Google sign-in not finished: $error');
-      return _session.requests.connection.whyFailed('signIn.noConnection');
-    }
+    return _session.requests.sent('Google sign-in not finished', 'signIn',
+        () => _session.requests.postSignedOut('/auth/google/finish', {'code': code, 'verifier': verifier, 'install': install}, language), _session.openFrom);
   }
 }

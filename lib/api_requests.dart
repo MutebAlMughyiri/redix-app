@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HttpDate;
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
@@ -134,6 +135,17 @@ class ApiRequests {
     await away;
     await _sending;
     return _changesMade != before;
+  }
+
+  /// Sends what [send] sends and answers what [answered] makes of the API's answer: an empty string once taken, otherwise the word key of the refusal. When nothing
+  /// answered, the word key of why, under [prefix]: `prefix.noConnection`, or that the answer could not be read ([Connection.whyFailed]); [what] names it in the log.
+  Future<String> sent(String what, String prefix, Future<http.Response> Function() send, Future<String> Function(http.Response response) answered) async {
+    try {
+      return await answered(await send());
+    } on Exception catch (error) {
+      debugPrint('$what: $error');
+      return connection.whyFailed('$prefix.noConnection');
+    }
   }
 
   /// Asks the API to answer in [language], the app's, from now on.
