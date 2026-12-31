@@ -44,7 +44,7 @@ The widget is `res/layout/add_entry_widget.xml`: the button in the app's own col
 | AC-59.1, AC-59.2: whoever records in the default project lands on Add entry in it, the home behind | `HomeScreen.addEntryLandingOf`, the `/add-entry` route in `app_routes.dart` | `launcher/add_entry_landing_test.dart`: AC-59.1, AC-59.2 |
 | AC-59.1: started by the link, before the projects are read, the app still lands on Add entry | `AppRoutes._addEntryLanding` | `launcher/add_entry_landing_test.dart`: started by the link |
 | AC-59.3: without a default project, or with one the person is inactive in, the project list | `HomeScreen.addEntryLandingOf`, `Project.mayOpen` | `launcher/add_entry_landing_test.dart`: AC-59.3, twice |
-| AC-59.6: whoever may not record lands on the home, «إضافة قيد» gray | `HomeScreen.addEntryLandingOf`, `Project.mayEnterEntries` | `launcher/add_entry_landing_test.dart`: AC-59.6 |
+| AC-59.6: whoever may not record lands on the home, «إضافة قيد» gray | `HomeScreen.addEntryLandingOf`, `HomeScreen._mayEnterEntries` | `launcher/add_entry_landing_test.dart`: AC-59.6 |
 | AC-59.5, G1: signed out, sign-in; then the home | the router's redirect, `AppRoutes._redirect` | `launcher/add_entry_landing_test.dart`: AC-59.5, G1 |
 | R1, AC-59.4: the icon's menu holds «إضافة قيد» alone, and the widget's button says it, in the app's language | `LauncherAddEntry.showWords`, `WordsDelegate.onLoaded` | `launcher/launcher_add_entry_test.dart`: R1, AC-59.4, in each language |
 | R5: a first start with no words writes nothing outside the app | `LauncherAddEntry.showWords` | `launcher/launcher_add_entry_test.dart`: R5 |

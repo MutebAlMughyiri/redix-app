@@ -86,8 +86,8 @@ The account history, `AccountHistoryScreen` at `/projects/:projectId/accounts/hi
 | A line of the history reads its entry's kind only on an entry's line, which alone carries it; any other line has none (redix-api findings row 727) | `AccountHistoryLine.fromJson`, `AccountHistoryKind._entry` | `account_history_test.dart`: the two `redix-api findings row 727` tests |
 | A member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray (AC-22.1, redix-api #208 R12) | `Project.refusal`, `AccountMenu` | `accounts_test.dart`, Patrol `accounts_test.dart`: `redix-api #208 R12: a member who only sees the accounts finds nothing to change, each ⋮ holding its choices gray` |
 | A finished project shows them with nothing to change (AC-04.1) | `Project.refusal` | `accounts_test.dart`: `redix-api #208 R12: a finished project shows its accounts with nothing to change, each ⋮ holding its choices gray` |
-| A custodian sees their custody on the home, and nobody else does (AC-22.1) | `CustodyCard`, `Accounts.mine` | `accounts_test.dart`: `a custodian sees their custody on the home, and nobody else does (AC-22.1)` |
-| A disabled custody leaves the home | `Accounts.mine` | `accounts_test.dart`: `a disabled custody leaves the home` |
+| A custodian sees their custody on the home, and nobody else does (AC-22.1) | `CustodyCard`, `OfferedAccounts.mine` | `accounts_test.dart`: `a custodian sees their custody on the home, and nobody else does (AC-22.1)` |
+| A disabled custody leaves the home | `OfferedAccounts.mine` | `accounts_test.dart`: `a disabled custody leaves the home` |
 | Each control shows to whoever holds its permission, and is gray or absent without it | The screen | `permission_gates_test.dart`: Add an account, تحديث on Accounts, Transfer on Accounts |
 | It fits 360 points wide in both languages (AC-N03) | `AccountsScreen`, `CustodyCard` | `AC-N03` in `test/settings/account_test.dart` |
 

@@ -16,7 +16,7 @@
 | Show everything waiting, when a shared link opened one entry (redix-app #83) | `ApprovalsScreen.showAllKey` |
 | Select all, ticking every row read so far (redix-api #235 D7) | `ApprovalsScreen.selectAllKey` |
 | Approve selected | `ApprovalsScreen.approveSelectedKey` |
-| The rejection's quick reasons, reason, send and refusal | `ApprovalsScreen.quickReasonKey`, `ReasonSheet.reasonKey`, `sendKey`, `messageKey` |
+| The rejection's quick reasons, reason, send and refusal | `ReasonSheet.quickReasonKey`, `reasonKey`, `sendKey`, `messageKey` |
 | A file: picture, any other file, or failure | `AttachmentScreen.pictureKey`, zoomed in `zoomKey`; `openFileKey`, `failedKey` |
 
 | Rule | Code | Test |
