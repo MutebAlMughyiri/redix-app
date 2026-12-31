@@ -132,39 +132,43 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
             Expanded(
               child: ListenableBuilder(
                 listenable: Listenable.merge([projects, widget.tables, widget.mine]),
-                builder: (context, _) {
-                  final latest = projects.latest(widget.project);
-                  final typed = ScreenSearch.of(context).typed;
-                  return RefreshIndicator(
-                    onRefresh: () => Future.wait([projects.load(), widget.tables.load(), widget.mine.load()]),
-                    child: ListView(
-                      physics: ApiListBody.physics,
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: [
-                        Text(words.permissionsMineHint, key: MyPermissionsScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: AppGap.medium),
-                        if (!widget.mine.latest.isNone) _request(words, widget.mine.latest),
-                        PermissionTicks(
-                          keyOf: MyPermissionsScreen.permissionKey,
-                          holds: latest.may,
-                          onChangedOf: (_) => null,
-                          shows: (permission) => ListSearch.matchesText('${words.text(permission.wordKey)} ${words.text(permission.hintKey)}', typed),
-                        ),
-                        TableTicks(
-                          heading: words.permissionsMineTables,
-                          hint: '',
-                          categories: widget.tables.all,
-                          sees: latest.seesTable,
-                          onChangedOf: (_) => null,
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                builder: (context, _) => _held(context, words),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// What the signed-in user holds in the project, as ticks that cannot change, under their latest request, filtered by what the search typed.
+  Widget _held(BuildContext context, Words words) {
+    final projects = widget.projects;
+    final latest = projects.latest(widget.project);
+    final typed = ScreenSearch.of(context).typed;
+    return RefreshIndicator(
+      onRefresh: () => Future.wait([projects.load(), widget.tables.load(), widget.mine.load()]),
+      child: ListView(
+        physics: ApiListBody.physics,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Text(words.permissionsMineHint, key: MyPermissionsScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: AppGap.medium),
+          if (!widget.mine.latest.isNone) _request(words, widget.mine.latest),
+          PermissionTicks(
+            keyOf: MyPermissionsScreen.permissionKey,
+            holds: latest.may,
+            onChangedOf: (_) => null,
+            shows: (permission) => ListSearch.matchesText('${words.text(permission.wordKey)} ${words.text(permission.hintKey)}', typed),
+          ),
+          TableTicks(
+            heading: words.permissionsMineTables,
+            hint: '',
+            categories: widget.tables.all,
+            sees: latest.seesTable,
+            onChangedOf: (_) => null,
+          ),
+        ],
       ),
     );
   }

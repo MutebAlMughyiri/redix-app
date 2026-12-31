@@ -150,18 +150,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final project = widget.project;
     final accounts = widget.accounts;
     return Scaffold(
-      appBar: AppBar(
-        title: ScreenTitle(words.accountsTitle, subject: project.name),
-        actions: [
-          TitleBarAdd(buttonKey: AccountsScreen.addKey, tooltip: words.accountsNew, onPressed: _add, reason: project.refusal(Permission.addAccounts, words)),
-          IconButton(
-            key: AccountsScreen.historyKey,
-            tooltip: partsLine([words.accountsHistory, project.lacking(Permission.seeAccountHistory, words)]),
-            icon: Icon(Icons.history, key: AccountsScreen.historyKey.icon),
-            onPressed: project.may(Permission.seeAccountHistory) ? () => context.push(AccountHistoryScreen.pathOf(project.id), extra: project) : null,
-          ),
-        ],
-      ),
+      appBar: _titleBar(words),
       bottomNavigationBar: ListenableBuilder(
         listenable: accounts,
         builder: (context, _) => BottomButton(
@@ -198,4 +187,18 @@ class _AccountsScreenState extends State<AccountsScreen> {
       ),
     );
   }
+
+  /// The title bar: New account, gray without addAccounts, and the account history, gray without seeAccountHistory.
+  AppBar _titleBar(Words words) => AppBar(
+    title: ScreenTitle(words.accountsTitle, subject: widget.project.name),
+    actions: [
+      TitleBarAdd(buttonKey: AccountsScreen.addKey, tooltip: words.accountsNew, onPressed: _add, reason: widget.project.refusal(Permission.addAccounts, words)),
+      IconButton(
+        key: AccountsScreen.historyKey,
+        tooltip: partsLine([words.accountsHistory, widget.project.lacking(Permission.seeAccountHistory, words)]),
+        icon: Icon(Icons.history, key: AccountsScreen.historyKey.icon),
+        onPressed: widget.project.may(Permission.seeAccountHistory) ? () => context.push(AccountHistoryScreen.pathOf(widget.project.id), extra: widget.project) : null,
+      ),
+    ],
+  );
 }

@@ -119,22 +119,7 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
                   line,
                   const SizedBox(height: AppGap.large),
                   if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: SignInCodeScreen.messageKey),
-                  TextField(
-                    key: SignInCodeScreen.codeKey,
-                    controller: _code,
-                    autofocus: true,
-                    keyboardType: TextInputType.number,
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    decoration: InputDecoration(labelText: words.authCode),
-                    onSubmitted: (_) => open ? once(_signIn)?.call() : null,
-                  ),
-                  const SizedBox(height: AppGap.larger),
-                  FilledButton(
-                    key: SignInCodeScreen.submitKey,
-                    onPressed: open ? once(_signIn) : null,
-                    style: formButtonStyle,
-                    child: Text(words.signInSubmit, key: SignInCodeScreen.submitKey.label),
-                  ),
+                  ..._codeAndSubmit(words, open, once),
                   const SizedBox(height: AppGap.large),
                   TextButton(
                     key: SignInCodeScreen.anotherKey,
@@ -149,4 +134,24 @@ class _SignInCodeScreenState extends State<SignInCodeScreen> {
       ),
     );
   }
+
+  /// The code's field and Sign in, which send it once however often they are tapped, while the code may still be typed ([open]).
+  List<Widget> _codeAndSubmit(Words words, bool open, VoidCallback? Function(TapAction? action) once) => [
+    TextField(
+      key: SignInCodeScreen.codeKey,
+      controller: _code,
+      autofocus: true,
+      keyboardType: TextInputType.number,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      decoration: InputDecoration(labelText: words.authCode),
+      onSubmitted: (_) => open ? once(_signIn)?.call() : null,
+    ),
+    const SizedBox(height: AppGap.larger),
+    FilledButton(
+      key: SignInCodeScreen.submitKey,
+      onPressed: open ? once(_signIn) : null,
+      style: formButtonStyle,
+      child: Text(words.signInSubmit, key: SignInCodeScreen.submitKey.label),
+    ),
+  ];
 }

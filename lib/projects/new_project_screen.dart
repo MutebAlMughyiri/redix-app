@@ -125,17 +125,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               const SizedBox(height: AppGap.large),
               PickerField(key: NewProjectScreen.startDateKey, label: words.projectsStartDate, value: formatDate(_startDate), onTap: _pickStartDate),
               const SizedBox(height: AppGap.larger),
-              TypedNames(
-                names: _units,
-                heading: words.projectsUnits,
-                label: words.projectsUnitName,
-                addLabel: words.projectsAddUnit,
-                headingKey: NewProjectScreen.unitsHeadingKey,
-                fieldKey: NewProjectScreen.unitNameKey,
-                addKey: NewProjectScreen.addUnitKey,
-                rowKey: NewProjectScreen.unitKey,
-                onChanged: () => setState(() {}),
-              ),
+              _unitsField(words),
               const SizedBox(height: AppGap.larger),
               ActOnce(builder: (once) => FilledButton(
                 key: NewProjectScreen.submitKey,
@@ -149,4 +139,17 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       ),
     );
   }
+
+  /// The units the project starts with, each typed as a name of its own.
+  Widget _unitsField(Words words) => TypedNames(
+    names: _units,
+    heading: words.projectsUnits,
+    label: words.projectsUnitName,
+    addLabel: words.projectsAddUnit,
+    headingKey: NewProjectScreen.unitsHeadingKey,
+    fieldKey: NewProjectScreen.unitNameKey,
+    addKey: NewProjectScreen.addUnitKey,
+    rowKey: NewProjectScreen.unitKey,
+    onChanged: () => setState(() {}),
+  );
 }

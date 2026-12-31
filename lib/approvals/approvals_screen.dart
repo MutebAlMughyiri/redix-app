@@ -216,20 +216,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     return SearchScope(
       onTyped: widget.approvals.search,
       child: Scaffold(
-        appBar: AppBar(
-          title: ScreenTitle(words.approvalsTitle, subject: widget.project.name),
-          actions: [
-            SearchIcons.andFilters(filtersInUse: _filter != ApprovalsFilter.all),
-            IconButton(
-              key: ApprovalsScreen.historyKey,
-              tooltip: partsLine([words.approvalsHistory, widget.project.lacking(Permission.seeApprovalHistory, words)]),
-              icon: Icon(Icons.history, key: ApprovalsScreen.historyKey.icon),
-              onPressed: widget.project.may(Permission.seeApprovalHistory)
-                  ? () => context.push(ApprovalHistoryScreen.pathOf(widget.project.id), extra: widget.project)
-                  : null,
-            ),
-          ],
-        ),
+        appBar: _titleBar(words),
         bottomNavigationBar: _selected.isEmpty
             ? null
             : BottomButton(buttonKey: ApprovalsScreen.approveSelectedKey, label: partsLine([words.approvalsApproveSelected, '${_selected.length}']), onPressed: () => _approve(_selected.toList())),
@@ -264,4 +251,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       ),
     );
   }
+
+  /// The title bar: the search and the filters, and the approval history, gray without seeApprovalHistory.
+  AppBar _titleBar(Words words) => AppBar(
+    title: ScreenTitle(words.approvalsTitle, subject: widget.project.name),
+    actions: [
+      SearchIcons.andFilters(filtersInUse: _filter != ApprovalsFilter.all),
+      IconButton(
+        key: ApprovalsScreen.historyKey,
+        tooltip: partsLine([words.approvalsHistory, widget.project.lacking(Permission.seeApprovalHistory, words)]),
+        icon: Icon(Icons.history, key: ApprovalsScreen.historyKey.icon),
+        onPressed: widget.project.may(Permission.seeApprovalHistory)
+            ? () => context.push(ApprovalHistoryScreen.pathOf(widget.project.id), extra: widget.project)
+            : null,
+      ),
+    ],
+  );
 }

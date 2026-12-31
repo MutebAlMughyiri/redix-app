@@ -107,7 +107,6 @@ class _NewUserScreenState extends State<NewUserScreen> {
   @override
   Widget build(BuildContext context) {
     final words = Words.of(context);
-    InputDecoration field(String label, {String helper = ''}) => InputDecoration(labelText: label, helperText: helper.isEmpty ? null : helper, helperMaxLines: 2);
     return Scaffold(
       appBar: AppBar(title: Text(words.usersNew, key: ScreenTitle.titleKey)),
       body: SafeArea(
@@ -117,22 +116,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: NewUserScreen.messageKey),
-              TextField(key: NewUserScreen.emailKey, controller: _email, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: field(words.usersEmail)),
-              const SizedBox(height: AppGap.large),
-              TextField(
-                key: NewUserScreen.nameKey,
-                controller: _name,
-                decoration: field(words.usersName, helper: words.usersNameHint),
-              ),
-              const SizedBox(height: AppGap.large),
-              TextField(
-                key: NewUserScreen.roleNameKey,
-                controller: _roleName,
-                enabled: widget.project.may(Permission.nameRoles),
-                decoration: field(words.usersRoleName, helper: widget.project.lacking(Permission.nameRoles, words)),
-              ),
-              const SizedBox(height: AppGap.large),
-              TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
+              ..._details(words),
               const SizedBox(height: AppGap.large),
               HoldingTicks(
                 project: widget.project,
@@ -157,5 +141,28 @@ class _NewUserScreenState extends State<NewUserScreen> {
         ),
       ),
     );
+  }
+
+  /// The new user's details: their email, name, role name, gray without nameRoles, and mobile.
+  List<Widget> _details(Words words) {
+    InputDecoration field(String label, {String helper = ''}) => InputDecoration(labelText: label, helperText: helper.isEmpty ? null : helper, helperMaxLines: 2);
+    return [
+      TextField(key: NewUserScreen.emailKey, controller: _email, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: field(words.usersEmail)),
+      const SizedBox(height: AppGap.large),
+      TextField(
+        key: NewUserScreen.nameKey,
+        controller: _name,
+        decoration: field(words.usersName, helper: words.usersNameHint),
+      ),
+      const SizedBox(height: AppGap.large),
+      TextField(
+        key: NewUserScreen.roleNameKey,
+        controller: _roleName,
+        enabled: widget.project.may(Permission.nameRoles),
+        decoration: field(words.usersRoleName, helper: widget.project.lacking(Permission.nameRoles, words)),
+      ),
+      const SizedBox(height: AppGap.large),
+      TextField(key: NewUserScreen.mobileKey, controller: _mobile, keyboardType: TextInputType.phone, decoration: field(words.usersMobile)),
+    ];
   }
 }
