@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../ui/app_color.dart';
+import '../ui/app_gap.dart';
 import '../ui/labelled_figure.dart';
 import '../words/words.dart';
 import 'contract.dart';
@@ -40,7 +41,7 @@ class ContractProgress extends StatelessWidget {
           ],
         ),
         if (contract.pending != 0) Text(_waitingLine(words), key: ContractsScreen.pendingKey(contract.id), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         LinearProgressIndicator(
           key: ContractsScreen.progressKey(contract.id),
           value: contract.progress,

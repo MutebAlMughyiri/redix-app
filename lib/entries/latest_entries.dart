@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../home/home_screen.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'entries_screen.dart';
@@ -54,7 +55,7 @@ class LatestEntries extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppGap.tiny),
             if (entries.isLoading && entries.all.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),

@@ -9,6 +9,7 @@ import '../projects/project.dart';
 import '../projects/projects.dart';
 import '../ui/act_once.dart';
 import '../ui/api_list_body.dart';
+import '../ui/app_gap.dart';
 import '../ui/list_search.dart';
 import '../ui/screen_title.dart';
 import '../ui/search_line.dart';
@@ -139,7 +140,7 @@ class _MyPermissionsScreenState extends State<MyPermissionsScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       children: [
                         Text(words.permissionsMineHint, key: MyPermissionsScreen.hintKey, style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppGap.medium),
                         if (!widget.mine.latest.isNone) _request(words, widget.mine.latest),
                         PermissionTicks(
                           keyOf: MyPermissionsScreen.permissionKey,

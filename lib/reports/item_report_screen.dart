@@ -11,6 +11,7 @@ import '../format/number_format.dart';
 import '../format/parts_line.dart';
 import '../projects/project.dart';
 import '../ui/api_object_body.dart';
+import '../ui/app_gap.dart';
 import '../ui/list_search.dart';
 import '../ui/search_scope.dart';
 import '../ui/search_icons.dart';
@@ -193,7 +194,7 @@ class _ItemReportScreenState extends State<ItemReportScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       headlineFigure(ItemReportScreen.totalKey, words.reportsItemTotal, formatHeadlineMoney(report.total, words), labelStyle: Theme.of(context).textTheme.titleMedium, figureStyle: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppGap.medium),
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Wrap(

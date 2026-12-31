@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../words/words.dart';
 import 'supplier.dart';
@@ -59,9 +60,9 @@ class _SupplierDialogState extends State<SupplierDialog> {
           autofocus: _isNew,
           decoration: InputDecoration(labelText: words.suppliersName),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         VatNumberField(controller: _vatNumber),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: SuppliersScreen.mobileKey,
           controller: _mobile,

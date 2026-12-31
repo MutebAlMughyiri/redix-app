@@ -153,7 +153,7 @@ void main() {
     final session = await pumpRedix(tester, api, stored: {'session': keptBiometricSession}, prompt: prompt);
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('new-access'));
 
-    await act(tester, api, () => session.setDefaultProject('project-0'));
+    await act(tester, api, () => session.mine.setDefaultProject('project-0'));
 
     expect(prompt.shown, 1);
     expect(await const FlutterSecureStorage().read(key: 'session'), contains('new-refresh'));

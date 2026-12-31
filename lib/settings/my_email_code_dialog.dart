@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth/code_countdown.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../words/word_fill.dart';
 import '../words/words.dart';
@@ -46,13 +47,13 @@ class _MyEmailCodeDialogState extends State<MyEmailCodeDialog> {
       builder: (line, open) => ChangeDialog(
         title: words.settingsMyEmail,
         saveLabel: words.usersSave,
-        onSave: () => widget.session.confirmEmail(widget.email, _code.text),
+        onSave: () => widget.session.mine.confirmEmail(widget.email, _code.text),
         canSave: open,
         children: [
           Text(words.settingsEmailConfirm.fill([widget.email]), key: SharedSettingsScreen.myEmailSentToKey),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppGap.small),
           line,
-          const SizedBox(height: 16),
+          const SizedBox(height: AppGap.large),
           TextField(
             key: SharedSettingsScreen.myEmailCodeKey,
             controller: _code,

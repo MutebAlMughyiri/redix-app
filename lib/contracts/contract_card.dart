@@ -8,6 +8,7 @@ import '../auth/permission.dart';
 import '../projects/project.dart';
 import '../reports/item_report_screen.dart';
 import '../reports/report_files.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../ui/messages.dart';
 import '../words/words.dart';
@@ -83,7 +84,7 @@ class ContractCard extends StatelessWidget {
                   ]),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppGap.small),
               Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: ContractProgress(contract: contract)),
             ],
           ),

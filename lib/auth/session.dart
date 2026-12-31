@@ -19,9 +19,7 @@ import '../words/words.dart';
 import 'biometrics.dart';
 import 'permission.dart';
 import '../config/app_config.dart';
-import '../format/number_format.dart';
-import '../users/person_rules.dart';
-import 'email_code.dart';
+import '../settings/my_settings.dart';
 
 /// The signed-in session (UC-002): the tokens the API issued, kept only in the Keychain or Keystore (NFR-09), and the one way to call the API as the user.
 class Session extends ChangeNotifier {
@@ -40,6 +38,9 @@ class Session extends ChangeNotifier {
   /// Whether the API answers, and the oldest copy shown since it stopped, for the line over every screen (redix-app #93 D2).
   final connection = Connection();
 
+  /// What the signed-in person keeps of their own: their name, email and mobile, their number of rows and their default project, and the way to change each.
+  late final mine = MySettings(this);
+
   /// The tries at the fingerprint or face before only a code works (AC-35.2).
   static const maxUnlockAttempts = 3;
 
@@ -56,15 +57,10 @@ class Session extends ChangeNotifier {
   var _language = '';
   var _refreshToken = '';
   var _userId = '';
-  var _displayName = '';
-  var _email = '';
-  var _mobile = '';
-  var _numberOfRows = 0;
   var _renewal = Future<void>.value();
   var _sending = Future<void>.value();
   var _changesMade = 0;
   var _permissions = <String>{};
-  var _defaultProjectId = '';
   var _usesBiometrics = false;
   var _unlockAttempts = 0;
   var _notice = '';
@@ -82,36 +78,11 @@ class Session extends ChangeNotifier {
   /// Whether the user holds [permission] everywhere; what they hold in a project comes with the project.
   bool may(Permission permission) => _permissions.contains(permission.name);
 
-  /// The project sign-in opens directly, skipping the list (AC-37.1); empty when none, or when they can no longer read it (AC-37.2).
-  String get defaultProjectId => _defaultProjectId;
-
   /// True when opening the app on this phone asks for a fingerprint or face (UC-011).
   bool get usesBiometrics => _usesBiometrics;
 
   /// True while the kept session waits for the fingerprint or face: 3 tries, then only a code works (AC-35.2).
   bool get canUnlock => _usesBiometrics && !isOpen && _unlockAttempts < maxUnlockAttempts;
-
-  /// Makes [projectId] the default project, which sign-in opens directly. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> setDefaultProject(String projectId) => _changeThenRenew(() => post('/projects/$projectId/default', {}), 'projects');
-
-  /// Clears the default project. Returns an empty string once made, otherwise the word key of the refusal.
-  Future<String> removeDefaultProject() => _changeThenRenew(() => delete('/projects/default'), 'projects');
-
-  /// Sends a change the session itself says, then renews the session so it says it: an empty string once made, otherwise the word key of the refusal,
-  /// starting with [wordPrefix], or its noConnection when nothing answered.
-  Future<String> _changeThenRenew(Future<http.Response> Function() send, String wordPrefix) async {
-    try {
-      final response = await send();
-      if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), wordPrefix);
-      }
-      await renew();
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Not changed: $error');
-      return connection.whyFailed('$wordPrefix.noConnection');
-    }
-  }
 
   /// Whether the session is open, for the router to follow. It tells its listeners only when that changes, so a renewal rebuilds no screen, whose route may hold what
   /// it was opened with (redix-api #126 R6).
@@ -215,80 +186,6 @@ class Session extends ChangeNotifier {
   /// Who is signed in; empty when nobody is.
   String get userId => _userId;
 
-  /// Their name as it shows on entries, their email until they type one (redix-api #190 D12); empty when nobody is.
-  String get displayName => _displayName;
-
-  /// Their email, which Settings shows under «بريدي» (redix-api #127, AC-56.1); empty when nobody is.
-  String get email => _email;
-
-  /// Their mobile, which signs in too (redix-api #190 R16); empty when none.
-  String get mobile => _mobile;
-
-  /// How many rows each of their lists reads at a time, in the app and on the web, which Settings shows and changes (the owner, 30 Dec 2026, redix-api #235 R9); zero
-  /// when nobody is signed in, when no page counts as full.
-  int get numberOfRows => _numberOfRows;
-
-  /// Keeps the user's own number of rows (redix-api #235 R9 to R11), 50 for any larger as the API keeps it, then renews the session, which says it. Returns an empty
-  /// string once kept, otherwise the word key of the refusal: `users.invalidNumberOfRows` for what is no whole number above zero, refused here first as the API refuses
-  /// it (redix-api #107 R2), or `users.noConnection`. It changes nothing a screen shows but how many rows, which the newest entries follow by the renewal, so
-  /// [changedWhile] does not count it and the home reads them once (redix-app #122 R10).
-  Future<String> keepNumberOfRows(String typed) async {
-    final number = int.tryParse(westernDigits(typed.trim())) ?? 0;
-    if (number <= 0) {
-      return 'users.invalidNumberOfRows';
-    }
-    return _changeThenRenew(() => _put('/me/number-of-rows', {'numberOfRows': number}, ''), 'users');
-  }
-
-  /// Asks for a code to [email], the new address typed in Settings › «بريدي» (redix-api #127, AC-56.1), in [language], the phone's (AC-02.10); the email stays as it was until the
-  /// code is entered. Returns an empty string once sent, otherwise the word key of the refusal: `users.emailInvalid`, `users.emailTaken` or
-  /// `users.noConnection`.
-  /// An email that cannot be an address is refused here first (redix-api #107 R2).
-  Future<String> askEmailCode(String email, String language) async {
-    if (refusalOfEmail(email).isNotEmpty) {
-      return 'users.${refusalOfEmail(email)}';
-    }
-    try {
-      final response = await post('/me/email', {'email': email}, language: language);
-      return response.statusCode < 300 ? '' : refusalOf(answerOf(response), 'users');
-    } on Exception catch (error) {
-      debugPrint('Email code not asked: $error');
-      return connection.whyFailed('users.noConnection');
-    }
-  }
-
-  /// Makes [email], the address the last code went to, the user's once [typedCode] is right (redix-api #127, AC-56.1), then renews the session, which says it. Returns an
-  /// empty string once made, otherwise the word key of the refusal: `signIn.codeWrong`, `users.emailTaken` or `users.noConnection`, the word the first step says too.
-  /// A code that cannot be right is refused here first, spending none of the API's tries; one typed in Arabic digits is sent in Western digits (redix-api #107 R2).
-  Future<String> confirmEmail(String email, String typedCode) async {
-    final code = codeAsSent(typedCode);
-    if (refusalOfCode(code).isNotEmpty) {
-      return refusalOfCode(code);
-    }
-    try {
-      final response = await post('/me/email/confirm', {'email': email, 'code': code});
-      if (response.statusCode >= 300) {
-        return refusalOf(answerOf(response), response.statusCode == 409 ? 'users' : 'signIn');
-      }
-      await renew();
-      return '';
-    } on Exception catch (error) {
-      debugPrint('Email not confirmed: $error');
-      return connection.whyFailed('users.noConnection');
-    }
-  }
-
-  /// Keeps the user's own name and mobile, which Settings shows under «اسمي وجوالي» (redix-api #190 R2, D12), then renews the session, which says them; a name left empty
-  /// becomes their email. Returns an empty string once kept, otherwise the word key of the refusal: `users.invalidName`, `users.invalidMobile`, `users.mobileTaken` or
-  /// `users.noConnection`. What the API would refuse of its own is refused here first (redix-api #107 R2).
-  Future<String> keepDetails(String displayName, String mobile) async {
-    final wrong = refusalOfDetails(displayName, mobile);
-    if (wrong.isNotEmpty) {
-      return 'users.$wrong';
-    }
-    return _changeThenRenew(() => put('/me', {'displayName': displayName, 'mobile': westernDigits(mobile)}), 'users');
-  }
-
   /// Reads the API [path] as the signed-in user, renewing an expired access token like [post]. A list read is kept unless it searches
   /// ([KeptCopies.keepsCopyOf]), and without a network the kept copy answers (FR-16),
   /// dated when it was read, so what shows it can say how old it is.
@@ -330,9 +227,11 @@ class Session extends ChangeNotifier {
       _answerTo(() => timed(apiClient.post(apiUri(path), headers: {...jsonHeaders, 'Accept-Language': language}, body: jsonEncode(body))));
 
   /// Sends [body] as JSON to the API [path] as a plain edit of what the path names (redix-api #98), in [language] and renewing an expired access token like [post].
-  Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) => _remember(_put(path, body, language));
+  Future<http.Response> put(String path, Map<String, Object> body, {String language = ''}) => _remember(putUncounted(path, body, language));
 
-  Future<http.Response> _put(String path, Map<String, Object> body, String language) =>
+  /// Sends [body] to [path] as [put] does, but neither waited for by [get] nor counted by [changedWhile]: a change no screen reads again for, as a list's number of
+  /// rows (redix-app #122 R10).
+  Future<http.Response> putUncounted(String path, Map<String, Object> body, [String language = '']) =>
       _send(() => timed(apiClient.put(apiUri(path), headers: _jsonIn(language), body: jsonEncode(body))));
 
   Map<String, String> _jsonIn(String language) => {...jsonHeaders, ..._authorized, if (language.isNotEmpty) 'Accept-Language': language};
@@ -470,12 +369,8 @@ class Session extends ChangeNotifier {
     _accessToken = session.text('accessToken');
     _refreshToken = session.text('refreshToken');
     _userId = session.text('userId');
-    _displayName = session.text('displayName');
-    _email = session.text('email');
-    _mobile = session.text('mobile');
-    _numberOfRows = session.count('numberOfRows');
+    mine.follow(session);
     _permissions = {...(session.list('permissions')).cast<String>()};
-    _defaultProjectId = session.text('defaultProjectId');
     _usesBiometrics = session.flag('usesBiometrics');
     _access.value = isOpen;
   }

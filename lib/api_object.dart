@@ -19,7 +19,7 @@ typedef ChangeAnswer = ({String refusal, Map<String, dynamic> body});
 /// is no network (FR-16), until sign-out.
 abstract class ApiObject<T> extends ChangeNotifier {
   /// What the API at [_path] answers, made from JSON by [_fromJson], whose word keys start with [_wordPrefix]; [_empty] until it answers.
-  ApiObject(this._session, this._path, this._wordPrefix, this._fromJson, this._empty) : _value = _empty, _numberOfRowsReadAt = _session.numberOfRows {
+  ApiObject(this._session, this._path, this._wordPrefix, this._fromJson, this._empty) : _value = _empty, _numberOfRowsReadAt = _session.mine.numberOfRows {
     _session.addListener(_forgetAtSignOut);
   }
 
@@ -111,7 +111,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
 
   /// Reads it again after a renewal, the only way the number of rows changes, only while a screen shows it, since a screen that opens reads it anyway.
   void _followNumberOfRows() {
-    if (hasListeners && _session.numberOfRows != _numberOfRowsReadAt) {
+    if (hasListeners && _session.mine.numberOfRows != _numberOfRowsReadAt) {
       unawaited(load());
     }
   }
@@ -144,7 +144,7 @@ abstract class ApiObject<T> extends ChangeNotifier {
       return;
     }
     final path = _path;
-    _numberOfRowsReadAt = _session.numberOfRows;
+    _numberOfRowsReadAt = _session.mine.numberOfRows;
     _isLoading = true;
     _message = '';
     notifyListeners();

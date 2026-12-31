@@ -65,7 +65,7 @@ abstract class HistoryList<T extends HistoryLine> extends ApiList<T> {
   /// True while the last page read was full, by the person's number of rows (redix-api #235 R9), so another may follow.
   @override
   @protected
-  bool get lastPageFull => all.isNotEmpty && _session.numberOfRows > 0 && all.length % _session.numberOfRows == 0;
+  bool get lastPageFull => all.isNotEmpty && _session.mine.numberOfRows > 0 && all.length % _session.mine.numberOfRows == 0;
 
   /// Shows every line from the newest, nothing filtered or typed, as a history screen opens: a search does not outlive its screen.
   Future<void> open() {

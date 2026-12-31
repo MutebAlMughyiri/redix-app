@@ -58,7 +58,7 @@ lib/
     login_field.dart        The email or mobile a code is sent to, with the fingerprint or face beside it on a phone that can unlock
     permission.dart         What the API says a user may do, named as the API names it
     server_clock.dart       The server's clock as the phone knows it, so a phone whose clock is wrong still dates an entry by the server's day (redix-app #107)
-    session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, and the one way to call the API as the user
+    session.dart            The signed-in session: the tokens the API issued, kept only in the Keychain or Keystore, the one way to call the API as the user, and the fingerprint or face lock; the person's own settings are its MySettings
     sign_in.dart            The ways into the session: a code by email or Telegram, and a Google account; each sends through Session, which opens from the answer and keeps the tokens
     sign_in_agreement.dart  The line under Send code: signing in agrees to the terms of use and the privacy policy, each a link (redix-api findings row 441)
     sign_in_code_screen.dart The sign-in code, by email or Telegram: where it went, its four digits, another code after a minute
@@ -223,6 +223,7 @@ lib/
     my_email_dialog.dart    «بريدي», its first step: the new address, to which a code is sent (redix-api #127)
     my_email_code_dialog.dart «بريدي», its second step: the code, which makes the new address the email
     my_details_dialog.dart  «اسمي وجوالي»: the person's own name and mobile (redix-api #190)
+    my_settings.dart        What the signed-in person keeps of their own, as their session says it: name, email, mobile, number of rows and default project, and the way to change each, through Session (redix-api #230)
     number_of_rows_dialog.dart Settings › Number of rows: how many rows each of the person's lists reads at a time, in the app and on the web (redix-api #235 R9)
     payment_method.dart     A way a project pays, such as شبكة, as the API answers it
     payment_method_dialog.dart A payment method's name and a tick for each account it pays from (redix-app #109)
@@ -254,6 +255,7 @@ lib/
     vat_number_field.dart   Asks for a supplier's VAT number, which may stay empty, and names the supplier already holding a number that was refused
   ui/
     app_color.dart          Every color the app shows, named for what it is for (a refusal, something quiet, a card's frame, an entry waiting) and taken from the theme; the one place a color is chosen
+    app_gap.dart            Every gap between two things one under or beside the other, by its size (redix-api #230)
     act_once.dart           One action at a time: a button stays gray until its action ends, so a double tap cannot act twice
     app_theme.dart          The app's look, light and dark, grown from AppColor.seed (redix-app #87)
     app_version.dart        The installed app's version, at the foot of the sign-in screen and of Shared settings (redix-app #124)
@@ -362,6 +364,7 @@ A screen reads what it shows when it shows it, and again only after a change the
 | --- | --- |
 | No word value in the code; words come from the API | `lib/words/` |
 | No color in a screen: every color is an `AppColor`, named for what it is for and read from the theme, so a design change or a dark mode is made in one file (the owner, 9 Nov 2026) | `lib/ui/app_color.dart`; `app_color_test` fails on any other file that picks a color |
+| No gap as a number in a screen: a `SizedBox` between two things takes its height or width from `AppGap` (tiny 4, small 8, medium 12, large 16, larger 24, largest 32), so a gap changes in one file (redix-api #230, the review of 31 Dec 2026) | `lib/ui/app_gap.dart` |
 | Every element a user sees or acts on has a `Key` constant on its screen, and every label, icon, title, subtitle, card and message has one too: a part inside a keyed element takes its element's key and the part's name (`HomeScreen.accountsKey(id).label`), and a message its word (`messageKeyOf('projects.pendingEntries')`). A test finds an element by its key, never by its text or its place | Each screen, `PartKeys`, `messageKeyOf` |
 | A button that sends something goes through `ActOnce`: the first tap runs its action and the button stays gray until the action ends, so a double tap cannot act twice; buttons that must not run together share one `ActOnce` (the owner, 10 Nov 2026). `BottomButton` has it built in. A button that only opens a screen needs none, because the new screen covers it from its first frame | `lib/ui/act_once.dart`, `BottomButton` |
 | Light and dark grow from one function, `appThemeOf`, from `AppColor.seed`; Appearance in Shared settings keeps `themeMode_state`, 0 light, 1 dark and 2 the phone's (the default), in `LocalConfig`, which tells `RedixApp` so every screen redraws at once, and on the phone's Flutter redraws with the phone (redix-app #87, #97) | `lib/ui/app_theme.dart`, `LocalConfig`, `SharedSettingsScreen` |

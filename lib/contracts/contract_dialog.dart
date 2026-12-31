@@ -13,6 +13,7 @@ import '../format/number_format.dart';
 import '../projects/project.dart';
 import '../structure/item_picker.dart';
 import '../structure/offered_items.dart';
+import '../ui/app_gap.dart';
 import '../ui/busy.dart';
 import '../ui/reasoned_button.dart';
 import '../ui/change_dialog.dart';
@@ -115,7 +116,7 @@ class _ContractDialogState extends State<ContractDialog> {
   }
 
   List<Widget> _documents(Words words) => [
-    const SizedBox(height: 16),
+    const SizedBox(height: AppGap.large),
     Text(words.contractsDocuments, key: ContractsScreen.documentsHeadingKey, style: Theme.of(context).textTheme.titleSmall),
     for (final document in [...widget.contract.documents, ..._addedDocuments])
       Align(
@@ -126,7 +127,7 @@ class _ContractDialogState extends State<ContractDialog> {
           child: Text(document.fileName, key: ContractsScreen.documentKey(document.id)),
         ),
       ),
-    const SizedBox(height: 8),
+    const SizedBox(height: AppGap.small),
     reasonedButton(OutlinedButton.new, ContractsScreen.addDocumentKey, words.contractsAddDocument, _addDocument, reason: widget.project.refusal(Permission.attachContractDocuments, words)),
     if (_documentMessage.isNotEmpty) refusalText(context, words.text(_documentMessage), ContractsScreen.documentMessageKey),
   ];
@@ -156,15 +157,15 @@ class _ContractDialogState extends State<ContractDialog> {
           autofocus: _isNew,
           decoration: InputDecoration(labelText: words.tablesName),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         _item(words),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         entryField(key: ContractsScreen.valueKey, controller: _value, label: words.contractsContractValue, isNumber: true),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         entryField(key: ContractsScreen.unitPriceKey, controller: _unitPrice, label: words.contractsUnitPrice, isNumber: true),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         entryField(key: ContractsScreen.quantityKey, controller: _quantity, label: words.contractsQuantity, isNumber: true),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: ContractsScreen.notesKey,
           controller: _notes,

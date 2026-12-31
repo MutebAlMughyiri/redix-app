@@ -22,7 +22,7 @@ abstract class PagedList<T> extends ApiList<T> {
 
   @override
   @protected
-  bool get lastPageFull => all.isNotEmpty && _session.numberOfRows > 0 && all.length % _session.numberOfRows == 0;
+  bool get lastPageFull => all.isNotEmpty && _session.mine.numberOfRows > 0 && all.length % _session.mine.numberOfRows == 0;
 
   @override
   @protected

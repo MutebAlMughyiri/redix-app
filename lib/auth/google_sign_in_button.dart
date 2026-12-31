@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
 import '../ui/app_color.dart';
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'sign_in.dart';
@@ -29,7 +30,7 @@ class GoogleSignInButton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (config.offersGoogleSignIn) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppGap.large),
             Row(
               children: [
                 const Expanded(child: Divider()),
@@ -40,7 +41,7 @@ class GoogleSignInButton extends StatelessWidget {
                 const Expanded(child: Divider()),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppGap.large),
             OutlinedButton.icon(
               key: SignInScreen.googleKey,
               onPressed: () => signIn.beginGoogleSignIn(Localizations.localeOf(context).languageCode),

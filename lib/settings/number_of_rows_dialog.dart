@@ -22,7 +22,7 @@ class NumberOfRowsDialog extends StatefulWidget {
 }
 
 class _NumberOfRowsDialogState extends State<NumberOfRowsDialog> {
-  late final _number = TextEditingController(text: '${widget.session.numberOfRows}');
+  late final _number = TextEditingController(text: '${widget.session.mine.numberOfRows}');
 
   @override
   void dispose() {
@@ -36,7 +36,7 @@ class _NumberOfRowsDialogState extends State<NumberOfRowsDialog> {
     return ChangeDialog(
       title: words.sharedSettingsNumberOfRows,
       saveLabel: words.usersSave,
-      onSave: () => widget.session.keepNumberOfRows(_number.text),
+      onSave: () => widget.session.mine.keepNumberOfRows(_number.text),
       children: [
         TextField(
           key: SharedSettingsScreen.numberOfRowsFieldKey,

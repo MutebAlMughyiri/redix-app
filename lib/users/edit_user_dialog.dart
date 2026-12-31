@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../ui/app_gap.dart';
 import '../ui/change_dialog.dart';
 import '../words/words.dart';
 import 'user.dart';
@@ -52,20 +53,20 @@ class _EditUserDialogState extends State<EditUserDialog> {
           controller: _name,
           decoration: InputDecoration(labelText: words.usersName),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: UsersScreen.editRoleNameKey,
           controller: _roleName,
           decoration: InputDecoration(labelText: words.usersRoleName),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: UsersScreen.editMobileKey,
           controller: _mobile,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(labelText: words.usersMobile),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppGap.large),
         TextField(
           key: UsersScreen.editEmailKey,
           controller: _email,

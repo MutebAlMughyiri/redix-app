@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
 import '../ui/act_once.dart';
+import '../ui/app_gap.dart';
 import '../ui/reasoned_button.dart';
 import '../words/words.dart';
 import 'project_info_screen.dart';
@@ -31,7 +32,7 @@ class DescriptionSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(words.projectInfoDescription, key: ProjectInfoScreen.descriptionHeadingKey, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         TextField(
           key: ProjectInfoScreen.descriptionKey,
           controller: description,

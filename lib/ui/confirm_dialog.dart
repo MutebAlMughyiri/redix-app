@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../words/words.dart';
+import 'app_gap.dart';
 import 'part_keys.dart';
 import 'app_color.dart';
 
@@ -71,7 +72,7 @@ class ConfirmDialog extends StatelessWidget {
         children: [
           if (subject.isNotEmpty) ...[
             Text(subject, key: subjectKey, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppGap.small),
           ],
           if (explanation.isNotEmpty) Text(explanation, key: explanationKey),
         ],

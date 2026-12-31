@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../auth/permission.dart';
 import '../config/app_config.dart';
 import '../projects/project.dart';
+import '../ui/app_gap.dart';
 import '../ui/bottom_button.dart';
 import '../ui/form_error.dart';
 import '../ui/messages.dart';
@@ -144,14 +145,14 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                 title: Text(joiner.displayName, key: JoinRequestScreen.personKey.title),
                 subtitle: Text(JoinRequestsScreen.askedBy(joiner, widget.project), key: JoinRequestScreen.personKey.subtitle),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               TextField(
                 key: JoinRequestScreen.roleNameKey,
                 controller: _roleName,
                 enabled: naming.isEmpty,
                 decoration: InputDecoration(labelText: words.usersRoleName, helperText: naming.isEmpty ? null : naming),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppGap.large),
               HoldingTicks(
                 project: widget.project,
                 keyOf: JoinRequestScreen.permissionKey,

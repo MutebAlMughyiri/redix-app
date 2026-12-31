@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../ui/app_gap.dart';
 import '../ui/part_keys.dart';
 import '../words/words.dart';
 import 'sign_in.dart';
@@ -23,9 +24,9 @@ class TelegramFirstTime extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         Text(words.signInTelegramFirstTime, key: SignInCodeScreen.telegramFirstTimeKey, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppGap.small),
         OutlinedButton.icon(
           key: SignInCodeScreen.openTelegramKey,
           onPressed: signIn.openTelegram,
