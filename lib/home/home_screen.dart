@@ -278,24 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         final project = widget.projects.byId(widget.projectId);
         return Scaffold(
-          appBar: AppBar(
-            title: HomeTitle(project: project),
-            actions: [
-              IconButton(
-                key: HomeScreen.collapseKey,
-                tooltip: showsDetails ? words.homeHideDetails : words.homeShowDetails,
-                icon: Icon(showsDetails ? Icons.unfold_less : Icons.unfold_more, key: HomeScreen.collapseKey.icon),
-                onPressed: _toggleDetails,
-              ),
-              IconButton(
-                key: HomeScreen.sharedSettingsKey(widget.projectId),
-                tooltip: words.sharedSettingsTitle,
-                icon: Icon(Icons.settings_outlined, key: HomeScreen.sharedSettingsKey(widget.projectId).icon),
-                onPressed: project.isNone ? null : () => _open(SharedSettingsScreen.path, project),
-              ),
-              NotificationsBell(notifications: widget.notifications),
-            ],
-          ),
+          appBar: _appBar(words, project, showsDetails),
           bottomNavigationBar: project.isNone
               ? const SizedBox.shrink()
               : BottomButton.add(
@@ -309,30 +292,53 @@ class _HomeScreenState extends State<HomeScreen> {
             emptyText: '',
             alsoRefresh: _readAgain,
             keeps: (project) => project.id == widget.projectId,
-            itemBuilder: (project) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                OutboxCard(outbox: widget.outbox, projectId: project.id),
-                if (showsDetails) SummaryCard(
-                  project: project,
-                  summary: widget.summary,
-                  waiting: widget.waiting,
-                  onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
-                  onOpen: (path) => _open(path, project),
-                ),
-                CustodyCard(accounts: widget.accounts),
-                LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
-                if (showsDetails)
-                  ProjectSettingsCard(
-                    key: HomeScreen.cardKey(project.id),
-                    project: project,
-                    onOpen: (path) => _open(path, project),
-                  ),
-              ],
-            ),
+            itemBuilder: (project) => _cards(project, showsDetails),
           ),
         );
       },
     );
   }
+
+  /// The project's name, the fold of its details, its shared settings and the bell.
+  AppBar _appBar(Words words, Project project, bool showsDetails) => AppBar(
+    title: HomeTitle(project: project),
+    actions: [
+      IconButton(
+        key: HomeScreen.collapseKey,
+        tooltip: showsDetails ? words.homeHideDetails : words.homeShowDetails,
+        icon: Icon(showsDetails ? Icons.unfold_less : Icons.unfold_more, key: HomeScreen.collapseKey.icon),
+        onPressed: _toggleDetails,
+      ),
+      IconButton(
+        key: HomeScreen.sharedSettingsKey(widget.projectId),
+        tooltip: words.sharedSettingsTitle,
+        icon: Icon(Icons.settings_outlined, key: HomeScreen.sharedSettingsKey(widget.projectId).icon),
+        onPressed: project.isNone ? null : () => _open(SharedSettingsScreen.path, project),
+      ),
+      NotificationsBell(notifications: widget.notifications),
+    ],
+  );
+
+  /// The home's cards in their order, the summary and the project settings only while its details show.
+  Widget _cards(Project project, bool showsDetails) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OutboxCard(outbox: widget.outbox, projectId: project.id),
+      if (showsDetails) SummaryCard(
+        project: project,
+        summary: widget.summary,
+        waiting: widget.waiting,
+        onApprovals: () => _open(ApprovalsScreen.pathOf(project.id), project),
+        onOpen: (path) => _open(path, project),
+      ),
+      CustodyCard(accounts: widget.accounts),
+      LatestEntries(project: project, entries: widget.entries, onOpen: (path) => _open(path, project), onRemoved: _readAgain),
+      if (showsDetails)
+        ProjectSettingsCard(
+          key: HomeScreen.cardKey(project.id),
+          project: project,
+          onOpen: (path) => _open(path, project),
+        ),
+    ],
+  );
 }

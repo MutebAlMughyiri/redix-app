@@ -169,73 +169,70 @@ class _ShareScreenState extends State<ShareScreen> {
     final entries = widget.entriesOf(project.id);
     return ListenableBuilder(
       listenable: entries,
-      builder: (context, _) {
-        final chosen = entries.all.where((entry) => entry.id == _chosen).take(1);
-        final header = [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: ShareScreen.messageKey),
-                if (widget.file.isPdf) ListTile(key: ShareScreen.fileKey, leading: Icon(Icons.picture_as_pdf_outlined, key: ShareScreen.fileKey.icon), title: Text(widget.file.name, key: ShareScreen.fileKey.title)) else SizedBox(height: MediaQuery.sizeOf(context).height * 0.25, child: Image.memory(widget.file.bytes, key: ShareScreen.pictureKey, fit: BoxFit.contain)),
-                if (_open.length > 1)
-                  LabelledChips(
-                    key: ShareScreen.projectChoiceKey,
-                    label: words.shareProject,
-                    choices: _open,
-                    keyOf: (choice) => ShareScreen.projectKey(choice.id),
-                    nameOf: (choice) => choice.name,
-                    isChosen: (choice) => choice.id == project.id,
-                    onChosen: _chooseProject,
-                  ),
-              ],
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _entryList(words, project, entries)),
+          for (final entry in entries.all.where((entry) => entry.id == _chosen).take(1))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: ActOnce(builder: (once) => FilledButton(key: ShareScreen.attachKey, onPressed: once(() => _attach(entry)), child: Text(words.shareAttach, key: ShareScreen.attachKey.label))),
             ),
-          ),
-        ];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The search line is pinned under the header, so it stays once the picture scrolls away, and the body is the list alone, which any height
-            // only shows fewer rows of: with the keyboard up, the picture above and the chosen entry below left a search line in
-            // the body 43 px on a Pixel 6 (findings row 268; the owner, 19 Nov 2026: "Pin the search").
-            Expanded(
-              child: NestedScrollView(
-                key: ShareScreen.scrollKey,
-                headerSliverBuilder: (context, _) => [
-                  SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header)),
-                  SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                    sliver: PinnedHeaderSliver(child: Material(child: SearchLine(hint: words.shareSearchEntries, waits: true))),
-                  ),
-                ],
-                body: Builder(
-                  builder: (context) => ApiListBody<EntryRow>(
-                    list: entries,
-                    emptyText: words.entriesEmpty,
-                    itemBuilder: _card,
-                    listOf: (rows) => CustomScrollView(
-                      physics: ApiListBody.physics,
-                      slivers: [
-                        SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
-                        SliverPadding(padding: ApiListBody.padding, sliver: SliverList.builder(itemCount: rows.count, itemBuilder: rows.row)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            for (final entry in chosen)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: ActOnce(builder: (once) => FilledButton(key: ShareScreen.attachKey, onPressed: once(() => _attach(entry)), child: Text(words.shareAttach, key: ShareScreen.attachKey.label))),
-              ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
+
+  /// The file, which project takes it and why it was not attached, over the entries to put it on.
+  Widget _header(Words words, Project project) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (_message.isNotEmpty) FormError(text: words.text(_message), textKey: ShareScreen.messageKey),
+        if (widget.file.isPdf) ListTile(key: ShareScreen.fileKey, leading: Icon(Icons.picture_as_pdf_outlined, key: ShareScreen.fileKey.icon), title: Text(widget.file.name, key: ShareScreen.fileKey.title)) else SizedBox(height: MediaQuery.sizeOf(context).height * 0.25, child: Image.memory(widget.file.bytes, key: ShareScreen.pictureKey, fit: BoxFit.contain)),
+        if (_open.length > 1)
+          LabelledChips(
+            key: ShareScreen.projectChoiceKey,
+            label: words.shareProject,
+            choices: _open,
+            keyOf: (choice) => ShareScreen.projectKey(choice.id),
+            nameOf: (choice) => choice.name,
+            isChosen: (choice) => choice.id == project.id,
+            onChosen: _chooseProject,
+          ),
+      ],
+    ),
+  );
+
+  /// The header, then the search line pinned under it, so it stays once the picture scrolls away, and the entries alone in the body, which any height only shows fewer
+  /// rows of: with the keyboard up, the picture above and the chosen entry below left a search line in the body 43 px on a Pixel 6 (findings row 268; the owner,
+  /// 19 Nov 2026: "Pin the search").
+  Widget _entryList(Words words, Project project, SearchedEntries entries) => NestedScrollView(
+    key: ShareScreen.scrollKey,
+    headerSliverBuilder: (context, _) => [
+      SliverToBoxAdapter(child: _header(words, project)),
+      SliverOverlapAbsorber(
+        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+        sliver: PinnedHeaderSliver(child: Material(child: SearchLine(hint: words.shareSearchEntries, waits: true))),
+      ),
+    ],
+    body: Builder(
+      builder: (context) => ApiListBody<EntryRow>(
+        list: entries,
+        emptyText: words.entriesEmpty,
+        itemBuilder: _card,
+        listOf: (rows) => CustomScrollView(
+          physics: ApiListBody.physics,
+          slivers: [
+            SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+            SliverPadding(padding: ApiListBody.padding, sliver: SliverList.builder(itemCount: rows.count, itemBuilder: rows.row)),
+          ],
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
