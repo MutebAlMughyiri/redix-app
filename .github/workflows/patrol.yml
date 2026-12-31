@@ -100,7 +100,9 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 75
         with:
-          api-level: 35
+          # Android 17, the Android the app targets (targetSdk 37), at its newest stable image: its images are named by their minor SDK, 37.2,
+          # quoted so it stays that name.
+          api-level: '37.2'
           arch: x86_64
           target: google_apis
           # A phone the size of the ones REDIX runs on, 411 x 914: with no profile the emulator is 320 x 640, where dialogs sit under the keyboard and
