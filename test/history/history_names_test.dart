@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redix/history/my_history.dart';
 import 'package:redix/history/project_history.dart';
 
-/// The names under [prefix] the API holds words for, as tool/sync_translations.dart last wrote its database's words: every name a line of «سجل المشروع» or
-/// «سجلي» can send, since the web and the app say each in its words.
+/// The names under [prefix] the API holds words for, as tool/sync_translations.dart last wrote its database's word keys into WordKey: every name a line of
+/// «سجل المشروع» or «سجلي» can send, since the web and the app say each in its words.
 List<String> _namesWithWordsUnder(String prefix) => [
-  for (final found in RegExp("text\\('${RegExp.escape(prefix)}(\\w+)'\\)").allMatches(File('lib/words/word_getters.g.dart').readAsStringSync())) found[1]!,
+  for (final found in RegExp("= '${RegExp.escape(prefix)}(\\w+)';").allMatches(File('lib/words/word_getters.g.dart').readAsStringSync())) found[1]!,
 ];
 
 /// Checks that the API holds words under [prefix] and that each is the name of one of [read], so a line naming it is read rather than refused whole.
