@@ -28,6 +28,7 @@ import '../projects/project.dart';
 import '../projects/project_settings_card.dart';
 import '../projects/projects.dart';
 import '../projects/projects_screen.dart';
+import '../projects/screen_needs.dart';
 import '../settings/shared_settings_screen.dart';
 import '../ui/api_list_body.dart';
 import '../ui/bottom_button.dart';
@@ -111,8 +112,12 @@ class HomeScreen extends StatefulWidget {
     if (!project.mayOpen) {
       return ProjectsScreen.path;
     }
-    return project.mayEnterEntries ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);
+    return _mayEnterEntries(project) ? AddEntryScreen.pathOf(project.id) : pathOf(project.id);
   }
+
+  /// Whether the signed-in user may record an expense, revenue or the partners' equity in [project] now, which opens Add entry: one of the
+  /// permissions Add entry's route asks, as [screenNeeds] says (redix-api #208 D16, #226 D9).
+  static bool _mayEnterEntries(Project project) => screenNeeds('$path/${AddEntryScreen.path}').any(project.mayChange);
 
   /// The card of the project [id].
   static Key cardKey(String id) => Key('home.card.$id');
@@ -295,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   buttonKey: HomeScreen.addEntryKey(widget.projectId),
                   label: words.entriesNew,
                   onPressed: () => _open(AddEntryScreen.pathOf(widget.projectId), project),
-                  reason: project.mayEnterEntries ? '' : project.refusal(Permission.recordEntries, words),
+                  reason: HomeScreen._mayEnterEntries(project) ? '' : project.refusal(Permission.recordEntries, words),
                 ),
           body: NextPageOnScroll(
             list: widget.entries,
