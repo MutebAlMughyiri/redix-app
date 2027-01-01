@@ -3621,9 +3621,6 @@ abstract final class WordKey {
   /// The key of the word `update.button`.
   static const updateButton = 'update.button';
 
-  /// The key of the word `update.noLink`.
-  static const updateNoLink = 'update.noLink';
-
   /// The key of the word `update.title`.
   static const updateTitle = 'update.title';
 
@@ -7478,9 +7475,6 @@ mixin WordGetters {
 
   /// The word `update.button`.
   String get updateButton => text(WordKey.updateButton);
-
-  /// The word `update.noLink`.
-  String get updateNoLink => text(WordKey.updateNoLink);
 
   /// The word `update.title`.
   String get updateTitle => text(WordKey.updateTitle);

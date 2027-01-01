@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api.dart';
 import '../auth/permission.dart';
 import 'limit.dart';
+import 'store.dart';
 
 /// The configurable values the API keeps (UC-070): how long a request waits for its answer, and how large a picture may be (redix-api #97 D2); and the fixed limits
 /// its checks hold to, so a field is checked against the API's own number before it is sent (redix-api #107 R8). Read at start, before anyone signs in, and kept for
@@ -28,7 +29,7 @@ class AppConfig extends ChangeNotifier {
   var _pageMost = 0;
   var _googleSignIn = 0;
   var _telegramSignIn = 0;
-  var _updateLink = '';
+  var _storeLinks = const <Store, String>{};
   var _everyMember = const <Permission>[];
   var _quickRejectionReasons = const <String>[];
   final _mustUpdate = ValueNotifier(false);
@@ -75,8 +76,9 @@ class AppConfig extends ChangeNotifier {
   /// config read gave every pushed screen a new route future (flutter/flutter#128122), so the home did not read again on coming back (findings row 516).
   Listenable get mustUpdateTurns => _mustUpdate;
 
-  /// Where the update screen's Update button sends the phone, the API's appUpdateLink (redix-app #129 R4); empty until the instance names one.
-  String get updateLink => _updateLink;
+  /// REDIX's page in [store], where the update screen's Update button sends a phone that updates from it, the API's link under the store's key
+  /// (redix-app #139 R1, R2); empty until it is first read.
+  String linkTo(Store store) => _storeLinks[store] ?? '';
 
   /// The permissions every member holds, which the form adding a person ticks, the API's everyMember (redix-api #208 R5, findings row 645); none until it
   /// is first read.
@@ -134,7 +136,7 @@ class AppConfig extends ChangeNotifier {
     _googleSignIn = _wholeOf(values, 'googleSignIn');
     _telegramSignIn = _wholeOf(values, 'telegramSignIn');
     _mustUpdate.value = thisBuild < _wholeOf(values, 'appMinimumBuild');
-    _updateLink = values.text('appUpdateLink');
+    _storeLinks = {for (final store in Store.values) store: values.text(store.key)};
     _everyMember = Permission.named(_listOf(values, 'everyMember'));
     _quickRejectionReasons = _listOf(values, 'quickRejectionReasons');
     notifyListeners();

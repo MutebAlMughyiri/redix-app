@@ -75,6 +75,7 @@ lib/
     local_config.dart       What this phone keeps of its own choices, one key each, read once at start (redix-app #91)
     network_inspector.dart  Whether this build keeps every call to the API in Netoscope, as its config file says: qa's does, dev's and prod's do not (redix-app #119)
     limit.dart              A limit the API's checks hold to, which `GET /config` answers under its [key] (redix-api #107 R8)
+    store.dart              A store a phone updates REDIX from, whose page `GET /config` answers under its key, and which one this phone updates from (redix-app #139)
   contracts/
     contract_figures.dart   What the chosen contract stands at with this payment, before it is saved: its value, what was paid, what waits, what remains after it, and the alert of an overrun
     contract.dart           A contract of a project, as the API answers it
@@ -331,7 +332,7 @@ lib/
     title_bar_add.dart      The plus in a title bar, for what is added rarely, grayed without the permission
     typed_names.dart        Names typed one at a time under a heading, each added by its button and taken off by a swipe
   update/
-    update_screen.dart      What a build below its instance's appMinimumBuild opens, and nothing else: why it must be updated, and the button to the update link
+    update_screen.dart      What a build below its instance's appMinimumBuild opens, and nothing else: why it must be updated, and the button to REDIX's page in the phone's store
   users/
     edit_user_dialog.dart   Corrects a user's name, mobile and email
     holding_ticks.dart      What a person will hold in a project, as New user ticks it and a join request's approval does (redix-api #106, #202 G2)
@@ -420,6 +421,7 @@ A platform widget or package is used only through its owner here; a screen never
 | A screen's main action at the bottom | Material buttons | `BottomButton` (`lib/ui/bottom_button.dart`) |
 | Go to a screen, come back | `go_router` | `AppRoutes` (`lib/app_routes.dart`) |
 | A choice kept on this phone | `shared_preferences` | `LocalConfig` (`lib/config/local_config.dart`) |
+| What installed the app, so the store it updates from | `package_info_plus` | `Store.ofThisPhone` (`lib/config/store.dart`) |
 | The signed-in session, secrets | `flutter_secure_storage` | `Session` (`lib/auth/session.dart`); Google's verifier while its page is open, `SignIn` (`lib/auth/sign_in.dart`) |
 | Something read from the API | `http` | `ApiObject`, `ApiList` (`lib/api/api_object.dart`, `lib/api/api_list.dart`) |
 | A body sent to the API, gzipped over 1 KB | `http`'s `BaseClient`, `dart:io`'s `gzip` | `GzippedClient` (`lib/api/gzipped_client.dart`), which `main` runs the app with |

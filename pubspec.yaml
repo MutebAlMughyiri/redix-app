@@ -2,7 +2,7 @@ name: redix
 description: "REDIX: Real Estate Development Intelligence"
 publish_to: 'none'
 
-version: 1.5.17+1
+version: 1.6.0+1
 
 environment:
   sdk: ^3.13.7
@@ -25,6 +25,7 @@ dependencies:
   huawei_push: ^6.15.0+301
   image: ^4.15.1
   netoscope: ^0.3.0
+  package_info_plus: ^10.2.2
   path_provider: ^2.1.7
   printing: ^6.0.0
   quick_actions: ^1.1.1

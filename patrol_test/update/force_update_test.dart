@@ -1,10 +1,12 @@
 // Copyright 2026 Tech Details. All rights reserved.
 // Use of this file is governed by the LICENSE file at the root of this repository.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 import 'package:redix/config/app_config.dart';
+import 'package:redix/config/store.dart';
 import 'package:redix/home/home_screen.dart';
 import 'package:redix/settings/shared_settings_screen.dart';
 import 'package:redix/update/update_screen.dart';
@@ -25,28 +27,35 @@ Future<void> requireBuild(int build) async {
   await config.refresh();
 }
 
-/// A case of the update screen, which puts dev's minimum and update link back however it ends, so no later case opens on the update screen.
+/// REDIX's page in each store as dev names it for the cases, each its own, so a case tells which one Update opens.
+final storeLinks = {for (final store in Store.values) store: 'https://redix.test/${store.name}'};
+
+/// A case of the update screen, on dev with every store's link set, as a raised minimum needs (redix-app #139 R4), which puts dev's minimum and links back
+/// however it ends, so no later case opens on the update screen.
 void updateCase(String name, Future<void> Function(PatrolIntegrationTester $) body) => phoneCase(name, ($) async {
   try {
+    for (final MapEntry(key: store, value: link) in storeLinks.entries) {
+      await Pc.keepSetting(store.key, link);
+    }
     await body($);
   } finally {
     await Pc.restoreNetwork();
-    await Pc.keepSetting('appUpdateLink', '');
     await requireBuild(0);
+    for (final store in Store.values) {
+      await Pc.keepSetting(store.key, '');
+    }
     await $.pumpAndSettle();
   }
 });
 
 void main() {
   phoneClass('Force update (redix-app #129)', () {
-    updateCase('R1, R4, D5: a build below the minimum opens only the update screen, which no route gets past and Back leaves, its Update gray saying why while no link is set', ($) async {
+    updateCase('R1, D5: a build below the minimum opens only the update screen, which no route gets past and Back leaves', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
       await requireBuild(newerBuild);
       await $.says(UpdateScreen.titleKey, $.words.updateTitle);
       await $.says(UpdateScreen.whyKey, $.words.updateWhy);
-      await $.says(UpdateScreen.noLinkKey, $.words.updateNoLink);
-      expect($.isEnabled(UpdateScreen.updateKey), isFalse);
       expect($(HomeScreen.titleKey), findsNothing);
 
       final router = GoRouter.of($.tester.element(find.byKey(UpdateScreen.titleKey)));
@@ -56,16 +65,26 @@ void main() {
       expect(router.canPop(), isFalse, reason: 'Back on a screen nothing is under leaves the app');
     });
 
-    updateCase('R4: with the update link set, nothing says it is missing, and Update opens it outside the app', ($) async {
+    updateCase('redix-app #139 R1, R2: Update opens, outside the app, REDIX\'s page in the store the phone updates from, Google Play on a phone no store installed it on', ($) async {
       final manager = await Given.manager();
       await $.onTheHome(manager);
-      await Pc.keepSetting('appUpdateLink', 'https://redix.test/update');
       await requireBuild(newerBuild);
       await $.reach($(UpdateScreen.updateKey));
+      expect(await Store.ofThisPhone(), Store.googlePlay, reason: 'adb installed the app, which names no store');
+      expect(config.linkTo(Store.googlePlay), storeLinks[Store.googlePlay]);
       expect($.isEnabled(UpdateScreen.updateKey), isTrue);
-      expect($(UpdateScreen.noLinkKey), findsNothing);
       await $.leavesTheAppBy(UpdateScreen.updateKey);
       await $.reach($(UpdateScreen.titleKey));
+    });
+
+    updateCase('redix-app #139 R2, R5: an iPhone updates from the App Store, an Android phone from AppGallery only when Huawei\'s store installed it, else from Google Play', ($) async {
+      expect(Store.of(TargetPlatform.iOS, 'com.apple'), Store.appStore);
+      expect(Store.of(TargetPlatform.iOS, 'com.apple.testflight'), Store.appStore);
+      expect(Store.of(TargetPlatform.android, 'com.huawei.appmarket'), Store.appGallery);
+      expect(Store.of(TargetPlatform.android, 'com.android.vending'), Store.googlePlay);
+      expect(Store.of(TargetPlatform.android, ''), Store.googlePlay, reason: 'an app installed by hand names no installer');
+      await requireBuild(newerBuild);
+      expect({for (final store in Store.values) store: config.linkTo(store)}, storeLinks, reason: 'the app reads each store\'s link under its own key');
     });
 
     updateCase('R3: a minimum raised while the app is away shows the update screen as it comes back, and lowered again the app opens as before', ($) async {
