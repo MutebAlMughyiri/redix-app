@@ -1,5 +1,5 @@
 # Every Patrol class, in ten groups each on its own Android emulator, against the Go API built from redix-api's branch of the same name or else its main: nightly, and whenever someone starts it from
-# Actions. It runs apart from CI, which checks every push in minutes, because it takes over an hour (the owner, 18 Nov 2026). The tests stay in
+# Actions, or only the files a start names. It runs apart from CI, which checks every push in minutes, because it takes over an hour (the owner, 18 Nov 2026). The tests stay in
 # this repo beside the widget keys they use, so a renamed key fails the app's own analysis at once.
 name: Patrol
 
@@ -15,6 +15,12 @@ on:
         description: Measure the share of the app the cases run
         type: boolean
         default: false
+      targets:
+        # The test files a change reaches, run alone as one group, when a whole run is not asked for (the owner, 1 Jan 2027, redix-app #139). Empty runs
+        # every group.
+        description: Only these test files, separated by spaces (none under channels)
+        type: string
+        default: ''
 
 # The machine keeps Riyadh's time, as the PC and the phones do: the emulator takes its zone from it, so its "today" is the projects' own day, which turns at 21:00 UTC.
 env:
@@ -33,7 +39,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: cut
+        env:
+          CHOSEN: ${{ inputs.targets }}
         run: |
+          if [ -n "$CHOSEN" ]; then echo "groups=[{\"name\":\"chosen\",\"targets\":\"$CHOSEN\",\"channels\":\"none\"}]" >> "$GITHUB_OUTPUT"; exit 0; fi
           find patrol_test -name '*_test.dart' -not -path 'patrol_test/support/*' -not -path 'patrol_test/channels/*' | LC_ALL=C sort |
             while read -r file; do echo "$(grep -c 'phoneCase(' "$file") $file"; done |
             awk -v groups=9 '{ count[NR] = $1; file[NR] = $2; total += $1 } END {
